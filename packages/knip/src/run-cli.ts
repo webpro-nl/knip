@@ -17,6 +17,7 @@ import { perfObserver } from './util/Performance.ts';
 import { createPreprocessor, toReporterOptions } from './util/preprocessor.ts';
 import { runReporters } from './util/reporter.ts';
 import { prettyMilliseconds } from './util/string.ts';
+import { _handleSuppressions } from './util/suppressions.ts';
 import { hasUnhandledRejection, listenForUnhandledRejections } from './util/unhandled-rejection.ts';
 import { watchSession } from './session/watch.ts';
 
@@ -38,8 +39,30 @@ export const runCLI = async (args: ParsedCLIArgs) => {
     // These modes have their own reporting mechanism
     if (options.isWatch || options.isTrace) return;
 
+    let suppressedCount = 0;
+    let expiredCount = 0;
+
+    if (!options.isProduction && !results.hasConfigLoadErrors && !hasUnhandledRejection()) {
+      const suppressionResult = await _handleSuppressions(results.issues, results.counters, options);
+
+      if (suppressionResult.action === 'generated') {
+        console.log(suppressionResult.message);
+        return;
+      }
+
+      if (suppressionResult.action === 'applied') {
+        suppressedCount = suppressionResult.suppressedCount;
+        expiredCount = suppressionResult.expiredCount;
+        if (suppressionResult.isChanged && options.checkSuppressions) {
+          console.log('Suppressions file has been updated. Please commit the changes.');
+          process.exitCode = 1;
+          return;
+        }
+      }
+    }
+
     const preprocess = await createPreprocessor(options.preprocessor);
-    const finalData = await preprocess(toReporterOptions(options, results, args));
+    const finalData = await preprocess({ ...toReporterOptions(options, results, args), suppressedCount, expiredCount });
 
     if (options.isFix) await fix(finalData.issues, finalData.counters, options);
 

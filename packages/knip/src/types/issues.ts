@@ -82,6 +82,8 @@ export type ReporterOptions = {
   configFilePath: string | undefined;
   maxShowIssues?: number;
   write?: (output: string) => void;
+  suppressedCount?: number;
+  expiredCount?: number;
 };
 
 export type InternalReporterOptions = ReporterOptions & { write: (output: string) => void };
