@@ -34,7 +34,7 @@ export const runCLI = async (args: ParsedCLIArgs) => {
       return;
     }
 
-    const { results } = await run(options);
+    const { results, workspaceFilePathFilter } = await run(options);
 
     // These modes have their own reporting mechanism
     if (options.isWatch || options.isTrace) return;
@@ -43,7 +43,7 @@ export const runCLI = async (args: ParsedCLIArgs) => {
     let expiredCount = 0;
 
     if (!options.isProduction && !results.hasConfigLoadErrors && !hasUnhandledRejection()) {
-      const suppressionResult = await _handleSuppressions(results.issues, results.counters, options);
+      const suppressionResult = await _handleSuppressions(results.issues, results.counters, options, workspaceFilePathFilter);
 
       if (suppressionResult.action === 'generated') {
         console.log(suppressionResult.message);
