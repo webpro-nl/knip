@@ -13,7 +13,9 @@ import type { MainOptions } from './util/create-options.ts';
 import { debugLogObject } from './util/debug.ts';
 import { isGitIgnored, resetGlobs } from './util/glob.ts';
 import { isCatalog } from './util/input.ts';
+import { initIssues } from './util/issue-initializers.ts';
 import { createManifest } from './util/package-json.ts';
+import { _readAndApplySuppressions } from './util/suppressions.ts';
 import { getModuleSourcePathHandler, getWorkspacePackageTargetHandler } from './util/to-source-path.ts';
 import { clearResolverCache } from './util/resolve.ts';
 import { getSessionHandler, type SessionHandler } from './util/watch.ts';
@@ -156,6 +158,8 @@ export const run = async (options: MainOptions) => {
 
   const { issues, counters, tagHints, configurationHints, hasConfigLoadErrors } = collector.getIssues();
 
+  const suppressionsState = await _readAndApplySuppressions(issues, counters, options);
+
   if (!options.isWatch) streamer.clear();
   cache?.flush();
 
@@ -172,7 +176,11 @@ export const run = async (options: MainOptions) => {
       selectedWorkspaces: chief.selectedWorkspaces ? Array.from(chief.selectedWorkspaces) : undefined,
       includedWorkspaceDirs: Array.from(chief.workspacesByDir.keys()),
       enabledPlugins: Object.fromEntries(enabledPluginsStore),
+      suppressedIssues: suppressionsState?.suppressedIssues ?? initIssues(),
+      suppressedCount: suppressionsState?.suppressedCount ?? 0,
+      expiredCount: suppressionsState?.expiredCount ?? 0,
     },
+    suppressionsState,
     scope: {
       workspaceFilePathFilter: chief.workspaceFilePathFilter,
       isConsidered: (filePath: string) =>

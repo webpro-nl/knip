@@ -82,6 +82,8 @@ export type ReporterOptions = {
   configFilePath: string | undefined;
   maxShowIssues?: number;
   write?: (output: string) => void;
+  /** Issues held back by the suppressions file: known debt, not part of the report */
+  suppressedIssues?: Issues;
   suppressedCount?: number;
   expiredCount?: number;
 };

@@ -225,7 +225,7 @@ export const createOptions = timerify(async (options: CreateOptions, isReload = 
     preprocessorInputs,
     preprocessorOptions,
     checkSuppressions: args['check-suppressions'] ?? false,
-    noSuppressions: args['no-suppressions'] ?? false,
+    noSuppressions: options.noSuppressions ?? args['no-suppressions'] ?? false,
     rules,
     tags,
     suppressUntil: args['suppress-until'],

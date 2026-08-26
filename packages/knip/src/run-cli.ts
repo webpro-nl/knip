@@ -17,7 +17,7 @@ import { perfObserver } from './util/Performance.ts';
 import { createPreprocessor, toReporterOptions } from './util/preprocessor.ts';
 import { runReporters } from './util/reporter.ts';
 import { prettyMilliseconds } from './util/string.ts';
-import { _handleSuppressions } from './util/suppressions.ts';
+import { writeSuppressions } from './util/suppressions.ts';
 import { hasUnhandledRejection, listenForUnhandledRejections } from './util/unhandled-rejection.ts';
 import { watchSession } from './session/watch.ts';
 
@@ -34,32 +34,26 @@ export const runCLI = async (args: ParsedCLIArgs) => {
       return;
     }
 
-    const { results, scope } = await run(options);
+    const { results, scope, suppressionsState } = await run(options);
 
     // These modes have their own reporting mechanism
     if (options.isWatch || options.isTrace) return;
 
-    let suppressedCount = 0;
-    let expiredCount = 0;
     let staleSuppressionsCount = 0;
 
     if (!options.isProduction && !results.hasConfigLoadErrors && !hasUnhandledRejection()) {
-      const suppressionResult = await _handleSuppressions(results.issues, results.counters, options, scope);
+      const result = await writeSuppressions(results.issues, options, scope, suppressionsState);
 
-      if (suppressionResult.action === 'generated') {
-        console.log(suppressionResult.message);
+      if ('message' in result) {
+        console.log(result.message);
         return;
       }
 
-      if (suppressionResult.action === 'applied') {
-        suppressedCount = suppressionResult.suppressedCount;
-        expiredCount = suppressionResult.expiredCount;
-        if (options.checkSuppressions) staleSuppressionsCount = suppressionResult.staleCount;
-      }
+      if (options.checkSuppressions) staleSuppressionsCount = result.staleCount;
     }
 
     const preprocess = await createPreprocessor(options.preprocessor);
-    const finalData = await preprocess({ ...toReporterOptions(options, results, args), suppressedCount, expiredCount });
+    const finalData = await preprocess(toReporterOptions(options, results, args));
 
     if (options.isFix) await fix(finalData.issues, finalData.counters, options);
 
@@ -67,9 +61,7 @@ export const runCLI = async (args: ParsedCLIArgs) => {
 
     if (staleSuppressionsCount > 0) {
       const label = staleSuppressionsCount === 1 ? 'suppression no longer applies' : 'suppressions no longer apply';
-      console.log(
-        `\nSuppressions file is out of date: ${staleSuppressionsCount} ${label}. Run \`knip\` to update it.`
-      );
+      console.log(`\nSuppressions file is out of date: ${staleSuppressionsCount} ${label}. Run \`knip\` to update it.`);
     }
 
     const totalErrorCount = (Object.keys(finalData.report) as IssueType[])
