@@ -72,6 +72,17 @@ test('knip-run declares an output schema', async () => {
   const tool = tools.find(tool => tool.name === 'knip-run');
   assert.equal(tool?.outputSchema?.type, 'object');
   assert.ok(tool?.outputSchema?.properties?.docs);
+  assert.ok(tool?.outputSchema?.properties?.suppressed);
+});
+
+test('knip-run returns suppressed issues in structured content', async () => {
+  const cwd = fileURLToPath(new URL('../../knip/fixtures/suppressions', import.meta.url));
+  const result = await runKnip({ cwd });
+  const output = /** @type {any} */ (result.structuredContent);
+  assert.equal(output.totalIssues, 0);
+  assert.equal(output.suppressed.count, 5);
+  assert.deepEqual(output.suppressed.files, ['unused.ts']);
+  assert.deepEqual(output.suppressed, JSON.parse(getText(result)).suppressed);
 });
 
 test('knip-run returns structured content', async () => {

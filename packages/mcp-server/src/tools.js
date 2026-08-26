@@ -10,7 +10,14 @@ import {
   version as knipVersion,
 } from 'knip/session';
 import { CURATED_RESOURCES, ISSUE_TYPE_DOCS } from './curated-resources.js';
-import { CLEAN_HINT, CONFIG_REVIEW_HINT, getVersionHint, UNCONFIGURED_HINT } from './texts.js';
+import {
+  CLEAN_BUT_SUPPRESSED_HINT,
+  CLEAN_HINT,
+  CONFIG_REVIEW_HINT,
+  getVersionHint,
+  SUPPRESSED_NOTE,
+  UNCONFIGURED_HINT,
+} from './texts.js';
 
 export { ERROR_HINT } from './texts.js';
 
@@ -86,6 +93,39 @@ function getDocsForResults(configurationHints, maybeUnconfigured, issueTypes) {
 }
 
 /**
+ * Flattens an issue set into a capped sample: unused files by path, everything else by type.
+ * @param {import('knip/session').Issues} source
+ */
+function sampleIssues(source) {
+  let truncated = false;
+
+  const unusedFiles = Object.keys(source.files);
+  const files = unusedFiles.slice(0, MAX_UNUSED_FILES);
+  if (unusedFiles.length > files.length) truncated = true;
+
+  const issues = {};
+  for (const [type, byFile] of Object.entries(source)) {
+    if (type === 'files' || type === '_files') continue;
+    const items = [];
+    for (const [file, symbols] of Object.entries(byFile)) {
+      for (const issue of Object.values(symbols)) {
+        items.push({
+          file,
+          symbol: issue.symbol,
+          line: issue.line ?? issue.symbols?.[0]?.line,
+          ...(issue.parentSymbol ? { parent: issue.parentSymbol } : {}),
+        });
+      }
+    }
+    if (items.length === 0) continue;
+    if (items.length > MAX_ISSUES_PER_TYPE) truncated = true;
+    issues[type] = items.slice(0, MAX_ISSUES_PER_TYPE);
+  }
+
+  return { files, issues, truncated };
+}
+
+/**
  * @param {import('knip/session').Results} results
  * @param {{ cwd: string, configFilePath: string | undefined }} options
  */
@@ -111,42 +151,23 @@ export function buildResults(results, options) {
   );
 
   const totalIssues = Object.values(counters).reduce((sum, count) => sum + count, 0);
+  const suppressedCount = results.suppressedCount ?? 0;
   const isClean = totalIssues === 0 && configurationHints.length === 0;
   const reviewHint = maybeUnconfigured
     ? UNCONFIGURED_HINT
     : isClean
-      ? CLEAN_HINT
+      ? suppressedCount > 0
+        ? CLEAN_BUT_SUPPRESSED_HINT
+        : CLEAN_HINT
       : options.configFilePath && totalIssues > 0
         ? CONFIG_REVIEW_HINT
         : undefined;
 
-  let truncated = false;
+  const { files, issues, truncated } = sampleIssues(results.issues);
 
-  /** @type {string[]} */
-  const unusedFiles = Object.keys(results.issues.files);
-  const files = unusedFiles.slice(0, MAX_UNUSED_FILES);
-  if (unusedFiles.length > files.length) truncated = true;
+  const suppressed = suppressedCount > 0 ? sampleIssues(results.suppressedIssues) : undefined;
 
-  const issues = {};
-  for (const [type, byFile] of Object.entries(results.issues)) {
-    if (type === 'files' || type === '_files') continue;
-    const items = [];
-    for (const [file, symbols] of Object.entries(byFile)) {
-      for (const issue of Object.values(symbols)) {
-        items.push({
-          file,
-          symbol: issue.symbol,
-          line: issue.line ?? issue.symbols?.[0]?.line,
-          ...(issue.parentSymbol ? { parent: issue.parentSymbol } : {}),
-        });
-      }
-    }
-    if (items.length === 0) continue;
-    if (items.length > MAX_ISSUES_PER_TYPE) truncated = true;
-    issues[type] = items.slice(0, MAX_ISSUES_PER_TYPE);
-  }
-
-  const issueTypes = [...(unusedFiles.length > 0 ? ['files'] : []), ...Object.keys(issues)];
+  const issueTypes = [...(files.length > 0 ? ['files'] : []), ...Object.keys(issues)];
 
   return {
     reviewHint,
@@ -154,7 +175,7 @@ export function buildResults(results, options) {
     knipVersion,
     ...(projectKnipVersion ? { projectKnipVersion } : {}),
     maybeUnconfigured,
-    truncated,
+    truncated: truncated || Boolean(suppressed?.truncated),
     configurationHints,
     docs: getDocsForResults(configurationHints, maybeUnconfigured, issueTypes),
     counters,
@@ -163,6 +184,15 @@ export function buildResults(results, options) {
     enabledPlugins: results.enabledPlugins,
     files,
     issues,
+    ...(suppressed && {
+      suppressed: {
+        note: SUPPRESSED_NOTE,
+        count: suppressedCount,
+        expired: results.expiredCount ?? 0,
+        files: suppressed.files,
+        issues: suppressed.issues,
+      },
+    }),
   };
 }
 
