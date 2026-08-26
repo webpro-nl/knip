@@ -7,7 +7,7 @@ import { DependencyDeputy } from './DependencyDeputy.ts';
 import { analyze } from './graph/analyze.ts';
 import { build } from './graph/build.ts';
 import { SubpathReferences } from './graph/SubpathReferences.ts';
-import { IssueCollector } from './IssueCollector.ts';
+import { type CollectorIssues, IssueCollector } from './IssueCollector.ts';
 import { ProjectPrincipal } from './ProjectPrincipal.ts';
 import type { MainOptions } from './util/create-options.ts';
 import { debugLogObject } from './util/debug.ts';
@@ -15,7 +15,7 @@ import { isGitIgnored, resetGlobs } from './util/glob.ts';
 import { isCatalog } from './util/input.ts';
 import { initIssues } from './util/issue-initializers.ts';
 import { createManifest } from './util/package-json.ts';
-import { _readAndApplySuppressions } from './util/suppressions.ts';
+import { applySuppressionsToResults, cloneIssues, _readAndApplySuppressions } from './util/suppressions.ts';
 import { getModuleSourcePathHandler, getWorkspacePackageTargetHandler } from './util/to-source-path.ts';
 import { clearResolverCache } from './util/resolve.ts';
 import { getSessionHandler, type SessionHandler } from './util/watch.ts';
@@ -126,6 +126,29 @@ export const run = async (options: MainOptions) => {
     options,
   });
 
+  const collected = collector.getIssues();
+  let { issues, counters } = collected;
+  const { tagHints, configurationHints, hasConfigLoadErrors } = collected;
+  if (options.isSession) {
+    issues = cloneIssues(issues);
+    counters = { ...counters };
+  }
+  const suppressionsState = await _readAndApplySuppressions(issues, counters, options);
+  const transformIssues =
+    options.isSession && suppressionsState
+      ? (collected: CollectorIssues) => {
+          const issues = cloneIssues(collected.issues);
+          const counters = { ...collected.counters };
+          const { suppressedIssues, suppressedCount } = applySuppressionsToResults(
+            issues,
+            counters,
+            suppressionsState.suppressions,
+            options.rules
+          );
+          return { ...collected, issues, counters, suppressedIssues, suppressedCount };
+        }
+      : undefined;
+
   let session: SessionHandler | undefined;
 
   if (options.isSession) {
@@ -151,14 +174,11 @@ export const run = async (options: MainOptions) => {
       graph,
       configurationFiles,
       isIgnored,
+      transformIssues,
       unreferencedFiles,
       entryPaths,
     });
   }
-
-  const { issues, counters, tagHints, configurationHints, hasConfigLoadErrors } = collector.getIssues();
-
-  const suppressionsState = await _readAndApplySuppressions(issues, counters, options);
 
   if (!options.isWatch) streamer.clear();
   cache?.flush();
