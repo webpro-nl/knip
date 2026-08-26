@@ -159,6 +159,9 @@ export const run = async (options: MainOptions) => {
   if (!options.isWatch) streamer.clear();
   cache?.flush();
 
+  const manifestPaths = new Set<string>();
+  for (const workspace of chief.workspacesByDir.values()) manifestPaths.add(workspace.manifestPath);
+
   return {
     results: {
       issues,
@@ -170,7 +173,11 @@ export const run = async (options: MainOptions) => {
       includedWorkspaceDirs: Array.from(chief.workspacesByDir.keys()),
       enabledPlugins: Object.fromEntries(enabledPluginsStore),
     },
-    workspaceFilePathFilter: chief.workspaceFilePathFilter,
+    scope: {
+      workspaceFilePathFilter: chief.workspaceFilePathFilter,
+      isConsidered: (filePath: string) =>
+        analyzedFiles.has(filePath) || unreferencedFiles.has(filePath) || manifestPaths.has(filePath),
+    },
     session,
     streamer,
   };
