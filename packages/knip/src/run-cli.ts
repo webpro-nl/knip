@@ -41,6 +41,7 @@ export const runCLI = async (args: ParsedCLIArgs) => {
 
     let suppressedCount = 0;
     let expiredCount = 0;
+    let staleSuppressionsCount = 0;
 
     if (!options.isProduction && !results.hasConfigLoadErrors && !hasUnhandledRejection()) {
       const suppressionResult = await _handleSuppressions(results.issues, results.counters, options, workspaceFilePathFilter);
@@ -53,11 +54,7 @@ export const runCLI = async (args: ParsedCLIArgs) => {
       if (suppressionResult.action === 'applied') {
         suppressedCount = suppressionResult.suppressedCount;
         expiredCount = suppressionResult.expiredCount;
-        if (suppressionResult.isChanged && options.checkSuppressions) {
-          console.log('Suppressions file has been updated. Please commit the changes.');
-          process.exitCode = 1;
-          return;
-        }
+        if (options.checkSuppressions) staleSuppressionsCount = suppressionResult.staleCount;
       }
     }
 
@@ -67,6 +64,13 @@ export const runCLI = async (args: ParsedCLIArgs) => {
     if (options.isFix) await fix(finalData.issues, finalData.counters, options);
 
     await runReporters(args.reporter ?? ['symbols'], args['output-file'] ?? [], finalData);
+
+    if (staleSuppressionsCount > 0) {
+      const label = staleSuppressionsCount === 1 ? 'suppression no longer applies' : 'suppressions no longer apply';
+      console.log(
+        `\nSuppressions file is out of date: ${staleSuppressionsCount} ${label}. Run \`knip\` to update it.`
+      );
+    }
 
     const totalErrorCount = (Object.keys(finalData.report) as IssueType[])
       .filter(reportGroup => finalData.report[reportGroup] && options.rules[reportGroup] === 'error')
@@ -92,6 +96,7 @@ export const runCLI = async (args: ParsedCLIArgs) => {
     if (
       !args['no-exit-code'] &&
       (totalErrorCount > options.maxIssues ||
+        staleSuppressionsCount > 0 ||
         (!options.isDisableConfigHints &&
           options.isTreatConfigHintsAsErrors &&
           finalData.configurationHints.length > 0) ||
