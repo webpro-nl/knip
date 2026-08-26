@@ -28,6 +28,7 @@ for (const [value, message] of [
         assert.equal(result.status, 1);
         assert.deepEqual(JSON.parse(result.stdout), {
           issues: [{ file: 'src/unused.ts', files: [{ name: 'src/unused.ts' }] }],
+          suppressed: [],
         });
       } finally {
         await rm(cwd, { recursive: true, force: true });
@@ -90,6 +91,7 @@ skipIfBun('Immediate floating rejection in a config fails the run after reportin
   );
   assert.deepEqual(JSON.parse(result.stdout), {
     issues: [{ file: 'packages/immediate/src/unused.ts', files: [{ name: 'packages/immediate/src/unused.ts' }] }],
+    suppressed: [],
   });
 });
 
@@ -102,7 +104,7 @@ skipIfBun('Late floating rejection in a config fails the run after reporting', (
     result.stderr,
     `ERROR: Unhandled rejection, likely from packages/late/next.config.js (boom)\n${knownIssues}`
   );
-  assert.deepEqual(JSON.parse(result.stdout), { issues: [] });
+  assert.deepEqual(JSON.parse(result.stdout), { issues: [], suppressed: [] });
 });
 
 skipIfBun('Rejection through a shared service started by another config fails the run', () => {

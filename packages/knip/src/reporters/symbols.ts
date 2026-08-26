@@ -46,7 +46,7 @@ export default (options: InternalReporterOptions) => {
     options.write('✂️  Excellent, Knip found no issues.');
   }
 
-  if (isShowProgress && options.suppressedCount && options.suppressedCount > 0) {
+  if (options.suppressedCount && options.suppressedCount > 0) {
     const parts = [`${options.suppressedCount} suppressed`];
     if (options.expiredCount && options.expiredCount > 0) parts.push(`${options.expiredCount} expired`);
     options.write(dim(`(${parts.join(', ')})`));
