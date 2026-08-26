@@ -212,6 +212,7 @@ export const createOptions = timerify(async (options: CreateOptions, isReload = 
       typeof process.stdout.cursorTo === 'function',
 
     isStrict,
+    isPruneSuppressions: args['prune-suppressions'] ?? false,
     isSuppressAll: args['suppress-all'] ?? false,
     isTrace,
     isTreatConfigHintsAsErrors: args['treat-config-hints-as-errors'] ?? parsedConfig.treatConfigHintsAsErrors ?? false,
@@ -228,7 +229,6 @@ export const createOptions = timerify(async (options: CreateOptions, isReload = 
     noSuppressions: options.noSuppressions ?? args['no-suppressions'] ?? false,
     rules,
     tags,
-    suppressUntil: args['suppress-until'],
     suppressionsFilePath: args['suppressions-location'] ? join(cwd, args['suppressions-location']) : undefined,
     traceDependency: args['trace-dependency'],
     traceExport: args['trace-export'],

@@ -56,7 +56,7 @@ const RUN_OUTPUT_SCHEMA = {
   }),
   enabledPlugins: z.record(z.string(), z.array(z.string())),
   ...ISSUE_SAMPLE_SCHEMA,
-  suppressed: z.object({ note: z.string(), count: z.number(), expired: z.number(), ...ISSUE_SAMPLE_SCHEMA }).optional(),
+  suppressed: z.object({ note: z.string(), count: z.number(), ...ISSUE_SAMPLE_SCHEMA }).optional(),
 };
 
 class MCP {

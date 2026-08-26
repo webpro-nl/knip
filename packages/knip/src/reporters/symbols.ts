@@ -47,8 +47,6 @@ export default (options: InternalReporterOptions) => {
   }
 
   if (options.suppressedCount && options.suppressedCount > 0) {
-    const parts = [`${options.suppressedCount} suppressed`];
-    if (options.expiredCount && options.expiredCount > 0) parts.push(`${options.expiredCount} expired`);
-    options.write(dim(`(${parts.join(', ')})`));
+    options.write(dim(`(${options.suppressedCount} suppressed)`));
   }
 };

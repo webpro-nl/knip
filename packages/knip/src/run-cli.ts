@@ -49,7 +49,7 @@ export const runCLI = async (args: ParsedCLIArgs) => {
         return;
       }
 
-      if (options.checkSuppressions) staleSuppressionsCount = result.staleCount;
+      staleSuppressionsCount = result.staleCount;
     }
 
     const preprocess = await createPreprocessor(options.preprocessor);
@@ -61,7 +61,9 @@ export const runCLI = async (args: ParsedCLIArgs) => {
 
     if (staleSuppressionsCount > 0) {
       const label = staleSuppressionsCount === 1 ? 'suppression no longer applies' : 'suppressions no longer apply';
-      console.log(`\nSuppressions file is out of date: ${staleSuppressionsCount} ${label}. Run \`knip\` to update it.`);
+      console.log(
+        `\nSuppressions file is out of date: ${staleSuppressionsCount} ${label}. Run \`knip --prune-suppressions\` to update it.`
+      );
     }
 
     const totalErrorCount = (Object.keys(finalData.report) as IssueType[])
@@ -88,7 +90,7 @@ export const runCLI = async (args: ParsedCLIArgs) => {
     if (
       !args['no-exit-code'] &&
       (totalErrorCount > options.maxIssues ||
-        staleSuppressionsCount > 0 ||
+        (options.checkSuppressions && staleSuppressionsCount > 0) ||
         (!options.isDisableConfigHints &&
           options.isTreatConfigHintsAsErrors &&
           finalData.configurationHints.length > 0) ||

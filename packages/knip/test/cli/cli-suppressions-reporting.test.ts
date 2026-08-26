@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { writeFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
 import test from 'node:test';
 import type { JSONReport } from '../../src/reporters/json.ts';
 import type { Suppressions } from '../../src/types/suppressions.ts';
@@ -58,13 +58,11 @@ test('Suppressed count is reported without a TTY, so CI can see it', async () =>
   assert.match(stdout, /5 suppressed/);
 });
 
-test('Expired suppressions are counted alongside suppressed ones', async () => {
+test('The symbols reporter writes the suppressed count to the output file', async () => {
   const cwd = await copyFixture('fixtures/suppressions');
-  await write(cwd, {
-    'module.ts': { exports: { unusedExport: {}, anotherUnused: { until: '2020-01-01' } } },
-  });
+  const { stdout, status } = exec('knip --output-file report.txt', { cwd });
 
-  const { stdout } = exec('knip', { cwd });
-
-  assert.match(stdout, /1 suppressed, 1 expired/);
+  assert.equal(status, 0);
+  assert.equal(stdout, '');
+  assert.equal(await readFile(join(cwd, 'report.txt'), 'utf8'), '(5 suppressed)\n');
 });

@@ -50,23 +50,6 @@ test('applySuppressions: ignores unmatched suppressions', () => {
   assert.equal(result.suppressedCount, 0);
 });
 
-test('applySuppressions: counts expired suppressions', () => {
-  const issues = createEmptyIssues();
-  const suppressions: Suppressions = {
-    version: 1,
-    suppressions: {
-      'expired.ts': {
-        files: { 'expired.ts': { until: '2000-01-01' } },
-      },
-    },
-  };
-
-  const result = applySuppressions(issues, suppressions);
-
-  assert.equal(result.expiredCount, 1);
-  assert.equal(result.suppressedCount, 0);
-});
-
 test('pruneSuppressions: preserves custom fields', () => {
   const issues = createEmptyIssues();
   issues.exports['file.ts'] = { foo: { symbol: 'foo' } } as any;
@@ -91,7 +74,7 @@ test('pruneSuppressions: preserves custom fields', () => {
 });
 
 test('mergeSuppressions: preserves custom fields from existing', () => {
-  const existing = {
+  const existing: Suppressions = {
     version: 1,
     suppressions: {
       'file.ts': {
@@ -102,7 +85,7 @@ test('mergeSuppressions: preserves custom fields from existing', () => {
     },
   };
 
-  const incoming = {
+  const incoming: Suppressions = {
     version: 1,
     suppressions: {
       'file.ts': {
@@ -124,7 +107,7 @@ test('pruneSuppressions: preserves custom fields on files entries', () => {
     'old.ts': { type: 'files', filePath: '/old.ts', symbol: 'old.ts', severity: 'error', fixes: [] },
   } as any;
 
-  const suppressions = {
+  const suppressions: Suppressions = {
     version: 1,
     suppressions: {
       'old.ts': {
