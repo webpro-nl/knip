@@ -68,8 +68,9 @@ knip --check-suppressions
 ```
 
 New issues are reported as usual, and so are suppressions that no longer apply.
-Either one exits non-zero, and nothing is written. Run `knip
---prune-suppressions` locally and commit the result along with the fixed issues.
+Either one exits non-zero, and nothing is written. Run
+`knip --prune-suppressions` locally and commit the result along with the fixed
+issues.
 
 ## Editors and agents
 
