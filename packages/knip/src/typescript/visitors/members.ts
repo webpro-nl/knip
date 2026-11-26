@@ -160,9 +160,13 @@ export function handleMemberExpression(node: MemberExpression, s: WalkState) {
         const internalImport = s.internal.get(_import.filePath);
         if (internalImport) {
           const mid = node.object.property.name;
-          s.addNsMemberRefs(internalImport, rootName, mid);
-          if (!s.chainedMemberExprs.has(node)) {
-            s.addNsMemberRefs(internalImport, rootName, `${mid}.${node.property.name}`);
+          if (_import.isDynamicImport) {
+            s.addNsMemberRefs(internalImport, mid, node.property.name);
+          } else {
+            s.addNsMemberRefs(internalImport, rootName, mid);
+            if (!s.chainedMemberExprs.has(node)) {
+              s.addNsMemberRefs(internalImport, rootName, `${mid}.${node.property.name}`);
+            }
           }
         }
         if (!_import.isNamespace) {
