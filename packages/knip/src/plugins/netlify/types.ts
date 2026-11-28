@@ -1,13 +1,11 @@
-export type NetlifyConfig = {
-  build?: {
-    command?: string;
-    edge_functions?: string;
-  };
-  plugins?: {
-    package: string;
-  }[];
-  functions?: FunctionsConfig;
-  server?: ServerConfig;
+type BuildConfig = {
+  base?: string;
+  command?: string;
+  edge_functions?: string;
+};
+
+type ServerConfig = {
+  includedFiles?: string[];
 };
 
 export type FunctionsConfig = {
@@ -16,6 +14,11 @@ export type FunctionsConfig = {
   included_files?: string[];
 };
 
-type ServerConfig = {
-  includedFiles?: string[];
+export type NetlifyConfig = {
+  build?: BuildConfig;
+  functions?: FunctionsConfig;
+  plugins?: {
+    package: string;
+  }[];
+  server?: ServerConfig;
 };

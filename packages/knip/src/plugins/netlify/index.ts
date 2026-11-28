@@ -50,7 +50,7 @@ const readDir = (dir: string) => {
   }
 };
 
-const toEntryNegations = (dir: string, extensions: Set<string>): Input[] => {
+const toEntryNegations = (dir: string, extensions: Set<string>, entryDir: string): Input[] => {
   const negations: Input[] = [];
 
   for (const item of readDir(dir)) {
@@ -63,7 +63,7 @@ const toEntryNegations = (dir: string, extensions: Set<string>): Input[] => {
       if (!child.isFile() || !extensions.has(extension)) continue;
       const name = basename(child.name, extension);
       if (name !== 'index' && name !== item.name) {
-        negations.push(toEntry(`!${join(subdir, child.name)}`, { production: true }));
+        negations.push(toEntry(`!${join(subdir, child.name)}`, { production: true, dir: entryDir }));
       }
     }
   }
@@ -77,9 +77,13 @@ const production = [
   SERVER_ENTRY,
 ];
 
-const toPluginInput = (id: string) => {
+const normalizePath = (id: string) => id.replace(/^\/+/, '');
+
+const normalizeBase = (base: string | undefined) => normalizePath(base ?? '');
+
+const toPluginInput = (id: string, dir: string) => {
   const specifier = id.startsWith('/') ? `.${id}` : id;
-  return isInternal(specifier) ? toModule(specifier) : toDependency(id);
+  return isInternal(specifier) ? toModule(specifier, { dir }) : toDependency(id, { dir });
 };
 
 const hasConfig = async (options: PluginOptions) => {
@@ -91,34 +95,40 @@ const resolve: Resolve = async options => {
   if (options.config.entry || (await hasConfig(options))) return [];
   const dir = options.cwd;
   return [
-    ...toEntryNegations(toAbsolute(NETLIFY_FUNCTIONS_DIR, dir), FUNCTION_EXTENSIONS),
-    ...toEntryNegations(toAbsolute(NETLIFY_EDGE_FUNCTIONS_DIR, dir), EDGE_FUNCTION_EXTENSIONS),
+    ...toEntryNegations(toAbsolute(NETLIFY_FUNCTIONS_DIR, dir), FUNCTION_EXTENSIONS, dir),
+    ...toEntryNegations(toAbsolute(NETLIFY_EDGE_FUNCTIONS_DIR, dir), EDGE_FUNCTION_EXTENSIONS, dir),
   ];
 };
 
 const resolveConfig: ResolveConfig<NetlifyConfig> = async (localConfig, options) => {
+  const base = normalizeBase(localConfig.build?.base);
+  const dir = base ? toAbsolute(base, options.rootCwd) : options.cwd;
+  const functionsDir = normalizePath(localConfig.functions?.directory ?? NETLIFY_FUNCTIONS_DIR);
+  const edgeDir = normalizePath(localConfig.build?.edge_functions ?? NETLIFY_EDGE_FUNCTIONS_DIR);
   const command = localConfig.build?.command;
-  const functionsDir = localConfig.functions?.directory ?? NETLIFY_FUNCTIONS_DIR;
-  const edgeDir = localConfig.build?.edge_functions ?? NETLIFY_EDGE_FUNCTIONS_DIR;
-  const inputs = command ? options.getInputsFromScripts(command, { optionalBinaries: true }) : [];
+  const inputs = command
+    ? options
+        .getInputsFromScripts(command, { optionalBinaries: true, cwd: dir })
+        .map(input => ({ ...input, dir: input.dir ?? dir }))
+    : [];
   return [
-    ...extractFunctionsConfigProperty(localConfig.functions || {}, 'included_files'),
-    ...toFunctionsPatterns(functionsDir),
-    ...toEdgeFunctionPatterns(edgeDir),
-    SERVER_ENTRY,
-    ...(localConfig.server?.includedFiles ?? []),
-  ]
-    .filter(file => !file.startsWith('!'))
-    .map(id => toEntry(id, { production: true }))
-    .concat([
-      ...toEntryNegations(toAbsolute(functionsDir, options.cwd), FUNCTION_EXTENSIONS),
-      ...toEntryNegations(toAbsolute(edgeDir, options.cwd), EDGE_FUNCTION_EXTENSIONS),
-      ...(localConfig?.plugins?.map(plugin => plugin.package) ?? []).map(toPluginInput),
-      ...extractFunctionsConfigProperty(localConfig.functions || {}, 'external_node_modules').map(id =>
-        toDependency(id, { production: true })
-      ),
-      ...inputs,
-    ]);
+    ...extractFunctionsConfigProperty(localConfig.functions || {}, 'included_files')
+      .filter(file => !file.startsWith('!'))
+      .map(file => toEntry(normalizePath(file), { production: true, dir })),
+    ...toFunctionsPatterns(functionsDir).map(pattern => toEntry(pattern, { production: true, dir })),
+    ...toEdgeFunctionPatterns(edgeDir).map(pattern => toEntry(pattern, { production: true, dir })),
+    toEntry(SERVER_ENTRY, { production: true, dir }),
+    ...(localConfig.server?.includedFiles ?? [])
+      .filter(file => !file.startsWith('!'))
+      .map(file => toEntry(normalizePath(file), { production: true, dir })),
+    ...toEntryNegations(toAbsolute(functionsDir, dir), FUNCTION_EXTENSIONS, dir),
+    ...toEntryNegations(toAbsolute(edgeDir, dir), EDGE_FUNCTION_EXTENSIONS, dir),
+    ...(localConfig.plugins ?? []).map(plugin => toPluginInput(plugin.package, dir)),
+    ...extractFunctionsConfigProperty(localConfig.functions || {}, 'external_node_modules').map(id =>
+      toDependency(id, { production: true, dir })
+    ),
+    ...inputs,
+  ];
 };
 
 const plugin: Plugin = {

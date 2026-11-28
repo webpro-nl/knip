@@ -53,6 +53,24 @@ test('Find dependencies with the Netlify plugin without a config file', async ()
   });
 });
 
+test('Find dependencies with the Netlify plugin using a base directory', async () => {
+  const options = await createOptions({ cwd: resolve('fixtures/plugins/netlify-base') });
+  const { issues, counters } = await main(options);
+
+  assert.deepEqual(Object.keys(issues.unlisted['netlify.toml']).sort(), ['top-dep']);
+
+  assert.deepEqual(Object.keys(issues.files).sort(), ['site/functions-legacy/api/helper.ts']);
+
+  assert.deepEqual(counters, {
+    ...baseCounters,
+    files: 1,
+    devDependencies: 1,
+    unlisted: 1,
+    processed: 7,
+    total: 7,
+  });
+});
+
 test('Find dependencies with the Netlify plugin (production)', async () => {
   const options = await createOptions({ cwd, isProduction: true });
   const { issues, counters } = await main(options);
