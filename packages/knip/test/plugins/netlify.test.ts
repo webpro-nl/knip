@@ -18,17 +18,38 @@ test('Find dependencies with the Netlify plugin', async () => {
   assert(issues.unlisted['netlify.toml']['package-4']);
 
   assert.deepEqual(Object.keys(issues.files).sort(), [
+    'myedgefunctions/tracker/helper.ts',
     'myedgefunctions/tracker/old.ts',
+    'myfunctions/bar/helper.ts',
     'myfunctions/bar/nested/thing.ts',
   ]);
 
   assert.deepEqual(counters, {
     ...baseCounters,
-    files: 2,
+    files: 4,
     devDependencies: 1,
     unlisted: 5,
-    processed: 10,
-    total: 10,
+    processed: 13,
+    total: 13,
+  });
+});
+
+test('Find dependencies with the Netlify plugin without a config file', async () => {
+  const options = await createOptions({ cwd: resolve('fixtures/plugins/netlify-no-config') });
+  const { issues, counters } = await main(options);
+
+  assert.deepEqual(Object.keys(issues.files).sort(), [
+    'netlify/edge-functions/foo/helper.ts',
+    'netlify/functions/bar/nested/thing.ts',
+    'netlify/functions/foo/helper.ts',
+  ]);
+
+  assert.deepEqual(counters, {
+    ...baseCounters,
+    files: 3,
+    devDependencies: 1,
+    processed: 8,
+    total: 8,
   });
 });
 
@@ -44,15 +65,17 @@ test('Find dependencies with the Netlify plugin (production)', async () => {
   ]);
 
   assert.deepEqual(Object.keys(issues.files).sort(), [
+    'myedgefunctions/tracker/helper.ts',
     'myedgefunctions/tracker/old.ts',
+    'myfunctions/bar/helper.ts',
     'myfunctions/bar/nested/thing.ts',
   ]);
 
   assert.deepEqual(counters, {
     ...baseCounters,
-    files: 2,
+    files: 4,
     unlisted: 4,
-    processed: 9,
-    total: 10,
+    processed: 12,
+    total: 13,
   });
 });

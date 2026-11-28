@@ -1,6 +1,8 @@
-import type { IsPluginEnabled, Plugin, ResolveConfig } from '../../types/config.ts';
-import { toModule, toDependency, toEntry } from '../../util/input.ts';
-import { isInternal, join } from '../../util/path.ts';
+import { readdirSync } from 'node:fs';
+import type { IsPluginEnabled, Plugin, PluginOptions, Resolve, ResolveConfig } from '../../types/config.ts';
+import { _glob } from '../../util/glob.ts';
+import { type Input, toModule, toDependency, toEntry } from '../../util/input.ts';
+import { basename, extname, isInternal, join, toAbsolute } from '../../util/path.ts';
 import { hasDependency } from '../../util/plugin.ts';
 import { extractFunctionsConfigProperty } from './helpers.ts';
 import type { NetlifyConfig } from './types.ts';
@@ -23,6 +25,9 @@ const NETLIFY_FUNCTIONS_EXTS = 'js,mjs,cjs,ts,tsx,mts,cts';
 const NETLIFY_EDGE_FUNCTIONS_DIR = 'netlify/edge-functions';
 const NETLIFY_EDGE_FUNCTIONS_EXTS = 'js,jsx,mjs,mts,ts,tsx';
 
+const FUNCTION_EXTENSIONS = new Set(NETLIFY_FUNCTIONS_EXTS.split(',').map(ext => `.${ext}`));
+const EDGE_FUNCTION_EXTENSIONS = new Set(NETLIFY_EDGE_FUNCTIONS_EXTS.split(',').map(ext => `.${ext}`));
+
 const toFunctionsPatterns = (dir: string) => [
   join(dir, `*.{${NETLIFY_FUNCTIONS_EXTS}}`),
   join(dir, `*/*.{${NETLIFY_FUNCTIONS_EXTS}}`),
@@ -32,6 +37,35 @@ const toEdgeFunctionPatterns = (dir: string) => [
   join(dir, `*.{${NETLIFY_EDGE_FUNCTIONS_EXTS}}`),
   join(dir, `*/*.{${NETLIFY_EDGE_FUNCTIONS_EXTS}}`),
 ];
+
+const readDir = (dir: string) => {
+  try {
+    return readdirSync(dir, { withFileTypes: true });
+  } catch {
+    return [];
+  }
+};
+
+const toEntryNegations = (dir: string, extensions: Set<string>): Input[] => {
+  const negations: Input[] = [];
+
+  for (const item of readDir(dir)) {
+    if (!item.isDirectory()) continue;
+
+    const subdir = join(dir, item.name);
+
+    for (const child of readDir(subdir)) {
+      const extension = extname(child.name);
+      if (!child.isFile() || !extensions.has(extension)) continue;
+      const name = basename(child.name, extension);
+      if (name !== 'index' && name !== item.name) {
+        negations.push(toEntry(`!${join(subdir, child.name)}`, { production: true }));
+      }
+    }
+  }
+
+  return negations;
+};
 
 const production = [
   ...toFunctionsPatterns(NETLIFY_FUNCTIONS_DIR),
@@ -43,17 +77,35 @@ const toPluginInput = (id: string) => {
   return isInternal(specifier) ? toModule(specifier) : toDependency(id);
 };
 
+const hasConfig = async (options: PluginOptions) => {
+  const patterns = options.config.config ?? ['netlify.toml'];
+  return (await _glob({ cwd: options.cwd, patterns, gitignore: false })).length > 0;
+};
+
+const resolve: Resolve = async options => {
+  if (options.config.entry || (await hasConfig(options))) return [];
+  const dir = options.cwd;
+  return [
+    ...toEntryNegations(toAbsolute(NETLIFY_FUNCTIONS_DIR, dir), FUNCTION_EXTENSIONS),
+    ...toEntryNegations(toAbsolute(NETLIFY_EDGE_FUNCTIONS_DIR, dir), EDGE_FUNCTION_EXTENSIONS),
+  ];
+};
+
 const resolveConfig: ResolveConfig<NetlifyConfig> = async (localConfig, options) => {
   const command = localConfig.build?.command;
+  const functionsDir = localConfig.functions?.directory ?? NETLIFY_FUNCTIONS_DIR;
+  const edgeDir = localConfig.build?.edge_functions ?? NETLIFY_EDGE_FUNCTIONS_DIR;
   const inputs = command ? options.getInputsFromScripts(command, { optionalBinaries: true }) : [];
   return [
     ...extractFunctionsConfigProperty(localConfig.functions || {}, 'included_files'),
-    ...toFunctionsPatterns(localConfig.functions?.directory ?? NETLIFY_FUNCTIONS_DIR),
-    ...toEdgeFunctionPatterns(localConfig.build?.edge_functions ?? NETLIFY_EDGE_FUNCTIONS_DIR),
+    ...toFunctionsPatterns(functionsDir),
+    ...toEdgeFunctionPatterns(edgeDir),
   ]
     .filter(file => !file.startsWith('!'))
     .map(id => toEntry(id, { production: true }))
     .concat([
+      ...toEntryNegations(toAbsolute(functionsDir, options.cwd), FUNCTION_EXTENSIONS),
+      ...toEntryNegations(toAbsolute(edgeDir, options.cwd), EDGE_FUNCTION_EXTENSIONS),
       ...(localConfig?.plugins?.map(plugin => plugin.package) ?? []).map(toPluginInput),
       ...extractFunctionsConfigProperty(localConfig.functions || {}, 'external_node_modules').map(id =>
         toDependency(id, { production: true })
@@ -69,6 +121,7 @@ const plugin: Plugin = {
   config,
   production,
   resolveConfig,
+  resolve,
 };
 
 export default plugin;
