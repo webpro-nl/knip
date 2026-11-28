@@ -19,17 +19,22 @@ const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependenc
 const config = ['netlify.toml'];
 
 const NETLIFY_FUNCTIONS_DIR = 'netlify/functions';
-const NETLIFY_FUNCTIONS_EXTS = 'js,mjs,cjs,ts,mts,cts';
+const NETLIFY_FUNCTIONS_EXTS = 'js,mjs,cjs,ts,tsx,mts,cts';
 const NETLIFY_EDGE_FUNCTIONS_DIR = 'netlify/edge-functions';
 const NETLIFY_EDGE_FUNCTIONS_EXTS = 'js,jsx,mjs,mts,ts,tsx';
 
+const toFunctionsPatterns = (dir: string) => [
+  join(dir, `*.{${NETLIFY_FUNCTIONS_EXTS}}`),
+  join(dir, `*/*.{${NETLIFY_FUNCTIONS_EXTS}}`),
+];
+
 const toEdgeFunctionPatterns = (dir: string) => [
   join(dir, `*.{${NETLIFY_EDGE_FUNCTIONS_EXTS}}`),
-  join(dir, `*/index.{${NETLIFY_EDGE_FUNCTIONS_EXTS}}`),
+  join(dir, `*/*.{${NETLIFY_EDGE_FUNCTIONS_EXTS}}`),
 ];
 
 const production = [
-  `${NETLIFY_FUNCTIONS_DIR}/**/*.{${NETLIFY_FUNCTIONS_EXTS}}`,
+  ...toFunctionsPatterns(NETLIFY_FUNCTIONS_DIR),
   ...toEdgeFunctionPatterns(NETLIFY_EDGE_FUNCTIONS_DIR),
 ];
 
@@ -43,7 +48,7 @@ const resolveConfig: ResolveConfig<NetlifyConfig> = async (localConfig, options)
   const inputs = command ? options.getInputsFromScripts(command, { optionalBinaries: true }) : [];
   return [
     ...extractFunctionsConfigProperty(localConfig.functions || {}, 'included_files'),
-    join(localConfig.functions?.directory ?? NETLIFY_FUNCTIONS_DIR, `**/*.{${NETLIFY_FUNCTIONS_EXTS}}`),
+    ...toFunctionsPatterns(localConfig.functions?.directory ?? NETLIFY_FUNCTIONS_DIR),
     ...toEdgeFunctionPatterns(localConfig.build?.edge_functions ?? NETLIFY_EDGE_FUNCTIONS_DIR),
   ]
     .filter(file => !file.startsWith('!'))
