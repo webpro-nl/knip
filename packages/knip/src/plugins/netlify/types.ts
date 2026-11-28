@@ -7,10 +7,15 @@ export type NetlifyConfig = {
     package: string;
   }[];
   functions?: FunctionsConfig;
+  server?: ServerConfig;
 };
 
 export type FunctionsConfig = {
   directory?: string;
   external_node_modules?: string[];
   included_files?: string[];
+};
+
+type ServerConfig = {
+  includedFiles?: string[];
 };

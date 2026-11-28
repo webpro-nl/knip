@@ -24,9 +24,13 @@ const NETLIFY_FUNCTIONS_DIR = 'netlify/functions';
 const NETLIFY_FUNCTIONS_EXTS = 'js,mjs,cjs,ts,tsx,mts,cts';
 const NETLIFY_EDGE_FUNCTIONS_DIR = 'netlify/edge-functions';
 const NETLIFY_EDGE_FUNCTIONS_EXTS = 'js,jsx,mjs,mts,ts,tsx';
+const NETLIFY_SERVER_DIR = 'netlify/server';
+const NETLIFY_SERVER_EXTS = 'js,mjs,ts,mts';
 
 const FUNCTION_EXTENSIONS = new Set(NETLIFY_FUNCTIONS_EXTS.split(',').map(ext => `.${ext}`));
 const EDGE_FUNCTION_EXTENSIONS = new Set(NETLIFY_EDGE_FUNCTIONS_EXTS.split(',').map(ext => `.${ext}`));
+
+const SERVER_ENTRY = join(NETLIFY_SERVER_DIR, `index.{${NETLIFY_SERVER_EXTS}}`);
 
 const toFunctionsPatterns = (dir: string) => [
   join(dir, `*.{${NETLIFY_FUNCTIONS_EXTS}}`),
@@ -70,6 +74,7 @@ const toEntryNegations = (dir: string, extensions: Set<string>): Input[] => {
 const production = [
   ...toFunctionsPatterns(NETLIFY_FUNCTIONS_DIR),
   ...toEdgeFunctionPatterns(NETLIFY_EDGE_FUNCTIONS_DIR),
+  SERVER_ENTRY,
 ];
 
 const toPluginInput = (id: string) => {
@@ -100,6 +105,8 @@ const resolveConfig: ResolveConfig<NetlifyConfig> = async (localConfig, options)
     ...extractFunctionsConfigProperty(localConfig.functions || {}, 'included_files'),
     ...toFunctionsPatterns(functionsDir),
     ...toEdgeFunctionPatterns(edgeDir),
+    SERVER_ENTRY,
+    ...(localConfig.server?.includedFiles ?? []),
   ]
     .filter(file => !file.startsWith('!'))
     .map(id => toEntry(id, { production: true }))

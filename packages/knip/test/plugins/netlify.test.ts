@@ -29,8 +29,8 @@ test('Find dependencies with the Netlify plugin', async () => {
     files: 4,
     devDependencies: 1,
     unlisted: 5,
-    processed: 13,
-    total: 13,
+    processed: 16,
+    total: 16,
   });
 });
 
@@ -48,8 +48,8 @@ test('Find dependencies with the Netlify plugin without a config file', async ()
     ...baseCounters,
     files: 3,
     devDependencies: 1,
-    processed: 8,
-    total: 8,
+    processed: 9,
+    total: 9,
   });
 });
 
@@ -75,7 +75,7 @@ test('Find dependencies with the Netlify plugin (production)', async () => {
     ...baseCounters,
     files: 4,
     unlisted: 4,
-    processed: 12,
-    total: 13,
+    processed: 15,
+    total: 16,
   });
 });
