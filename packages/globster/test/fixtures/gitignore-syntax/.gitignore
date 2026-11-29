@@ -1,0 +1,19 @@
+#hash
+\#escaped-hash
+\!escaped-bang
+!negation-without-match
+trailing-spaces   
+escaped-trailing-space\ 
+escaped\ inner
+\[literal]
+[a-]x
+[-a]y
+[z-a]w
+[!ab]c
+[a\-c]d
+[a-c-e]e
+**\/q
+x\/
+**\/y\/
+x\\/
+*\

@@ -83,6 +83,25 @@ importers:
         specifier: 6.0.3
         version: 6.0.3
 
+  packages/globster:
+    dependencies:
+      picomatch:
+        specifier: ^4.0.7
+        version: 4.0.7
+    devDependencies:
+      '@types/node':
+        specifier: ^26.6.7
+        version: 26.6.7
+      '@types/picomatch':
+        specifier: ^4.0.3
+        version: 4.0.3
+      tsx:
+        specifier: ^4.23.15
+        version: 4.23.15
+      typescript:
+        specifier: 7.0.2
+        version: 7.0.2
+
   packages/knip:
     dependencies:
       formatly:
@@ -125,6 +144,9 @@ importers:
       '@types/bun':
         specifier: ^1.4.5
         version: 1.4.5
+      '@types/node':
+        specifier: ^26.6.7
+        version: 26.6.7
       '@types/picomatch':
         specifier: ^4.0.3
         version: 4.0.3
