@@ -71,6 +71,19 @@ test('Find dependencies with the Netlify plugin using a base directory', async (
   });
 });
 
+test('Find dependencies with the Netlify plugin and Vitest', async () => {
+  const options = await createOptions({ cwd: resolve('fixtures/plugins/netlify-vitest') });
+  const { issues, counters } = await main(options);
+
+  assert.deepEqual(Object.keys(issues.files), []);
+
+  assert.deepEqual(counters, {
+    ...baseCounters,
+    processed: 3,
+    total: 3,
+  });
+});
+
 test('Find dependencies with the Netlify plugin (production)', async () => {
   const options = await createOptions({ cwd, isProduction: true });
   const { issues, counters } = await main(options);
