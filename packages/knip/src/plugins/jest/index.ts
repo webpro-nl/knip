@@ -63,7 +63,7 @@ const resolveDependencies = async (
       // Jest uses glob's `{ windowsPathsNoEscape: true }`, which we don't
       // currently implement.
       const pattern = project.replace(rootDirRe, rootDir);
-      const files = await _glob({ patterns: [pattern, join(pattern, configPattern)], cwd: options.cwd });
+      const files = _glob({ patterns: [pattern, join(pattern, configPattern)], cwd: options.cwd });
       for (const file of files) {
         if (configExtensions.includes(extname(file).slice(1))) projects.push(toConfig('jest', file));
       }

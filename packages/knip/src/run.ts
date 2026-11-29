@@ -11,9 +11,7 @@ import { IssueCollector } from './IssueCollector.ts';
 import { ProjectPrincipal } from './ProjectPrincipal.ts';
 import type { MainOptions } from './util/create-options.ts';
 import { debugLogObject } from './util/debug.ts';
-import { flushGitignoreCache, initGitignoreCache } from './util/gitignore-cache.ts';
-import { flushGlobCache, initGlobCache } from './util/glob-cache.ts';
-import { getGitIgnoredHandler } from './util/glob-core.ts';
+import { isGitIgnored, resetGlobs } from './util/glob.ts';
 import { isCatalog } from './util/input.ts';
 import { createManifest } from './util/package-json.ts';
 import { getModuleSourcePathHandler, getWorkspacePackageTargetHandler } from './util/to-source-path.ts';
@@ -23,15 +21,15 @@ import { getSessionHandler, type SessionHandler } from './util/watch.ts';
 export type Results = Awaited<ReturnType<typeof run>>['results'];
 
 export const run = async (options: MainOptions) => {
+  const { cache, getGitignore } = resetGlobs(
+    options.cwd,
+    options.gitignore,
+    options.isCache ? options.cacheLocation : undefined
+  );
   debugLogObject('*', 'Unresolved configuration', options);
   debugLogObject('*', 'Included issue types', options.includedIssueTypes);
 
   clearResolverCache();
-
-  if (options.isCache) {
-    initGlobCache(options.cacheLocation);
-    initGitignoreCache(options.cacheLocation);
-  }
 
   const chief = new ConfigurationChief(options);
   const deputy = new DependencyDeputy(options);
@@ -67,8 +65,6 @@ export const run = async (options: MainOptions) => {
       }
     }
   }
-  const isGitIgnored = await getGitIgnoredHandler(options, new Set(workspaces.map(w => w.dir)));
-
   const toSourceFilePath = getModuleSourcePathHandler(chief);
   const findWorkspacePackageTarget = getWorkspacePackageTargetHandler(chief);
   const principal = new ProjectPrincipal(
@@ -82,7 +78,6 @@ export const run = async (options: MainOptions) => {
     principal,
     workspaces,
     findWorkspacePackageTarget,
-    isGitIgnored,
   });
 
   collector.setWorkspaceFilter(chief.workspaceFilePathFilter);
@@ -108,7 +103,6 @@ export const run = async (options: MainOptions) => {
     counselor,
     deputy,
     principal,
-    isGitIgnored,
     scriptParserContext,
     streamer,
     subpathReferences,
@@ -124,7 +118,6 @@ export const run = async (options: MainOptions) => {
     deputy,
     entryPaths,
     graph,
-    isGitIgnored,
     streamer,
     subpathReferences,
     unreferencedFiles,
@@ -134,12 +127,18 @@ export const run = async (options: MainOptions) => {
   let session: SessionHandler | undefined;
 
   if (options.isSession) {
+    if (configurationFiles && getGitignore) {
+      const gitignore = getGitignore(options.cwd);
+      const { paths } = configurationFiles;
+      const inputs = { directories: new Set<string>(), files: paths, missing: paths };
+      gitignore.collectInputs(inputs, [gitignore.dir(options.cwd)]);
+    }
     const isIgnored = (filePath: string) =>
       (!!options.cacheLocation && filePath.startsWith(options.cacheLocation)) ||
       filePath.includes('/.git/') ||
       isGitIgnored(filePath);
 
-    session = await getSessionHandler(options, {
+    session = getSessionHandler(options, {
       analyzedFiles,
       analyzeSourceFile,
       subpathReferences,
@@ -158,11 +157,7 @@ export const run = async (options: MainOptions) => {
   const { issues, counters, tagHints, configurationHints, hasConfigLoadErrors } = collector.getIssues();
 
   if (!options.isWatch) streamer.clear();
-
-  if (options.isCache) {
-    flushGlobCache();
-    flushGitignoreCache();
-  }
+  cache?.flush();
 
   return {
     results: {

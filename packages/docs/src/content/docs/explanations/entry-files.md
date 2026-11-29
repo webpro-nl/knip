@@ -60,6 +60,8 @@ Knip respects `.gitignore` files. By default, ignored files are not added as
 entry files. This behavior can be disabled by using the [`--no-gitignore`][5]
 flag on the CLI.
 
+Knip applies the rules in `.gitignore` files and `.git/info/exclude` itself, without asking git. The global excludes file is not read, and matching is case-sensitive. A tracked file that matches a rule is ignored too, and a dependency used only in ignored files is reported as unused. Without a `.git` entry in the working directory or above it, the `.gitignore` files of all parent directories apply. Ignore files of other version control systems, such as `.hgignore`, are not read.
+
 ## Configuring project files
 
 See [configuring project files][6] for guidance on tuning `entry` and `project`

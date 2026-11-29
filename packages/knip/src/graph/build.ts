@@ -19,12 +19,14 @@ import { ConfigurationFiles } from '../session/configuration.ts';
 import { debugLog, debugLogArray } from '../util/debug.ts';
 import { existsSync } from 'node:fs';
 import picomatch from 'picomatch';
-import { isDynamicPattern } from 'tinyglobby';
+import { isDynamicPattern } from 'globster';
 import { tryRealpath } from '../util/fs.ts';
 import { createManifest } from '../util/package-json.ts';
 import {
   _glob,
   _syncGlob,
+  expandIgnorePatterns,
+  isGitIgnored,
   prependDirToPattern as prependDir,
   rebasePattern,
   removeProductionSuffix,
@@ -50,7 +52,6 @@ import { createFileNode, updateImportMap } from '../util/module-graph.ts';
 import { getPackageNameFromModuleSpecifier, isStartsLikePackageName, sanitizeSpecifier } from '../util/modules.ts';
 import { perfObserver, timerify } from '../util/Performance.ts';
 import { getEntrySpecifiersFromManifest, getManifestImportDependencies } from '../util/package-json.ts';
-import { expandIgnorePatterns } from '../util/parse-and-convert-gitignores.ts';
 import { dirname, extname, isAbsolute, isInNodeModules, isInternal, join, relative, toAbsolute } from '../util/path.ts';
 import { extensionAlias } from '../util/resolve.ts';
 import { augmentWorkspace, getToSourcePathsHandler, toSourceMappedSpecifiers } from '../util/to-source-path.ts';
@@ -63,7 +64,6 @@ interface BuildOptions {
   counselor: CatalogCounselor;
   deputy: DependencyDeputy;
   principal: ProjectPrincipal;
-  isGitIgnored: (path: string) => boolean;
   scriptParserContext: ScriptParserContext;
   streamer: ConsoleStreamer;
   subpathReferences: SubpathReferences;
@@ -77,7 +77,6 @@ export const build = timerify(async function build({
   counselor,
   deputy,
   principal,
-  isGitIgnored,
   scriptParserContext,
   streamer,
   subpathReferences,
@@ -96,7 +95,7 @@ export const build = timerify(async function build({
 
   const externalRefsFromInputs: ExternalRefsFromInputs | undefined = options.isSession ? new Map() : undefined;
 
-  const resolveInput = createInputHandler(deputy, chief, isGitIgnored, addIssue, externalRefsFromInputs, options);
+  const resolveInput = createInputHandler(deputy, chief, addIssue, externalRefsFromInputs, options);
   const handleInput = (input: Input, workspace: Workspace, owner = workspace.manifestPath) => {
     subpathReferences.addInput(input, owner);
     return resolveInput(input, workspace);
@@ -238,7 +237,7 @@ export const build = timerify(async function build({
 
     const entrySpecifiersFromManifest = getEntrySpecifiersFromManifest(manifest, config.isIncludeSubpathExports);
     const label = 'entry paths from package.json';
-    for (const filePath of await toSourceFilePaths(entrySpecifiersFromManifest, dir, extensionGlobStr, label)) {
+    for (const filePath of toSourceFilePaths(entrySpecifiersFromManifest, dir, extensionGlobStr, label)) {
       if (!isGitIgnored(filePath)) inputs.add(toEntry(filePath, { production: true }));
     }
 
@@ -276,8 +275,8 @@ export const build = timerify(async function build({
       const mapped = toSourceMappedSpecifiers(workspace, abs, extensionGlobStr);
       const hasWildcard = identifier.includes('*');
       const exists = hasWildcard
-        ? _syncGlob({ patterns: [identifier, ...mapped], cwd: dir }).length > 0
-        : existsSync(abs) || mapped.some(pattern => _syncGlob({ patterns: [pattern], cwd: dir }).length > 0);
+        ? _syncGlob({ patterns: [identifier, ...mapped], cwd: dir }).size > 0
+        : existsSync(abs) || mapped.some(pattern => _syncGlob({ patterns: [pattern], cwd: dir }).size > 0);
       if (!exists) {
         collector.addConfigurationHint({ type: 'package-entry', filePath, identifier, workspaceName: name });
       }
@@ -387,18 +386,20 @@ export const build = timerify(async function build({
         }
       }
     }
-    const productionPaths = (paths: string[]) =>
-      developmentMatchers.length
-        ? paths.filter(path => {
-            const relativePath = relative(options.cwd, path);
-            return !developmentMatchers.some(match => match(relativePath));
-          })
-        : paths;
+    const productionPaths = (paths: ReadonlySet<string>) => {
+      if (!developmentMatchers.length) return paths;
+      const selected: string[] = [];
+      for (const path of paths) {
+        const relativePath = relative(options.cwd, path);
+        if (!developmentMatchers.some(match => match(relativePath))) selected.push(path);
+      }
+      return selected;
+    };
 
     const userEntryPatterns = options.isProduction
       ? worker.getProductionEntryFilePatterns()
       : worker.getEntryFilePatterns();
-    const userEntryPaths = await _glob({
+    const userEntryPaths = _glob({
       ...sharedGlobOptions,
       patterns: userEntryPatterns,
       gitignore: false,
@@ -412,7 +413,7 @@ export const build = timerify(async function build({
           base
         );
         const label = `entry paths from plugins${group !== DEFAULT_GROUP ? ` - ${group}` : ''}`;
-        const pluginWorkspaceEntryPaths = await _glob({ ...sharedGlobOptions, patterns, label });
+        const pluginWorkspaceEntryPaths = _glob({ ...sharedGlobOptions, patterns, label });
         principal.addEntryPaths(productionPaths(pluginWorkspaceEntryPaths));
       }
 
@@ -425,7 +426,7 @@ export const build = timerify(async function build({
           base
         );
         const label = `entry paths from plugins (ignore exports)${group !== DEFAULT_GROUP ? ` - ${group}` : ''}`;
-        const pluginWorkspaceEntryPaths = await _glob({ ...sharedGlobOptions, patterns, label });
+        const pluginWorkspaceEntryPaths = _glob({ ...sharedGlobOptions, patterns, label });
         principal.addEntryPaths(pluginWorkspaceEntryPaths, { skipExportsAnalysis: true });
       }
     }
@@ -463,7 +464,7 @@ export const build = timerify(async function build({
           ...Array.from(bases, base => join(base, `**/*${extPart}`)),
           ...(exclude?.map(p => `!${join(tsConfigDir, p)}`) ?? []),
         ];
-        const compilerPaths = await _glob({ ...sharedGlobOptions, patterns, label: 'compiler extension paths' });
+        const compilerPaths = _glob({ ...sharedGlobOptions, patterns, label: 'compiler extension paths' });
         for (const compilerPath of compilerPaths) {
           if (!isIgnoredWorkspace(compilerPath)) principal.addProjectPath(compilerPath);
         }
@@ -476,7 +477,7 @@ export const build = timerify(async function build({
             ...projectFilePatterns,
             ...worker.getPluginProjectFilePatterns(),
           ]);
-      const projectPaths = await _glob({ ...sharedGlobOptions, patterns, label: 'project paths' });
+      const projectPaths = _glob({ ...sharedGlobOptions, patterns, label: 'project paths' });
 
       if (!options.isProduction) {
         const hints = worker.getConfigurationHints(

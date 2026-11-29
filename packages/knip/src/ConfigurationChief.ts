@@ -196,7 +196,7 @@ export class ConfigurationChief {
   public async getWorkspaces() {
     this.ignoredWorkspacePatterns = this.getIgnoredWorkspacePatterns();
 
-    this.additionalWorkspaceNames = await this.getAdditionalWorkspaceNames();
+    this.additionalWorkspaceNames = this.getAdditionalWorkspaceNames();
     const workspaceNames = compact([...this.getListedWorkspaces(), ...this.additionalWorkspaceNames]);
 
     const [packages, wsPkgNames] = await mapWorkspaces(this.cwd, [...workspaceNames, '.']);
@@ -263,11 +263,11 @@ export class ConfigurationChief {
     return initialWorkspaces.filter(workspaceName => !ignoreWorkspaces.includes(workspaceName));
   }
 
-  private async getAdditionalWorkspaceNames() {
+  private getAdditionalWorkspaceNames() {
     const workspaceKeys = this.getConfiguredWorkspaceKeys();
     const patterns = workspaceKeys.filter(key => key.includes('*'));
     const dirs = workspaceKeys.filter(key => !key.includes('*'));
-    const globbedDirs = await _dirGlob({ patterns, cwd: this.cwd });
+    const globbedDirs = _dirGlob({ patterns, cwd: this.cwd });
     const isIgnored = picomatch(this.ignoredWorkspacePatterns);
     return new Set([...dirs, ...globbedDirs].filter(name => name !== ROOT_WORKSPACE_NAME && !isIgnored(name)));
   }

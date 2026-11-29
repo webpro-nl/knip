@@ -1,7 +1,6 @@
 import { readFileSync } from 'node:fs';
 import picomatch from 'picomatch';
 import { debugLog } from './debug.ts';
-import { convertGitignoreToPicomatchIgnorePatterns, expandIgnorePatterns } from './parse-and-convert-gitignores.ts';
 
 /** @internal */
 export function parseCodeowners(content: string) {
@@ -14,12 +13,12 @@ export function parseCodeowners(content: string) {
       // An inline comment (`*.js @owner # comment`) ends the list of owners
       const comment = tokens.findIndex(token => token.startsWith('#'));
       const owners = comment === -1 ? tokens : tokens.slice(0, comment);
-      // CODEOWNERS sits at the root, so a slash at the start or in the middle anchors a pattern there
-      const { pattern } = convertGitignoreToPicomatchIgnorePatterns(path, true);
-      // A bare `*` owns files at any depth, as in gitignore
-      const glob = path === '*' ? '**' : pattern;
-      // CODEOWNERS `dir/*` is shallow: it owns direct files only, not nested subdirectories
-      return { owners, match: picomatch(expandIgnorePatterns([glob], true), { dot: true }) };
+      let glob = path.replace(/^!/, '').replace(/\/$/, '');
+      if (path === '*') glob = '**';
+      else if (glob.startsWith('/')) glob = glob.slice(1);
+      else if (glob !== '*' && glob !== '**' && !glob.includes('/')) glob = `**/${glob}`;
+      const patterns = glob === '*' || glob === '**' || glob.endsWith('/*') ? [glob] : [glob, `${glob}/**`];
+      return { owners, match: picomatch(patterns, { dot: true }) };
     });
 
   return (filePath: string) => {

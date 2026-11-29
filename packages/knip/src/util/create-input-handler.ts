@@ -6,6 +6,7 @@ import type { ExternalRef } from '../types/module-graph.ts';
 import type { MainOptions } from './create-options.ts';
 import { debugLog } from './debug.ts';
 import { isFile } from './fs.ts';
+import { isGitIgnored } from './glob.ts';
 import { fromBinary, type Input, isConfig, isDeferResolveEntry, toDebugString } from './input.ts';
 import { getPackageNameFromFilePath, getPackageNameFromSpecifier, isStartsLikePackageName } from './modules.ts';
 import { dirname, isAbsolute, isInNodeModules, isInternal, join } from './path.ts';
@@ -25,7 +26,6 @@ const isJoinable = (specifier: string) => {
 export const createInputHandler = (
   deputy: DependencyDeputy,
   chief: ConfigurationChief,
-  isGitIgnored: (filePath: string) => boolean,
   addIssue: (issue: Issue) => void,
   externalRefs: ExternalRefsFromInputs | undefined,
   options: MainOptions

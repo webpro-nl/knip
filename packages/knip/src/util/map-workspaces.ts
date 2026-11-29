@@ -1,7 +1,6 @@
 import { readFile } from 'node:fs/promises';
-import { glob } from 'tinyglobby';
+import { getGlobState } from './glob.ts';
 import type { PackageJson, WorkspacePackage } from '../types/package-json.ts';
-import { partition } from './array.ts';
 import { debugLog } from './debug.ts';
 import { ConfigurationError } from './errors.ts';
 import { logWarning } from './log.ts';
@@ -22,18 +21,16 @@ const getAliasedWorkspacePkgName = (range: string) => {
 };
 
 export default async function mapWorkspaces(cwd: string, workspaces: string[]): Promise<[Packages, WorkspacePkgNames]> {
-  const [negatedPatterns, patterns] = partition(workspaces, p => p.match(/^!/));
   const packages: Packages = new Map();
   const wsPkgNames: WorkspacePkgNames = new Set();
 
-  if (patterns.length === 0 && negatedPatterns.length === 0) return [packages, wsPkgNames];
-
-  const manifestPatterns = patterns.map(p => join(p, 'package.json'));
-
-  const matches = await glob(manifestPatterns, {
-    cwd,
-    ignore: ['**/node_modules/**', ...negatedPatterns.map(p => join(p.slice(1), 'package.json'))],
-  });
+  const patterns = ['!**/node_modules/**'];
+  for (const pattern of workspaces) {
+    patterns.push(
+      pattern.startsWith('!') ? '!' + join(pattern.slice(1), 'package.json') : join(pattern, 'package.json')
+    );
+  }
+  const matches = Array.from(getGlobState(cwd).walker.globSync(patterns, { cwd }));
 
   for (const match of matches.sort()) {
     const name = match === 'package.json' ? '.' : match.replace(/\/package\.json$/, '');

@@ -8,7 +8,7 @@ import { resolve } from '../helpers/resolve.ts';
 const cwd = resolve('fixtures/infra/git-branch-file');
 const gitLogsDir = resolve('fixtures/infra/git-branch-file/.git/logs/refs/heads/don');
 
-test('Ignore files in .git directory (branch names ending in .ts)', async () => {
+test('Ignore Git branch files and unresolved imports of Git metadata', async () => {
   mkdirSync(gitLogsDir, { recursive: true });
   copyFileSync(resolve('fixtures/infra/git-branch-file/index.ts'), `${gitLogsDir}/feature.ts`);
 
@@ -17,6 +17,7 @@ test('Ignore files in .git directory (branch names ending in .ts)', async () => 
     const { issues } = await main(options);
 
     assert.equal(Object.keys(issues.files).length, 0);
+    assert.deepEqual(issues.unresolved, {});
   } finally {
     rmSync(resolve('fixtures/infra/git-branch-file/.git'), { recursive: true, force: true });
   }

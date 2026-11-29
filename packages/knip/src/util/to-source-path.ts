@@ -109,7 +109,7 @@ export const getModuleSourcePathHandler = (chief: ConfigurationChief) => {
 };
 
 export const getToSourcePathsHandler = (chief: ConfigurationChief) => {
-  return async (specifiers: Set<string>, dir: string, extensions = defaultExtensions, label: string) => {
+  return (specifiers: Set<string>, dir: string, extensions = defaultExtensions, label: string) => {
     const patterns = new Set<string>();
 
     for (const specifier of specifiers) {
@@ -121,7 +121,7 @@ export const getToSourcePathsHandler = (chief: ConfigurationChief) => {
       patterns.add(negation + (mapped ?? id));
     }
 
-    const filePaths = await _glob({ patterns: Array.from(patterns), cwd: chief.cwd, dir, label });
+    const filePaths = _glob({ patterns: Array.from(patterns), cwd: chief.cwd, dir, label });
 
     debugLogArray(toRelative(dir, chief.cwd), 'Source mapping (package.json)', filePaths);
 

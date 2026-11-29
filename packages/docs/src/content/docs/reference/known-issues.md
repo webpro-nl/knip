@@ -129,7 +129,6 @@ KNIP_DISABLE_RAW_TRANSFER=1 knip
 
 With `--cache`, configuration or path alias changes may leave results stale. An
 import may still be reported as unresolved after the missing file is added.
-Newly added `.gitignore` files are also not detected automatically.
 
 Run without `--cache` for fresh results, or delete the cache directory
 (`node_modules/.cache/knip` by default, configurable with `--cache-location`)

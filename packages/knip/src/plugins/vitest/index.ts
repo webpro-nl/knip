@@ -175,10 +175,9 @@ export const resolveConfig: ResolveConfig<ViteConfigOrFn | VitestWorkspaceConfig
   }
 
   if (patterns.size > 0) {
-    const [files, dirs] = await Promise.all([
-      _glob({ cwd: options.cwd, patterns: [...patterns], gitignore: false }),
-      _dirGlob({ cwd: options.cwd, patterns: [...patterns], gitignore: false }),
-    ]);
+    const projectPatterns = [...patterns];
+    const files = _glob({ cwd: options.cwd, patterns: projectPatterns, gitignore: false });
+    const dirs = _dirGlob({ cwd: options.cwd, patterns: projectPatterns });
     for (const file of files) {
       if (projectConfigFile.test(basename(file))) inputs.add(toConfig('vitest', file));
     }

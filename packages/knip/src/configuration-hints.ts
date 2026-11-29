@@ -1,6 +1,7 @@
 import picomatch from 'picomatch';
 import { ROOT_WORKSPACE_NAME } from './constants.ts';
 import type { ConfigurationHint, UnusedIgnorePatternReason } from './types/issues.ts';
+import { isGitIgnored } from './util/glob.ts';
 import { join, relative } from './util/path.ts';
 
 export type UnusedIgnorePattern = {
@@ -11,7 +12,6 @@ export type UnusedIgnorePattern = {
 interface ReasonContext {
   cwd: string;
   filePaths: Iterable<string>[];
-  isGitIgnored: (filePath: string) => boolean;
 }
 
 interface SettleContext {
@@ -45,7 +45,7 @@ export const getUnusedIgnorePatternHints = (patterns: UnusedIgnorePattern[], con
       let reason = reasons.get(pattern);
       if (!reason) {
         const base = picomatch.scan(String(hint.identifier)).base;
-        const isIgnored = base && context.isGitIgnored(join(context.cwd, hint.workspaceName ?? '', base));
+        const isIgnored = base && isGitIgnored(join(context.cwd, hint.workspaceName ?? '', base));
         reason = isIgnored ? 'gitignored' : 'no-matches';
       }
       hints.push({ ...hint, reason });

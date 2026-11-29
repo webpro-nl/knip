@@ -192,7 +192,7 @@ export class ProjectPrincipal {
     }
   }
 
-  addEntryPaths(filePaths: Set<string> | string[], options?: { skipExportsAnalysis: boolean }) {
+  addEntryPaths(filePaths: Iterable<string>, options?: { skipExportsAnalysis: boolean }) {
     for (const filePath of filePaths) this.addEntryPath(filePath, options);
   }
 

@@ -33,6 +33,9 @@ export const relative = (from: string, to: string) => {
   return isWin ? toPosix(result) : result || '.';
 };
 
+export const isSameOrAncestor = (ancestor: string, path: string) =>
+  path === ancestor || (path.startsWith(ancestor) && (ancestor.endsWith('/') || path[ancestor.length] === '/'));
+
 export const isInNodeModules = (filePath: string) => filePath.includes('node_modules');
 
 export const toAbsolute = (id: string, base: string) => (isAbsolute(id) ? id : join(base, id));

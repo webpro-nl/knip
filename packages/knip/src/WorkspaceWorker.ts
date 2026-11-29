@@ -1,5 +1,5 @@
 import picomatch from 'picomatch';
-import { isDynamicPattern } from 'tinyglobby';
+import { isDynamicPattern } from 'globster';
 import { _getInputsFromScripts } from './binaries/index.ts';
 import { getScriptCommands } from './binaries/plugins.ts';
 import { CacheConsultant } from './CacheConsultant.ts';
@@ -27,8 +27,7 @@ import { _parseFile } from './typescript/ast-nodes.ts';
 import { compact } from './util/array.ts';
 import type { MainOptions } from './util/create-options.ts';
 import { debugLog, debugLogArray, debugLogObject } from './util/debug.ts';
-import { _glob, hasNoProductionSuffix, hasProductionSuffix, negate } from './util/glob.ts';
-import { expandIgnorePatterns } from './util/parse-and-convert-gitignores.ts';
+import { _glob, expandIgnorePatterns, hasNoProductionSuffix, hasProductionSuffix, negate } from './util/glob.ts';
 import { type ConfigInput, type Input, isConfig, isEntry, toDebugString, toEntry } from './util/input.ts';
 import { filterTransitiveDependencies } from './util/filter-transitive-dependencies.ts';
 import { timerify } from './util/Performance.ts';
@@ -65,6 +64,11 @@ type WorkspaceManagerOptions = {
 type CacheItem = { resolveConfig?: Input[]; resolveFromAST?: Input[]; configFile?: Input };
 
 const nullConfig: EnsuredPluginConfiguration = { config: null, entry: null, project: null };
+
+const hasNonManifestConfig = (paths: Iterable<string>) => {
+  for (const path of paths) if (basename(path) !== 'package.json') return true;
+  return false;
+};
 
 /**
  * - Determines enabled plugins
@@ -231,7 +235,6 @@ export class WorkspaceWorker {
 
   getPluginEntryFilePatterns(patterns: string[], base?: string) {
     const negateWorkspaces = patterns.some(pattern => pattern.startsWith('**/')) ? this.negatedWorkspacePatterns : [];
-    // Patterns resolved from a base of their own start inside it, where a negated directory alone never prunes the crawl
     const prefix = `${this.name}/`;
     const toWorkspaceRelative = (name: string) => (name.startsWith(prefix) ? name.slice(prefix.length) : name);
     const ignoredWorkspaces = base
@@ -414,11 +417,10 @@ export class WorkspaceWorker {
       };
 
       const label = 'config file';
-      const configFilePaths = await _glob({ patterns, cwd: rootCwd, dir: cwd, gitignore: false, label });
+      const configFilePaths = _glob({ patterns, cwd: rootCwd, dir: cwd, gitignore: false, label });
       if (isResolvedConfigFiles) {
-        const foundConfigFilePaths = new Set(configFilePaths);
         for (const filePath of patterns) {
-          if (!foundConfigFilePaths.has(filePath)) seenConfigFiles.add(filePath);
+          if (!configFilePaths.has(filePath)) seenConfigFiles.add(filePath);
         }
       }
 
@@ -438,7 +440,7 @@ export class WorkspaceWorker {
         for (const id of config.entry) inputs.push(toEntry(id, entryOptions));
       } else if (
         (!plugin.resolveConfig && !plugin.resolveFromAST) ||
-        (!configFilePaths.some(path => basename(path) !== 'package.json') &&
+        (!hasNonManifestConfig(configFilePaths) &&
           (!this.configFilesMap.get(wsName)?.get(pluginName) ||
             this.configFilesMap.get(wsName)?.get(pluginName)?.size === 0))
       ) {
@@ -609,7 +611,7 @@ export class WorkspaceWorker {
   public getConfigurationHints(
     type: 'entry' | 'project',
     patterns: string[],
-    filePaths: string[],
+    filePaths: ReadonlySet<string>,
     includedPaths: Set<string>,
     compilerExtensions?: Set<string>
   ) {
@@ -623,7 +625,7 @@ export class WorkspaceWorker {
 
     if (userDefinedPatterns.length === 0) return hints;
 
-    if (filePaths.length === 0) {
+    if (filePaths.size === 0) {
       for (const pattern of userDefinedPatterns) {
         hints.push(hint(`${type}-empty`, pattern.replace(/!$/, '')));
       }
@@ -634,8 +636,10 @@ export class WorkspaceWorker {
     const dir = this.dir;
     const relativePaths: string[] = [];
     const hasMatch = (isMatch: (path: string) => boolean) => {
-      for (let i = 0; i < filePaths.length; i++) {
-        if (isMatch((relativePaths[i] ??= relative(dir, filePaths[i])))) return true;
+      let i = 0;
+      for (const path of filePaths) {
+        if (isMatch((relativePaths[i] ??= relative(dir, path)))) return true;
+        i++;
       }
       return false;
     };

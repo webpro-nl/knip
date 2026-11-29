@@ -110,6 +110,9 @@ importers:
       get-tsconfig:
         specifier: 4.14.3
         version: 4.14.3
+      globster:
+        specifier: workspace:^
+        version: link:../globster
       jiti:
         specifier: ^2.7.0
         version: 2.7.0
@@ -128,9 +131,6 @@ importers:
       strip-json-comments:
         specifier: 5.0.3
         version: 5.0.3
-      tinyglobby:
-        specifier: ^0.2.17
-        version: 0.2.17
       unbash:
         specifier: ^6.0.5
         version: 6.0.5

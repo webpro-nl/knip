@@ -170,8 +170,6 @@ test('Resolve plugin entry patterns from the dir of a sibling workspace', async 
   assert.deepEqual(counters, { ...baseCounters, files: 3, processed: 4, total: 4 });
 });
 
-// A pattern with the dir of an ignored workspace globs in a group of its own, from inside that directory, where the
-// negated directory alone would not exclude it: its glob call negates the ignored workspace with its contents
 const ignored = join(cwd, 'packages/ignored');
 const ignoredSpellings = {
   'relative with dir': [{ ...toEntry('keep.ts'), dir: ignored }],
@@ -196,9 +194,7 @@ for (const [spelling, inputs] of Object.entries(ignoredSpellings)) {
   });
 }
 
-// TODO Without dir, the pattern globs in the default group with the negated directory only, which does not exclude a
-// static pattern that starts inside that directory unless a `**/` sibling makes the crawl pass through it
-test('Consume an absolute pattern into an ignored workspace without dir (pre-existing)', async t => {
+test('Exclude an absolute pattern inside an ignored workspace without dir', async t => {
   const { issues, counters } = await run(t, [toEntry(`${ignored}/keep.ts`)]);
 
   assert.deepEqual(Object.keys(issues.files).sort(), [
@@ -207,7 +203,7 @@ test('Consume an absolute pattern into an ignored workspace without dir (pre-exi
     'packages/app/skip.ts',
     'skip.ts',
   ]);
-  assert.deepEqual(counters, { ...baseCounters, files: 4, processed: 5, total: 5 });
+  assert.deepEqual(counters, { ...baseCounters, files: 4, processed: 4, total: 4 });
 });
 
 // The ignored workspace of a non-root worker is negated relative to the worker's directory, as its other workspace
