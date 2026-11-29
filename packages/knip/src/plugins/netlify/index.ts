@@ -105,12 +105,13 @@ const resolveConfig: ResolveConfig<NetlifyConfig> = async (localConfig, options)
   const dir = base ? toAbsolute(base, options.rootCwd) : options.cwd;
   const functionsDir = normalizePath(localConfig.functions?.directory ?? NETLIFY_FUNCTIONS_DIR);
   const edgeDir = normalizePath(localConfig.build?.edge_functions ?? NETLIFY_EDGE_FUNCTIONS_DIR);
-  const command = localConfig.build?.command;
-  const inputs = command
-    ? options
-        .getInputsFromScripts(command, { optionalBinaries: true, cwd: dir })
-        .map(input => ({ ...input, dir: input.dir ?? dir }))
-    : [];
+  const inputs = [localConfig.build?.command, localConfig.dev?.command].flatMap(script =>
+    script
+      ? options
+          .getInputsFromScripts(script, { optionalBinaries: true, cwd: dir })
+          .map(input => ({ ...input, dir: input.dir ?? dir }))
+      : []
+  );
   return [
     ...extractFunctionsConfigProperty(localConfig.functions || {}, 'included_files')
       .filter(file => !file.startsWith('!'))

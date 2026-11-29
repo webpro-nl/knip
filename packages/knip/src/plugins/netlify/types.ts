@@ -16,6 +16,9 @@ export type FunctionsConfig = {
 
 export type NetlifyConfig = {
   build?: BuildConfig;
+  dev?: {
+    command?: string;
+  };
   functions?: FunctionsConfig;
   plugins?: {
     package: string;
