@@ -5,7 +5,7 @@ import {
   getPublishedTypeManifest,
   getPublishedTypeEntrySpecifiers,
   getPublishedTypeExportSpecifiers,
-  isPublishedTypeExportTarget,
+  getPublishedTypeExportMatcher,
 } from '../../src/util/package-json.ts';
 
 test('Return a root conditional exports map', () => {
@@ -127,8 +127,9 @@ test('Exclude declaration files behind a more specific null export', () => {
     './features/private': null,
   };
 
-  assert(isPublishedTypeExportTarget(exports, './dist/features/public.d.ts'));
-  assert(!isPublishedTypeExportTarget(exports, './dist/features/private.d.ts'));
+  const isPublished = getPublishedTypeExportMatcher(exports);
+  assert(isPublished('./dist/features/public.d.ts'));
+  assert(!isPublished('./dist/features/private.d.ts'));
 });
 
 test('Apply the same export pattern match to every target wildcard', () => {
@@ -138,6 +139,7 @@ test('Apply the same export pattern match to every target wildcard', () => {
     },
   };
 
-  assert(isPublishedTypeExportTarget(exports, './dist/dark/theme-dark.d.ts'));
-  assert(!isPublishedTypeExportTarget(exports, './dist/dark/theme-light.d.ts'));
+  const isPublished = getPublishedTypeExportMatcher(exports);
+  assert(isPublished('./dist/dark/theme-dark.d.ts'));
+  assert(!isPublished('./dist/dark/theme-light.d.ts'));
 });

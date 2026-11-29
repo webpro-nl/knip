@@ -64,21 +64,7 @@ export const isGitIgnored = (path: string, isDir?: boolean) => {
   return globState.getGitignore(dir).isIgnored(point, isDir);
 };
 
-const prependDirToPatterns = (cwd: string, dir: string, patterns: string[]) => {
-  const relativePath = dir === cwd ? '' : relative(cwd, dir);
-  const result = new Set<string>();
-  for (const pattern of patterns) {
-    if (!pattern) continue;
-    const id = pattern.startsWith('!') ? pattern.slice(1) : pattern;
-    const path = relativePath && !isAbsolute(id) ? prependDirToPattern(relativePath, pattern) : pattern;
-    result.add(removeProductionSuffix(path));
-  }
-  return [...result].sort(negatedLast);
-};
-
 export const removeProductionSuffix = (pattern: string) => pattern.replace(/!$/, '');
-
-const negatedLast = (pattern: string) => (pattern.startsWith('!') ? 1 : -1);
 
 export const prependDirToPattern = (dir: string, pattern: string) => {
   if (pattern.startsWith('!')) return `!${join(dir, pattern.slice(1))}`;
@@ -106,14 +92,13 @@ export const expandIgnorePatterns = (patterns: Iterable<string>) => {
 };
 
 const defaultGlob = ({ cwd, dir = cwd, patterns, gitignore: useGitignore = true, label }: GlobOptions) => {
-  const input = prependDirToPatterns(cwd, dir, patterns);
-  if (!input.length || input[0].startsWith('!')) return new Set<string>();
+  const input = patterns.map(removeProductionSuffix);
   const state = getGlobState(cwd);
   const gitignore = useGitignore ? state.getGitignore?.(cwd) : undefined;
   const exclude = gitignore ? undefined : excludeNodeModules;
   const find = (inputs?: GlobInputs) =>
     state.walker.globSync(input, {
-      cwd,
+      cwd: dir,
       gitignore,
       exclude,
       dot: true,

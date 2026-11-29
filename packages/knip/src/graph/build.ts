@@ -209,7 +209,8 @@ export const build = timerify(async function build({
     principal.addCompilers(name, compilers);
 
     const extensions = [...compilers.keys()];
-    const extensionGlobStr = `.{${[...DEFAULT_EXTENSIONS, ...extensions].map(ext => ext.slice(1)).join(',')}}`;
+    const sourceExtensions = [...DEFAULT_EXTENSIONS, ...extensions];
+    const extensionGlobStr = `.{${sourceExtensions.map(ext => ext.slice(1)).join(',')}}`;
     const config = chief.getConfigForWorkspace(name, extensions);
     worker.config = config;
 
@@ -238,7 +239,7 @@ export const build = timerify(async function build({
     const entrySpecifiersFromManifest = getEntrySpecifiersFromManifest(manifest, config.isIncludeSubpathExports);
     const label = 'entry paths from package.json';
     for (const filePath of toSourceFilePaths(entrySpecifiersFromManifest, dir, extensionGlobStr, label)) {
-      if (!isGitIgnored(filePath)) inputs.add(toEntry(filePath, { production: true }));
+      inputs.add(toEntry(filePath, { production: true }));
     }
 
     if (getPublishedTypeDependencies && !manifest.private && !manifest.publishConfig?.directory) {
@@ -265,6 +266,22 @@ export const build = timerify(async function build({
       }
     }
 
+    const sourceDirectoryFiles = new Map<string, ReadonlySet<string>>();
+    const literalExtensions = extensions.every(ext => /^[.\w-]+$/.test(ext));
+    const hasMappedSource = (pattern: string) => {
+      const withExtensions = pattern.endsWith(extensionGlobStr);
+      const stem = withExtensions ? pattern.slice(0, -extensionGlobStr.length) : pattern;
+      if (!literalExtensions || !/^[\w@./ -]+$/.test(relative(dir, stem)))
+        return _syncGlob({ patterns: [pattern], cwd: dir }).size > 0;
+      const parent = dirname(pattern);
+      let files = sourceDirectoryFiles.get(parent);
+      if (!files) {
+        files = _syncGlob({ patterns: [join(parent, '*'), join(parent, '.*')], cwd: dir });
+        sourceDirectoryFiles.set(parent, files);
+      }
+      if (withExtensions) for (const ext of sourceExtensions) if (files.has(stem + ext)) return true;
+      return files.has(pattern);
+    };
     for (const identifier of entrySpecifiersFromManifest) {
       if (identifier.startsWith('!') || isGitIgnored(join(dir, identifier))) continue;
       if (!identifier.startsWith('.') && !identifier.startsWith('/')) {
@@ -276,7 +293,7 @@ export const build = timerify(async function build({
       const hasWildcard = identifier.includes('*');
       const exists = hasWildcard
         ? _syncGlob({ patterns: [identifier, ...mapped], cwd: dir }).size > 0
-        : existsSync(abs) || mapped.some(pattern => _syncGlob({ patterns: [pattern], cwd: dir }).size > 0);
+        : existsSync(abs) || mapped.some(hasMappedSource);
       if (!exists) {
         collector.addConfigurationHint({ type: 'package-entry', filePath, identifier, workspaceName: name });
       }
@@ -614,8 +631,8 @@ export const build = timerify(async function build({
           input.dir ??= dir;
           if (options.isProduction) input.production = true;
           if (input.type === 'entry' && isDynamicPattern(input.specifier)) {
-            for (const entryPath of _syncGlob({ patterns: input.specifier, cwd: input.dir })) {
-              if (!isGitIgnored(entryPath)) principal.addEntryPath(entryPath, { skipExportsAnalysis: true });
+            for (const entryPath of _syncGlob({ patterns: input.specifier, cwd: input.dir, gitignore: true })) {
+              principal.addEntryPath(entryPath, { skipExportsAnalysis: true });
             }
             continue;
           }
@@ -627,13 +644,9 @@ export const build = timerify(async function build({
       if (file.importGlobs.length > 0) {
         const [analyzedImportGlobs, entryImportGlobs] = partition(file.importGlobs, glob => glob.analyzeExports);
         const analyzed = resolveImportGlobs(analyzedImportGlobs, filePath, principal.resolveGlobPattern, workspace.dir);
-        for (const importedFilePath of analyzed) {
-          if (!isGitIgnored(importedFilePath)) principal.addProgramPath(importedFilePath);
-        }
+        for (const importedFilePath of analyzed) principal.addProgramPath(importedFilePath);
         const entries = resolveImportGlobs(entryImportGlobs, filePath, principal.resolveGlobPattern, workspace.dir);
-        for (const importedFilePath of entries) {
-          if (!isGitIgnored(importedFilePath)) principal.addEntryPath(importedFilePath, { skipExportsAnalysis: true });
-        }
+        for (const importedFilePath of entries) principal.addEntryPath(importedFilePath, { skipExportsAnalysis: true });
       }
 
       file.imports.unresolved = unresolvedImports;

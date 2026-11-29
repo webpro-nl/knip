@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { lstatSync } from 'node:fs';
-import { mkdir, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
 import test from 'node:test';
 import picomatch from 'picomatch';
 import { resolveImportGlobs } from '../../src/typescript/glob-imports.ts';
@@ -45,6 +46,25 @@ test('Globs read the queried repository while import globs retain the active run
   assert.equal(getGlobState(other).cache, run.cache);
   assert.equal(isGitIgnored(`${root}/ignored/orphan.ts`), false);
   assert.equal(isGitIgnored(`${root}/.git/config`), false);
+});
+
+test('Import glob bases use the same ignore rules as paths relative to the run root', () => {
+  const root = resolve('fixtures/infra/gitignore-negated-basename');
+  const containingFile = `${root}/src/index.ts`;
+  resetGlobs(root, true);
+  assert(isGitIgnored(`${root}/dist/artifact.ts`));
+  assert.deepEqual(
+    resolveImportGlobs([{ base: '..', patterns: ['dist/*.ts'] }], containingFile, p => [p], root),
+    []
+  );
+  assert.deepEqual(
+    resolveImportGlobs([{ base: '../dist', patterns: ['*.ts'] }], containingFile, p => [p], root),
+    []
+  );
+  assert.deepEqual(
+    resolveImportGlobs([{ base: '../lib/dist', patterns: ['*.ts'] }], containingFile, p => [p], root),
+    [`${root}/lib/dist/helper.ts`]
+  );
 });
 
 for (const layout of ['nested repository', 'submodule']) {
@@ -128,6 +148,22 @@ test('Return no paths when every pattern is empty or negated', () => {
   assert.deepEqual(_glob({ cwd, patterns: [''], gitignore: false }), new Set());
   assert.deepEqual(_glob({ cwd, patterns: ['!'], gitignore: false }), new Set());
   assert.deepEqual(_glob({ cwd, patterns: ['!src/**'], gitignore: false }), new Set());
+});
+
+test('Glob inside a workspace directory with glob characters in its name', async t => {
+  const root = await mkdtemp(`${tmpdir()}/knip-glob-`);
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const dirs = ['(group)', '[id]'].map(name => `${root}/packages/${name}`);
+  for (const dir of dirs) {
+    await mkdir(`${dir}/src`, { recursive: true });
+    await writeFile(`${dir}/src/index.ts`, '');
+    await writeFile(`${dir}/src/skip.ts`, '');
+  }
+  resetGlobs(root, false);
+  for (const dir of dirs) {
+    const patterns = ['src/*.ts', '!src/skip.ts'];
+    assert.deepEqual(_glob({ cwd: root, dir, patterns, gitignore: false }), new Set([`${dir}/src/index.ts`]));
+  }
 });
 
 test('Rebase entry patterns onto the workspace directory', () => {

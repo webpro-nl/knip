@@ -24,13 +24,13 @@ export function resolveImportGlobs(
 
   for (const { patterns, base, cwd, filter } of items) {
     if (cwd !== undefined) {
-      for (const filePath of _syncGlob({ patterns, cwd: toAbsolute(cwd, workspaceRoot) })) {
+      for (const filePath of _syncGlob({ patterns, cwd: toAbsolute(cwd, workspaceRoot), gitignore: true })) {
         filePaths.push(filePath);
       }
     } else if (base !== undefined) {
       const cwd = resolveBaseDir(base, dir, resolveGlobPattern);
       if (!cwd) continue;
-      for (const filePath of _syncGlob({ patterns, cwd })) {
+      for (const filePath of _syncGlob({ patterns, cwd, gitignore: true })) {
         if (!filter || filter.test(`./${toRelative(filePath, cwd)}`)) filePaths.push(filePath);
       }
     } else {
@@ -46,7 +46,7 @@ export function resolveImportGlobs(
         }
       }
       if (resolved.length === 0) continue;
-      for (const filePath of _syncGlob({ patterns: resolved, cwd: dir })) filePaths.push(filePath);
+      for (const filePath of _syncGlob({ patterns: resolved, cwd: dir, gitignore: true })) filePaths.push(filePath);
     }
   }
 

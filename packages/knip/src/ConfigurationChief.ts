@@ -391,10 +391,9 @@ export class ConfigurationChief {
     const descendentWorkspaces = this.getDescendentWorkspaces(name);
     const prefix = `${name}/`;
     const ignoredWorkspaces = this.getIgnoredWorkspacesFor(name);
-    const endMatch = /\/\*{1,2}$|\/$|$/;
-    return [...ignoredWorkspaces, ...descendentWorkspaces]
-      .map(workspaceName => (workspaceName.startsWith(prefix) ? workspaceName.slice(prefix.length) : workspaceName))
-      .map(workspaceName => `!${workspaceName.replace(endMatch, '/**')}`);
+    return [...ignoredWorkspaces, ...descendentWorkspaces].map(
+      workspaceName => `!${workspaceName.startsWith(prefix) ? workspaceName.slice(prefix.length) : workspaceName}`
+    );
   }
 
   public countWorkspacesForConfigKey(configKey: string) {

@@ -27,7 +27,7 @@ import { _parseFile } from './typescript/ast-nodes.ts';
 import { compact } from './util/array.ts';
 import type { MainOptions } from './util/create-options.ts';
 import { debugLog, debugLogArray, debugLogObject } from './util/debug.ts';
-import { _glob, expandIgnorePatterns, hasNoProductionSuffix, hasProductionSuffix, negate } from './util/glob.ts';
+import { _glob, hasNoProductionSuffix, hasProductionSuffix, negate } from './util/glob.ts';
 import { type ConfigInput, type Input, isConfig, isEntry, toDebugString, toEntry } from './util/input.ts';
 import { filterTransitiveDependencies } from './util/filter-transitive-dependencies.ts';
 import { timerify } from './util/Performance.ts';
@@ -238,7 +238,7 @@ export class WorkspaceWorker {
     const prefix = `${this.name}/`;
     const toWorkspaceRelative = (name: string) => (name.startsWith(prefix) ? name.slice(prefix.length) : name);
     const ignoredWorkspaces = base
-      ? expandIgnorePatterns(this.ignoredWorkspacePatterns.map(toWorkspaceRelative))
+      ? this.ignoredWorkspacePatterns.map(toWorkspaceRelative)
       : this.ignoredWorkspacePatterns;
     return [patterns, negateWorkspaces, ignoredWorkspaces.map(negate)].flat();
   }
