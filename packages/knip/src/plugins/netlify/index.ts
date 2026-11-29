@@ -1,5 +1,6 @@
 import { readdirSync } from 'node:fs';
 import type { IsPluginEnabled, Plugin, PluginOptions, Resolve, ResolveConfig } from '../../types/config.ts';
+import { isFile } from '../../util/fs.ts';
 import { _glob } from '../../util/glob.ts';
 import { type Input, toModule, toDependency, toEntry } from '../../util/input.ts';
 import { basename, extname, isInternal, join, toAbsolute } from '../../util/path.ts';
@@ -14,9 +15,10 @@ import type { NetlifyConfig } from './types.ts';
 
 const title = 'Netlify';
 
-const enablers = [/^@netlify\/plugin-/, 'netlify-cli', '@netlify/functions', '@netlify/edge-functions'];
+const enablers = ['netlify-cli', /^@netlify\//];
 
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
+const isEnabled: IsPluginEnabled = ({ cwd, dependencies }) =>
+  hasDependency(dependencies, enablers) || isFile(cwd, 'netlify.toml');
 
 const config = ['netlify.toml'];
 
