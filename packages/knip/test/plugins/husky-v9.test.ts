@@ -18,8 +18,8 @@ test('Find dependencies with the husky plugin (v9)', async () => {
   assert.deepEqual(counters, {
     ...baseCounters,
     binaries: 3,
-    processed: 1,
-    total: 1,
+    processed: 3,
+    total: 3,
   });
 });
 
@@ -29,8 +29,8 @@ test('Find dependencies with the husky plugin (v9) (production)', async () => {
 
   assert.deepEqual(counters, {
     ...baseCounters,
-    files: 1,
-    processed: 1,
-    total: 1,
+    files: 3,
+    processed: 3,
+    total: 3,
   });
 });

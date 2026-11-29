@@ -1,0 +1,2 @@
+node scripts/check-message.js "$1"
+pnpm exec jiti scripts/verify-message.js "$1"
