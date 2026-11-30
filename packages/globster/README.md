@@ -14,7 +14,7 @@ import { createGitignore, GlobWalker } from 'globster';
 const walker = new GlobWalker();
 const gitignore = createGitignore(cwd);
 
-const files = walker.globSync(['src/**/*.ts', '!**/*.test.ts'], { cwd, gitignore });
+const files = await walker.glob(['src/**/*.ts', '!**/*.test.ts'], { cwd, gitignore });
 const isIgnored = gitignore.isIgnored(`${cwd}/dist/index.js`);
 ```
 
@@ -24,16 +24,25 @@ for each run so they see changes on disk.
 
 ## API
 
-### `globSync(patterns, options)`
+### `glob(patterns, options)` and `globSync(patterns, options)`
 
-Standalone version of `walker.globSync`, with the same options. Each call uses a
-new walker, so nothing is shared between calls: reuse a `GlobWalker` to share
-listings. `gitignore: true` creates the engine for `cwd`.
+Standalone versions of `walker.glob` and `walker.globSync`, with the same
+options. Each call uses a new walker, so nothing is shared between calls: reuse
+a `GlobWalker` to share listings. `gitignore: true` creates the engine for
+`cwd`.
 
 ### `new GlobWalker()`
 
-`walker.globSync(patterns, options)` and `globSync(patterns, options)` each
-return a fresh `Set<string>` of paths matching the [picomatch][2] globs.
+`walker.globSync(patterns, options)` returns a fresh `Set<string>` of paths
+matching the [picomatch][2] globs. `walker.glob(patterns, options)` resolves to
+the same paths and reads the directories it has yet to list concurrently, so
+their order in the set can differ between calls.
+
+`glob` pays off when the walker has yet to list most directories, as in a single
+glob over a large tree, because its reads overlap. Once directories are listed,
+both methods reuse the listings and do the same matching, and `globSync` returns
+paths in a stable order. Knip uses `globSync` with one walker per run: a few
+early globs list most directories, and later globs reuse those listings.
 
 Patterns are relative to `cwd` and can start with `../` or be absolute. A
 trailing slash limits a pattern to directories, so it matches only with
@@ -156,8 +165,9 @@ The alternatives that were measured are under [Comparisons][4].
 
 ## How
 
-- One synchronous walker serves synchronous and asynchronous callers, with the
-  same semantics and listings. (4)
+- One walker serves synchronous and asynchronous callers, with the same
+  semantics and listings. `glob` reads the directories a walk needs in
+  parallel, `globSync` one at a time. (4)
 - The walker keeps each listing for its lifetime, one per directory even when
   symbolic links lead to it. It also keeps the filtered listing for each
   combination of Git engine and exclusion callback, so queries that share both

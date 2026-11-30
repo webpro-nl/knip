@@ -1,7 +1,7 @@
 {
   "name": "globster",
   "version": "0.0.1",
-  "description": "Synchronous globbing with reusable directory listings and Git ignore rules",
+  "description": "Globbing with .gitignore support and reusable directory listings",
   "keywords": [
     "file-discovery",
     "filesystem",

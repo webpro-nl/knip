@@ -1,4 +1,4 @@
-import { readdirSync, realpathSync, statSync, type Dirent } from 'node:fs';
+import { readdir, readdirSync, realpathSync, statSync, type Dirent } from 'node:fs';
 import picomatch from 'picomatch';
 import { createGitignore, type Gitignore, type GitignoreDir, type GlobExclude } from './gitignore.ts';
 import { dirname, isAbsolute, isSameOrAncestor, join, normalizeDirectory, relative, toPosix } from './path.ts';
@@ -77,6 +77,7 @@ export class GlobWalker {
   private scans = new Map<string, ReturnType<typeof scanPattern>>();
   private regex = new Map<string, RegExp>();
   private matchers = new Map<string, Matcher>();
+  private reads = new Map<string, Promise<void>>();
 
   hasGitignore(dir: string) {
     return this.listings.get(dir)?.some(isGitignoreFile);
@@ -158,7 +159,33 @@ export class GlobWalker {
     return match;
   }
 
+  private read(dir: string, real: string) {
+    let read = this.reads.get(real);
+    if (!read) {
+      read = new Promise(resolve =>
+        readdir(dir, { withFileTypes: true }, (error, entries) => {
+          if (!error) this.listings.set(real, entries);
+          this.reads.delete(real);
+          resolve();
+        })
+      );
+      this.reads.set(real, read);
+    }
+    return read;
+  }
+
   globSync(patterns: string[], options: GlobOptions): Set<string> {
+    return this.walk(patterns, options)();
+  }
+
+  async glob(patterns: string[], options: GlobOptions): Promise<Set<string>> {
+    const deferred: Promise<void>[] = [];
+    const finish = this.walk(patterns, options, deferred);
+    while (deferred.length > 0) await Promise.all(deferred.splice(0));
+    return finish();
+  }
+
+  private walk(patterns: string[], options: GlobOptions, deferred?: Promise<void>[]): () => Set<string> {
     if (!Array.isArray(patterns)) throw new TypeError(`Expected an array of patterns, received ${patterns}`);
     const cwd = normalizeDirectory(options.cwd);
     const {
@@ -228,7 +255,7 @@ export class GlobWalker {
       }
     }
     const found = new Set<string>();
-    if (!groups.size && !gitGroups) return found;
+    if (!groups.size && !gitGroups) return () => found;
     const ignore = excluded.length ? this.matcher(excluded, dot, nocase) : undefined;
     const observed = inputs && gitignore ? new Set<GitignoreDir>() : undefined;
     const filter = gitignore ?? exclude;
@@ -298,8 +325,10 @@ export class GlobWalker {
       return starts;
     };
 
-    for (const [base, group] of gitGroups ? [...groups, ...gitGroups] : groups) {
-      const starts = root(base);
+    const plans = [];
+    for (const [base, group] of gitGroups ? [...groups, ...gitGroups] : groups)
+      plans.push({ base, group, starts: root(base) });
+    for (const { base, group, starts } of plans) {
       if (!starts.length) continue;
       const match = this.matcher(group.patterns, dot, nocase, base);
       const parents = group.parents;
@@ -310,7 +339,15 @@ export class GlobWalker {
             ? this.matcher([...parents], dot, nocase, base)
             : undefined;
       const isAboveCwd = base === '..' || base.startsWith('../');
-      const visit = (dir: string, relDir: string, real: string, links?: Set<string>, gitOnly = false) => {
+      const visit = (dir: string, relDir: string, real: string, links?: Set<string>, gitOnly = false): void => {
+        if (deferred && !this.listings.has(real)) {
+          const next = () => {
+            if (this.listings.has(real)) visit(dir, relDir, real, links, gitOnly);
+            else list(dir, real);
+          };
+          deferred.push(this.read(dir, real).then(next));
+          return;
+        }
         let realDir: string | undefined;
         for (const entry of list(dir, real)) {
           const name = entry.name;
@@ -358,17 +395,22 @@ export class GlobWalker {
         visit(start.dir, start.rel, start.real, undefined, gitOnly);
       }
     }
-    if (inputs && gitignore && observed) gitignore.collectInputs(inputs, observed);
-    return found;
+    return () => {
+      if (inputs && gitignore && observed) gitignore.collectInputs(inputs, observed);
+      return found;
+    };
   }
 }
 
-export const globSync = (
-  patterns: string[],
-  options: Omit<GlobOptions, 'gitignore'> & { gitignore?: boolean | Gitignore }
-) => {
-  const walker = new GlobWalker();
+type StandaloneGlobOptions = Omit<GlobOptions, 'gitignore'> & { gitignore?: boolean | Gitignore };
+
+const toWalkerOptions = (options: StandaloneGlobOptions): GlobOptions => {
   const { gitignore } = options;
-  const engine = gitignore === true ? createGitignore(options.cwd) : gitignore || undefined;
-  return walker.globSync(patterns, { ...options, gitignore: engine });
+  return { ...options, gitignore: gitignore === true ? createGitignore(options.cwd) : gitignore || undefined };
 };
+
+export const globSync = (patterns: string[], options: StandaloneGlobOptions) =>
+  new GlobWalker().globSync(patterns, toWalkerOptions(options));
+
+export const glob = async (patterns: string[], options: StandaloneGlobOptions) =>
+  new GlobWalker().glob(patterns, toWalkerOptions(options));
