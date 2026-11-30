@@ -29,7 +29,7 @@ const commandFlagBinaries = new Map([
 ]);
 
 // Binaries with entry at first positional arg
-const positionals = new Set(['babel-node', 'execa', 'jiti', 'zx']);
+const positionals = new Set(['babel-node', 'execa', 'jiti']);
 
 // Binaries where each positional arg is a separate script
 const positionalBinaries = new Set(['concurrently']);
@@ -53,7 +53,6 @@ const booleanFlagBinaries = new Map([
       'timings',
     ],
   ],
-  ['zx', ['experimental', 'i', 'install', 'repl']],
 ]);
 
 export const isWrapper = (binary: string) =>

@@ -609,6 +609,8 @@ test('getInputsFromScripts ("positionals")', () => {
   t('vite-node ./main.ts build', [toBinary('vite-node'), ts]);
   t('zx --quiet script.js', [toBinary('zx'), toModule('script.js')]);
   t('zx --install script.js', [toBinary('zx'), toModule('script.js')]);
+  t('zx --install false script.js', [toBinary('zx'), toModule('script.js')]);
+  t('zx --repl script.js', [toBinary('zx')]);
   t('npx --yes zx --quiet script.js', [toBinary('zx', opt), toModule('script.js')]);
   t('jiti script.js', [toBinary('jiti'), toModule('script.js')]);
   t('npx jiti script.js', [toBinary('jiti', opt), toModule('script.js')]);
