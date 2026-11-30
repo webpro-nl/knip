@@ -54,7 +54,9 @@ trailing slash limits a pattern to directories, so it matches only with
 - `cwd` sets the base directory for patterns and relative results.
 - `gitignore` applies the rules from a `createGitignore` engine and prunes
   ignored directories.
-- `exclude(dir, name)` returns `true` to skip an entry.
+- `exclude` skips entries. Like `exclude` in `fs.glob`, it is a function or a
+  list of glob patterns. The function receives `(dir, name)` and returns `true`
+  to skip the entry.
 - `dot` enables matching names that start with a dot. Default `false`.
 - `caseSensitiveMatch` set to `false` matches every path segment regardless of
   case and returns the names as they are on disk. Default `true`.
@@ -72,7 +74,8 @@ trailing slash limits a pattern to directories, so it matches only with
 
 #### `exclude`
 
-A leading `!` excludes matches. As with `exclude` in `fs.glob`:
+A leading `!` in a pattern excludes matches, and so does each pattern in an
+`exclude` list. As with `exclude` in `fs.glob`:
 
 - An exclusion that matches a directory also excludes what is below it: `!src/*`
   excludes `src/a/b.ts`.
@@ -81,19 +84,16 @@ A leading `!` excludes matches. As with `exclude` in `fs.glob`:
 - Without `dot`, exclusions do not match dot paths: `!**/*.yml` keeps
   `.github/ci.yml` from `.github/**/*.yml`.
 - A trailing slash also excludes files: `!dist/` excludes a file named `dist`.
+- An exclusion wins over a pattern that names the path: with `.git` excluded,
+  `.git/hooks/*` matches nothing. To glob inside a directory, leave it out of
+  the exclusions of that call.
+- Patterns in an `exclude` list do not support negation.
 
 #### `.gitignore`
 
 `walker.hasGitignore(dir)` reports whether the cached listing contains a
 `.gitignore` file. It returns `undefined` for a directory the walker has yet to
 list.
-
-#### `.git`
-
-The walker skips files and directories named `.git` unless the pattern
-explicitly names `.git` before its first glob segment. For example,
-`.git/hooks/*` and `sub/.git/**` enter both directories. But `**/.git/hooks/*`
-and `{.git,.husky}/hooks/*` skip `.git`.
 
 ### `createGitignore(cwd, options?)`
 
@@ -292,8 +292,6 @@ Notes:
   over the 751 Sanity calls 1.655 and 1, against 9.886 and 12. `glob` and
   `globSync` make the same calls.
 - On Sanity, tinyglobby returns 415 fewer files for 15 of the 751 calls.
-- On Astro, the globster walker skips 14 `.git/hooks` sample files that
-  tinyglobby returns for one `**/*` call.
 
 To be clear, outside Knip this is comparing apples with oranges considering
 tinyglobby does what it's designed to do. Yet this is a large part of why Knip
@@ -410,8 +408,7 @@ file, and stops at nested repositories.
 The ignore rules come from Git's ignore files: the `.gitignore` in each
 directory and `info/exclude`. The package never runs Git and reads no Git
 configuration or environment variables, so `GIT_DIR`, `GIT_WORK_TREE` and
-`GIT_CEILING_DIRECTORIES` have no effect. Use the `exclude` function to skip
-entries.
+`GIT_CEILING_DIRECTORIES` have no effect. Use `exclude` to skip entries.
 
 Like Git, symbolic links to `.gitignore` files are not followed.
 
@@ -420,10 +417,10 @@ The repository root is the nearest ancestor directory with an entry named
 one, the `.gitignore` files of all ancestor directories apply, including those
 above the project.
 
-A walk skips files and directories named `.git` unless the pattern names `.git`
-before its first glob segment. Directories of other version control systems,
-such as `.hg`, `.svn`, `.sl` and `.jj`, are walked like any other directory, and
-their own ignore files are not read. Jujutsu also uses `.gitignore` files, so
+A walk treats `.git` like any other directory: with `dot`, wildcards match it
+unless `exclude` skips it. Directories of other version control systems, such as
+`.hg`, `.svn`, `.sl` and `.jj`, are handled the same way, and their own ignore
+files are not read. Jujutsu also uses `.gitignore` files, so
 those apply. A Jujutsu workspace without a `.git` entry has no repository root,
 and `info/exclude` in its internal Git store is not read.
 

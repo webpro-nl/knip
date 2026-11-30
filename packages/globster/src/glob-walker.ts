@@ -17,7 +17,7 @@ export interface GlobInputs {
 export interface GlobOptions {
   cwd: string;
   gitignore?: Gitignore;
-  exclude?: GlobExclude;
+  exclude?: GlobExclude | string[];
   dot?: boolean;
   onlyDirectories?: boolean;
   absolute?: boolean;
@@ -190,7 +190,6 @@ export class GlobWalker {
     const cwd = normalizeDirectory(options.cwd);
     const {
       gitignore,
-      exclude,
       dot = false,
       onlyDirectories = false,
       absolute = false,
@@ -199,6 +198,7 @@ export class GlobWalker {
       inputs,
     } = options;
     const nocase = !caseSensitiveMatch;
+    const exclude = typeof options.exclude === 'function' ? options.exclude : undefined;
     let escapedCwd: string | undefined;
     const normalize = (pattern: string) => {
       let p = join(pattern);
@@ -211,8 +211,8 @@ export class GlobWalker {
       return p[0] === '!' && p[1] !== '(' ? `\\${p}` : p;
     };
     const excluded: string[] = [];
+    if (Array.isArray(options.exclude)) for (const p of options.exclude) if (p) excluded.push(normalize(p));
     const groups = new Map<string, { patterns: string[]; parents: Set<string> | undefined }>();
-    let gitGroups: typeof groups | undefined;
     let commonRoot: string | undefined;
     for (const input of patterns) {
       if (!input) continue;
@@ -234,9 +234,8 @@ export class GlobWalker {
         const slash = commonRoot.lastIndexOf('/');
         commonRoot = slash === -1 ? '' : commonRoot.slice(0, slash);
       }
-      const target = (nocase ? parts[i].toLowerCase() : parts[i]) === '.git' ? (gitGroups ??= new Map()) : groups;
-      let group = target.get(base);
-      if (!group) target.set(base, (group = { patterns: [], parents: new Set() }));
+      let group = groups.get(base);
+      if (!group) groups.set(base, (group = { patterns: [], parents: new Set() }));
       group.patterns.push(p);
       if (!group.parents) continue;
       let prefix = base;
@@ -255,7 +254,7 @@ export class GlobWalker {
       }
     }
     const found = new Set<string>();
-    if (!groups.size && !gitGroups) return () => found;
+    if (!groups.size) return () => found;
     const ignore = excluded.length ? this.matcher(excluded, dot, nocase) : undefined;
     const observed = inputs && gitignore ? new Set<GitignoreDir>() : undefined;
     const filter = gitignore ?? exclude;
@@ -326,8 +325,7 @@ export class GlobWalker {
     };
 
     const plans = [];
-    for (const [base, group] of gitGroups ? [...groups, ...gitGroups] : groups)
-      plans.push({ base, group, starts: root(base) });
+    for (const [base, group] of groups) plans.push({ base, group, starts: root(base) });
     for (const { base, group, starts } of plans) {
       if (!starts.length) continue;
       const match = this.matcher(group.patterns, dot, nocase, base);
@@ -339,10 +337,10 @@ export class GlobWalker {
             ? this.matcher([...parents], dot, nocase, base)
             : undefined;
       const isAboveCwd = base === '..' || base.startsWith('../');
-      const visit = (dir: string, relDir: string, real: string, links?: Set<string>, gitOnly = false): void => {
+      const visit = (dir: string, relDir: string, real: string, links?: Set<string>): void => {
         if (deferred && !this.listings.has(real)) {
           const next = () => {
-            if (this.listings.has(real)) visit(dir, relDir, real, links, gitOnly);
+            if (this.listings.has(real)) visit(dir, relDir, real, links);
             else list(dir, real);
           };
           deferred.push(this.read(dir, real).then(next));
@@ -351,7 +349,6 @@ export class GlobWalker {
         let realDir: string | undefined;
         for (const entry of list(dir, real)) {
           const name = entry.name;
-          if ((name === '.git') !== gitOnly) continue;
           if (ignore?.(relDir, name)) continue;
           let isDir = entry.isDirectory();
           let isFile = entry.isFile();
@@ -386,13 +383,12 @@ export class GlobWalker {
             visit(child(dir, name), relativeChild(relDir, name), linked ?? child(real, name), chain);
         }
       };
-      const gitOnly = gitGroups?.get(base) === group;
       for (const start of starts) {
         if (onlyDirectories && group.patterns.includes('.') && !ignore?.('', '.')) {
           inputs?.directories.add(start.dir);
           if (statSync(start.dir, { throwIfNoEntry: false })?.isDirectory()) found.add(absolute ? start.dir : '.');
         }
-        visit(start.dir, start.rel, start.real, undefined, gitOnly);
+        visit(start.dir, start.rel, start.real);
       }
     }
     return () => {

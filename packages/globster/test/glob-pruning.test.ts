@@ -75,48 +75,48 @@ test('Matches terminal brace alternatives under a literal directory', () => {
   );
 });
 
-test('A walk skips .git unless the pattern leads into it', async t => {
+test('A walk enters .git unless the call excludes it by callback or by pattern', async t => {
   const root = await createTree(t, {
     '.git/hooks/pre-commit': '',
-    '.git/hooks/.git': '',
     '.git/other.ts': '',
     '.husky/hooks/pre-commit': '',
+    'node_modules/pkg/index.ts': '',
     'sub/.git/hooks/nested.ts': '',
     'sub/worktree/.git': 'gitdir: ../../.git/worktrees/sub\n',
     'sub/worktree/main.ts': '',
   });
   const walker = new GlobWalker();
+  const byName = (_dir: string, name: string) => name === '.git' || name === 'node_modules';
+  const named = ['.git/hooks/*', '{.git,.husky}/hooks/*', 'sub/.git/**', 'node_modules/pkg/*'];
   for (const gitignore of [undefined, createGitignore(root)]) {
     const options = { cwd: root, dot: true, gitignore };
-    const files = (...patterns: string[]) => walker.globSync(patterns, options);
-    const directories = { ...options, onlyDirectories: true };
-    const inputs = { directories: new Set<string>(), files: new Set<string>(), missing: new Set<string>() };
-    assert.deepEqual(walker.globSync(['**/*.ts'], { ...options, inputs }), new Set(['sub/worktree/main.ts']));
-    assert(!inputs.directories.has(join(root, '.git')));
-    assert(!inputs.directories.has(join(root, 'sub/.git')));
-    assert.deepEqual(files('**/.git'), new Set());
-    assert.deepEqual(walker.globSync(['**/.git'], directories), new Set());
-    assert.deepEqual(files('**/.git/hooks/*'), new Set());
-    assert.deepEqual(files('{.git,.husky}/hooks/*'), new Set(['.husky/hooks/pre-commit']));
-    assert.deepEqual(files('**/*.ts', '.git/hooks/*'), new Set(['.git/hooks/pre-commit', 'sub/worktree/main.ts']));
-    assert.deepEqual(files('**/*.ts', '.git'), new Set(['sub/worktree/main.ts']));
-    assert.deepEqual(files('.git/*'), new Set(['.git/other.ts']));
-    assert.deepEqual(files('.git/**'), new Set(['.git/hooks/pre-commit', '.git/other.ts']));
-    assert.deepEqual(walker.globSync(['.git'], directories), new Set(['.git/']));
-    assert.deepEqual(walker.globSync(['.git/**', '!.git/hooks'], directories), new Set(['.git/']));
-    assert.deepEqual(walker.globSync(['.git/**'], directories), new Set(['.git/', '.git/hooks/']));
-    assert.deepEqual(files('sub/.git/**'), new Set(['sub/.git/hooks/nested.ts']));
-    assert.deepEqual(files('sub/worktree/.git'), new Set(['sub/worktree/.git']));
     assert.deepEqual(
-      walker.globSync(['../.git/hooks/*'], { ...options, cwd: join(root, 'sub') }),
-      new Set(['../.git/hooks/pre-commit'])
+      walker.globSync(['**/*.ts'], options),
+      new Set(['.git/other.ts', 'node_modules/pkg/index.ts', 'sub/.git/hooks/nested.ts', 'sub/worktree/main.ts'])
     );
-    const worktree = { ...options, cwd: join(root, 'sub/worktree') };
     assert.deepEqual(
-      walker.globSync(['../../.git/hooks/pre-commit'], worktree),
-      new Set(['../../.git/hooks/pre-commit'])
+      walker.globSync(named, options),
+      new Set([
+        '.git/hooks/pre-commit',
+        '.husky/hooks/pre-commit',
+        'node_modules/pkg/index.ts',
+        'sub/.git/hooks/nested.ts',
+      ])
     );
-    assert.deepEqual(walker.globSync([join(root, '.git/hooks/*')], worktree), new Set(['../../.git/hooks/pre-commit']));
+    for (const exclude of [byName, ['**/.git', '**/node_modules']]) {
+      const inputs = { directories: new Set<string>(), files: new Set<string>(), missing: new Set<string>() };
+      assert.deepEqual(
+        walker.globSync(['**/*.ts'], { ...options, exclude, inputs }),
+        new Set(['sub/worktree/main.ts'])
+      );
+      assert(!inputs.directories.has(join(root, '.git')));
+      assert(!inputs.directories.has(join(root, 'sub/.git')));
+      assert.deepEqual(walker.globSync(named, { ...options, exclude }), new Set(['.husky/hooks/pre-commit']));
+    }
+    assert.deepEqual(
+      walker.globSync(['**/*.ts'], { ...options, exclude: ['!sub', 'node_modules'] }),
+      new Set(['.git/other.ts', 'sub/.git/hooks/nested.ts', 'sub/worktree/main.ts'])
+    );
   }
 });
 
