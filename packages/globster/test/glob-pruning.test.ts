@@ -245,9 +245,9 @@ skipIfBun('Read a directory reached through several links once', async t => {
 
 test('Skip links back to an ancestor when cwd is reached through a link', async t => {
   const root = await createTree(t, { 'real/app/foo.json': '', 'real/self/inner/s.txt': '' });
-  fs.symlinkSync('.', join(root, 'real/app/foo'));
-  fs.symlinkSync('..', join(root, 'real/self/inner/up'));
-  fs.symlinkSync('real', join(root, 'alias'));
+  fs.symlinkSync('.', join(root, 'real/app/foo'), 'dir');
+  fs.symlinkSync('..', join(root, 'real/self/inner/up'), 'dir');
+  fs.symlinkSync('real', join(root, 'alias'), 'dir');
   const walker = new GlobWalker();
   for (const cwd of [join(root, 'real'), join(root, 'alias')]) {
     assert.deepEqual(walker.globSync(['app/**'], { cwd }), new Set(['app/foo.json']), cwd);

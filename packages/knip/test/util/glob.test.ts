@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { lstatSync } from 'node:fs';
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, realpath, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import test from 'node:test';
 import picomatch from 'picomatch';
@@ -15,6 +15,7 @@ import {
   rebasePattern,
   resetGlobs,
 } from '../../src/util/glob.ts';
+import { join, toPosix } from '../../src/util/path.ts';
 import { copyFixture } from '../helpers/copy-fixture.ts';
 import { resolve } from '../helpers/resolve.ts';
 
@@ -149,7 +150,7 @@ test('Return no paths when every pattern is empty or negated', () => {
 });
 
 test('Glob inside a workspace directory with glob characters in its name', async t => {
-  const root = await mkdtemp(`${tmpdir()}/knip-glob-`);
+  const root = toPosix(await realpath(await mkdtemp(join(tmpdir(), 'knip-glob-'))));
   t.after(() => rm(root, { recursive: true, force: true }));
   const dirs = ['(group)', '[id]'].map(name => `${root}/packages/${name}`);
   for (const dir of dirs) {

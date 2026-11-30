@@ -95,6 +95,7 @@ test('Staging a file leaves cached globs valid', async t => {
 
 test('Explicit globs observe new files in the Git directory', async t => {
   const cwd = await setup(t);
+  utimesSync(join(cwd, '.git'), 1, 1);
   const all = () => glob(cwd, '.git/**/*', false);
   const cold = all();
   assert.ok(cold.paths.size > 0);
