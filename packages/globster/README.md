@@ -14,7 +14,10 @@ import { createGitignore, GlobWalker } from 'globster';
 const walker = new GlobWalker();
 const gitignore = createGitignore(cwd);
 
-const files = await walker.glob(['src/**/*.ts', '!**/*.test.ts'], { cwd, gitignore });
+const files = await walker.glob(['src/**/*.ts', '!**/*.test.ts'], {
+  cwd,
+  gitignore,
+});
 const isIgnored = gitignore.isIgnored(`${cwd}/dist/index.js`);
 ```
 
@@ -44,7 +47,7 @@ both methods reuse the listings and do the same matching, and `globSync` returns
 paths in a stable order. Knip uses `globSync` with one walker per run: a few
 early globs list most directories, and later globs reuse those listings.
 
-Patterns are relative to `cwd` and can start with `../` or be absolute. A
+Patterns are relative to `cwd` and can be absolute (or start with `../`). A
 trailing slash limits a pattern to directories, so it matches only with
 `onlyDirectories`.
 
@@ -67,24 +70,30 @@ trailing slash limits a pattern to directories, so it matches only with
   directory in `files`, only its existence counts. Paths named `.gitignore` are
   checked without following symbolic links. A failed read sets `readError`.
 
+#### `exclude`
+
 A leading `!` excludes matches. As with `exclude` in `fs.glob`:
 
-- An exclusion that matches a directory also excludes what is below it:
-  `!src/*` excludes `src/a/b.ts`.
+- An exclusion that matches a directory also excludes what is below it: `!src/*`
+  excludes `src/a/b.ts`.
 - Exclusions are relative to `cwd`: `!**/__tests__/**` keeps
   `../pkg/__tests__/a.ts`, and `!../**/__tests__/**` excludes it.
 - Without `dot`, exclusions do not match dot paths: `!**/*.yml` keeps
   `.github/ci.yml` from `.github/**/*.yml`.
 - A trailing slash also excludes files: `!dist/` excludes a file named `dist`.
 
+#### `.gitignore`
+
 `walker.hasGitignore(dir)` reports whether the cached listing contains a
 `.gitignore` file. It returns `undefined` for a directory the walker has yet to
 list.
 
-The walker skips files and directories named `.git` unless the pattern names
-`.git` before its first glob segment. For example, `.git/hooks/*` and
-`sub/.git/**` enter the named directory. Both `**/.git/hooks/*` and
-`{.git,.husky}/hooks/*` skip `.git`.
+#### `.git`
+
+The walker skips files and directories named `.git` unless the pattern
+explicitly names `.git` before its first glob segment. For example,
+`.git/hooks/*` and `sub/.git/**` enter both directories. But `**/.git/hooks/*`
+and `{.git,.husky}/hooks/*` skip `.git`.
 
 ### `createGitignore(cwd, options?)`
 
@@ -131,29 +140,29 @@ the file verdict, as it does in Git.
 
 ## Why
 
-Knip needs source files with globs and leaves out what git ignores. Globster
-does both at once:
+Knip needs globbing while respecting `.gitignore` rules. Globster does both at
+once:
 
-- Lines in `.gitignore` are not globs. A line such as `.env` matches a dotenv
-  file or a virtual environment directory, at any depth. As globs that takes two
-  patterns, `**/.env` and `**/.env/**`, and every path that is kept is tested
-  against both.
-- The rewrite loses git's semantics, so directories git skips are read and
+- Lines in `.gitignore` are not glob patterns. A line such as `.env` matches a
+  dotenv file or a virtual environment directory, at any depth. As globs that
+  takes two patterns, `**/.env` and `**/.env/**`, and every path that is kept is
+  tested against both.
+- The rewrite loses Git's semantics, so directories Git skips are read and
   results need filtering after the walk:
-  - In git the last matching rule wins. In a glob library's `ignore` option the
+  - In Git the last matching rule wins. In a glob library's `ignore` option the
     order of patterns does not matter.
-  - In git `!` re-includes, but not below an excluded directory. A line
+  - In Git `!` re-includes, but not below an excluded directory. A line
     `!.github` turns into `!**/.github`, which applies inside every ignored
     directory too (`node_modules` included).
 - There is no walk up front to find `.gitignore` files, which a glob library's
   `ignore` option needs before the first glob. The engine reads each one when
-  the walker lists its directory and, like git, none inside an excluded
-  directory. (1)
+  the walker lists its directory and, like Git, none inside an excluded
+  directory. _(1)_
 - One listing per directory serves every glob. An external library walks the
-  tree again for each call. (2)
+  tree again for each call. _(2)_
 - The engine has the verdict for each entry before the walker opens it. An
   external ignore library leaves finding and layering the rule files to the
-  caller, or costs more per entry. (3)
+  caller, or costs more per entry. _(3)_
 - A glob can report what its result depends on: the directories it listed, the
   files it read and the paths it found missing. With those, a cache knows when a
   stored result is still valid, a watcher knows when to glob again, and a
@@ -166,8 +175,8 @@ The alternatives that were measured are under [Comparisons][4].
 ## How
 
 - One walker serves synchronous and asynchronous callers, with the same
-  semantics and listings. `glob` reads the directories a walk needs in
-  parallel, `globSync` one at a time. (4)
+  semantics and listings. `glob` reads the directories a walk needs in parallel,
+  `globSync` one at a time. _(4)_
 - The walker keeps each listing for its lifetime, one per directory even when
   symbolic links lead to it. It also keeps the filtered listing for each
   combination of Git engine and exclusion callback, so queries that share both
@@ -189,22 +198,24 @@ The following numbers correspond to the references above:
    11.343 read attempts before, a saving that includes the shared listings.
 2. Knip runs many globs over the same directories: with tinyglobby, one Knip run
    on Astro made 13.180 directory reads of 3140 distinct directories, and now
-   makes 3103 reads of 3102. Over 2006 recorded glob calls the walker reads
-   12.975 directories where tinyglobby read 37.824. On Sentry the walker's
-   listings and caches held 5.8 MiB of heap after a replay.
+   makes 3103 reads of 3102. Over the 1729 recorded glob calls of the first six
+   workloads the walker reads 12.793 directories where tinyglobby read 37.232.
+   On Sentry the walker's listings and caches held 6.5 MiB of heap after a
+   replay.
 3. Options considered: [ignore][5] matches the rules of one file against one
    path: finding the files of a tree and layering them stays with the caller,
-   and one instance per file gives answers git does not. Of the libraries that
-   layer files, [gitignore-filter][6] matches git as well as globster's engine
+   and one instance per file gives answers Git does not. Of the libraries that
+   layer files, [gitignore-filter][6] matches Git as well as globster's engine
    and takes 23 to 25 times longer per entry, while [fast-ignore][7] and
    [globby][8] got 7 and 172 of 2000 generated repositories wrong.
-4. With those listings shared, replaying Knip's recorded glob calls took 64% to
-   79% less time than tinyglobby's asynchronous crawl on Node.js 26.
+4. With those listings shared, replaying Knip's recorded glob calls took 61% to
+   79% less time with `globSync` and 71% to 83% less with `glob` than with
+   tinyglobby on Node.js 26.
 
 ### How did we measure
 
 On a 10-core Apple M1 Pro with 32 GiB RAM, macOS 27.2.1, on AC power, with
-Node.js 20.20.2, 22.23.4, 24.22.2 and 26.13.1. The workloads are Knip runs on
+Node.js 24.22.2 and 26.13.1. The workloads are Knip runs on
 DefinitelyTyped-tools (`0b11634`), npmx.dev (`ef6105e`), Astro (`39ede5f`),
 Rolldown (`0a42a68`), Sentry (`1ff3e82`, also in production mode) and Sanity
 (`2c45e64`).
@@ -219,36 +230,32 @@ forced garbage collection, the median of three separate samples and floored at
 zero. Whole Knip runs are the median of five runs after a discarded warmup, with
 the largest peak RSS of the five.
 
-### tinyglobby 0.2.17
+### tinyglobby
 
-[tinyglobby][9] is great and you should use it. That said, Knip has specific
-needs and the amount of pre- and postprocessing and consequently the performance
-hit using tinyglobby has grown larger than I liked.
+[tinyglobby][9] is great and you should probably use it, for its simpler API and
+being more battle-tested. Yet Knip has specific needs (support for `.gitignore`
+files and caching in session mode) and the amount of pre- and postprocessing and
+performance hits using tinyglobby grew too large.
 
-Median replay time in milliseconds, and memory on Node.js 26 in MiB as walker /
-tinyglobby:
+#### Comparison
 
-| Workload              | globster, Node 26 | tinyglobby, Node 26 | globster, Node 20 | tinyglobby, Node 20 | Retained heap |      Peak RSS |
-| --------------------- | ----------------: | ------------------: | ----------------: | ------------------: | ------------: | ------------: |
-| DefinitelyTyped-tools |              19.1 |                59.6 |              24.8 |                91.6 |     1.0 / 0.0 |  82.8 / 111.8 |
-| npmx.dev              |              23.9 |               100.2 |              25.9 |               167.5 |     0.2 / 0.6 |  89.3 / 117.9 |
-| Astro                 |             111.8 |               310.6 |             165.3 |               387.8 |     6.4 / 0.3 | 127.5 / 184.7 |
-| Rolldown              |             148.7 |               447.4 |             176.7 |               524.4 |     7.4 / 1.3 | 130.8 / 200.0 |
-| Sentry                |             140.7 |               467.1 |             156.5 |               602.6 |     5.8 / 0.8 | 133.5 / 197.4 |
-| Sentry, production    |              76.5 |               240.8 |             114.2 |               320.4 |     4.4 / 1.2 | 113.3 / 187.4 |
-| Sanity                |             107.6 |               521.0 |             177.5 |               624.2 |    11.8 / 0.0 | 152.4 / 205.0 |
+Apples to apples, there's no significant difference. One call on a new walker in
+a fresh process, `**/*.ts` excluding `**/node_modules/**`, the median of nine
+runs in milliseconds on Node.js 26:
 
-On Node.js 22 and 24 globster took 61% to 78% less time than tinyglobby on every
-workload. The globster walker keeps its listings, yet a replay process peaks 24%
-to 40% lower in resident memory than with tinyglobby. Over the 2006 calls
-tinyglobby made 37.824 directory reads and 89 `stat` or `lstat` calls, against
-12.975 and 6 for globster. On Sanity, tinyglobby returns 415 fewer files for 15
-of the 751 calls. On Astro, the globster walker skips 14 `.git/hooks` sample
-files that tinyglobby returns for one `**/*` call.
+| Repository | `glob` | `globSync` | tinyglobby `glob` | tinyglobby `globSync` |
+| ---------- | -----: | ---------: | ----------------: | --------------------: |
+| Astro      |   42.4 |       80.8 |              44.7 |                  81.8 |
+| Rolldown   |   53.6 |      115.1 |              60.7 |                 116.1 |
+| Sentry     |   43.0 |       96.3 |              43.3 |                  93.0 |
+| Sanity     |   20.4 |       46.4 |              23.7 |                  46.1 |
 
-Median wall time of a whole Knip run on Node.js 26, in seconds, for Knip 6.49.0
-(tinyglobby, a `.gitignore` walk up front and a filter on results) and with
-globster, and peak RSS in MiB as before / after:
+#### Comparison in Knip
+
+Let's compare globster against tinyglobby + `.gitignore` walk upfront + result
+filtering, i.e. what matters to Knip users. Median wall time of a whole Knip run
+on Node.js 26 (in seconds), for Knip 6.49.0 (with tinyglobby) and with globster,
+and peak RSS in MiB as before / after:
 
 | Workload              | Plain, before | Plain, after | Warm `--cache`, before | Warm `--cache`, after | Peak RSS, plain | Peak RSS, warm |
 | --------------------- | ------------: | -----------: | ---------------------: | --------------------: | --------------: | -------------: |
@@ -259,6 +266,38 @@ globster, and peak RSS in MiB as before / after:
 | Sentry                |          4.87 |         4.45 |                   1.05 |                  0.99 |   927.0 / 927.8 |  488.7 / 485.1 |
 | Sentry, production    |          3.82 |         3.57 |                   0.90 |                  0.85 |   741.2 / 686.6 |  425.2 / 420.8 |
 | Sanity                |          4.21 |         3.30 |                   1.76 |                  1.40 |   728.6 / 697.7 |  372.8 / 368.6 |
+
+That's up to 25% less time needed for full Knip runs, while using up to 5% less
+memory. This matters, especially for larger projects.
+
+Breaking this down to only the globby part. Median replay time in milliseconds
+on Node.js 26, retained heap in MiB as `globSync` / tinyglobby, and peak RSS in
+MiB as `globSync` / `glob` / tinyglobby:
+
+| Workload              | `globSync` | `glob` | tinyglobby | Retained heap |              Peak RSS |
+| --------------------- | ---------: | -----: | ---------: | ------------: | --------------------: |
+| DefinitelyTyped-tools |       19.7 |   17.8 |       61.1 |     1.1 / 0.0 |   82.8 / 84.4 / 112.2 |
+| npmx.dev              |       24.9 |   21.7 |      101.4 |     1.7 / 0.1 |   90.4 / 89.2 / 119.4 |
+| Astro                 |      115.5 |   79.0 |      298.4 |     6.7 / 1.3 | 127.8 / 134.1 / 183.4 |
+| Rolldown              |      152.2 |  100.2 |      450.9 |     7.8 / 0.6 | 131.6 / 140.4 / 201.5 |
+| Sentry                |      145.9 |   84.0 |      466.5 |     6.5 / 0.8 | 132.2 / 138.9 / 198.3 |
+| Sentry, production    |       76.8 |   47.7 |      240.2 |     5.5 / 0.0 | 113.1 / 119.6 / 186.5 |
+| Sanity                |      109.8 |   89.8 |      523.9 |    12.8 / 0.0 | 152.5 / 154.5 / 206.5 |
+
+Notes:
+
+- Globster is 61% to 83% faster while using up to 39% less memory.
+- Over the 1729 calls of the first six workloads globster made 12.793 directory
+  reads and 4 `stat` or `lstat` calls, against 37.232 and 58 for tinyglobby, and
+  over the 751 Sanity calls 1.655 and 1, against 9.886 and 12. `glob` and
+  `globSync` make the same calls.
+- On Sanity, tinyglobby returns 415 fewer files for 15 of the 751 calls.
+- On Astro, the globster walker skips 14 `.git/hooks` sample files that
+  tinyglobby returns for one `**/*` call.
+
+To be clear, outside Knip this is comparing apples with oranges considering
+tinyglobby does what it's designed to do. Yet this is a large part of why Knip
+moved from tinyglobby to globster.
 
 ### Node.js `fs.glob`
 
@@ -273,12 +312,12 @@ and `followSymbolicLinks`. Performance and accuracy leave room for improvement.
   sets on Node.js 24 and 26. They missed 2764 paths, among them 2,569 test files
   matched by Sentry's `(static|tests/js)/**/?(*.)+(spec|test).[jt]s?(x)` and 190
   hidden paths.
-- Given git's exact verdict in a string `exclude` callback, the 404 globs that
+- Given Git's exact verdict in a string `exclude` callback, the 404 globs that
   apply `.gitignore` rules returned 2866 ignored paths and missed 2771 others:
   for some nested entries the callback receives only a base name.
 - When the glob's `cwd` differs from the process's, the `Dirent` callback was
   not called for some patterns, and 3 of 9 directory reads opened directories
-  that git excludes.
+  that Git excludes.
 - With the string `exclude` callback, Astro, Rolldown and Sentry took 963, 2526
   and 2627 ms, against 113, 150 and 141 ms for globster.
 
@@ -295,9 +334,7 @@ number of calls whose result matched the expected set:
 | Astro    | 133.1 ms, 528 / 529 | 639.7 ms, 513 / 528       | 600.9 ms, 526 / 529          |
 | Sanity   | 112.0 ms, 751 / 751 | 481.9 ms, 730 / 751       | 553.8 ms, 733 / 751          |
 
-The promise-based API was slower in both modes. Without its exclusions, one
-Astro call follows symbolic links into dependency trees; it was stopped after
-about 62 seconds and is left out of that cell.
+The promise-based API was slower in both modes.
 
 ### Gitignore engines
 
@@ -311,21 +348,21 @@ and the cases from the test suite of `ignore`. Time is the median of 15 rounds
 on Node.js 26.13.1 with the listings held in memory and a new instance per
 round.
 
-| Engine                 | Wrong of 76.5K entries | Wrong of 2K random repositories | Wrong of 205 `ignore` cases | ns per entry, Sentry / Sanity | Packages installed |
-| ---------------------- | ---------------------: | ------------------------------: | --------------------------: | ----------------------------: | -----------------: |
-| globster               |                      0 |                               0 |                           0 |                     314 / 695 |                  2 |
-| gitignore-filter 0.1.1 |                      0 |                               0 |                           7 |                  7946 / 16070 |                  2 |
-| globby 16.2.4          |                      4 |                             172 |                          64 |                 15191 / 30006 |                 24 |
-| fast-ignore 2.0.0      |                      0 |                               7 |                          43 |                   3944 / 6452 |                  3 |
+| Engine                 | Errs in 76.5K entries | Errs in 2K random repos | Errs in in 205 `ignore` cases | ns per entry, Sentry / Sanity | Packages installed |
+| ---------------------- | --------------------: | ----------------------: | ----------------------------: | ----------------------------: | -----------------: |
+| globster               |                     0 |                       0 |                             0 |                     314 / 695 |                  2 |
+| gitignore-filter 0.1.1 |                     0 |                       0 |                             7 |                  7946 / 16070 |                  2 |
+| globby 16.2.4          |                     4 |                     172 |                            64 |                 15191 / 30006 |                 24 |
+| fast-ignore 2.0.0      |                     0 |                       7 |                            43 |                   3944 / 6452 |                  3 |
 
 - `ignore` 7.0.17 matches rules from one file against one path: it was right on
   all 205 of its own cases and on the 681 random repositories with a single
   `.gitignore`. Layering the files of a tree is up to the caller. One instance
   per file is wrong, because each instance checks parent directories against its
   own rules only: with `build/` at the root and `!build/` in `a/.gitignore`, the
-  root instance ignores `a/build/x.js`, which git keeps. Rebasing all rules into
+  root instance ignores `a/build/x.js`, which Git keeps. Rebasing all rules into
   one instance is what `gitignore-filter` does.
-- `gitignore-filter` matches git as well as globster does, but is 23 to 25 times
+- `gitignore-filter` matches Git as well as globster does, but is 23 to 25 times
   slower per entry, and tries to read a `.gitignore` and checks for a `.git` in
   every directory. It rebases nested rules, so a `.gitignore` in a directory
   named `#build` or `!keep` turns into a comment or a negation. It does not
@@ -334,7 +371,7 @@ round.
   `isGitIgnoredSync`, which accounts for its 4 wrong entries. Its glob drops a
   file whose name matches a directory-only rule, such as a file named `build`
   for `build/`.
-- `fast-ignore` throws on a reversed range like `[z-a]`, which git accepts, gets
+- `fast-ignore` throws on a reversed range like `[z-a]`, which Git accepts, gets
   the allowlist `*`, `!src/`, `!src/**` wrong, and cannot layer files: a later
   file cannot re-include. Its time includes rebasing all rules into one set and
   an attempt to read a `.gitignore` in every directory.
@@ -345,12 +382,12 @@ The remaining differences are listed under [Differences from git][10].
 
 `git ls-files --others --ignored --exclude-standard --directory` lists only
 untracked paths. Across eight projects, 73 tracked files match an ignore rule
-(23 in Rolldown), and git's list would treat them as not ignored, while
+(23 in Rolldown), and Git's list would treat them as not ignored, while
 `git check-ignore --no-index` and globster judge by the rules alone. It also
-needs a `.git` directory and the git binary, reads the user's global excludes
+needs a `.git` directory and the Git binary, reads the user's global excludes
 file, and stops at nested repositories.
 
-## Differences from git
+## Differences from Git
 
 - A walk can start in a directory that a parent rule ignores. For
   repository-wide `git check-ignore` verdicts, use
@@ -364,14 +401,14 @@ file, and stops at nested repositories.
   Git applies no ignore rules outside a repository.
 - One engine applies its root's rules below the root, inside nested repositories
   and submodules too. Git gives a nested repository its own rules.
-- Globster follows git on all 205 cases from [ignore][5].
+- Globster follows Git on all 205 cases from [ignore][5].
 - Git matches `axb` against `a[!\/]b`. Globster splits that pattern at the slash
   and misses the match.
 
 ## Git and other version control systems
 
-The ignore rules come from git's ignore files: the `.gitignore` in each
-directory and `info/exclude`. The package never runs git and reads no git
+The ignore rules come from Git's ignore files: the `.gitignore` in each
+directory and `info/exclude`. The package never runs Git and reads no Git
 configuration or environment variables, so `GIT_DIR`, `GIT_WORK_TREE` and
 `GIT_CEILING_DIRECTORIES` have no effect. Use the `exclude` function to skip
 entries.
@@ -388,7 +425,7 @@ before its first glob segment. Directories of other version control systems,
 such as `.hg`, `.svn`, `.sl` and `.jj`, are walked like any other directory, and
 their own ignore files are not read. Jujutsu also uses `.gitignore` files, so
 those apply. A Jujutsu workspace without a `.git` entry has no repository root,
-and `info/exclude` in its internal git store is not read.
+and `info/exclude` in its internal Git store is not read.
 
 [1]: https://knip.dev
 [2]: https://github.com/micromatch/picomatch
