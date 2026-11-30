@@ -169,7 +169,12 @@ export const build = timerify(async function build({
       sourceMapPairs,
       paths: tsConfigPaths,
     } = await loadTSConfig(tsConfigFilePath, options.isUseTscFiles);
-    const [definitionPaths, tscSourcePaths] = partition(fileNames, filePath => IS_DTS.test(filePath));
+    const definitionPaths: string[] = [];
+    const tscSourcePaths: string[] | undefined = options.isUseTscFiles && isFile ? [] : undefined;
+    for (const filePath of fileNames) {
+      if (IS_DTS.test(filePath)) definitionPaths.push(filePath);
+      else tscSourcePaths?.push(filePath);
+    }
 
     const worker = new WorkspaceWorker({
       name,
@@ -462,7 +467,7 @@ export const build = timerify(async function build({
       hasExplicitEntries ? { skipExportsAnalysis: false } : undefined
     );
 
-    if (options.isUseTscFiles && isFile) {
+    if (tscSourcePaths) {
       const isIgnoredWorkspace = chief.createIgnoredWorkspaceMatcher(name, dir);
       debugLogArray(name, 'Using tsconfig files as project files', tscSourcePaths);
       for (const tscPath of tscSourcePaths) {
