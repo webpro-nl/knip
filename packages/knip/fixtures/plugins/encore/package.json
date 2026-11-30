@@ -1,6 +1,8 @@
 {
   "name": "@plugins/encore",
   "dependencies": {
-    "encore.dev": "*"
+    "encore.dev": "*",
+    "knex": "*",
+    "pg": "*"
   }
 }
