@@ -51,6 +51,23 @@ test('Git POSIX character classes', () => {
   checkSyntax(resolve('fixtures/gitignore-syntax/posix'), paths);
 });
 
+test('Git slash in a bracket expression anchors the pattern without splitting the segment', () => {
+  checkSyntax(resolve('fixtures/gitignore-syntax'), [
+    'axb',
+    'other/axb',
+    'a/b',
+    'src/example.ts',
+    'src/nested/example.ts',
+    'src/class-3.txt',
+    'src/class-x.txt',
+    'src/class-/.txt',
+    'src/dir]/out',
+    'src/dir/out',
+    'lit[/file',
+    'src/malformed[abc/path',
+  ]);
+});
+
 test('Git wildcards match line breaks in filenames', () => {
   const paths = ['one\nbyte', 'one\rbyte', 'one\n\nbyte'];
   for (const char of ['\n', '\r', '\u2028', '\u2029']) {

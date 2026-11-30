@@ -17,3 +17,9 @@ x\/
 **\/y\/
 x\\/
 *\
+a[!\/]b
+src/[^/]*.ts
+src/class-[[:digit:]/].txt
+src/dir[]/]/out
+lit\[/file
+src/malformed[abc/path

@@ -398,8 +398,6 @@ file, and stops at nested repositories.
   `.gitignore` rules. Git counts bytes in `.gitignore` rules, so the UTF-8
   filename `photo-é.jpg` matches `photo-?.jpg` in globster and `photo-??.jpg` in
   Git.
-- Git matches `axb` against `a[!\/]b`. Globster splits that pattern at the slash
-  and misses the match.
 
 ## Git and other version control systems
 

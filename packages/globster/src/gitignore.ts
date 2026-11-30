@@ -131,6 +131,22 @@ const isEscaped = (value: string, index: number) => {
   return (index - start) % 2 === 1;
 };
 
+const splitSegments = (pattern: string) => {
+  const bracket = pattern.indexOf('[');
+  if (bracket === -1 || !pattern.includes('/', bracket)) return pattern.split('/');
+  const parts: string[] = [];
+  let start = 0;
+  for (let i = 0; i < pattern.length; i++) {
+    if (pattern[i] === '[' && !isEscaped(pattern, i)) i = toBracketSource(pattern, i)[1];
+    else if (pattern[i] === '/') {
+      parts.push(pattern.slice(start, i));
+      start = i + 1;
+    }
+  }
+  parts.push(pattern.slice(start));
+  return parts;
+};
+
 const parse = (content: string, rules: Rule[] = []) => {
   for (let line of (content.charCodeAt(0) === 0xfeff ? content.slice(1) : content).split('\n')) {
     if (line.endsWith('\r')) line = line.slice(0, -1);
@@ -145,7 +161,7 @@ const parse = (content: string, rules: Rule[] = []) => {
     const dirOnly = pattern.endsWith('/');
     if (dirOnly) pattern = pattern.slice(0, -1);
     if (isEscaped(pattern, pattern.length)) continue;
-    const parts = pattern.includes('/') ? pattern.replace(/^\//, '').split('/') : ['**', pattern];
+    const parts = pattern.includes('/') ? splitSegments(pattern.replace(/^\//, '')) : ['**', pattern];
     const segments: Segment[] = [];
     for (let i = 0; i < parts.length; i++) {
       if (i < parts.length - 1 && /^\*{2,}\\$/.test(parts[i])) {
