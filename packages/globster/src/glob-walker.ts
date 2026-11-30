@@ -202,7 +202,7 @@ export class GlobWalker {
     let escapedCwd: string | undefined;
     const normalize = (pattern: string) => {
       let p = join(pattern);
-      if (isAbsolute(p)) {
+      if (p[0] !== '\\' && isAbsolute(p)) {
         escapedCwd ??= escapePath(cwd);
         if (escapedCwd !== cwd && isSameOrAncestor(escapedCwd, p)) p = cwd + p.slice(escapedCwd.length);
         p = relative(cwd, p);
