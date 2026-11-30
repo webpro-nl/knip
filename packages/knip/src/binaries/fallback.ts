@@ -29,17 +29,38 @@ const commandFlagBinaries = new Map([
 ]);
 
 // Binaries with entry at first positional arg
-const positionals = new Set(['babel-node', 'execa', 'jiti', 'zx']);
+const positionals = new Set(['babel-node', 'execa', 'jiti']);
 
 // Binaries where each positional arg is a separate script
 const positionalBinaries = new Set(['concurrently']);
+
+const booleanFlagBinaries = new Map([
+  [
+    'concurrently',
+    [
+      'g',
+      'group',
+      'i',
+      'handle-input',
+      'k',
+      'kill-others',
+      'kill-others-on-fail',
+      'P',
+      'passthrough-arguments',
+      'pad-prefix',
+      'r',
+      'raw',
+      'timings',
+    ],
+  ],
+]);
 
 export const isWrapper = (binary: string) =>
   spawningBinaries.includes(binary) || endOfCommandBinaries.includes(binary) || positionalBinaries.has(binary);
 
 const parse = (binary: string, words: Word[]) =>
   parseArgs(words, {
-    boolean: ['quiet', 'verbose'],
+    boolean: ['quiet', 'verbose', ...(booleanFlagBinaries.get(binary) ?? [])],
     string: commandFlagBinaries.get(binary) ?? [],
     '--': endOfCommandBinaries.includes(binary),
   });
