@@ -81,6 +81,19 @@ test('Escaped separators and backslashes in directory patterns', () => {
   assert.equal(isIgnored(join(root, 'x\\'), false), false);
 });
 
+test('Wildcards around a literal match it anywhere in the entry name', () => {
+  const dir = createGitignore(cwd).dir(join(cwd, 'packages/app/src'));
+  assert.equal(dir.isIgnored('config.swp', false), true);
+  assert.equal(dir.isIgnored('config.swp', true), true);
+  assert.equal(dir.isIgnored('config-sw', false), false);
+  assert.equal(dir.isIgnored('config.sw.keep', false), false);
+  assert.equal(dir.isIgnored('build-cache-1', true), true);
+  assert.equal(dir.isIgnored('build-cache-1', false), false);
+  assert.equal(dir.isIgnored('db-backup*1', false), true);
+  assert.equal(dir.isIgnored('db-backup1', false), false);
+  assert.equal(dir.isIgnored('part3-file', false), true);
+});
+
 test('createGitignore: directory handles', () => {
   const gitignore = createGitignore(cwd);
   const root = gitignore.dir(cwd);

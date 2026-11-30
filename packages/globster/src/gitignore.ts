@@ -7,6 +7,7 @@ type Segment = {
   literal: string | undefined;
   prefix: string | undefined;
   suffix: string | undefined;
+  infix: string | undefined;
   source: string;
   regex: RegExp | undefined;
 };
@@ -20,6 +21,7 @@ type Group = {
   names: Set<string> | undefined;
   prefixes: string[] | undefined;
   suffixes: string[] | undefined;
+  infixes: string[] | undefined;
   name: RegExp | undefined;
   dirNames: Set<string> | undefined;
   dirName: RegExp | undefined;
@@ -34,6 +36,7 @@ const GLOBSTAR: Segment = {
   literal: undefined,
   prefix: undefined,
   suffix: undefined,
+  infix: undefined,
   source: '.*',
   regex: undefined,
 };
@@ -120,6 +123,7 @@ const toSegment = (part: string, isLast: boolean): Segment => {
     literal,
     prefix: isPrefix ? part.slice(0, -1) : undefined,
     suffix: isSuffix ? part.slice(1) : undefined,
+    infix: isLast && part[0] === '*' ? /^\*([^*?[\\]+)\*$/.exec(part)?.[1] : undefined,
     source,
     regex: isLast || literal !== undefined ? undefined : new RegExp(`^${source}$`, 's'),
   };
@@ -229,6 +233,7 @@ const toGroup = (items: Item[]): Group => {
   const names = new Set<string>();
   const prefixes: string[] = [];
   const suffixes: string[] = [];
+  const infixes: string[] = [];
   const name: string[] = [];
   const dirNames = new Set<string>();
   const dirName: string[] = [];
@@ -238,6 +243,7 @@ const toGroup = (items: Item[]): Group => {
     else if (rule.dirOnly) dirName.push(segment.source);
     else if (segment.prefix !== undefined) prefixes.push(segment.prefix);
     else if (segment.suffix !== undefined) suffixes.push(segment.suffix);
+    else if (segment.infix !== undefined) infixes.push(segment.infix);
     else name.push(segment.source);
   }
   return {
@@ -245,6 +251,7 @@ const toGroup = (items: Item[]): Group => {
     names: names.size > 0 ? names : undefined,
     prefixes: prefixes.length > 0 ? prefixes : undefined,
     suffixes: suffixes.length > 0 ? suffixes : undefined,
+    infixes: infixes.length > 0 ? infixes : undefined,
     name: toRegExp(name),
     dirNames: dirNames.size > 0 ? dirNames : undefined,
     dirName: toRegExp(dirName),
@@ -276,12 +283,18 @@ const hasSuffix = (name: string, suffixes: string[]) => {
   return false;
 };
 
+const hasInfix = (name: string, infixes: string[]) => {
+  for (const infix of infixes) if (name.includes(infix)) return true;
+  return false;
+};
+
 const match = (groups: Group[], name: string, isDir: boolean) => {
   for (const group of groups) {
     if (
       group.names?.has(name) ||
       (group.prefixes && hasPrefix(name, group.prefixes)) ||
       (group.suffixes && hasSuffix(name, group.suffixes)) ||
+      (group.infixes && hasInfix(name, group.infixes)) ||
       group.name?.test(name) ||
       (isDir && (group.dirNames?.has(name) || group.dirName?.test(name)))
     )
