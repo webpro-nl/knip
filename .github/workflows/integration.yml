@@ -8,7 +8,9 @@ on:
         type: boolean
         default: false
   pull_request:
-    paths: &paths # Sources of the three packages published to pkg.pr.new
+    paths: &paths # Sources of the four packages published to pkg.pr.new
+      - 'packages/globster/**'
+      - '!packages/globster/test/**'
       - 'packages/knip/**'
       - '!packages/knip/test/**'
       - '!packages/knip/fixtures/**'
@@ -56,7 +58,7 @@ jobs:
         working-directory: packages/knip
       - id: publish
         run: |
-          pnpx pkg-pr-new publish --compact './packages/knip' './packages/language-server' './packages/mcp-server'
+          pnpx pkg-pr-new publish --compact './packages/globster' './packages/knip' './packages/language-server' './packages/mcp-server'
       - name: Comment on referenced issues
         if: github.event_name == 'push'
         uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # v8
