@@ -165,9 +165,8 @@ jobs:
             repo: npmx-dev/npmx.dev
             commands: |
               pnpm install
-              pnpm add -D -w $PKG_URL
-              bash $SNAP npmx.dev -- pnpm knip
-              bash $SNAP npmx.dev-prod -- pnpm knip --production --exclude dependencies --fix
+              bash $SNAP npmx.dev -- pnpm dlx $PKG_URL
+              bash $SNAP npmx.dev-prod -- pnpm dlx $PKG_URL --production --exclude dependencies --fix
 
           - name: prettier
             repo: prettier/prettier
