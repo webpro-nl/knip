@@ -29,8 +29,21 @@ test('Find dependencies with the Netlify plugin', async () => {
     files: 4,
     devDependencies: 1,
     unlisted: 5,
-    processed: 16,
-    total: 16,
+    processed: 17,
+    total: 17,
+  });
+});
+
+test('Find dependencies with the Netlify plugin in a workspace package', async () => {
+  const options = await createOptions({ cwd: resolve('fixtures/plugins/netlify-monorepo') });
+  const { issues, counters } = await main(options);
+
+  assert.deepEqual(Object.keys(issues.files), []);
+
+  assert.deepEqual(counters, {
+    ...baseCounters,
+    processed: 1,
+    total: 1,
   });
 });
 
@@ -106,7 +119,7 @@ test('Find dependencies with the Netlify plugin (production)', async () => {
     ...baseCounters,
     files: 4,
     unlisted: 4,
-    processed: 15,
-    total: 16,
+    processed: 16,
+    total: 17,
   });
 });

@@ -14,7 +14,7 @@ package = "/plugins/netlify-plugin-hello-world"
   directory = "myfunctions/"
   node_bundler = "esbuild"
   external_node_modules = ["package-1"]
-  included_files = ["files/*.md"]
+  included_files = ["files/*.md", "myfunctions/bar/data.ts"]
 
 [functions."api_*"]
   external_node_modules = ["package-2"]
