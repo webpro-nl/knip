@@ -13,6 +13,8 @@ interface GlobOptions {
 }
 
 const excludeNodeModules = (_dir: string, name: string) => name === 'node_modules';
+const excludeNodeModulesAndGit = (_dir: string, name: string) => name === 'node_modules' || name === '.git';
+const namesGit = (pattern: string) => pattern.split('/').includes('.git');
 
 const createGlobState = (cwd: string, useGitignore: boolean, cacheLocation?: string) => {
   const walker = new GlobWalker();
@@ -29,14 +31,13 @@ const createGlobState = (cwd: string, useGitignore: boolean, cacheLocation?: str
     if (!engine) {
       runRoot ??= dir === cwd ? root : getGitRoot(cwd);
       const scope = root === runRoot ? cwd : root;
-      engine = createGitignore(scope, { exclude: excludeNodeModules, hasGitignore });
+      engine = createGitignore(scope, { exclude: excludeNodeModulesAndGit, hasGitignore });
       engines.set(root, engine);
     }
     for (let parent = dir; !engines.has(parent); parent = dirname(parent)) engines.set(parent, engine);
     return engine;
   };
-  const dotGitPrefix = join(cwd, '.git/');
-  return { cwd, dotGitPrefix, walker, cache, getGitignore: useGitignore ? getGitignore : undefined };
+  return { cwd, walker, cache, getGitignore: useGitignore ? getGitignore : undefined };
 };
 
 type GlobState = ReturnType<typeof createGlobState>;
@@ -56,10 +57,9 @@ export const getGlobState = (cwd: string) => {
 export const isGitIgnored = (path: string, isDir?: boolean) => {
   const globState = state.run ?? state.query;
   if (!globState?.getGitignore) return false;
-  const { cwd, dotGitPrefix } = globState;
+  const { cwd } = globState;
   const absolute = isAbsolute(path);
   const point = absolute && path.endsWith('/') ? resolveCwd(path) : path;
-  if (point.startsWith(dotGitPrefix) && !isSameOrAncestor(`${dotGitPrefix}hooks`, point)) return true;
   const dir = absolute && !isSameOrAncestor(point, cwd) ? dirname(point) : cwd;
   return globState.getGitignore(dir).isIgnored(point, isDir);
 };
@@ -95,7 +95,7 @@ const defaultGlob = ({ cwd, dir = cwd, patterns, gitignore: useGitignore = true,
   const input = patterns.map(removeProductionSuffix);
   const state = getGlobState(cwd);
   const gitignore = useGitignore ? state.getGitignore?.(cwd) : undefined;
-  const exclude = gitignore ? undefined : excludeNodeModules;
+  const exclude = gitignore ? undefined : input.some(namesGit) ? excludeNodeModules : excludeNodeModulesAndGit;
   const find = (inputs?: GlobInputs) =>
     state.walker.globSync(input, {
       cwd: dir,

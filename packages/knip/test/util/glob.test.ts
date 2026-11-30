@@ -34,10 +34,8 @@ test('Globs read the queried repository while import globs retain the active run
   assert.deepEqual(_glob({ cwd: root, patterns }), new Set([`${root}/src/entry.ts`]));
   assert(isGitIgnored(`${root}/ignored/orphan.ts`));
   assert(isGitIgnored(`${root}/.git/config`));
-  assert(isGitIgnored(`${root}/.git/hooks-local/pre-commit`));
-  assert(!isGitIgnored(`${root}/.git/hooks/commit-msg.js`));
-  assert(!isGitIgnored(`${other}/.git/config`));
-  assert(isGitIgnored(`${root}/.git/ignored/config`));
+  assert(isGitIgnored(`${root}/.git/hooks/commit-msg.js`));
+  assert(isGitIgnored(`${other}/.git/config`));
   assert(isGitIgnored(`${other}/node_modules/missing.js`));
 
   const run = resetGlobs(root, false, `${other}/cache`);

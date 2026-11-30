@@ -87,16 +87,15 @@ test('Staging a file leaves cached globs valid', async t => {
   mkdirSync(join(dotGit, 'hooks'), { recursive: true });
   writeFileSync(join(dotGit, 'hooks/pre-commit.ts'), '');
   assert.deepEqual(all(), { paths, crawled: false });
-  const hooks = () => glob(cwd, '.git/hooks/*.ts');
+  assert.deepEqual(glob(cwd, '.git/hooks/*.ts').paths, new Set());
+  const hooks = () => glob(cwd, '.git/hooks/*.ts', false);
   assert.deepEqual(hooks(), { paths: new Set(['.git/hooks/pre-commit.ts']), crawled: true });
   assert.deepEqual(hooks(), { paths: new Set(['.git/hooks/pre-commit.ts']), crawled: false });
-  writeFileSync(join(dotGit, '.gitignore'), 'hooks/');
-  assert.deepEqual(hooks(), { paths: new Set(), crawled: true });
 });
 
 test('Explicit globs observe new files in the Git directory', async t => {
   const cwd = await setup(t);
-  const all = () => glob(cwd, '.git/**/*');
+  const all = () => glob(cwd, '.git/**/*', false);
   const cold = all();
   assert.ok(cold.paths.size > 0);
   assert.deepEqual(all(), { paths: cold.paths, crawled: false });
@@ -104,13 +103,13 @@ test('Explicit globs observe new files in the Git directory', async t => {
   assert.ok(all().paths.has('.git/marker'));
 });
 
-test('Cached globs retain the Git directory mtime outside the engine cwd', async t => {
+test('Cached globs that name the Git directory observe its new files', async t => {
   const root = await setup(t);
   const git = join(root, '.git');
   utimesSync(git, 1, 1);
   const run = () => {
     const { cache } = resetGlobs(join(root, 'src'), true, join(root, 'node_modules'));
-    const paths = _glob({ cwd: root, patterns: ['index.ts', '.git/*.ts'] });
+    const paths = _glob({ cwd: root, patterns: ['index.ts', '.git/*.ts'], gitignore: false });
     cache?.flush();
     return paths;
   };
