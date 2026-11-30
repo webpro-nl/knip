@@ -394,6 +394,10 @@ file, and stops at nested repositories.
 - One engine applies its root's rules below the root, inside nested repositories
   and submodules too. Git gives a nested repository its own rules.
 - Globster follows Git on all 205 cases from [ignore][8].
+- Globster matches `?` against one UTF-16 code unit in both glob patterns and
+  `.gitignore` rules. Git counts bytes in `.gitignore` rules, so the UTF-8
+  filename `photo-é.jpg` matches `photo-?.jpg` in globster and `photo-??.jpg` in
+  Git.
 - Git matches `axb` against `a[!\/]b`. Globster splits that pattern at the slash
   and misses the match.
 
