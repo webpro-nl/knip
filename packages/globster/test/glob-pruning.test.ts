@@ -167,6 +167,20 @@ test(
   }
 );
 
+test(
+  'A trailing globstar starts in its directory, like other patterns below it',
+  { skip: !lstatSync(join(linkRoot, 'linked')).isSymbolicLink() },
+  async t => {
+    const walker = new GlobWalker();
+    const unfollowed = { cwd: linkRoot, followSymbolicLinks: false };
+    assert.deepEqual(walker.globSync(['linked/**/*'], unfollowed), new Set(['linked/cherry.ts']));
+    assert.deepEqual(walker.globSync(['linked/**'], unfollowed), new Set(['linked/cherry.ts']));
+    assert.deepEqual(walker.globSync(['linked/**', '*.ts'], unfollowed), new Set(['index.ts']));
+    const root = await createTree(t, { src: '', 'lib/a.ts': '' });
+    assert.deepEqual(walker.globSync(['src/**', 'lib/**'], { cwd: root }), new Set(['lib/a.ts']));
+  }
+);
+
 test('Follow symbolic links unless disabled', { skip: !lstatSync(join(linkRoot, 'linked')).isSymbolicLink() }, () => {
   const walker = new GlobWalker();
   assert.deepEqual(walker.globSync(['**/*.ts'], { cwd: linkRoot }), new Set(['index.ts', 'linked/cherry.ts']));

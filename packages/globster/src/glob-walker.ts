@@ -227,7 +227,7 @@ export class GlobWalker {
       const tokens = scan.tokens;
       let i = 0;
       while (tokens && i < parts.length - 1 && !tokens[i].isGlob && !tokens[i].backslashes) i++;
-      if (i > 0 && i === parts.length - 1 && parts[i] === '**' && parts[i - 1] !== '..') i--;
+      if (onlyDirectories && i > 0 && i === parts.length - 1 && parts[i] === '**' && parts[i - 1] !== '..') i--;
       const base = parts.slice(0, i).join('/');
       commonRoot ??= base;
       while (commonRoot && base !== commonRoot && !base.startsWith(commonRoot + '/')) {
