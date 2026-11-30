@@ -8,6 +8,7 @@
   "devDependencies": {
     "@commitlint/cli": "*",
     "husky": "9.0.0",
+    "jiti": "*",
     "lint-staged": "*"
   }
 }
