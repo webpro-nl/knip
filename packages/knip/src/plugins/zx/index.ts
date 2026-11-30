@@ -16,41 +16,12 @@ const registerVisitors: RegisterVisitors = ({ ctx, registerVisitor }) => {
   registerVisitor(createZxVisitor(ctx));
 };
 
-const alias = { eval: ['e'], help: ['h'], install: ['i'], version: ['v'] };
-
-const boolean = ['experimental', 'help', 'install', 'quiet', 'repl', 'verbose', 'version'];
-
-const booleanFlags = new Set([
-  '--experimental',
-  '-h',
-  '--help',
-  '-i',
-  '--install',
-  '--quiet',
-  '--repl',
-  '--verbose',
-  '-v',
-  '--version',
-]);
-
-const isBooleanValue = (value: string | undefined) => value === 'true' || value === 'false';
-
-const toArgs = (args: string[]) => {
-  const values: string[] = [];
-  for (let index = 0; index < args.length; index++) {
-    const arg = args[index];
-    if (booleanFlags.has(arg) && isBooleanValue(args[index + 1])) values.push(`${arg}=${args[++index]}`);
-    else values.push(arg);
-  }
-  return values;
-};
-
 const args = {
-  string: ['cwd', 'env', 'env-file', 'eval', 'ext', 'postfix', 'prefix', 'registry', 'shell'],
-  boolean,
-  alias,
+  string: ['eval'],
+  boolean: ['experimental', 'help', 'install', 'repl', 'version'],
+  alias: { eval: ['e'], help: ['h'], install: ['i'], version: ['v'] },
   stopEarly: true,
-  args: toArgs,
+  args: argv => argv.filter((arg, i) => arg !== 'false' || (argv[i - 1] !== '--install' && argv[i - 1] !== '-i')),
   resolveInputs: parsed =>
     parsed.repl || parsed.eval || parsed.help || parsed.version ? [] : parsed._.slice(0, 1).map(id => toModule(id)),
 } satisfies Args;
