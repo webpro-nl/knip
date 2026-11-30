@@ -27,7 +27,7 @@ const load = async (filePath: string) => {
     if (filePath.endsWith('rc')) {
       const contents = await loadFile(filePath);
       try {
-        return parseYAML(contents);
+        return await parseYAML(contents);
       } catch {
         return parseJSONC(filePath, contents);
       }
