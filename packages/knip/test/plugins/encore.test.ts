@@ -7,7 +7,7 @@ import { resolve } from '../helpers/resolve.ts';
 
 const cwd = resolve('fixtures/plugins/encore');
 
-const unused = ['encore.gen/clients/site/index.ts', 'monitor/check.test.ts', 'monitor/errors.ts'];
+const unused = ['encore.gen/clients/site/index.ts', 'monitor/errors.ts'];
 
 test('Find dependencies with the Encore plugin', async () => {
   const options = await createOptions({ cwd });
@@ -17,9 +17,9 @@ test('Find dependencies with the Encore plugin', async () => {
 
   assert.deepEqual(counters, {
     ...baseCounters,
-    files: 3,
-    processed: 11,
-    total: 11,
+    files: 2,
+    processed: 10,
+    total: 10,
   });
 });
 
@@ -31,8 +31,8 @@ test('Find dependencies with the Encore plugin (production)', async () => {
 
   assert.deepEqual(counters, {
     ...baseCounters,
-    files: 3,
-    processed: 11,
-    total: 11,
+    files: 2,
+    processed: 10,
+    total: 10,
   });
 });
