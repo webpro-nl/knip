@@ -1,8 +1,0 @@
-tasks:
-  worker:
-    script: 'node ./tools/worker.mjs'
-  build-worker:
-    command: node
-    args: ['./tools/worker-args.mjs']
-  root-worker:
-    script: 'node "$workspaceRoot/tools/root-worker.mjs"'

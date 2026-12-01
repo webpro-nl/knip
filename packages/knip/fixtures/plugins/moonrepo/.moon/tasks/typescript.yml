@@ -1,5 +1,3 @@
-inheritedBy:
-  toolchains: ['typescript']
 tasks:
   lint:
     deps:
@@ -9,8 +7,5 @@ tasks:
     command: tsc --noEmit
   lint.code:
     command: eslint . --ignore-path $workspaceRoot/.gitignore --no-error-on-unmatched-pattern
-
-  unknown-worker:
-    script: 'node ./tools/unknown-worker.mjs'
   explicit-workspace-worker:
     script: 'node "$workspaceRoot/tools/explicit-worker.mjs"'

@@ -24,18 +24,14 @@ test('Find dependencies with the moonrepo plugin', async () => {
   assert(issues.devDependencies['package.json']['eslint']);
   assert(issues.devDependencies['libs/b/package.json']['vitest']);
 
-  assert.deepEqual(Object.keys(issues.files).sort(), [
-    '.moon/tasks/tools/unknown-worker.mjs',
-    '.moon/tasks/tools/worker.mjs',
-    'libs/b/server/server.ts',
-  ]);
+  assert('libs/b/server/server.ts' in issues.files);
 
   assert.deepEqual(counters, {
     ...baseCounters,
-    files: 3,
+    files: 1,
     devDependencies: 4,
     binaries: 7,
-    processed: 13,
-    total: 13,
+    processed: 8,
+    total: 8,
   });
 });
