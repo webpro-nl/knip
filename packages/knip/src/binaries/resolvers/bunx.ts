@@ -8,7 +8,7 @@ import { argsFrom } from '../util.ts';
 
 export const resolveX = (words: Word[], options: BinaryResolverOptions) => {
   const { fromArgs } = options;
-  const parsed = parseArgs(words, { boolean: ['bun'] });
+  const parsed = parseArgs(words, { boolean: ['bun'], alias: { package: 'p' } });
   const packageSpecifier = parsed._[0];
   const specifier = packageSpecifier ? stripVersionFromSpecifier(packageSpecifier) : '';
   const packages = parsed.package && !parsed.yes ? [parsed.package].flat().map(stripVersionFromSpecifier) : [];

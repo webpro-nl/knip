@@ -305,6 +305,8 @@ test('getInputsFromScripts (bun)', () => {
   t('bunx cowsay "Hello world!"', [toBinary('cowsay', opt)]);
   t('bunx my-cli --arg value', [toBinary('my-cli', opt)]);
   t('bunx --bun biome format --write', [toBinary('biome', opt)]);
+  t('bunx --package @angular/cli ng new app', [toBinary('ng', opt), toDependency('@angular/cli')]);
+  t('bunx -p @angular/cli ng new app', [toBinary('ng', opt), toDependency('@angular/cli')]);
   t('bun x pkg', [toBinary('bun'), toBinary('pkg', opt)]);
   t('bun ./main.ts', [toBinary('bun'), toEntryPath(join(cwd, 'main.ts'), opt)]);
   t('bun run script.js', [toBinary('bun'), toEntryPath(join(cwd, 'script.js'), opt)]);
