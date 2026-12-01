@@ -94,6 +94,7 @@ jobs:
       SNAP: ${{ github.workspace }}/.github/workflows/scripts/snap.sh
       UPDATE_SNAPSHOTS: ${{ inputs.update_snapshots && '1' || '' }}
       SNAPSHOT_OUT_DIR: /tmp/snapshot-updates
+      PNPM_CONFIG_BLOCK_EXOTIC_SUBDEPS: 'false'
       PNPM_CONFIG_MINIMUM_RELEASE_AGE: '0'
       PNPM_CONFIG_TRUST_POLICY: 'off'
       PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN: 'false'
