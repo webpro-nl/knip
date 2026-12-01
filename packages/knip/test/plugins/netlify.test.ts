@@ -47,6 +47,32 @@ test('Find dependencies with the Netlify plugin in a workspace package', async (
   });
 });
 
+test('Find dependencies with the Netlify plugin from a workspace package directory', async () => {
+  const options = await createOptions({ cwd: resolve('fixtures/plugins/netlify-monorepo/packages/site') });
+  const { issues, counters } = await main(options);
+
+  assert.deepEqual(Object.keys(issues.files), []);
+
+  assert.deepEqual(counters, {
+    ...baseCounters,
+    processed: 1,
+    total: 1,
+  });
+});
+
+test('Find dependencies with the Netlify plugin when the config is inside the base directory', async () => {
+  const options = await createOptions({ cwd: resolve('fixtures/plugins/netlify-base-inside/site') });
+  const { issues, counters } = await main(options);
+
+  assert.deepEqual(Object.keys(issues.files), []);
+
+  assert.deepEqual(counters, {
+    ...baseCounters,
+    processed: 1,
+    total: 1,
+  });
+});
+
 test('Find dependencies with the Netlify plugin without a config file', async () => {
   const options = await createOptions({ cwd: resolve('fixtures/plugins/netlify-no-config') });
   const { issues, counters } = await main(options);
@@ -79,8 +105,8 @@ test('Find dependencies with the Netlify plugin using a base directory', async (
     files: 1,
     devDependencies: 1,
     unlisted: 1,
-    processed: 8,
-    total: 8,
+    processed: 9,
+    total: 9,
   });
 });
 

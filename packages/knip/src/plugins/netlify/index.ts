@@ -32,6 +32,7 @@ const SERVER_ENTRY = join(NETLIFY_SERVER_DIR, `index.{${NETLIFY_SERVER_EXTS}}`);
 const toFunctionPatterns = (dir: string, extensions: string) => [
   join(dir, `*.{${extensions}}`),
   join(dir, `*/index.{${extensions}}`),
+  // Picomatch backreference: matches `<dir>/<dir>.{ext}` without matching sibling files.
   join(dir, String.raw`(*)/\1.{${extensions}}`),
 ];
 
@@ -43,7 +44,11 @@ const production = [
 
 const normalizePath = (id: string) => id.replace(/^\/+/, '');
 
-const normalizeBase = (base: string | undefined) => normalizePath(base ?? '');
+const normalizeBase = (base: string | undefined) =>
+  (base ?? '')
+    .replace(/^\/+/, '')
+    .replace(/^\.\/+/, '')
+    .replace(/\/+$/, '');
 
 const toPluginInput = (id: string, dir: string) => {
   const specifier = id.startsWith('/') ? `.${id}` : id;
@@ -52,7 +57,11 @@ const toPluginInput = (id: string, dir: string) => {
 
 const resolveConfig: ResolveConfig<NetlifyConfig> = async (localConfig, options) => {
   const base = normalizeBase(localConfig.build?.base);
-  const dir = base ? toAbsolute(base, options.rootCwd) : options.cwd;
+  const dir = base
+    ? options.configFileDir.endsWith(`/${base}`)
+      ? options.configFileDir
+      : toAbsolute(base, options.rootCwd)
+    : options.cwd;
   const functionsDir = normalizePath(localConfig.functions?.directory ?? NETLIFY_FUNCTIONS_DIR);
   const edgeDir = normalizePath(localConfig.build?.edge_functions ?? NETLIFY_EDGE_FUNCTIONS_DIR);
   const inputs = [localConfig.build?.command, localConfig.dev?.command].flatMap(script =>
