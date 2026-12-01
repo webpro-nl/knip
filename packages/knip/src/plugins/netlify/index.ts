@@ -93,6 +93,11 @@ const resolveConfig: ResolveConfig<NetlifyConfig> = async (localConfig, options)
   ];
 };
 
+const note = 'This plugin is also enabled when a `netlify.toml` file is found.';
+
+/** @public */
+export const docs = { note };
+
 const plugin: Plugin = {
   title,
   enablers,
