@@ -54,7 +54,7 @@ trailing slash limits a pattern to directories, so it matches only with
 - `cwd` sets the base directory for patterns and relative results.
 - `gitignore` applies the rules from a `createGitignore` engine and prunes
   ignored directories.
-- `exclude` skips entries. Like `exclude` in `fs.glob`, it is a function or a
+- `exclude` skips entries. Like `exclude` in `fs.glob`, it's a function or a
   list of glob patterns. The function receives `(dir, name)` and returns `true`
   to skip the entry.
 - `dot` enables matching names that start with a dot. Default `false`.
@@ -176,9 +176,9 @@ Globster is a glob walker with the ignore rules built in:
 A Knip run on Sanity now makes 1655 directory reads where it made 11.343 read
 attempts, and whole runs take up to 25% less time ([Comparison in Knip][4]).
 
-The [comparisons][5] also cover other [gitignore engines][6] and Node.js
-[`fs.glob`][7] (which Node.js 20 lacks and which is not fast and accurate yet in
-later versions).
+The [comparisons][5] also cover [tinyglobby with gitignore-filter][6], other
+[gitignore engines][7] and Node.js [`fs.glob`][8] (which Node.js 20 lacks and
+which is not fast and accurate yet in later versions).
 
 ## How
 
@@ -278,7 +278,7 @@ MiB as `globSync` / `glob` / tinyglobby:
 
 Notes:
 
-- Globster is 62% to 83% faster while using up to 40% less memory.
+- Globster takes 62% to 83% less time while using up to 40% less memory.
 - Over the 1729 calls of the first six workloads globster made 12.803 directory
   reads and 4 `stat` or `lstat` calls, against 37.232 and 58 for tinyglobby, and
   over the 751 Sanity calls 1.655 and 1, against 9.886 and 12. `glob` and
@@ -293,14 +293,13 @@ moved from tinyglobby to globster.
 
 As much as I want to _use the platform™️_, it seems like Node.js isn't there
 yet. Globster is modeled a bit after `fs.glob` with a glob patterns array and
-the `cwd` and `exclude` options. Currently `fs.glob` lacks options such as
-`dot`, `absolute` and `followSymbolicLinks`. Performance and accuracy leave room
-for improvement.
+the `cwd` and `exclude` options. Currently `fs.glob` lacks options such as `dot`
+and `absolute`. Performance and accuracy leave room for improvement.
 
 #### Node.js `fs.glob`, JavaScript engine (Node.js 26.13.1)
 
-- With exclusions passed as an array, 30 of the 2,006 calls returned different
-  sets on Node.js 24 and 26. They missed 2764 paths, among them 2,569 test files
+- With exclusions passed as an array, 30 of the 2006 calls returned different
+  sets on Node.js 24 and 26. They missed 2764 paths, among them 2569 test files
   matched by Sentry's `(static|tests/js)/**/?(*.)+(spec|test).[jt]s?(x)` and 190
   hidden paths.
 - Given Git's exact verdict in a string `exclude` callback, the 404 globs that
@@ -339,36 +338,72 @@ and the cases from the test suite of `ignore`. Time is the median of 15 rounds
 on Node.js 26.13.1 with the listings held in memory and a new instance per
 round.
 
-| Engine                 | Errs in 76.5K entries | Errs in 2K random repos | Errs in in 205 `ignore` cases | ns per entry, Sentry / Sanity | Packages installed |
-| ---------------------- | --------------------: | ----------------------: | ----------------------------: | ----------------------------: | -----------------: |
-| globster               |                     0 |                       0 |                             0 |                     314 / 695 |                  2 |
-| gitignore-filter 0.1.1 |                     0 |                       0 |                             7 |                  7946 / 16070 |                  2 |
-| globby 16.2.4          |                     4 |                     172 |                            64 |                 15191 / 30006 |                 24 |
-| fast-ignore 2.0.0      |                     0 |                       7 |                            43 |                   3944 / 6452 |                  3 |
+| Engine                 | Errs in 76.5K entries | Errs in 2K random repos | Errs in 205 `ignore` cases | ns per entry, Sentry / Sanity | Packages installed |
+| ---------------------- | --------------------: | ----------------------: | -------------------------: | ----------------------------: | -----------------: |
+| globster               |                     0 |                       0 |                          0 |                     314 / 695 |                  2 |
+| gitignore-filter 0.1.1 |                     0 |                       0 |                          7 |                  7946 / 16070 |                  2 |
+| globby 16.2.4          |                     4 |                     172 |                         64 |                 15191 / 30006 |                 24 |
+| fast-ignore 2.0.0      |                     0 |                       7 |                         43 |                   3944 / 6452 |                  3 |
 
-- [`ignore`][8] 7.0.17 matches rules from one file against one path: it was
+- [`ignore`][9] 7.0.17 matches rules from one file against one path: it was
   right on all 205 of its own cases and on the 681 random repositories with a
   single `.gitignore`. Layering the files of a tree is up to the caller. One
   instance per file is wrong, because each instance checks parent directories
   against its own rules only: with `build/` at the root and `!build/` in
   `a/.gitignore`, the root instance ignores `a/build/x.js`, which Git keeps.
   Rebasing all rules into one instance is what `gitignore-filter` does.
-- [`gitignore-filter`][9] matches Git on all entries and random repositories,
-  and gets 7 of the 205 `ignore` cases wrong. It is 23 to 25 times slower per
+- [`gitignore-filter`][10] matches Git on all entries and random repositories,
+  and gets 7 of the 205 `ignore` cases wrong. It's 23 to 25 times slower per
   entry, and tries to read a `.gitignore` and checks for a `.git` in every
   directory. It rebases nested rules, so a `.gitignore` in a directory named
   `#build` or `!keep` turns into a comment or a negation. It does not report
   what a verdict read.
-- [`globby`][10] reads no ancestor `.gitignore` or `info/exclude` in
+- [`globby`][11] reads no ancestor `.gitignore` or `info/exclude` in
   `isGitIgnoredSync`, which accounts for its 4 wrong entries. Its glob drops a
   file whose name matches a directory-only rule, such as a file named `build`
   for `build/`.
-- [`fast-ignore`][11] throws on a reversed range like `[z-a]`, which Git
+- [`fast-ignore`][12] throws on a reversed range like `[z-a]`, which Git
   accepts, gets the allowlist `*`, `!src/`, `!src/**` wrong, and cannot layer
   files: a later file cannot re-include. Its time includes rebasing all rules
   into one set and an attempt to read a `.gitignore` in every directory.
 
-The remaining differences are listed under [Differences from git][12].
+The remaining differences are listed under [Differences from Git][13].
+
+#### tinyglobby with gitignore-filter
+
+[gitignore-filter][10] plugs into the `fs` option of tinyglobby and drops
+ignored entries as each directory is read, which removes the walk up front and
+the rewritten patterns. With tinyglobby 0.2.17 and gitignore-filter 0.1.1 in
+place of globster, and listings shared between globs through that same option,
+Knip gave the same reports on Sentry, Sanity, Astro and TanStack Query. The main
+reasons Knip does not use this pair include:
+
+- Compared to using globster, whole Knip runs took up to 18% longer on a few
+  ecosystem repos. The engine of gitignore-filter tests each entry against the
+  rules of the whole repository rather than those of its directory ([Gitignore
+  engines][7]).
+- gitignore-filter does not report which files a verdict read. Knip would have
+  to find them again itself to know when a cached result is stale.
+
+#### `ignore` with directory handles
+
+[`ignore`][9] could do the matching in globster's engine if it layered files. To
+try it, `ignore` 7.0.17 was patched with a handle per directory, which takes the
+rules of that directory's `.gitignore` and judges each entry by name. With it in
+place of globster's matching, the engine agreed with Git on the 76.5K entries
+above and Knip gave the same reports on Sentry and Sanity. Still, globster keeps
+its own matching because:
+
+- It's not faster. A new engine judging every entry of a walk took up to 33%
+  longer or even 2.6 times as long on a few ecosystem repos. A handle tests each
+  entry against every group of rules between negations in a file, where globster
+  tests it against the rules that can match in its directory ([How][14]).
+- It's not more accurate. Globster already matches Git on the entries, the
+  random repositories and the 205 cases of `ignore` itself.
+- It's not available. No release of `ignore` layers files, so globster would
+  depend on a package it has to patch. Requests for nested `.gitignore` files
+  have been pointed to packages built on top of `ignore` since 2017 ([#31][15],
+  [#150][16]), and 7.0.17 has the same methods as 7.0.0 from December 2024.
 
 ### `git ls-files`
 
@@ -388,12 +423,18 @@ file, and stops at nested repositories.
   default on macOS and Windows, so there `Dist/` also ignores `dist/`.
 - `core.excludesFile` is not read, so results do not depend on the machine.
 - Tracked files are judged by the rules alone, as with
-  `git check-ignore --no-index`. The index is not read.
-- Without a repository, `.gitignore` files apply from the filesystem root down.
-  Git applies no ignore rules outside a repository.
+  `git check-ignore --no-index`. Git never ignores a tracked file, but the index
+  is not read: verdicts need no repository and do not change when a file is
+  staged.
+- Without a repository, `.gitignore` files apply from the filesystem root down,
+  because nothing marks where the project starts. A copy without `.git`, such as
+  a Docker build context or an unpacked archive, then still leaves out what they
+  exclude. `git check-ignore` and `git status` do not run outside a repository.
 - One engine applies its root's rules below the root, inside nested repositories
-  and submodules too. Git gives a nested repository its own rules.
-- Globster follows Git on all 205 cases from [ignore][8].
+  and submodules too, so what the repository of a walk ignores stays ignored
+  everywhere below it. `git check-ignore --no-index` agrees when run there.
+  Inside a nested repository, Git applies only that repository's rules.
+- Globster follows Git on all 205 cases from [ignore][9].
 - Globster matches `?` against one UTF-16 code unit in both glob patterns and
   `.gitignore` rules. Git counts bytes in `.gitignore` rules, so the UTF-8
   filename `photo-é.jpg` matches `photo-?.jpg` in globster and `photo-??.jpg` in
@@ -422,18 +463,22 @@ Jujutsu workspace without a `.git` entry has no repository root, and
 
 ## License
 
-Knip is free and open-source software licensed under the [ISC License][13].
+Knip is free and open-source software licensed under the [ISC License][17].
 
 [1]: https://knip.dev
 [2]: https://github.com/micromatch/picomatch
 [3]: https://superchupu.dev/tinyglobby
 [4]: #comparison-in-knip
 [5]: #comparisons
-[6]: #gitignore-engines
-[7]: #nodejs-fsglob
-[8]: https://github.com/kaelzhang/node-ignore
-[9]: https://github.com/BlairCurrey/gitignore-filter
-[10]: https://github.com/sindresorhus/globby
-[11]: https://github.com/fabiospampinato/fast-ignore
-[12]: #differences-from-git
-[13]: ./LICENSE
+[6]: #tinyglobby-with-gitignore-filter
+[7]: #gitignore-engines
+[8]: #nodejs-fsglob
+[9]: https://github.com/kaelzhang/node-ignore
+[10]: https://github.com/BlairCurrey/gitignore-filter
+[11]: https://github.com/sindresorhus/globby
+[12]: https://github.com/fabiospampinato/fast-ignore
+[13]: #differences-from-git
+[14]: #how
+[15]: https://github.com/kaelzhang/node-ignore/issues/31#issuecomment-338821971
+[16]: https://github.com/kaelzhang/node-ignore/issues/150#issuecomment-2801709402
+[17]: ./LICENSE
