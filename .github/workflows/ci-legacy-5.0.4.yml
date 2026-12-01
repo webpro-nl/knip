@@ -75,11 +75,6 @@ jobs:
       - name: Build knip
         run: pnpm run build
         working-directory: packages/knip
-      - name: Build globster and resolve it to the build (Node.js 20 cannot load its TypeScript source)
-        run: |
-          pnpm run build
-          node -e "const f=require('fs'),p='package.json',c=JSON.parse(f.readFileSync(p,'utf8'));Object.assign(c,c.publishConfig);f.writeFileSync(p,JSON.stringify(c,null,2)+'\n')"
-        working-directory: packages/globster
       - name: Install earliest supported peer dependencies
         run: pnpm add typescript@5.0.4 @types/node@20 --config.trustPolicy=allow
         working-directory: packages/knip

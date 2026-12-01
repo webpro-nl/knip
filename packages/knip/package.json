@@ -86,7 +86,7 @@
     "lint": "oxlint",
     "fmt": "oxfmt -c ../../.oxfmtrc.json --ignore-path ../../.prettierignore",
     "test": "node scripts/run-test.js",
-    "prebuild": "pnpm run generate-plugin-defs && node rmdir.js dist",
+    "prebuild": "tsc -p ../globster && pnpm run generate-plugin-defs && node rmdir.js dist",
     "build": "tsc",
     "qa": "pnpm lint && pnpm build && pnpm knip && pnpm knip:production && pnpm test",
     "release": "NODE_OPTIONS=--no-deprecation release-it",
