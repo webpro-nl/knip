@@ -127,6 +127,7 @@ interface BaseOptions {
 
 type IsPluginEnabledOptions = {
   cwd: string;
+  rootCwd: string;
   manifest: Manifest;
   dependencies: Set<string>;
   config: WorkspaceConfiguration;

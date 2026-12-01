@@ -169,6 +169,7 @@ export class WorkspaceWorker {
         (typeof plugin.isEnabled === 'function' &&
           (await plugin.isEnabled({
             cwd: this.dir,
+            rootCwd: this.options.cwd,
             manifest,
             dependencies: this.dependencies,
             config: this.config,

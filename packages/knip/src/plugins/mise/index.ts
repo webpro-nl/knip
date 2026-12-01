@@ -6,7 +6,7 @@ import type { MiseConfig } from './types.ts';
 
 const title = 'mise';
 
-const enablers = 'This plugin is enabled when `mise.toml` or `.mise.toml` is found.';
+const enablers = 'This plugin is enabled when `mise.toml` or `.mise.toml` is found in the root directory.';
 
 const config = [
   '{mise,.mise}{,.*}.toml',
@@ -18,7 +18,8 @@ const config = [
   '.config/mise/conf.d/[!.]*.toml',
 ];
 
-const isEnabled: IsPluginEnabled = ({ cwd }) => isFile(cwd, 'mise.toml') || isFile(cwd, '.mise.toml');
+const isEnabled: IsPluginEnabled = ({ cwd, rootCwd }) =>
+  cwd === rootCwd && (isFile(cwd, 'mise.toml') || isFile(cwd, '.mise.toml'));
 
 const getConfigRoot = (configFileDir: string, configFileName: string) => {
   const isFragment = basename(configFileDir) === 'conf.d';
