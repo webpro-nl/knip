@@ -1,5 +1,7 @@
 import type { IsPluginEnabled, Plugin, ResolveConfig } from '../../types/config.ts';
-import { relative } from '../../util/path.ts';
+import { isFile, loadYAML } from '../../util/fs.ts';
+import { type Input, isBinary, isDependency } from '../../util/input.ts';
+import { isAbsolute, join, relative, toAbsolute } from '../../util/path.ts';
 import { hasDependency } from '../../util/plugin.ts';
 import { toShellCommand } from '../../util/scripts.ts';
 import type { MoonConfiguration } from './types.ts';
@@ -14,22 +16,62 @@ const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependenc
 
 const isRootOnly = true;
 
-const config = ['moon.yml', '.moon/tasks.yml', '.moon/tasks/*.yml'];
+const config = ['moon.yml', '**/moon.yml', '.moon/tasks.yml', '.moon/tasks/*.yml'];
+
+const unknownWorkspaceRoot = './__knip_moon_workspace_root__';
 
 const resolveConfig: ResolveConfig<MoonConfiguration> = async (config, options) => {
-  const tasks = config.tasks ? Object.values(config.tasks) : [];
-  // Scripts resolve from options.cwd, and relative roots keep a cwd with spaces or parentheses out of the command
-  const expand = (value: string) =>
-    value.replace('$workspaceRoot', relative(options.cwd, options.rootCwd)).replace('$projectRoot', '.');
-  const toCommand = (value: string | string[]) =>
-    Array.isArray(value) ? toShellCommand(value.map(expand)) : expand(value);
-  const scripts: string[] = [];
-  for (const task of tasks) {
-    if (task.script) scripts.push(expand(task.script));
-    else if (task.command)
-      scripts.push(task.args ? `${toCommand(task.command)} ${toCommand(task.args)}` : toCommand(task.command));
+  if (!config.tasks) return [];
+
+  const { rootCwd } = options;
+  const shared = options.configFileName !== 'moon.yml';
+  const workspacePath = join(rootCwd, '.moon/workspace.yml');
+  const workspace = shared && isFile(workspacePath) ? await loadYAML(workspacePath) : undefined;
+  const projects = workspace?.projects;
+  const sources = projects?.sources && typeof projects.sources === 'object' ? projects.sources : projects;
+  const projectDirs = shared
+    ? !Object.keys(config.inheritedBy ?? {}).length && sources && !Array.isArray(sources) && typeof sources === 'object'
+      ? Array.from(
+          new Set(Object.values(sources).filter((source): source is string => typeof source === 'string')),
+          source => toAbsolute(source, rootCwd)
+        )
+      : []
+    : [options.configFileDir];
+
+  const inputs: Input[] = [];
+  for (const projectDir of projectDirs.length ? projectDirs : [undefined]) {
+    const cwd = projectDir ?? rootCwd;
+    const expand = (value: string) =>
+      value
+        .replaceAll('$workspaceRoot', projectDir ? relative(cwd, rootCwd) : unknownWorkspaceRoot)
+        .replaceAll('$projectRoot', projectDir ? '.' : '$projectRoot');
+    const toCommand = (value: string | string[]) =>
+      Array.isArray(value) ? toShellCommand(value.map(expand)) : expand(value);
+
+    const scripts: string[] = [];
+    for (const task of Object.values(config.tasks)) {
+      if (task.script) scripts.push(expand(task.script));
+      else if (task.command)
+        scripts.push(task.args ? toCommand(task.command) + ' ' + toCommand(task.args) : toCommand(task.command));
+    }
+
+    for (const input of options.getInputsFromScripts(scripts, {
+      cwd,
+      manifest: options.getManifest(cwd) ?? options.manifest,
+    })) {
+      if (projectDir) {
+        input.dir ??= cwd;
+        inputs.push(input);
+      } else if (input.specifier.startsWith(unknownWorkspaceRoot + '/')) {
+        input.specifier = './' + input.specifier.slice(unknownWorkspaceRoot.length + 1);
+        input.dir = rootCwd;
+        inputs.push(input);
+      } else if (isBinary(input) || isDependency(input) || isAbsolute(input.specifier)) {
+        inputs.push(input);
+      }
+    }
   }
-  return options.getInputsFromScripts(scripts);
+  return inputs;
 };
 
 const plugin: Plugin = {
