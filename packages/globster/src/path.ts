@@ -15,6 +15,13 @@ export const normalizeDirectory = (dir: string) => {
   return toPosix(path.resolve(dir));
 };
 
+export const rootOf = (dir: string) => toPosix(path.parse(dir).root);
+
+export const parentOf = (dir: string, rootLength: number) => {
+  const index = dir.lastIndexOf('/');
+  return index < rootLength ? dir.slice(0, rootLength) : dir.slice(0, index);
+};
+
 export const relative = (from: string, to: string) => {
   if (to.startsWith(from)) {
     const next = to[from.length];

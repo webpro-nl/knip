@@ -240,7 +240,9 @@ test('getGitRoot: the nearest checkout with a .git directory or file, else the f
   assert.equal(getGitRoot(join(root, 'apps/web/src')), root);
   assert.equal(getGitRoot(root), root);
   assert.equal(getGitRoot(join(root, 'vendor/lib/src')), join(root, 'vendor/lib'));
-  assert.equal(getGitRoot(join(outside, 'src')), process.platform === 'win32' ? outside.slice(0, 2) : '/');
+  const filesystemRoot = process.platform === 'win32' ? outside.slice(0, 3) : '/';
+  assert.equal(getGitRoot(join(outside, 'src')), filesystemRoot);
+  assert.equal(createGitignore(getGitRoot(join(outside, 'src'))).root, filesystemRoot);
   assert.equal(createGitignore(join(root, 'apps/web')).root, root);
   assert.equal(createGitignore(join(root, 'vendor/lib/src')).root, join(root, 'vendor/lib'));
 });

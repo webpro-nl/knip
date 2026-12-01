@@ -1,6 +1,6 @@
 import { constants, lstatSync, readFileSync, statSync } from 'node:fs';
 import type { GlobInputs } from './glob-walker.ts';
-import { dirname, isSameOrAncestor, join, normalizeDirectory, toAbsolute, toPosix } from './path.ts';
+import { isSameOrAncestor, join, normalizeDirectory, parentOf, rootOf, toAbsolute, toPosix } from './path.ts';
 
 type Segment = {
   isGlobstar: boolean;
@@ -353,6 +353,7 @@ class Directory {
 }
 
 const findGitRoot = (cwd: string, metadataPaths: string[], found?: Set<string>) => {
+  const rootLength = rootOf(cwd).length;
   for (let dir = cwd; ;) {
     const dotGit = `${dir}/.git`;
     metadataPaths.push(dotGit);
@@ -363,8 +364,8 @@ const findGitRoot = (cwd: string, metadataPaths: string[], found?: Set<string>) 
       const gitdir = /^gitdir:\s*(.+)$/m.exec(readFileSync(dotGit, 'utf8'))?.[1].trim();
       return { root: dir, gitDir: gitdir ? toAbsolute(toPosix(gitdir), dir) : undefined };
     }
-    const parent = dirname(dir);
-    if (parent === dir || parent === '.') return { root: dir, gitDir: undefined };
+    const parent = parentOf(dir, rootLength);
+    if (parent === dir) return { root: dir, gitDir: undefined };
     dir = parent;
   }
 };
@@ -398,10 +399,7 @@ export const createGitignore = (directory: string, options: Options = {}): Gitig
   const { root, gitDir } = findGitRoot(cwd, metadataPaths, found);
   const excludePath = gitDir && getExcludePath(gitDir, metadataPaths, found);
   const rootPrefix = root.endsWith('/') ? root : `${root}/`;
-  const parentOf = (path: string) => {
-    const index = path.lastIndexOf('/');
-    return index === 0 ? '/' : path.slice(0, index);
-  };
+  const rootLength = rootOf(root).length;
   const nodes = new Map<string, Directory>();
   const groupsCache = new Map<string, Group[]>();
 
@@ -447,7 +445,7 @@ export const createGitignore = (directory: string, options: Options = {}): Gitig
     if (path === root) node = createRoot(hasGitignore);
     else if (!path.startsWith(rootPrefix)) node = new Directory(path, undefined, false, EMPTY, exclude, []);
     else {
-      const parent = dir(parentOf(path));
+      const parent = dir(parentOf(path, rootLength));
       const name = path.slice(path.lastIndexOf('/') + 1);
       if (parent.isIgnored(name, true) && !isSameOrAncestor(path, cwd))
         node = new Directory(path, parent, true, EMPTY, exclude, []);
@@ -464,7 +462,7 @@ export const createGitignore = (directory: string, options: Options = {}): Gitig
   };
 
   const isIgnored = (path: string, isDir?: boolean) => {
-    const node = dir(parentOf(path));
+    const node = dir(parentOf(path, rootLength));
     const name = path.slice(path.lastIndexOf('/') + 1);
     let ignored = node.isIgnored(name, isDir ?? false);
     if (isDir === undefined && ignored !== node.isIgnored(name, true))
