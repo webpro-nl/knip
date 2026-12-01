@@ -546,6 +546,9 @@ test('getInputsFromScripts (yarn)', () => {
   t('yarn program', [], pkgScripts);
   t('yarn node ./script.js', [toBinary('node'), js]);
   t('yarn --mode skip-build', []);
+  t('yarn --silent program', [toBinary('program')]);
+  t('yarn -s run program', [toBinary('program', opt)]);
+  t('yarn --silent run program', [], pkgScripts);
   const dir = join(cwd, 'components');
   t('yarn --cwd components vitest -c vitest.components.config.ts', [toBinary('vitest', { dir }), toConfig('vitest', 'vitest.components.config.ts', { dir })]);
   t('yarn program -- node script.js', [toBinary('node'), toEntryPath('script.js', opt)], pkgScripts);
