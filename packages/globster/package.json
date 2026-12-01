@@ -1,6 +1,6 @@
 {
   "name": "globster",
-  "version": "0.0.1",
+  "version": "1.0.0",
   "description": "Globbing with .gitignore support and reusable directory listings",
   "keywords": [
     "file-discovery",
