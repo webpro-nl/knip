@@ -248,16 +248,16 @@ export class WorkspaceWorker {
     return entry.filter(pattern => hasNoProductionSuffix(pattern) && !entry.includes(`${pattern}!`)).map(negate);
   }
 
-  getProductionEntryFilePatterns(negatedPatterns: string[] = []) {
+  getProductionEntryFilePatterns() {
     const entry = this.config.entry.filter(hasProductionSuffix);
     if (entry.length === 0) return [];
     const negatedEntryFiles = this.getNegatedDevelopmentEntryFiles();
-    return [entry, negatedEntryFiles, negatedPatterns, this.negatedWorkspacePatterns].flat();
+    return [entry, negatedEntryFiles, this.negatedWorkspacePatterns].flat();
   }
 
-  getProductionProjectFilePatterns(negatedPatterns: string[] = []) {
+  getProductionProjectFilePatterns() {
     const project = this.config.project;
-    if (project.length === 0) return this.getProductionEntryFilePatterns(negatedPatterns);
+    if (project.length === 0) return this.getProductionEntryFilePatterns();
     // A plain pattern that is also listed as `pattern!` is dropped, as `pattern!` applies in default mode too
     const _project = project.flatMap(pattern => {
       if (pattern.endsWith('!') || pattern.startsWith('!')) return [pattern];
@@ -272,7 +272,6 @@ export class WorkspaceWorker {
       negatedEntryFiles,
       negatedPluginConfigPatterns,
       negatedPluginProjectFilePatterns,
-      negatedPatterns,
       this.negatedWorkspacePatterns,
     ].flat();
   }

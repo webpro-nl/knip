@@ -7,7 +7,7 @@ import { findFileWithExtensions, isDirectory } from './fs.ts';
 import { _glob, prependDirToPattern } from './glob.ts';
 import { getPackageNameFromModuleSpecifier } from './modules.ts';
 import { getPackageMapTarget } from './package-json.ts';
-import { dirname, isAbsolute, isInternal, join, toRelative } from './path.ts';
+import { isAbsolute, isInternal, join, toRelative } from './path.ts';
 import type { Exports } from '../types/package-json.ts';
 
 const defaultExtensions = `.{${Array.from(DEFAULT_EXTENSIONS, ext => ext.slice(1)).join(',')}}`;
@@ -16,52 +16,23 @@ const matchExt = /(\.d)?\.(m|c)?(j|t)sx?$/;
 
 const sourceExtensions = [...DEFAULT_EXTENSIONS];
 
-const isDeclarationFile = /\.d\.(m|c)?ts$/;
-const isJavaScriptFile = /\.(m|c)?jsx?$/;
-const getCommonSourceDirectory = (filePaths: string[]) => {
-  if (filePaths.length === 0) return undefined;
-  let commonDir = dirname(filePaths[0]);
-  for (const filePath of filePaths.slice(1)) {
-    const fileDir = dirname(filePath);
-    while (fileDir !== commonDir && !fileDir.startsWith(commonDir === '/' ? commonDir : `${commonDir}/`)) {
-      const parent = dirname(commonDir);
-      if (parent === commonDir) break;
-      commonDir = parent;
-    }
-  }
-  return commonDir;
-};
-const tsconfigSourceMap = (dir: string, compilerOptions: CompilerOptions, fileNames: string[]): SourceMap => {
+const tsconfigSourceMaps = (dir: string, compilerOptions: CompilerOptions): SourceMap[] => {
+  const { rootDir, outDir } = compilerOptions;
   const srcDir = join(dir, 'src');
-  const outDirHasSrc = compilerOptions.outDir && isDirectory(compilerOptions.outDir, 'src');
-  const sourceFiles = fileNames.filter(
-    filePath => !isDeclarationFile.test(filePath) && (compilerOptions.allowJs || !isJavaScriptFile.test(filePath))
-  );
-  const commonSourceDirectory = getCommonSourceDirectory(sourceFiles);
-  // `fileNames` contains the config's files/include expansion, not all files in the
-  // program. Keep the historical fallback when it doesn't establish the config
-  // directory as the common root (transitive imports may be outside the list).
-  const inferredRootDir = compilerOptions.composite
-    ? dir
-    : commonSourceDirectory === dir
-      ? commonSourceDirectory
-      : undefined;
-  const resolvedSrc =
-    compilerOptions.rootDir ?? (outDirHasSrc ? dir : (inferredRootDir ?? (isDirectory(srcDir) ? srcDir : dir)));
-  return { srcDir: resolvedSrc, outDir: compilerOptions.outDir || resolvedSrc };
+  const outDirHasSrc = outDir && isDirectory(outDir, 'src');
+  const resolvedSrc = rootDir ?? (outDirHasSrc ? dir : isDirectory(srcDir) ? srcDir : dir);
+  const pair = { srcDir: resolvedSrc, outDir: outDir || resolvedSrc };
+  if (rootDir || !outDir || resolvedSrc === dir) return [pair];
+  return [pair, { srcDir: dir, outDir }];
 };
 
 export const augmentWorkspace = (
   workspace: Workspace,
   dir: string,
   compilerOptions: CompilerOptions | undefined,
-  fileNames: string[],
-  pluginSourceMaps: SourceMap[] = [],
-  tsconfigDir = dir
+  pluginSourceMaps: SourceMap[] = []
 ) => {
-  const all = compilerOptions
-    ? [...pluginSourceMaps, tsconfigSourceMap(tsconfigDir, compilerOptions, fileNames)]
-    : pluginSourceMaps;
+  const all = compilerOptions ? [...pluginSourceMaps, ...tsconfigSourceMaps(dir, compilerOptions)] : pluginSourceMaps;
   if (all.length === 0) return;
   const seen = new Set<string>();
   const unique: SourceMap[] = [];
@@ -79,13 +50,6 @@ const isUnderOutDir = (absPath: string, outDir: string) => absPath === outDir ||
 const rewriteOne = (pair: SourceMap, absSpecifier: string, extensions: string) => {
   if (pair.srcDir === pair.outDir || !isUnderOutDir(absSpecifier, pair.outDir)) return;
   return pair.srcDir + absSpecifier.slice(pair.outDir.length).replace(matchExt, extensions);
-};
-
-const rewritePattern = (sourceMaps: SourceMap[], absSpecifier: string, extensions: string) => {
-  for (const sm of sourceMaps) {
-    const r = rewriteOne(sm, absSpecifier, extensions);
-    if (r) return r;
-  }
 };
 
 export type WorkspacePackageTargetHandler = (
@@ -141,7 +105,13 @@ export const getModuleSourcePathHandler = (chief: ConfigurationChief) => {
 };
 
 export const getToSourcePathsHandler = (chief: ConfigurationChief) => {
-  return (specifiers: Set<string>, dir: string, extensions = defaultExtensions, label: string) => {
+  return (
+    specifiers: Set<string>,
+    dir: string,
+    extensions = defaultExtensions,
+    label: string,
+    hasSource: (pattern: string) => boolean
+  ) => {
     const patterns = new Set<string>();
 
     for (const specifier of specifiers) {
@@ -149,8 +119,9 @@ export const getToSourcePathsHandler = (chief: ConfigurationChief) => {
       const id = specifier.slice(negation.length);
       const absSpecifier = isAbsolute(id) ? id : prependDirToPattern(dir, id);
       const ws = chief.findWorkspaceByFilePath(absSpecifier);
-      const mapped = ws?.sourceMaps && rewritePattern(ws.sourceMaps, absSpecifier, extensions);
-      patterns.add(negation + (mapped ?? id));
+      const mapped = toSourceMappedSpecifiers(ws, absSpecifier, extensions);
+      const source = mapped.length > 1 ? (mapped.find(hasSource) ?? mapped[0]) : mapped[0];
+      patterns.add(negation + (source ?? id));
     }
 
     const filePaths = _glob({ patterns: Array.from(patterns), cwd: chief.cwd, dir, label });
