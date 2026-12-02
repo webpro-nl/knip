@@ -258,9 +258,9 @@ and peak RSS in MiB as before / after:
 | Sentry, production    |          3.85 |         3.60 |                   0.91 |                  0.87 |   759.3 / 728.7 |  424.6 / 420.9 |
 | Sanity                |          4.23 |         3.30 |                   1.76 |                  1.40 |   704.8 / 725.4 |  374.2 / 367.3 |
 
-That's up to 25% less time needed for full Knip runs. This matters, especially
-for larger projects. Peak memory ranges from 10% lower to 5% higher, and is
-lower in every warm run.
+Up to 33% less time needed for full Knip runs. This matters, especially for
+larger projects. Peak memory ranges from 10% lower to 5% higher, and is lower in
+every warm run.
 
 Breaking this down to only the globby part. Median replay time in milliseconds
 on Node.js 26, retained heap in MiB as `globSync` / tinyglobby, and peak RSS in
@@ -307,7 +307,7 @@ and `absolute`. Performance and accuracy leave room for improvement.
   for some nested entries the callback receives only a base name.
 - When the glob's `cwd` differs from the process's, the `Dirent` callback was
   not called for some patterns, and 3 of 9 directory reads opened directories
-  that Git excludes.
+  that Git excludes ([#67961][9], and [#67268][10] for the native engine).
 - With the string `exclude` callback, Astro, Rolldown and Sentry took 963, 2526
   and 2627 ms, against 114, 152 and 141 ms for globster.
 
@@ -345,33 +345,33 @@ round.
 | globby 16.2.4          |                     4 |                     172 |                         64 |                 15191 / 30006 |                 24 |
 | fast-ignore 2.0.0      |                     0 |                       7 |                         43 |                   3944 / 6452 |                  3 |
 
-- [`ignore`][9] 7.0.17 matches rules from one file against one path: it was
+- [`ignore`][11] 7.0.17 matches rules from one file against one path: it was
   right on all 205 of its own cases and on the 681 random repositories with a
   single `.gitignore`. Layering the files of a tree is up to the caller. One
   instance per file is wrong, because each instance checks parent directories
   against its own rules only: with `build/` at the root and `!build/` in
   `a/.gitignore`, the root instance ignores `a/build/x.js`, which Git keeps.
   Rebasing all rules into one instance is what `gitignore-filter` does.
-- [`gitignore-filter`][10] matches Git on all entries and random repositories,
+- [`gitignore-filter`][12] matches Git on all entries and random repositories,
   and gets 7 of the 205 `ignore` cases wrong. It's 23 to 25 times slower per
   entry, and tries to read a `.gitignore` and checks for a `.git` in every
   directory. It rebases nested rules, so a `.gitignore` in a directory named
   `#build` or `!keep` turns into a comment or a negation. It does not report
   what a verdict read.
-- [`globby`][11] reads no ancestor `.gitignore` or `info/exclude` in
+- [`globby`][13] reads no ancestor `.gitignore` or `info/exclude` in
   `isGitIgnoredSync`, which accounts for its 4 wrong entries. Its glob drops a
   file whose name matches a directory-only rule, such as a file named `build`
   for `build/`.
-- [`fast-ignore`][12] throws on a reversed range like `[z-a]`, which Git
+- [`fast-ignore`][14] throws on a reversed range like `[z-a]`, which Git
   accepts, gets the allowlist `*`, `!src/`, `!src/**` wrong, and cannot layer
   files: a later file cannot re-include. Its time includes rebasing all rules
   into one set and an attempt to read a `.gitignore` in every directory.
 
-The remaining differences are listed under [Differences from Git][13].
+The remaining differences are listed under [Differences from Git][15].
 
 #### tinyglobby with gitignore-filter
 
-[gitignore-filter][10] plugs into the `fs` option of tinyglobby and drops
+[gitignore-filter][12] plugs into the `fs` option of tinyglobby and drops
 ignored entries as each directory is read, which removes the walk up front and
 the rewritten patterns. With tinyglobby 0.2.17 and gitignore-filter 0.1.1 in
 place of globster, and listings shared between globs through that same option,
@@ -387,23 +387,23 @@ reasons Knip does not use this pair include:
 
 #### `ignore` with directory handles
 
-[`ignore`][9] could do the matching in globster's engine if it layered files. To
-try it, `ignore` 7.0.17 was patched with a handle per directory, which takes the
-rules of that directory's `.gitignore` and judges each entry by name. With it in
-place of globster's matching, the engine agreed with Git on the 76.5K entries
-above and Knip gave the same reports on Sentry and Sanity. Still, globster keeps
-its own matching because:
+[`ignore`][11] could do the matching in globster's engine if it layered files.
+To try it, `ignore` 7.0.17 was patched with a handle per directory, which takes
+the rules of that directory's `.gitignore` and judges each entry by name. With
+it in place of globster's matching, the engine agreed with Git on the 76.5K
+entries above and Knip gave the same reports on Sentry and Sanity. Still,
+globster keeps its own matching because:
 
 - It's not faster. A new engine judging every entry of a walk took up to 33%
   longer or even 2.6 times as long on a few ecosystem repos. A handle tests each
   entry against every group of rules between negations in a file, where globster
-  tests it against the rules that can match in its directory ([How][14]).
+  tests it against the rules that can match in its directory ([How][16]).
 - It's not more accurate. Globster already matches Git on the entries, the
   random repositories and the 205 cases of `ignore` itself.
 - It's not available. No release of `ignore` layers files, so globster would
   depend on a package it has to patch. Requests for nested `.gitignore` files
-  have been pointed to packages built on top of `ignore` since 2017 ([#31][15],
-  [#150][16]), and 7.0.17 has the same methods as 7.0.0 from December 2024.
+  have been pointed to packages built on top of `ignore` since 2017 ([#31][17],
+  [#150][18]), and 7.0.17 has the same methods as 7.0.0 from December 2024.
 
 ### `git ls-files`
 
@@ -434,7 +434,7 @@ file, and stops at nested repositories.
   and submodules too, so what the repository of a walk ignores stays ignored
   everywhere below it. `git check-ignore --no-index` agrees when run there.
   Inside a nested repository, Git applies only that repository's rules.
-- Globster follows Git on all 205 cases from [ignore][9].
+- Globster follows Git on all 205 cases from [ignore][11].
 - Globster matches `?` against one UTF-16 code unit in both glob patterns and
   `.gitignore` rules. Git counts bytes in `.gitignore` rules, so the UTF-8
   filename `photo-é.jpg` matches `photo-?.jpg` in globster and `photo-??.jpg` in
@@ -463,7 +463,7 @@ Jujutsu workspace without a `.git` entry has no repository root, and
 
 ## License
 
-Knip is free and open-source software licensed under the [ISC License][17].
+Knip is free and open-source software licensed under the [ISC License][19].
 
 [1]: https://knip.dev
 [2]: https://github.com/micromatch/picomatch
@@ -473,12 +473,14 @@ Knip is free and open-source software licensed under the [ISC License][17].
 [6]: #tinyglobby-with-gitignore-filter
 [7]: #gitignore-engines
 [8]: #nodejs-fsglob
-[9]: https://github.com/kaelzhang/node-ignore
-[10]: https://github.com/BlairCurrey/gitignore-filter
-[11]: https://github.com/sindresorhus/globby
-[12]: https://github.com/fabiospampinato/fast-ignore
-[13]: #differences-from-git
-[14]: #how
-[15]: https://github.com/kaelzhang/node-ignore/issues/31#issuecomment-338821971
-[16]: https://github.com/kaelzhang/node-ignore/issues/150#issuecomment-2801709402
-[17]: ./LICENSE
+[9]: https://github.com/nodejs/node/pull/67961
+[10]: https://github.com/nodejs/node/pull/67268
+[11]: https://github.com/kaelzhang/node-ignore
+[12]: https://github.com/BlairCurrey/gitignore-filter
+[13]: https://github.com/sindresorhus/globby
+[14]: https://github.com/fabiospampinato/fast-ignore
+[15]: #differences-from-git
+[16]: #how
+[17]: https://github.com/kaelzhang/node-ignore/issues/31#issuecomment-338821971
+[18]: https://github.com/kaelzhang/node-ignore/issues/150#issuecomment-2801709402
+[19]: ./LICENSE
