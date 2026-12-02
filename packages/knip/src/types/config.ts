@@ -191,7 +191,7 @@ export type ResolveFromAST = (
   options: PluginOptions & {
     readFile: (filePath: string) => string;
   }
-) => Input[];
+) => Input[] | { inputs?: Input[]; isLoadConfig: boolean };
 
 type RegisterCompilersOptions = {
   cwd: string;

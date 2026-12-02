@@ -252,6 +252,12 @@ This is why plugins can implement the `resolveFromAST` function.
 
 ### 8. resolveFromAST
 
+When `resolveFromAST` returns a plain array, including `[]`, Knip combines it
+with any inputs from `resolveConfig`. If the AST supplies all inputs for a
+JavaScript or TypeScript config, return `{ inputs, isLoadConfig: false }` to
+skip loading that file. For other file types or an AST with parse errors, Knip
+discards the object result and follows the plugin's usual loading behavior.
+
 Let's take a look at the Astro plugin implementation. This example assumes some
 familiarity with Abstract Syntax Trees (AST). Knip provides AST helpers to make
 implementing plugins more fun and a little less tedious.

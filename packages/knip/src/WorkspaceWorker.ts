@@ -498,8 +498,18 @@ export class WorkspaceWorker {
 
         const cache: CacheItem = { configArgsKey };
         let hasLoadConfigError = false;
+        let isLoadConfig = true;
 
-        if (plugin.resolveConfig) {
+        if (plugin.resolveFromAST && parsed) {
+          const result = plugin.resolveFromAST(parsed.program, { ...resolveOpts, readFile: this.readRawFile });
+          if (Array.isArray(result)) cache.resolveFromAST = result;
+          else if (DEFAULT_EXTENSIONS.has(extname(configFilePath)) && parsed.errors.length === 0) {
+            cache.resolveFromAST = result.inputs;
+            isLoadConfig = result.isLoadConfig !== false;
+          }
+        }
+
+        if (plugin.resolveConfig && isLoadConfig) {
           if (!plugin.parseConfig && parsed && isExternalReExportsOnly(parsed)) {
             cache.resolveConfig = [];
           }
@@ -540,12 +550,7 @@ export class WorkspaceWorker {
           }
         }
 
-        if (plugin.resolveFromAST && parsed) {
-          const resolveASTOpts = { ...resolveOpts, readFile: this.readRawFile };
-          const inputs = plugin.resolveFromAST(parsed.program, resolveASTOpts);
-          for (const input of inputs) addInput(input, configFilePath);
-          cache.resolveFromAST = inputs;
-        }
+        if (cache.resolveFromAST) for (const input of cache.resolveFromAST) addInput(input, configFilePath);
 
         if (!isManifest) {
           if (extname(configFilePath)) {
