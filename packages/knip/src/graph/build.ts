@@ -242,10 +242,6 @@ export const build = timerify(async function build({
     collector.addIgnoreFilesPatterns(config.ignoreFiles.map(fn));
 
     const entrySpecifiersFromManifest = getEntrySpecifiersFromManifest(manifest, config.isIncludeSubpathExports);
-    const label = 'entry paths from package.json';
-    for (const filePath of toSourceFilePaths(entrySpecifiersFromManifest, dir, extensionGlobStr, label)) {
-      inputs.add(toEntry(filePath, { production: true }));
-    }
 
     if (getPublishedTypeDependencies && !manifest.private && !manifest.publishConfig?.directory) {
       for (const dependency of getPublishedTypeDependencies(workspace, manifest)) {
@@ -287,6 +283,16 @@ export const build = timerify(async function build({
       if (withExtensions) for (const ext of sourceExtensions) if (files.has(stem + ext)) return true;
       return files.has(pattern);
     };
+    const label = 'entry paths from package.json';
+    for (const filePath of toSourceFilePaths(
+      entrySpecifiersFromManifest,
+      dir,
+      extensionGlobStr,
+      label,
+      hasMappedSource
+    )) {
+      inputs.add(toEntry(filePath, { production: true }));
+    }
     for (const identifier of entrySpecifiersFromManifest) {
       if (identifier.startsWith('!') || isGitIgnored(join(dir, identifier))) continue;
       if (!identifier.startsWith('.') && !identifier.startsWith('/')) {
