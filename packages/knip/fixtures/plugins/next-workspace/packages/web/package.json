@@ -1,0 +1,7 @@
+{
+  "name": "@next-workspace/web",
+  "private": true,
+  "devDependencies": {
+    "next": "*"
+  }
+}

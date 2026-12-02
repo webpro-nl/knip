@@ -1,0 +1,7 @@
+{
+  "name": "@plugins/next-workspace",
+  "private": true,
+  "workspaces": [
+    "packages/*"
+  ]
+}

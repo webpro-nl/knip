@@ -31,7 +31,7 @@ import { _glob, hasNoProductionSuffix, hasProductionSuffix, negate } from './uti
 import { type ConfigInput, type Input, isConfig, isEntry, toDebugString, toEntry } from './util/input.ts';
 import { filterTransitiveDependencies } from './util/filter-transitive-dependencies.ts';
 import { timerify } from './util/Performance.ts';
-import { basename, dirname, extname, join, relative, toRelative } from './util/path.ts';
+import { basename, dirname, extname, join, relative, resolveCwd, toRelative } from './util/path.ts';
 import { extractPatternExtensions } from './util/pattern-extensions.ts';
 import { formatCauseMessage } from './util/errors.ts';
 import { logError } from './util/log.ts';
@@ -68,6 +68,26 @@ const nullConfig: EnsuredPluginConfiguration = { config: null, entry: null, proj
 const hasNonManifestConfig = (paths: Iterable<string>) => {
   for (const path of paths) if (basename(path) !== 'package.json') return true;
   return false;
+};
+
+let cwdQueue: Promise<unknown> = Promise.resolve();
+
+const withCwd = <T>(cwd: string, fn: () => Promise<T>): Promise<T> => {
+  const run = async () => {
+    const prevCwd = process.cwd();
+    if (resolveCwd(prevCwd) !== cwd) process.chdir(cwd);
+    try {
+      return await fn();
+    } finally {
+      if (process.cwd() !== prevCwd) process.chdir(prevCwd);
+    }
+  };
+  const next = cwdQueue.then(run, run);
+  cwdQueue = next.then(
+    () => {},
+    () => {}
+  );
+  return next;
 };
 
 /**
@@ -456,6 +476,7 @@ export class WorkspaceWorker {
         this.configurationFiles?.paths.add(configFilePath);
 
         const isManifest = basename(configFilePath) === 'package.json';
+        const ext = extname(configFilePath);
         const fd = isManifest ? undefined : this.cache.getFileDescriptor(configFilePath);
 
         const data = fd?.changed ? undefined : fd?.meta?.data?.[pluginName];
@@ -498,11 +519,17 @@ export class WorkspaceWorker {
               typeof plugin.isLoadConfig === 'function' ? plugin.isLoadConfig(resolveOpts, this.dependencies) : true;
             if (isLoad) {
               const resolveConfig = plugin.resolveConfig;
+              const loadAndResolve = async () => {
+                const localConfig = await loadConfigForPlugin(configFilePath, plugin, resolveOpts, pluginName);
+                return localConfig ? await resolveConfig(localConfig, resolveOpts) : undefined;
+              };
+              const isModuleConfig = !isManifest && !plugin.parseConfig && DEFAULT_EXTENSIONS.has(ext);
               try {
-                const inputs = await trackConfigLoad(configFilePath, this.cache, async () => {
-                  const localConfig = await loadConfigForPlugin(configFilePath, plugin, resolveOpts, pluginName);
-                  return localConfig ? await resolveConfig(localConfig, resolveOpts) : undefined;
-                });
+                const inputs = await trackConfigLoad(
+                  configFilePath,
+                  this.cache,
+                  isModuleConfig ? () => withCwd(cwd, loadAndResolve) : loadAndResolve
+                );
                 if (inputs) {
                   if (plugin.isFilterTransitiveDependencies && !isManifest) {
                     filterTransitiveDependencies(inputs, configFilePath, this.readRawFile);
@@ -537,7 +564,7 @@ export class WorkspaceWorker {
         }
 
         if (!isManifest) {
-          if (extname(configFilePath)) {
+          if (ext) {
             inputs.push(toEntry(configFilePath));
             cache.configFile = toEntry(configFilePath);
           }

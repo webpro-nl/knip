@@ -1,0 +1,7 @@
+{
+  "name": "@next-workspace/broken",
+  "private": true,
+  "devDependencies": {
+    "next": "*"
+  }
+}
