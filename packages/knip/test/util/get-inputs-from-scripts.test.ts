@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { _getInputsFromScripts } from '../../src/binaries/index.ts';
+import type { PluginCommand } from '../../src/types/config.ts';
 import { type Input, toBinary, toCatalog, toConfig, toModule, toEntryPath, toDependency, toEntry } from '../../src/util/input.ts';
 import { createManifest } from '../../src/util/package-json.ts';
 import { join } from '../../src/util/path.ts';
@@ -36,6 +37,20 @@ const t: T = (script, dependencies = [], options = { cwd }) =>
     }),
     dependencies
   );
+
+test('capture config arguments only in the known shell directory', () => {
+  const vite: PluginCommand[] = [];
+  const options = { cwd, configArgsByPlugin: { vite } };
+  t(
+    ['(cd sub && pnpm exec vite build --mode docs); vite build --mode site', 'cd sub && vite build --mode extra', 'vite build --mode root'],
+    [toBinary('cd'), toBinary('vite'), toBinary('vite'), toBinary('cd'), toBinary('vite'), toBinary('vite')],
+    options
+  );
+  assert.deepEqual(
+    vite.map(command => command.args.mode),
+    ['site', 'root']
+  );
+});
 
 test('getInputsFromScripts (unknown programs)', () => {
   t('program', [toBinary('program')]);

@@ -2,6 +2,7 @@ import type { Args } from '../../types/args.ts';
 import type { IsPluginEnabled, Plugin, RegisterVisitors, Resolve, ResolveFromAST } from '../../types/config.ts';
 import { hasDependency } from '../../util/plugin.ts';
 import { resolveConfig } from '../vitest/index.ts';
+import { configExtensions } from './config-env.ts';
 import { getBabelInputs, getIndexHtmlEntries, getMdxInputs } from './helpers.ts';
 import { createImportMetaGlobVisitor } from './visitors/importMetaGlob.ts';
 
@@ -13,7 +14,7 @@ const enablers = ['vite', 'vitest', 'vite-plus'];
 
 const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
 
-export const config = ['vite.config.{js,mjs,ts,cjs,mts,cts}'];
+export const config = [`vite.config.{${configExtensions.map(ext => ext.slice(1)).join(',')}}`];
 
 const resolveFromAST: ResolveFromAST = (program, options) => [
   ...getBabelInputs(program),
@@ -30,6 +31,9 @@ const resolve: Resolve = async options => {
 
 const args: Args = {
   config: true,
+  string: ['mode'],
+  alias: { mode: ['m'] },
+  passToConfig: true,
 };
 
 const plugin: Plugin = {

@@ -2,7 +2,8 @@
   "name": "@plugins/vite",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build --mode production",
+    "build:profile": "vite build -m profile",
     "preview": "vite preview"
   },
   "dependencies": {

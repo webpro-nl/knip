@@ -35,9 +35,23 @@ export const getDependenciesFromScript = (script: string, options: GetInputsFrom
     collectFunctionNames(s.commands);
     const inputs: Input[] = [];
     const visit = (node: SyntaxNode) => {
+      const parentOptions = options;
       if (node.type === 'Command') inputs.push(...processCommand(node));
       if (isScriptExpansion(node)) {
         if (node.script) inputs.push(...processScript(node.script));
+        options = parentOptions;
+      } else if (
+        options.configArgsByPlugin &&
+        (node.type === 'Subshell' ||
+          node.type === 'Function' ||
+          node.type === 'Coproc' ||
+          (node.type === 'Pipeline' && node.operators.length > 0) ||
+          (node.type === 'Statement' && node.background))
+      ) {
+        forEachChild(node, child => {
+          visit(child);
+          options = parentOptions;
+        });
       } else forEachChild(node, visit);
     };
     visit(s);
@@ -45,6 +59,11 @@ export const getDependenciesFromScript = (script: string, options: GetInputsFrom
   };
 
   const processCommand = (node: Command): Input[] => {
+    const name = node.name?.value;
+    if (options.configArgsByPlugin && (name === 'cd' || name === 'pushd' || name === 'popd')) {
+      // The script parser doesn't resolve shell directory changes, so later config arguments have no reliable cwd.
+      options = { ...options, configArgsByPlugin: undefined };
+    }
     if (definedFunctions.size && node.name && definedFunctions.has(extractBinary(node.name.value))) return [];
 
     return getDependenciesFromCommand(node, { ...options, fromArgs }, fromWords);

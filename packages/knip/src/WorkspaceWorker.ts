@@ -12,6 +12,7 @@ import type {
   GetInputsFromScriptsPartial,
   HandleInput,
   Plugin,
+  PluginCommand,
   RegisterCompiler,
   RegisterVisitorsOptions,
   SourceMap,
@@ -61,7 +62,7 @@ type WorkspaceManagerOptions = {
   options: MainOptions;
 };
 
-type CacheItem = { resolveConfig?: Input[]; resolveFromAST?: Input[]; configFile?: Input };
+type CacheItem = { resolveConfig?: Input[]; resolveFromAST?: Input[]; configFile?: Input; configArgsKey?: string };
 
 const nullConfig: EnsuredPluginConfiguration = { config: null, entry: null, project: null };
 
@@ -336,9 +337,17 @@ export class WorkspaceWorker {
     // Get dependencies from package.json#scripts
     const baseScriptOptions = { ...baseOptions, isProduction, enabledPlugins: this.enabledPlugins, getScriptCommands };
     const [productionScripts, developmentScripts] = getFilteredScripts(manifest.scripts ?? {});
-    const inputsFromManifest = _getInputsFromScripts(Object.values(developmentScripts), baseOptions);
-    const productionInputsFromManifest = _getInputsFromScripts(Object.values(productionScripts), baseOptions);
+    const configArgsByPlugin: Partial<Record<PluginName, PluginCommand[]>> = {};
+    const manifestScriptOptions = { ...baseOptions, configArgsByPlugin };
+    const inputsFromManifest = _getInputsFromScripts(Object.values(developmentScripts), manifestScriptOptions);
+    const productionInputsFromManifest = _getInputsFromScripts(Object.values(productionScripts), manifestScriptOptions);
     for (const input of productionInputsFromManifest) input.production = true;
+
+    const configArgsKeys: Record<string, string> = {};
+    if (this.options.isCache) {
+      for (const [name, commands] of Object.entries(configArgsByPlugin))
+        configArgsKeys[name] = JSON.stringify(commands);
+    }
 
     // In production mode a development script that runs a single file names that file: it is resolved, not matched as
     // a pattern, so it never removes a production entry
@@ -428,6 +437,7 @@ export class WorkspaceWorker {
         ...baseScriptOptions,
         pluginName,
         config,
+        configArgs: configArgsByPlugin[pluginName],
         configFilePath: containingFilePath,
         configFileDir: cwd,
         configFileName: '',
@@ -450,6 +460,7 @@ export class WorkspaceWorker {
 
       if (typeof plugin.setup === 'function') await plugin.setup();
 
+      const configArgsKey = configArgsKeys[pluginName];
       for (const configFilePath of configFilePaths) {
         if (seenConfigFiles.has(configFilePath)) continue;
         seenConfigFiles.add(configFilePath);
@@ -459,7 +470,7 @@ export class WorkspaceWorker {
         const fd = isManifest ? undefined : this.cache.getFileDescriptor(configFilePath);
 
         const data = fd?.changed ? undefined : fd?.meta?.data?.[pluginName];
-        if (data) {
+        if (data && data.configArgsKey === configArgsKey) {
           if (data.resolveConfig) for (const id of data.resolveConfig) addInput(id, configFilePath);
           if (data.resolveFromAST) for (const id of data.resolveFromAST) addInput(id, configFilePath);
           if (data.configFile) addInput(data.configFile);
@@ -485,7 +496,7 @@ export class WorkspaceWorker {
           configFileName: basename(configFilePath),
         };
 
-        const cache: CacheItem = {};
+        const cache: CacheItem = { configArgsKey };
         let hasLoadConfigError = false;
 
         if (plugin.resolveConfig) {
@@ -545,7 +556,7 @@ export class WorkspaceWorker {
           if (hasLoadConfigError || hasUnhandledRejection()) {
             this.cache.removeEntry(configFilePath);
           } else if (fd?.meta) {
-            fd.meta.data = { ...fd.meta.data, [pluginName]: cache };
+            this.cache.setFileData(configFilePath, { ...fd.meta.data, [pluginName]: cache });
           }
         }
       }

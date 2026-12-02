@@ -4,6 +4,7 @@ import type { Compiler, HasDependency, RawCompilers } from '../compilers/types.t
 import type { ParsedCLIArgs } from '../util/cli-arguments.ts';
 import type { Input } from '../util/input.ts';
 import type { Manifest } from '../util/package-json.ts';
+import type { ParsedArgs } from '../util/parse-args.ts';
 import type { Args } from './args.ts';
 import type { RawConfiguration } from './configuration.ts';
 import type { IssueType, SymbolType } from './issues.ts';
@@ -17,7 +18,10 @@ export interface GetInputsFromScriptsOptions extends BaseOptions {
   containingFilePath: string;
   expandedScripts?: Set<string>;
   manifestDir?: string;
+  configArgsByPlugin?: Partial<Record<PluginName, PluginCommand[]>>;
 }
+
+export type PluginCommand = { cwd: string; args: ParsedArgs };
 
 export type GetInputsFromScripts<T = GetInputsFromScriptsOptions> = (
   npmScripts: string | string[] | Set<string>,
@@ -139,6 +143,7 @@ export type IsPluginEnabled = (options: IsPluginEnabledOptions) => boolean | Pro
 export interface PluginOptions extends BaseOptions {
   pluginName: PluginName;
   config: EnsuredPluginConfiguration;
+  configArgs?: PluginCommand[];
   configFileDir: string;
   configFileName: string;
   configFilePath: string;

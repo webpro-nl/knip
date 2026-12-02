@@ -63,12 +63,9 @@ export interface ViteConfig extends VitestConfig, VitePlusConfig {
   };
 }
 
-export type COMMAND = 'serve' | 'build';
-export type MODE = 'development' | 'production' | 'test';
-
-export interface Options {
-  command: COMMAND;
-  mode: MODE;
+export interface ConfigEnv {
+  command: 'serve' | 'build';
+  mode: string;
   isSsrBuild?: boolean | undefined;
   ssrBuild?: boolean | undefined;
   isPreview?: boolean | undefined;
@@ -76,14 +73,14 @@ export interface Options {
 
 export type ViteConfigOrFn =
   | ViteConfig
-  | ((options: Options) => ViteConfig)
-  | ((options: Options) => Promise<ViteConfig>);
+  | ((options: ConfigEnv) => ViteConfig)
+  | ((options: ConfigEnv) => Promise<ViteConfig>);
 
 export type VitestProjectConfig = ViteConfig & { test: VitestConfig['test'] & { projects: never } };
 
 export type VitestProject =
   | VitestProjectConfig
   | Promise<VitestProjectConfig>
-  | ((options: Options) => VitestProjectConfig | Promise<VitestProjectConfig>);
+  | ((options: ConfigEnv) => VitestProjectConfig | Promise<VitestProjectConfig>);
 
 export type VitestWorkspaceConfig = (string | ViteConfig)[];
