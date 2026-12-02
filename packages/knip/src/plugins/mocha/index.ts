@@ -60,8 +60,19 @@ const nodeOptionModule = /^(?:import|require|loader|experimental-loader)=(.+)$/;
 const isExternalReporter = (reporter: unknown): reporter is string =>
   typeof reporter === 'string' && !builtInReporters.has(reporter);
 
+const getTestFileSuffix = (option: unknown) => {
+  const extensions = [option ?? []]
+    .flat()
+    .flatMap(value => String(value).split(','))
+    .map(extension => extension.replace(/^\./, ''));
+  const list = extensions.length > 0 ? extensions : defaultExtensions;
+  return list.length === 1 ? `*.${list[0]}` : `*.{${list.join(',')}}`;
+};
+
 const resolveConfig: ResolveConfig<MochaConfig> = (localConfig, options) => {
-  const entryPatterns = localConfig.spec ? [localConfig.spec].flat() : entry;
+  const defaultEntry = `**/test/${localConfig.recursive ? '**/' : ''}${getTestFileSuffix(localConfig.extension)}`;
+  const entryPatterns = localConfig.spec ? [localConfig.spec].flat() : [defaultEntry];
+  const ignore = [localConfig.ignore ?? [], localConfig.exclude ?? []].flat();
   const files = localConfig.file ? [localConfig.file].flat() : [];
   const require = localConfig.require ? [localConfig.require].flat() : [];
   const nodeOptions = localConfig['node-option'] ? [localConfig['node-option']].flat() : undefined;
@@ -71,6 +82,7 @@ const resolveConfig: ResolveConfig<MochaConfig> = (localConfig, options) => {
 
   const inputs: Input[] = [];
   inputs.push(...entryPatterns.map(id => toEntry(id)));
+  inputs.push(...ignore.map(id => toEntry(`!${id}`)));
   inputs.push(...files.map(id => toEntryPath(id, { dir: options.cwd })));
   inputs.push(...require.map(id => toModule(id, { dir: options.cwd })));
   inputs.push(...preload.map(id => toModule(id, { dir: options.cwd })));
@@ -120,12 +132,7 @@ const args = {
   string: ['extension', 'file', 'ignore', 'reporter', 'spec'],
   config: ['config'],
   resolveInputs: (parsed: ParsedArgs, { cwd }: { cwd: string }) => {
-    const extensions = [parsed.extension ?? []]
-      .flat()
-      .flatMap(value => String(value).split(','))
-      .map(extension => extension.replace(/^\./, ''));
-    const list = extensions.length > 0 ? extensions : defaultExtensions;
-    const suffix = list.length === 1 ? `*.${list[0]}` : `*.{${list.join(',')}}`;
+    const suffix = getTestFileSuffix(parsed.extension);
     const inputs: Input[] = [];
     const operands = [...parsed._, ...(parsed['--'] ?? []).filter(value => !value.startsWith('-'))];
     for (const value of [...operands, ...[parsed.spec ?? []].flat(), ...[parsed.file ?? []].flat()].map(String)) {
