@@ -59,7 +59,12 @@ const resolveDlx = (words: Word[], options: BinaryResolverOptions) => {
 
 export const resolve: BinaryResolver = (_binary, words, options) => {
   const { manifest, fromArgs, cwd, rootCwd, getManifest } = options;
-  const parsed = parseArgs(words, { boolean: ['top-level'], string: ['cwd'], '--': true });
+  const parsed = parseArgs(words, {
+    boolean: ['silent', 'top-level'],
+    string: ['cwd'],
+    alias: { silent: 's' },
+    '--': true,
+  });
   const dir = parsed['top-level'] ? rootCwd : parsed.cwd ? join(cwd, parsed.cwd) : undefined;
   const [command, binary] = parsed._;
 
@@ -94,7 +99,7 @@ export const resolve: BinaryResolver = (_binary, words, options) => {
 
   const opts = dir ? { cwd: dir } : {};
   if (command === 'exec') {
-    const rest = argsFrom(words, binary);
+    const rest = binary === undefined ? argsFrom(words, '--').slice(1) : argsFrom(words, binary);
     return rest.length === 1 ? fromArgs([rest[0].value], opts) : fromArgs(rest, opts);
   }
   return fromArgs(argsFrom(words, command), opts);

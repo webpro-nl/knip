@@ -8,5 +8,9 @@
     "raw-loader": "*",
     "string-replace-loader": "*",
     "unused-loader": "*"
+  },
+  "dependencies": {
+    "lodash-es": "*",
+    "pino": "*"
   }
 }

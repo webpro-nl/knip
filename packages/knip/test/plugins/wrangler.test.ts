@@ -7,13 +7,16 @@ import { resolve } from '../helpers/resolve.ts';
 
 const cwd = resolve('fixtures/plugins/wrangler');
 
-test('Find dependencies with the wrangler plugin', async () => {
+test('Find entry files and build command inputs with the wrangler plugin', async () => {
   const options = await createOptions({ cwd });
-  const { counters } = await main(options);
+  const { issues, counters } = await main(options);
+
+  assert.deepEqual(Object.keys(issues.files), ['v/worker.ts']);
 
   assert.deepEqual(counters, {
     ...baseCounters,
-    processed: 1,
-    total: 1,
+    files: 1,
+    processed: 7,
+    total: 7,
   });
 });

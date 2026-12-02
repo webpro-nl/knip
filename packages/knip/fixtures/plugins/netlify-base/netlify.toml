@@ -1,0 +1,14 @@
+[build]
+  base = "site"
+  command = "node ./scripts/build.js"
+
+[dev]
+  command = "node ./scripts/dev.js"
+
+[functions]
+  directory = "functions-legacy"
+  external_node_modules = ["top-dep"]
+  included_files = ["assets/**"]
+
+[server]
+  includedFiles = ["data/**"]

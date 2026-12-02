@@ -1,12 +1,12 @@
 import type { IsPluginEnabled, Plugin, ResolveConfig } from '../../types/config.ts';
 import { isFile } from '../../util/fs.ts';
-import { type Input, isEntry } from '../../util/input.ts';
+import type { Input } from '../../util/input.ts';
 import { basename, dirname, join, toAbsolute } from '../../util/path.ts';
 import type { MiseConfig } from './types.ts';
 
 const title = 'mise';
 
-const enablers = 'This plugin is enabled when `mise.toml` or `.mise.toml` is found.';
+const enablers = 'This plugin is enabled when `mise.toml` or `.mise.toml` is found in the root directory.';
 
 const config = [
   '{mise,.mise}{,.*}.toml',
@@ -18,7 +18,8 @@ const config = [
   '.config/mise/conf.d/[!.]*.toml',
 ];
 
-const isEnabled: IsPluginEnabled = ({ cwd }) => isFile(cwd, 'mise.toml') || isFile(cwd, '.mise.toml');
+const isEnabled: IsPluginEnabled = ({ cwd, rootCwd }) =>
+  cwd === rootCwd && (isFile(cwd, 'mise.toml') || isFile(cwd, '.mise.toml'));
 
 const getConfigRoot = (configFileDir: string, configFileName: string) => {
   const isFragment = basename(configFileDir) === 'conf.d';
@@ -73,7 +74,6 @@ const resolveConfig: ResolveConfig<MiseConfig> = async (localConfig, options) =>
       for (const input of getInputsFromMiseScript(script, scriptOptions, hasLocalBinPath)) {
         if (isProduction) input.optional = true;
         input.dir ??= dir;
-        if (isEntry(input)) input.specifier = toAbsolute(input.specifier, input.dir);
         inputs.push(input);
       }
     }

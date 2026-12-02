@@ -1,0 +1,7 @@
+{
+  "name": "@fixtures/entry-route-segments",
+  "knip": {
+    "entry": ["src/app/(site)/page.ts", "src/app/[id]/page.ts"],
+    "project": ["src/**/page.ts"]
+  }
+}

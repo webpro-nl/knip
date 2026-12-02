@@ -23,9 +23,15 @@
             "polyfills": "src/polyfill.js",
             "tsConfig": "tsconfig.app.json",
             "inlineStyleLanguage": "scss",
-            "assets": ["src/favicon.ico", "src/assets"],
+            "assets": [
+              "src/favicon.ico",
+              "src/assets",
+              { "glob": "**/*", "input": "src/fonts", "output": "fonts" },
+              { "glob": "**/*", "input": "node_modules/@fortawesome/fontawesome-free/webfonts", "output": "webfonts" },
+              { "glob": "**/*", "input": "./node_modules/monaco-editor/min", "output": "monaco" }
+            ],
             "styles": ["src/styles.scss"],
-            "scripts": ["src/script.js"]
+            "scripts": ["src/script.js", "src/[variant]/bootstrap.js"]
           },
           "configurations": {
             "production": {
@@ -75,10 +81,14 @@
         "test": {
           "builder": "@angular-devkit/build-angular:karma",
           "options": {
-            "polyfills": ["zone.js", "zone.js/testing"],
+            "polyfills": ["zone.js", "zone.js/testing", "@angular/localize/init"],
             "tsConfig": "tsconfig.spec.json",
             "inlineStyleLanguage": "scss",
-            "assets": ["src/favicon.ico", "src/assets"],
+            "assets": [
+              "src/favicon.ico",
+              "src/assets",
+              { "glob": "*.svg", "input": "node_modules\\@mdi\\svg\\svg", "output": "mdi" }
+            ],
             "styles": ["src/styles.scss"],
             "scripts": []
           }

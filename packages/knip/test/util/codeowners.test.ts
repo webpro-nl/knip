@@ -100,3 +100,39 @@ test('codeowners file resolution', () => {
 
   assert(results.every(r => r.owners[0] === '@team'));
 });
+
+test('codeowners inline comments and surrounding whitespace', () => {
+  const content = [
+    '*.js    @js-owner #This is an inline comment.',
+    '/docs/  @docs-team # docs',
+    '/src/   @src-team  ',
+    '  /lib/ @lib-team',
+  ].join('\n');
+
+  const findOwners = parseCodeowners(content);
+
+  assert.deepEqual(findOwners('utils.js'), ['@js-owner']);
+  assert.deepEqual(findOwners('docs/api.md'), ['@docs-team']);
+  assert.deepEqual(findOwners('src/app.ts'), ['@src-team']);
+  assert.deepEqual(findOwners('lib/index.ts'), ['@lib-team']);
+});
+
+test('codeowners global owner, dotfiles and anchored patterns', () => {
+  const content = `
+*            @global-owner
+*.js         @js-owner
+/.storybook/ @storybook-team
+apps/web/    @web-team
+  `.trim();
+
+  const findOwners = parseCodeowners(content);
+
+  assert.deepEqual(findOwners('README.md'), ['@global-owner']);
+  assert.deepEqual(findOwners('src/index.ts'), ['@global-owner']);
+  assert.deepEqual(findOwners('src/lib/deep/file.ts'), ['@global-owner']);
+  assert.deepEqual(findOwners('.github/workflows/ci.yml'), ['@global-owner']);
+  assert.deepEqual(findOwners('.eslintrc.js'), ['@js-owner']);
+  assert.deepEqual(findOwners('.storybook/main.ts'), ['@storybook-team']);
+  assert.deepEqual(findOwners('apps/web/index.ts'), ['@web-team']);
+  assert.deepEqual(findOwners('packages/apps/web/index.ts'), ['@global-owner']);
+});

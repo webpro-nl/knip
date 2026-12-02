@@ -1,11 +1,30 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { ConfigurationChief } from '../../src/ConfigurationChief.ts';
 import { main } from '../../src/index.ts';
+import { createPublishedTypeDependencyAnalyzer } from '../../src/typescript/get-published-type-dependencies.ts';
 import baseCounters from '../helpers/baseCounters.ts';
 import { createOptions } from '../helpers/create-options.ts';
 import { resolve } from '../helpers/resolve.ts';
 
 const cwd = resolve('fixtures/dependencies/declaration-dependencies');
+
+test('Read exact export targets together when collecting declaration dependencies', async () => {
+  const [workspace] = await new ConfigurationChief(await createOptions({ cwd })).getWorkspaces();
+  let scans = 0;
+  const exports = new Proxy(
+    { './public': './dist/features/public.js', './private': './dist/features/private.js' },
+    {
+      ownKeys(target) {
+        scans++;
+        return Reflect.ownKeys(target);
+      },
+    }
+  );
+  const deps = createPublishedTypeDependencyAnalyzer()(workspace, { exports });
+  assert.deepEqual(deps.map(dep => dep.packageName).sort(), ['pattern-public', 'private-pattern']);
+  assert.ok(scans <= 2, `exports enumerated ${scans} times`);
+});
 
 test('Use the published declaration graph for dependency placement', async () => {
   const strictOptions = await createOptions({ cwd, isProduction: true, isStrict: true });

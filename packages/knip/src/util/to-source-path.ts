@@ -8,6 +8,7 @@ import { _glob, prependDirToPattern } from './glob.ts';
 import { getPackageNameFromModuleSpecifier } from './modules.ts';
 import { getPackageMapTarget } from './package-json.ts';
 import { dirname, isAbsolute, isInternal, join, toRelative } from './path.ts';
+import type { Exports } from '../types/package-json.ts';
 
 const defaultExtensions = `.{${Array.from(DEFAULT_EXTENSIONS, ext => ext.slice(1)).join(',')}}`;
 const hasTSExt = /(?<!\.d)\.(m|c)?tsx?$/;
@@ -90,7 +91,7 @@ const rewritePattern = (sourceMaps: SourceMap[], absSpecifier: string, extension
 export type WorkspacePackageTargetHandler = (
   specifier: string,
   filePath: string
-) => { dir: string; target: unknown; patternMatch?: string } | undefined;
+) => { name: string; dir: string; target: Exports; subpath: string; patternMatch?: string } | undefined;
 
 export const getWorkspacePackageTargetHandler = (chief: ConfigurationChief): WorkspacePackageTargetHandler => {
   return (specifier, filePath) => {
@@ -102,7 +103,7 @@ export const getWorkspacePackageTargetHandler = (chief: ConfigurationChief): Wor
     } else {
       const packageName = getPackageNameFromModuleSpecifier(specifier);
       if (!packageName) return;
-      workspace = chief.workspacesByPkgName.get(packageName);
+      workspace = chief.findWorkspaceByPackageName(packageName, filePath);
       key = packageName === specifier ? '.' : `.${specifier.slice(packageName.length)}`;
     }
     if (!workspace) return;
@@ -110,14 +111,14 @@ export const getWorkspacePackageTargetHandler = (chief: ConfigurationChief): Wor
     const map = isImports ? manifest?.imports : manifest?.exports;
     if (!manifest || !map) return;
     const result = getPackageMapTarget(map, key);
-    if (result) return { dir: workspace.dir, ...result };
+    if (result) return { name: workspace.name, dir: workspace.dir, ...result };
   };
 };
 
 export const getModuleSourcePathHandler = (chief: ConfigurationChief) => {
   const toSourceMapCache = new Map<string, string | undefined>();
 
-  return (filePath: string) => {
+  return (filePath: string, extensions = sourceExtensions) => {
     if (!isInternal(filePath) || hasTSExt.test(filePath)) return;
     if (toSourceMapCache.has(filePath)) return toSourceMapCache.get(filePath);
     const workspace = chief.findWorkspaceByFilePath(filePath);
@@ -126,7 +127,7 @@ export const getModuleSourcePathHandler = (chief: ConfigurationChief) => {
       for (const { srcDir, outDir } of workspace.sourceMaps) {
         if (!(isUnderOutDir(filePath, outDir) || srcDir === outDir)) continue;
         const basePath = (srcDir + filePath.slice(outDir.length)).replace(matchExt, '');
-        const srcFilePath = findFileWithExtensions(basePath, sourceExtensions);
+        const srcFilePath = findFileWithExtensions(basePath, extensions);
         if (srcFilePath && srcFilePath !== filePath) {
           debugLog('*', `Source mapping ${toRelative(filePath, chief.cwd)} → ${toRelative(srcFilePath, chief.cwd)}`);
           result = srcFilePath;
@@ -140,7 +141,7 @@ export const getModuleSourcePathHandler = (chief: ConfigurationChief) => {
 };
 
 export const getToSourcePathsHandler = (chief: ConfigurationChief) => {
-  return async (specifiers: Set<string>, dir: string, extensions = defaultExtensions, label: string) => {
+  return (specifiers: Set<string>, dir: string, extensions = defaultExtensions, label: string) => {
     const patterns = new Set<string>();
 
     for (const specifier of specifiers) {
@@ -149,10 +150,10 @@ export const getToSourcePathsHandler = (chief: ConfigurationChief) => {
       const absSpecifier = isAbsolute(id) ? id : prependDirToPattern(dir, id);
       const ws = chief.findWorkspaceByFilePath(absSpecifier);
       const mapped = ws?.sourceMaps && rewritePattern(ws.sourceMaps, absSpecifier, extensions);
-      patterns.add(negation + (mapped ?? absSpecifier));
+      patterns.add(negation + (mapped ?? id));
     }
 
-    const filePaths = await _glob({ patterns: Array.from(patterns), cwd: chief.cwd, dir, label });
+    const filePaths = _glob({ patterns: Array.from(patterns), cwd: chief.cwd, dir, label });
 
     debugLogArray(toRelative(dir, chief.cwd), 'Source mapping (package.json)', filePaths);
 

@@ -8,7 +8,9 @@ on:
         type: boolean
         default: false
   pull_request:
-    paths: &paths # Sources of the three packages published to pkg.pr.new
+    paths: &paths # Sources of the four packages published to pkg.pr.new
+      - 'packages/globster/**'
+      - '!packages/globster/test/**'
       - 'packages/knip/**'
       - '!packages/knip/test/**'
       - '!packages/knip/fixtures/**'
@@ -56,7 +58,7 @@ jobs:
         working-directory: packages/knip
       - id: publish
         run: |
-          pnpx pkg-pr-new publish --compact './packages/knip' './packages/language-server' './packages/mcp-server'
+          pnpx pkg-pr-new publish --compact './packages/globster' './packages/knip' './packages/language-server' './packages/mcp-server'
       - name: Comment on referenced issues
         if: github.event_name == 'push'
         uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # v8
@@ -92,6 +94,7 @@ jobs:
       SNAP: ${{ github.workspace }}/.github/workflows/scripts/snap.sh
       UPDATE_SNAPSHOTS: ${{ inputs.update_snapshots && '1' || '' }}
       SNAPSHOT_OUT_DIR: /tmp/snapshot-updates
+      PNPM_CONFIG_BLOCK_EXOTIC_SUBDEPS: 'false'
       PNPM_CONFIG_MINIMUM_RELEASE_AGE: '0'
       PNPM_CONFIG_TRUST_POLICY: 'off'
       PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN: 'false'
@@ -135,7 +138,7 @@ jobs:
 
           - name: eslint
             repo: eslint/eslint
-            commands: |
+            commands: | # docs/.eleventy.js loads sharp, which requires its install script
               npm install
               npm install --prefix docs
               npm install -D $PKG_URL
@@ -145,8 +148,8 @@ jobs:
           - name: mocha
             repo: mochajs/mocha
             commands: |
-              npm ci
-              npm install -D $PKG_URL
+              npm ci --ignore-scripts
+              npm install --ignore-scripts -D $PKG_URL
               bash $SNAP mocha -- npm run lint:knip
 
           - name: InvokeAI
@@ -165,9 +168,8 @@ jobs:
             repo: npmx-dev/npmx.dev
             commands: |
               pnpm install
-              pnpm add -D -w $PKG_URL
-              bash $SNAP npmx.dev -- pnpm knip
-              bash $SNAP npmx.dev-prod -- pnpm knip --production --exclude dependencies --fix
+              bash $SNAP npmx.dev -- pnpm dlx $PKG_URL
+              bash $SNAP npmx.dev-prod -- pnpm dlx $PKG_URL --production --exclude dependencies --fix
 
           - name: prettier
             repo: prettier/prettier
@@ -182,6 +184,7 @@ jobs:
 
           - name: query
             repo: TanStack/query
+            ref: 33aba0b5269ff05d634eb13e7fbdcb4e52e7f081 # Last passing commit before explicit exports left unused re-exports in preact-query tests
             commands: |
               pnpm install
               pnpm add -D -w $PKG_URL
@@ -198,7 +201,7 @@ jobs:
           - name: sanity
             repo: sanity-io/sanity
             commands: |
-              pnpm install --no-frozen-lockfile
+              pnpm install
               pnpm add -D -w $PKG_URL
               bash $SNAP sanity -- pnpm knip --exclude duplicates
 
@@ -212,7 +215,7 @@ jobs:
 
           - name: slonik
             repo: gajus/slonik
-            commands: |
+            commands: | # benchmark manifest and lockfile disagree, so a frozen install fails
               pnpm install --no-frozen-lockfile --ignore-scripts
               bash $SNAP slonik -- pnpm dlx $PKG_URL
 
@@ -220,16 +223,19 @@ jobs:
             repo: microsoft/TypeScript
             ref: b465fdbfe175304d9b977da137b2c178ae1091d3 # Last passing commit before the TypeScript 7 migration
             commands: |
-              npm ci
-              npm install -D $PKG_URL
+              npm ci --ignore-scripts
+              npm install --ignore-scripts -D $PKG_URL
               bash $SNAP TypeScript -- npx knip
 
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
 
       - name: Check out ${{ matrix.project.repo }}
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
+          persist-credentials: false
           repository: ${{ matrix.project.repo }}
           ref: ${{ matrix.project.ref }}
           path: ${{ matrix.project.name }}

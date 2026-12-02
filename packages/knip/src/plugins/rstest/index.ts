@@ -3,8 +3,8 @@ import type { IsPluginEnabled, Plugin, ResolveConfig } from '../../types/config.
 import { arrayify } from '../../util/array.ts';
 import { findFileWithExtensions } from '../../util/fs.ts';
 import { _dirGlob, _glob, negate } from '../../util/glob.ts';
-import { type Input, toAlias, toConfig, toDeferResolve, toDependency, toEntry } from '../../util/input.ts';
-import { dirname, join, relative, toAbsolute } from '../../util/path.ts';
+import { type Input, toAlias, toConfig, toModule, toEntryPath, toDependency, toEntry } from '../../util/input.ts';
+import { dirname, join, toAbsolute } from '../../util/path.ts';
 import { hasDependency, load } from '../../util/plugin.ts';
 import type { RstestConfigOrFn, RstestProjectConfig } from './types.ts';
 import { createRstestMockVisitor } from './visitors/mock.ts';
@@ -49,8 +49,8 @@ const resolveConfig: ResolveConfig<RstestConfigOrFn> = async (localConfig, optio
   const seen = new Set([configFilePath]);
   const inputs: Input[] = [];
 
-  const addProject = async (project: RstestProjectConfig, projectRoot: string) => {
-    const toPattern = (pattern: string) => relative(cwd, toAbsolute(replaceRootDir(pattern, projectRoot), projectRoot));
+  const addProject = (project: RstestProjectConfig, projectRoot: string) => {
+    const toPattern = (pattern: string) => toAbsolute(replaceRootDir(pattern, projectRoot), projectRoot);
 
     if (!options.config.entry) {
       const include: string[] = [];
@@ -62,15 +62,15 @@ const resolveConfig: ResolveConfig<RstestConfigOrFn> = async (localConfig, optio
       const entries =
         exclude.length === 0
           ? include
-          : await _glob({ cwd, patterns: [...include, ...exclude.map(pattern => negate(toPattern(pattern)))] });
-      for (const entry of entries) inputs.push(toEntry(entry));
+          : _glob({ cwd, patterns: [...include, ...exclude.map(pattern => negate(toPattern(pattern)))] });
+      for (const entry of entries) inputs.push(exclude.length === 0 ? toEntry(entry) : toEntryPath(entry));
     }
 
     const env = project.testEnvironment;
     inputs.push(...getEnvironmentDependency(typeof env === 'string' ? env : env?.name));
 
     for (const specifier of [project.setupFiles ?? [], project.globalSetup ?? []].flat()) {
-      inputs.push(toDeferResolve(replaceRootDir(specifier, projectRoot), { dir: projectRoot }));
+      inputs.push(toModule(replaceRootDir(specifier, projectRoot), { dir: projectRoot }));
     }
 
     if (project.browser?.enabled) {
@@ -100,40 +100,40 @@ const resolveConfig: ResolveConfig<RstestConfigOrFn> = async (localConfig, optio
     const patterns: string[] = [];
     for (const project of projects) {
       if (typeof project === 'string') patterns.push(replaceRootDir(project, projectsRoot));
-      else
-        await addProject(project, toAbsolute(replaceRootDir(project.root ?? projectsRoot, projectsRoot), runnerRoot));
+      else addProject(project, toAbsolute(replaceRootDir(project.root ?? projectsRoot, projectsRoot), runnerRoot));
     }
-    const [files, dirs] = await Promise.all([
-      _glob({ cwd: projectsRoot, patterns, gitignore: false }),
-      _dirGlob({ cwd: projectsRoot, patterns, gitignore: false }),
-    ]);
+    const files = _glob({ cwd: projectsRoot, patterns, gitignore: false });
+    const dirs = _dirGlob({ cwd: projectsRoot, patterns });
+    const directoryConfigs: string[] = [];
     for (const dir of dirs) {
       const projectRoot = toAbsolute(dir, projectsRoot);
       const filePath = findFileWithExtensions(join(projectRoot, 'rstest.config'), configExtensions);
-      if (filePath) files.push(filePath);
-      else await addProject({}, projectRoot);
+      if (filePath) directoryConfigs.push(filePath);
+      else addProject({}, projectRoot);
     }
-    for (const filePath of files) {
-      if (seen.has(filePath)) continue;
-      seen.add(filePath);
-      const project =
-        getManifest(dirname(filePath)) === manifest
-          ? await load(filePath)
-              .then(getConfig)
-              .catch(() => undefined)
-          : undefined;
-      if (!project) {
-        inputs.push(toConfig('rstest', filePath, { containingFilePath: configFilePath }));
-        continue;
+    for (const configPaths of [files, directoryConfigs]) {
+      for (const filePath of configPaths) {
+        if (seen.has(filePath)) continue;
+        seen.add(filePath);
+        const project =
+          getManifest(dirname(filePath)) === manifest
+            ? await load(filePath)
+                .then(getConfig)
+                .catch(() => undefined)
+            : undefined;
+        if (!project) {
+          inputs.push(toConfig('rstest', filePath));
+          continue;
+        }
+        inputs.push(toEntryPath(filePath));
+        if (project.projects) await addProjects(project.projects, dirname(filePath));
+        else addProject(project, toAbsolute(project.root ?? dirname(filePath), runnerRoot));
       }
-      inputs.push(toEntry(filePath));
-      if (project.projects) await addProjects(project.projects, dirname(filePath));
-      else await addProject(project, toAbsolute(project.root ?? dirname(filePath), runnerRoot));
     }
   };
 
   if (cfg.projects) await addProjects(cfg.projects, runnerRoot);
-  else await addProject(cfg, runnerRoot);
+  else addProject(cfg, runnerRoot);
 
   if (!isResolvedConfigFile) {
     inputs.push(toDependency(`@rstest/coverage-${cfg.coverage?.provider ?? 'istanbul'}`, { optional: true }));

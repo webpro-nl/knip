@@ -1,6 +1,6 @@
 {
   "name": "knip",
-  "version": "6.39.0",
+  "version": "6.50.0",
   "description": "Find and fix unused dependencies, exports and files in your TypeScript and JavaScript projects",
   "keywords": [
     "analysis",
@@ -86,38 +86,37 @@
     "lint": "oxlint",
     "fmt": "oxfmt -c ../../.oxfmtrc.json --ignore-path ../../.prettierignore",
     "test": "node scripts/run-test.js",
-    "prebuild": "pnpm run generate-plugin-defs && node rmdir.js dist",
+    "prebuild": "tsc -p ../globster && pnpm run generate-plugin-defs && node rmdir.js dist",
     "build": "tsc",
     "qa": "pnpm lint && pnpm build && pnpm knip && pnpm knip:production && pnpm test",
     "release": "NODE_OPTIONS=--no-deprecation release-it",
     "create-plugin": "node ./scripts/create-new-plugin.ts",
-    "postcreate-plugin": "pnpm run build && (oxfmt schema.json schema-jsonc.json src/schema/plugins.ts || true)",
-    "generate-plugin-defs": "node ./scripts/generate-plugin-defs.js && (oxfmt src/plugins/index.ts src/types/PluginNames.ts src/schema/plugins.ts || true)"
+    "postcreate-plugin": "pnpm run build && (oxfmt schema.json schema-jsonc.json || true)",
+    "generate-plugin-defs": "node ./scripts/generate-plugin-defs.js && (oxfmt src/plugins/index.ts src/types/PluginNames.ts || true)"
   },
   "dependencies": {
-    "fdir": "^6.5.0",
-    "formatly": "^0.7.0",
+    "formatly": "^0.12.3",
     "get-tsconfig": "4.14.3",
+    "globster": "workspace:^",
     "jiti": "^2.7.0",
-    "oxc-parser": "^0.150.0",
+    "oxc-parser": "^0.160.0",
     "oxc-resolver": "11.24.2",
     "picomatch": "^4.0.7",
-    "smol-toml": "^1.8.0",
+    "smol-toml": "^1.9.1",
     "strip-json-comments": "5.0.3",
-    "tinyglobby": "^0.2.17",
-    "unbash": "^4.0.11",
-    "yaml": "^2.9.1",
-    "zod": "^4.4.3"
+    "unbash": "^6.0.5",
+    "yaml": "^2.9.1"
   },
   "devDependencies": {
     "@jest/types": "^30.5.1",
-    "@types/bun": "^1.4.2",
+    "@types/bun": "^1.4.5",
+    "@types/node": "^26.6.7",
     "@types/picomatch": "^4.0.3",
     "codeclimate-types": "^0.3.1",
-    "prettier": "^3.9.6",
-    "tsx": "^4.23.13",
+    "prettier": "^3.10.1",
+    "tsx": "^4.23.15",
     "typescript": "7.0.2",
-    "webpack": "^5.111.0"
+    "webpack": "^5.113.0"
   },
   "engines": {
     "node": "^20.19.0 || >=22.12.0"

@@ -1,0 +1,15 @@
+alnum-[[:alnum:]].txt
+alpha-[[:alpha:]].txt
+blank-[[:blank:]].txt
+cntrl-[[:cntrl:]].txt
+digit-[[:digit:]].txt
+graph-[[:graph:]].txt
+lower-[[:lower:]].txt
+print-[[:print:]].txt
+punct-[[:punct:]].txt
+space-[[:space:]].txt
+upper-[[:upper:]].txt
+xdigit-[[:xdigit:]].txt
+mixed-[a[:digit:][:upper:]].txt
+negated-[![:digit:]].txt
+unknown-[!a[:constructor:]].txt
