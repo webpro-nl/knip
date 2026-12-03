@@ -1,7 +1,8 @@
-import type { IsPluginEnabled, Plugin, ResolveConfig } from '../../types/config.ts';
+import type { IsPluginEnabled, Plugin, ResolveConfig, ResolveFromAST } from '../../types/config.ts';
+import { getStaticConfig, type StaticShape } from '../../typescript/ast-helpers.ts';
 import { toModule, toEntryPath, toEntry } from '../../util/input.ts';
 import { hasDependency } from '../../util/plugin.ts';
-import { resolveDependencies } from './helpers.ts';
+import { getReporters, MULTI_REPORTERS, resolveDependencies } from './helpers.ts';
 import type { CypressConfig } from './types.ts';
 
 // https://docs.cypress.io/guides/references/configuration
@@ -25,17 +26,34 @@ const SUPPORT_FILE_PATTERNS = [
 
 const entry = [...TEST_FILE_PATTERNS, ...SUPPORT_FILE_PATTERNS];
 
-const resolveConfig: ResolveConfig<CypressConfig> = async (localConfig, options) => {
-  const specPatterns = [localConfig.e2e?.specPattern ?? [], localConfig.component?.specPattern ?? []].flat();
-  const supportFiles = [localConfig.e2e?.supportFile || [], localConfig.component?.supportFile || []].flat();
-  const inputs = await resolveDependencies(localConfig, options);
+const getInputs = (config: CypressConfig, reporters: Set<string>, cwd: string) => {
+  const specPatterns = [config.e2e?.specPattern ?? [], config.component?.specPattern ?? []].flat();
+  const supportFiles = [config.e2e?.supportFile || [], config.component?.supportFile || []].flat();
   return [
-    ...inputs.map(id => toModule(id)),
+    ...Array.from(reporters, id => toModule(id)),
     ...(specPatterns.length > 0 ? specPatterns : TEST_FILE_PATTERNS).map(id => toEntry(id)),
     ...(supportFiles.length > 0
-      ? supportFiles.map(id => toEntryPath(id, { dir: options.cwd }))
+      ? supportFiles.map(id => toEntryPath(id, { dir: cwd }))
       : SUPPORT_FILE_PATTERNS.map(id => toEntry(id))),
   ];
+};
+
+const resolveConfig: ResolveConfig<CypressConfig> = async (localConfig, options) =>
+  getInputs(localConfig, await resolveDependencies(localConfig, options), options.cwd);
+
+const testingType = { specPattern: true, supportFile: true, reporter: true } satisfies StaticShape;
+
+const staticShape = { reporter: true, e2e: testingType, component: testingType } satisfies StaticShape;
+
+const defineConfig = { module: 'cypress', name: 'defineConfig' };
+
+const resolveFromAST: ResolveFromAST = (program, options) => {
+  const config: CypressConfig | undefined = getStaticConfig(program, staticShape, defineConfig);
+  if (!config) return { isLoadConfig: true };
+  const reporters = getReporters(config);
+  // cypress-multi-reporters lists its reporters in a file, which resolveConfig reads
+  if (reporters.has(MULTI_REPORTERS)) return { isLoadConfig: true };
+  return { inputs: getInputs(config, reporters, options.cwd), isLoadConfig: false };
 };
 
 const args = {
@@ -50,6 +68,7 @@ const plugin: Plugin = {
   config,
   entry,
   resolveConfig,
+  resolveFromAST,
   args,
 };
 

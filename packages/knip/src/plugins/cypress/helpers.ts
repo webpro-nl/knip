@@ -7,19 +7,25 @@ interface ReporterConfig {
   reporterEnabled: string;
 }
 
+export const MULTI_REPORTERS = 'cypress-multi-reporters';
+
+// Reporter can be set at the top level or per testing type (e2e, component).
+// https://docs.cypress.io/app/references/configuration#Reporter
+const getScopes = (config: CypressConfig) => [config, config.e2e, config.component];
+
+export const getReporters = (config: CypressConfig) => {
+  const reporters = new Set<string>();
+  for (const scope of getScopes(config)) if (scope?.reporter) reporters.add(scope.reporter);
+  return reporters;
+};
+
 export const resolveDependencies = async (config: CypressConfig, options: PluginOptions) => {
   const { configFileDir } = options;
-  const reporters = new Set<string>();
+  const reporters = getReporters(config);
 
-  // Reporter can be set at the top level or per testing type (e2e, component).
-  // https://docs.cypress.io/app/references/configuration#Reporter
-  for (const scope of [config, config.e2e, config.component]) {
-    const reporter = scope?.reporter;
-    if (!reporter) continue;
-    reporters.add(reporter);
-
+  for (const scope of getScopes(config)) {
     // https://github.com/YOU54F/cypress-plugins/tree/master/cypress-multi-reporters#configuring-reporters
-    if (reporter === 'cypress-multi-reporters' && scope?.reporterOptions?.configFile) {
+    if (scope?.reporter === MULTI_REPORTERS && scope.reporterOptions?.configFile) {
       const configFilePath = toAbsolute(scope.reporterOptions.configFile, configFileDir);
       if (isInternal(configFilePath)) {
         const reporterConfig: ReporterConfig = await load(configFilePath);
@@ -30,5 +36,5 @@ export const resolveDependencies = async (config: CypressConfig, options: Plugin
       }
     }
   }
-  return [...reporters];
+  return reporters;
 };

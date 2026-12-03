@@ -191,7 +191,7 @@ export const getStringValues = (node: any): Set<string> => {
   return values;
 };
 
-type StaticShape = true | { [name: string]: StaticShape };
+export type StaticShape = true | { [name: string]: StaticShape };
 
 const NOT_STATIC = Symbol('not static');
 
