@@ -165,6 +165,7 @@ export type PluginName =
   | 'storybook'
   | 'stryker'
   | 'stylelint'
+  | 'supabase'
   | 'svelte'
   | 'sveltejs-package'
   | 'sveltekit'
@@ -390,6 +391,7 @@ export const pluginNames = [
   'storybook',
   'stryker',
   'stylelint',
+  'supabase',
   'svelte',
   'sveltejs-package',
   'sveltekit',
