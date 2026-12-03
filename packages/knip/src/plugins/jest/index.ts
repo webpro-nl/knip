@@ -68,6 +68,12 @@ const resolveDependencies = async (
         if (configExtensions.includes(extname(file).slice(1))) projects.push(toConfig('jest', file));
       }
     } else {
+      const projectRootDir =
+        typeof project.rootDir === 'string'
+          ? toAbsolute(project.rootDir.replace(rootDirRe, rootDir), rootDir)
+          : rootDir;
+      for (const pattern of arrayify(project.testMatch))
+        projects.push(toEntry(pattern.replace(rootDirRe, projectRootDir)));
       const dependencies = await resolveDependencies(project, rootDir, options);
       for (const dependency of dependencies) projects.push(dependency);
     }
