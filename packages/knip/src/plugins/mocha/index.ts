@@ -20,7 +20,7 @@ const entry = ['**/test/*.{js,cjs,mjs}'];
 
 const defaultExtensions = ['js', 'cjs', 'mjs'];
 
-const builtInReporters = new Set([
+export const builtInReporters = new Set([
   'Base',
   'base',
   'Dot',

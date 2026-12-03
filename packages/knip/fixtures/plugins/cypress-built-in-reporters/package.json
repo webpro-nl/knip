@@ -1,0 +1,6 @@
+{
+  "name": "@plugins/cypress-built-in-reporters",
+  "devDependencies": {
+    "cypress": "*"
+  }
+}
