@@ -52,7 +52,7 @@
   "dependencies": {
     "@knip/language-server": "workspace:*",
     "@knip/mcp": "workspace:*",
-    "mdast-util-to-markdown": "2.2.4",
+    "mdast-util-to-markdown": "2.2.5",
     "unist-builder": "4.0.0",
     "vscode-languageclient": "^11.0.1"
   },
