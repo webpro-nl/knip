@@ -82,5 +82,5 @@ jobs:
       - name: Install dependencies
         run: pnpm install
       - name: Check docs
-        run: pnpm exec astro check
+        run: pnpm check
         working-directory: packages/docs
