@@ -29,14 +29,8 @@ const getBlockScope = (s: WalkState): [number, number] | undefined => {
   return i < 0 ? undefined : [s.scopeStarts[i], s.scopeEnds[i]];
 };
 
-const bindLocalImport = (
-  name: string,
-  entry: LocalImport,
-  scope: [number, number] | undefined,
-  isVar: boolean,
-  s: WalkState
-) => {
-  if (scope && !isVar) s.scopedImports.push({ name, end: scope[1], prev: s.localImportMap.get(name) });
+const bindLocalImport = (name: string, entry: LocalImport, isVar: boolean, s: WalkState) => {
+  if (entry.scope && !isVar) s.scopedImports.push({ name, end: entry.scope[1], prev: s.localImportMap.get(name) });
   s.localImportMap.set(name, entry);
 };
 
@@ -50,7 +44,6 @@ const setDynamicNamespace = (
   bindLocalImport(
     name,
     { importedName: IMPORT_STAR, filePath, isNamespace: true, isDynamicImport: true, scope },
-    scope,
     isVar,
     s
   );
@@ -357,7 +350,6 @@ function handleDynamicImportBinding(
           bindLocalImport(
             prop.value.name,
             { importedName, filePath: internalPath, isNamespace: false, scope },
-            scope,
             isVar,
             s
           );
