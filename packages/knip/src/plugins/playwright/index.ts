@@ -26,7 +26,7 @@ const toEntryPatterns = (
   const testDir = localConfig.testDir ?? rootConfig.testDir;
   const dir = testDir ? toAbsolute(testDir, configDir) : configDir;
   const patterns = [testMatch].flat().filter((p): p is string => typeof p === 'string');
-  return patterns.map(pattern => toEntry(join(dir, pattern)));
+  return patterns.map(pattern => toEntry(join(dir, pattern.startsWith('**/') ? pattern : `**/${pattern}`)));
 };
 
 const builtinReporters = ['dot', 'line', 'list', 'junit', 'html', 'blob', 'json', 'github', 'null'];
