@@ -1,0 +1,9 @@
+{
+  "name": "@plugins/mocha-recursive",
+  "scripts": {
+    "test": "mocha"
+  },
+  "devDependencies": {
+    "mocha": "*"
+  }
+}
