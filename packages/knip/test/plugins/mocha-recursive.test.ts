@@ -16,11 +16,14 @@ test('Find dependencies with the Mocha plugin (recursive)', async () => {
   assert('test/unit/stray.js' in issues.files);
   assert('test/helpers/server.ts' in issues.files);
   assert('test/fixtures/data.cjs' in issues.files);
+  assert(!('integration/checkout.ts' in issues.files));
+  assert(!('integration/orders/refund.ts' in issues.files));
+  assert('integration/orders/seed.js' in issues.files);
 
   assert.deepEqual(counters, {
     ...baseCounters,
-    files: 3,
-    processed: 5,
-    total: 5,
+    files: 4,
+    processed: 8,
+    total: 8,
   });
 });
