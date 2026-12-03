@@ -4,7 +4,7 @@ import type { IsLoadConfig, IsPluginEnabled, Plugin, ResolveConfig, ResolveFromA
 import { type Input, toDependency } from '../../util/input.ts';
 import { hasDependency } from '../../util/plugin.ts';
 import { getInputs, isFlatConfig, resolveFormatters } from './helpers.ts';
-import { getInputsFromFlatConfigAST } from './resolveFromAST.ts';
+import { getInputsFromFlatConfigAST, isFlatConfigExport } from './resolveFromAST.ts';
 import type { ESLintConfigDeprecated } from './types.ts';
 
 // https://eslint.org/docs/latest/use/configure/configuration-files
@@ -42,6 +42,7 @@ const resolveConfig: ResolveConfig<ESLintConfigDeprecated> = (localConfig, optio
 
 const resolveFromAST: ResolveFromAST = (program, options) => {
   if (isFlatConfig(options.configFileName)) return getInputsFromFlatConfigAST(program);
+  if (isFlatConfigExport(program)) return { inputs: getInputsFromFlatConfigAST(program), isLoadConfig: false };
   return [];
 };
 
