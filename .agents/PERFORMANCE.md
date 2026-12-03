@@ -34,7 +34,8 @@ On large repos, in rough order of cost:
    re-export-heavy code. `analyzeGraph` measures initial analysis and session
    re-analysis.
 3. **Glob crawl.** One listing per directory per run, shared by every glob. The
-   walker in `packages/globster` loads gitignore rules as it visits each directory.
+   walker in `packages/globster` loads gitignore rules as it visits each
+   directory.
 4. **Per-workspace plugin pass.** Config-file globbing plus dynamically
    importing real tool configs (vite, jest, eslint, and so on). Scales with
    workspaces × plugins.
@@ -156,7 +157,9 @@ whose README gives the evidence. Each of these looks removable but isn't:
 - Git's semantics, compared with `git check-ignore` on fixtures: the last match
   wins across files, nothing below an excluded directory is re-included, and the
   comment, escape and class rules. Worktrees: `.git` files and `commondir`.
-- The engine includes its cwd and ancestors. Git rules apply below that start. Knip excludes `node_modules`. The walker skips `.git` unless a literal pattern prefix names it.
+- The engine includes its cwd and ancestors. Git rules apply below that start.
+  Knip excludes `node_modules`. The walker skips `.git` unless a literal pattern
+  prefix names it.
 - Matching is case-sensitive. Outside Git repositories, ancestor `.gitignore`
   files apply up to the filesystem root.
 - Cache inputs: listed directories and files by mtime, metadata directories by

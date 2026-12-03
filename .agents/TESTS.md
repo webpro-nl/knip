@@ -71,8 +71,8 @@ round-trip), `util/` & `graph-explorer/` (unit, no fixtures), `session/`.
 - Plugin fixtures live in `fixtures/plugins/<plugin-name>*`.
 - Write readable tests. Cover a new config location with one or a few cases in a
   committed fixture; don't enumerate every supported location, loop over cases
-  or generate config files at test time. Accepted loops are single `[false,
-true]` flags.
+  or generate config files at test time. Accepted loops are single
+  `[false, true]` flags.
 - Use non-default file names in config fields (e.g. `input: 'src/app.ts'`, not
   `'index.ts'` or `'main.ts'`) so the test verifies the plugin resolves them;
   default entry patterns would pick those up regardless.
@@ -86,8 +86,8 @@ true]` flags.
 
 ## Running
 
-`scripts/run-test.js` globs files and hands the list to `bun test` / `node
---test` (`--runtime`, default bun). CLI tests use `src/cli.ts` on bun but
+`scripts/run-test.js` globs files and hands the list to `bun test` /
+`node --test` (`--runtime`, default bun). CLI tests use `src/cli.ts` on bun but
 `dist/cli.js` on node; run `pnpm build` first, since a stale `dist` silently
 reports old behavior. Spawn the CLI only through the `exec` helper in
 `test/cli/`; a hand-rolled `spawnSync` of `src/cli.ts` breaks on the Node 20 CI

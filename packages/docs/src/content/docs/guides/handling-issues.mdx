@@ -381,10 +381,11 @@ class name. Knip recognizes the registration and considers the class used. See
 
 ### CommonJS member access
 
-Named exports consumed via member access on a `require`d variable (`const mod =
-require('./mod'); mod.fn()`) are not traced, so they may be reported as unused.
-Destructuring (`const { fn } = require('./mod')`) is traced. See [Working with
-CommonJS][41] for the conventions that avoid these false positives.
+Named exports consumed via member access on a `require`d variable
+(`const mod = require('./mod'); mod.fn()`) are not traced, so they may be
+reported as unused. Destructuring (`const { fn } = require('./mod')`) is traced.
+See [Working with CommonJS][41] for the conventions that avoid these false
+positives.
 
 ### Exclude exports from the report
 
@@ -637,9 +638,9 @@ example:
 ```
 
 This example works fine without anything reported, as the `@commitlint/cli`
-package includes the `commitlint` binary. However, a script may contain `npx
-commitlint` and here Knip assumes `commitlint` is the name of the package. This
-technically works, as `commitlint` is a transitive dependency of
+package includes the `commitlint` binary. However, a script may contain
+`npx commitlint` and here Knip assumes `commitlint` is the name of the package.
+This technically works, as `commitlint` is a transitive dependency of
 `@commitlint/cli`.
 
 **Solution**: use `npx @commitlint/cli`

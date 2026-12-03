@@ -66,8 +66,8 @@ review. A few ways to stage it:
   (accepts multiple workspaces and glob patterns).
 - Production first: [`--production`][8] limits analysis to shipped code, so you
   can clean what matters most and defer tests and tooling.
-- Set a budget, so CI fails only when the count exceeds the number (e.g. `knip
---max-issues 50`). This blocks regressions while you burn down the rest.
+- Set a budget, so CI fails only when the count exceeds the number (e.g.
+  `knip --max-issues 50`). This blocks regressions while you burn down the rest.
 - Run report-only with [`--no-exit-code`][9] while you're still triaging.
 
 ## Suppress only what's justified

@@ -11,7 +11,7 @@
   },
   "type": "module",
   "scripts": {
-    "prebuild": "node ./scripts/generate-plugin-docs.ts",
+    "prebuild": "tsc -p ../globster && node ./scripts/generate-plugin-docs.ts",
     "check": "astro sync && tsc --runExternalCode",
     "build": "pnpm check && astro build",
     "postbuild": "[ \"$CF_PAGES\" = \"1\" ] && find dist -mindepth 2 -type f -name 'index.html' -exec bash -c 'f=\"$1\"; d=$(dirname \"$f\"); bn=$(basename \"$d\"); mv -v \"$f\" \"$d/../$bn.html\"' _ {} \\; && find dist -mindepth 1 -type d -empty -print -delete || true",
