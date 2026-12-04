@@ -11,7 +11,7 @@ import { basename, isAbsolute, isInternal, join, toAbsolute, toPosix } from '../
 import { hasDependency } from '../../util/plugin.ts';
 import { resolveExtendedConfig } from '../oxlint/index.ts';
 import { getPackInputs, getTaskInputs } from '../vite-plus/index.ts';
-import { getConfigEnvs, getSsrEntries } from '../vite/config-env.ts';
+import { createConfigMatcher, getConfigEnvs, getSsrEntries } from '../vite/config-env.ts';
 import { getHtmlScriptEntries, getIndexHtmlEntries } from '../vite/helpers.ts';
 import { getAliasInputs, getExternalReporters, toEnvDependency } from './helpers.ts';
 import { createVitestMockVisitor } from './visitors/mock.ts';
@@ -132,29 +132,30 @@ const getOptimizeDepsIncludePackageName = (specifier: string) => {
 
 const getConfigs = async (localConfig: ViteConfigOrFn | VitestWorkspaceConfig, options: PluginOptions) => {
   const configs: ViteConfig[] = [];
-  const ssrEntries = new Set<string>();
+  const roots = new Set<string>();
+  const { configArgs = [] } = options;
+  const matchesConfigFile = createConfigMatcher(options);
   for (const config of [localConfig].flat()) {
     if (config && typeof config !== 'string') {
       if (typeof config === 'function') {
         let calledProjectFunctions = false;
-        for (const env of getConfigEnvs(options)) {
+        for (const env of getConfigEnvs(configArgs, matchesConfigFile)) {
           const ssrVariants =
             env.command === 'build' && env.isSsrBuild === undefined ? [undefined, false, true] : [env.isSsrBuild];
           for (const isSsrBuild of ssrVariants) {
-            const callEnv = { ...env, isSsrBuild, ssrBuild: isSsrBuild };
-            const cfg = await config(callEnv);
+            const cfg = await config({ ...env, isSsrBuild, ssrBuild: isSsrBuild });
             configs.push(cfg, ...(await getProjectConfigs(cfg, !calledProjectFunctions)));
-            for (const entry of getSsrEntries(options, cfg.root, callEnv)) ssrEntries.add(entry);
+            roots.add(cfg.root ?? '.');
             calledProjectFunctions ||= cfg.test?.projects?.some(project => typeof project === 'function') ?? false;
           }
         }
       } else {
         configs.push(config, ...(await getProjectConfigs(config)));
-        for (const entry of getSsrEntries(options, config.root)) ssrEntries.add(entry);
+        roots.add(config.root ?? '.');
       }
     }
   }
-  return { configs, ssrEntries };
+  return { configs, ssrEntries: getSsrEntries(configArgs, roots, matchesConfigFile) };
 };
 
 // Vitest calls project functions once, with this env
