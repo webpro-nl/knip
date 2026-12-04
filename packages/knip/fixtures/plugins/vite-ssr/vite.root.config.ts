@@ -1,3 +1,4 @@
 export default {
-  root: 'app',
+  root: 'src',
+  build: { ssr: 'entry-config.ts' },
 };

@@ -1,7 +1,6 @@
-import type { PluginCommand, PluginOptions } from '../../types/config.ts';
+import type { PluginOptions } from '../../types/config.ts';
 import { findFileWithExtensions } from '../../util/fs.ts';
-import type { ParsedArgs } from '../../util/parse-args.ts';
-import { join, toAbsolute, toPosix } from '../../util/path.ts';
+import { join, toAbsolute } from '../../util/path.ts';
 import type { ConfigEnv } from '../vitest/types.ts';
 
 const defaultEnvs: ConfigEnv[] = [
@@ -13,51 +12,25 @@ const defaultEnvs: ConfigEnv[] = [
 
 export const configExtensions = ['.js', '.mjs', '.ts', '.cjs', '.mts', '.cts'];
 
-type ConfigMatcher = (args: ParsedArgs, cwd: string) => boolean;
-
-export const createConfigMatcher = ({ configFileDir, configFilePath }: PluginOptions): ConfigMatcher => {
-  let isDefaultConfig: boolean | undefined;
-  return (args, cwd) => {
-    if (args.config !== undefined)
-      return typeof args.config === 'string' && toAbsolute(args.config, cwd) === configFilePath;
-    const [action, root] = args._;
-    const hasSubcommand =
-      action === 'build' || action === 'preview' || action === 'dev' || action === 'serve' || action === 'optimize';
-    if (toAbsolute((hasSubcommand ? root : action) ?? '.', cwd) !== configFileDir) return false;
-    isDefaultConfig ??= findFileWithExtensions(join(configFileDir, 'vite.config'), configExtensions) === configFilePath;
-    return isDefaultConfig;
-  };
-};
-
-export const getSsrEntrySpecifier = (args: ParsedArgs): string | undefined => {
-  if (args.help || args.version || args._[0] !== 'build') return undefined;
-  const ssr = Array.isArray(args.ssr) ? args.ssr.at(-1) : args.ssr;
-  if (typeof ssr !== 'string' || !ssr || ssr === 'true' || ssr === 'false' || ssr.includes('$')) return undefined;
-  return toPosix(ssr);
-};
-
-export const getSsrEntries = (commands: PluginCommand[], roots: Set<string>, matchesConfigFile: ConfigMatcher) => {
-  const entries = new Set<string>();
-  if (!roots.size) return entries;
-  for (const { args, cwd } of commands) {
-    const ssr = getSsrEntrySpecifier(args);
-    if (!ssr || !matchesConfigFile(args, cwd)) continue;
-    for (const root of roots) entries.add(toAbsolute(ssr, toAbsolute(root, cwd)));
-  }
-  return entries;
-};
-
-export const getConfigEnvs = (commands: PluginCommand[], matchesConfigFile: ConfigMatcher): ConfigEnv[] => {
-  if (!commands.some(({ args }) => args.mode)) return defaultEnvs;
+export const getConfigEnvs = ({ configArgs, configFileDir, configFilePath }: PluginOptions): ConfigEnv[] => {
+  if (!configArgs?.some(({ args }) => args.mode)) return defaultEnvs;
 
   const envs: ConfigEnv[] = [];
   let hasCustomMode = false;
-  for (const { args, cwd } of commands) {
+  let defaultConfig: string | undefined;
+  for (const { args, cwd } of configArgs) {
     if (args.help || args.version) continue;
-    const [action] = args._;
+    const [action, root] = args._;
     const isBuild = action === 'build';
     const isPreview = action === 'preview';
-    if (!matchesConfigFile(args, cwd)) continue;
+    if (args.config !== undefined) {
+      if (typeof args.config !== 'string' || toAbsolute(args.config, cwd) !== configFilePath) continue;
+    } else {
+      const hasSubcommand = isBuild || isPreview || action === 'dev' || action === 'serve' || action === 'optimize';
+      if (toAbsolute((hasSubcommand ? root : action) ?? '.', cwd) !== configFileDir) continue;
+      defaultConfig ??= findFileWithExtensions(join(configFileDir, 'vite.config'), configExtensions);
+      if (defaultConfig !== configFilePath) continue;
+    }
 
     const { mode } = args;
     if (mode !== undefined && (typeof mode !== 'string' || !mode || mode.includes('$'))) continue;
