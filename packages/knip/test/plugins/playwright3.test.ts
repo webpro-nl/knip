@@ -17,6 +17,5 @@ test('Find dependencies with the Playwright plugin', async () => {
     processed: 9,
     total: 9,
   });
-  // Playwright only runs the projects, so the root testDir has no entries
   assert.deepEqual(Object.keys(issues.files).sort(), ['e2e/tests/login.spec.ts', 'launch.mjs']);
 });

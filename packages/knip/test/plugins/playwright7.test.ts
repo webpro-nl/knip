@@ -11,12 +11,12 @@ test('Only use the entries of Playwright projects', async () => {
   const options = await createOptions({ cwd });
   const { issues, counters } = await main(options);
 
-  assert('tests/retired/old.e2e.ts' in issues.files);
+  assert.deepEqual(Object.keys(issues.files), ['tests/retired/old.e2e.ts']);
 
   assert.deepEqual(counters, {
     ...baseCounters,
     files: 1,
-    processed: 3,
-    total: 3,
+    processed: 4,
+    total: 4,
   });
 });

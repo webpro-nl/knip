@@ -44,7 +44,6 @@ export type PlaywrightProject = {
   use?: string;
   testDir?: string;
   testMatch?: string | RegExp | (string | RegExp)[]; // regexp not supported by Knip
-  testIgnore?: string | RegExp | (string | RegExp)[]; // regexp not supported by Knip
 };
 
 type TestConfigWebServer = {
@@ -55,7 +54,6 @@ type TestConfigWebServer = {
 export type PlaywrightTestConfig = {
   projects?: PlaywrightProject[];
   testMatch?: string | RegExp | (string | RegExp)[]; // regexp not supported by Knip
-  testIgnore?: string | RegExp | (string | RegExp)[]; // regexp not supported by Knip
   testDir?: string;
   reporter?:
     | LiteralUnion<'dot' | 'line' | 'list' | 'junit' | 'html' | 'json' | 'github' | 'null', string>

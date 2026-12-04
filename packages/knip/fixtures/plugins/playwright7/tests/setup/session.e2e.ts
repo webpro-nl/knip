@@ -1,3 +1,3 @@
 import { test } from '@playwright/test';
 
-test('old', async () => {});
+test('session', () => {});
