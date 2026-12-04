@@ -1,5 +1,6 @@
 import type { Args } from '../../types/args.ts';
 import type { IsPluginEnabled, Plugin, RegisterVisitors, Resolve, ResolveFromAST } from '../../types/config.ts';
+import { toEntryPath } from '../../util/input.ts';
 import { hasDependency } from '../../util/plugin.ts';
 import { resolveConfig } from '../vitest/index.ts';
 import { configExtensions } from './config-env.ts';
@@ -34,6 +35,8 @@ const args: Args = {
   string: ['mode'],
   alias: { mode: ['m'] },
   passToConfig: true,
+  resolveInputs: ({ _, ssr }, { cwd }) =>
+    _[0] === 'build' && typeof ssr === 'string' && ssr ? [toEntryPath(ssr, { dir: cwd, production: true })] : [],
 };
 
 const plugin: Plugin = {

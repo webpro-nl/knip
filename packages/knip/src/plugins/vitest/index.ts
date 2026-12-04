@@ -291,6 +291,10 @@ export const resolveConfig: ResolveConfig<ViteConfigOrFn | VitestWorkspaceConfig
       .map(specifier => toAbsolute(specifier, viteRoot))
       .map(id => toEntryPath(id, { production: true }));
     for (const dependency of deps) inputs.add(dependency);
+
+    if (typeof cfg.build?.ssr === 'string' && cfg.build.ssr) {
+      inputs.add(toEntryPath(toAbsolute(toPosix(cfg.build.ssr), viteRoot), { production: true }));
+    }
   }
 
   if (lintInputs.length > 0) {
