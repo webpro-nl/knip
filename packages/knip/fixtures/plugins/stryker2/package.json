@@ -1,0 +1,6 @@
+{
+  "name": "@plugins/stryker2",
+  "devDependencies": {
+    "@stryker-mutator/core": "*"
+  }
+}
