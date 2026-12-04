@@ -4,8 +4,7 @@ import { sharedTasks } from './tooling/tasks.ts';
 export default defineConfig({
   pack: [
     {
-      cwd: 'src',
-      entry: ['library.ts'],
+      entry: ['src/library.ts'],
       deps: {
         neverBundle: ['external-dep'],
       },

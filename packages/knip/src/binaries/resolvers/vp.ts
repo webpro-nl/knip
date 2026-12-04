@@ -37,13 +37,9 @@ export const resolve: BinaryResolver = (_binary, _words, options) => {
   const [C, consumed] = parseLeadingChdir(_words);
   const words = _words.slice(consumed);
 
-  if (words[0]?.value === 'pack') {
-    const dir = C ? toAbsolute(C, options.cwd) : undefined;
-    const packOptions = dir ? { ...options, cwd: dir } : options;
-    const [, ...inputs] = resolvePlugin('tsdown', words.slice(1), packOptions);
-    const result = inputs.filter(input => !isConfig(input));
-    if (dir) for (const input of result) input.dir ??= dir;
-    return [binary, ...result];
+  if (!C && words[0]?.value === 'pack') {
+    const [, ...inputs] = resolvePlugin('tsdown', words.slice(1), options);
+    return [binary, ...inputs.filter(input => !isConfig(input))];
   }
 
   const parsed = parseArgs(words, parseOptions);
