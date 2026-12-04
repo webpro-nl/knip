@@ -31,6 +31,8 @@ const entry = ['**/__tests__/**/*.?(c|m)[jt]s?(x)', '**/?(*.)+(spec|test).?(c|m)
 
 const rootDirRe = /<rootDir>/;
 
+const circusRunners = new Set(['circus', 'jest-circus', 'jest-circus/runner']);
+
 const isBabelJest = (transformer: [string, unknown]): transformer is [string, BabelConfigObj] =>
   transformer[0] === 'babel-jest';
 
@@ -93,6 +95,10 @@ const resolveDependencies = async (
     ? [resolveWithPrefix('jest-runner-', typeof config.runner === 'string' ? config.runner : config.runner[0], rootDir)]
     : [];
   const runtime = config.runtime && config.runtime !== 'jest-circus' ? [config.runtime] : [];
+  const testRunner =
+    config.testRunner && !circusRunners.has(config.testRunner)
+      ? [config.testRunner === 'jasmine2' ? 'jest-jasmine2' : config.testRunner]
+      : [];
   const environments: Input[] = [];
   if (config.testEnvironment === 'node') {
     environments.push(toDependency('jest-environment-node', { optional: true }));
@@ -132,6 +138,9 @@ const resolveDependencies = async (
   const testResultsProcessor = config.testResultsProcessor ? [config.testResultsProcessor] : [];
   const snapshotResolver = config.snapshotResolver ? [config.snapshotResolver] : [];
   const snapshotSerializers = config.snapshotSerializers ?? [];
+  const prettierPath = config.prettierPath ? [config.prettierPath] : [];
+  const dependencyExtractor = config.dependencyExtractor ? [config.dependencyExtractor] : [];
+  const hasteImpl = config.haste?.hasteImplModulePath ? [config.haste.hasteImplModulePath] : [];
   const testSequencer = config.testSequencer
     ? [resolveWithPrefix('jest-sequencer-', config.testSequencer, rootDir)]
     : [];
@@ -146,6 +155,7 @@ const resolveDependencies = async (
     ...projects,
     ...runner,
     ...runtime,
+    ...testRunner,
     ...environments,
     ...resolvers,
     ...reporters,
@@ -158,6 +168,9 @@ const resolveDependencies = async (
     ...snapshotResolver,
     ...snapshotSerializers,
     ...testSequencer,
+    ...prettierPath,
+    ...dependencyExtractor,
+    ...hasteImpl,
     ...globalSetup,
     ...globalTeardown,
   ].map(id => (typeof id === 'string' ? toModule(id) : id));

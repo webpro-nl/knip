@@ -1,0 +1,9 @@
+{
+  "name": "@plugins/jest-options",
+  "scripts": {},
+  "devDependencies": {
+    "jest": "*",
+    "jest-jasmine2": "*",
+    "prettier-2": "npm:prettier@2"
+  }
+}
