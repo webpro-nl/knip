@@ -1,7 +1,8 @@
 import type { Args } from '../../types/args.ts';
 import type { IsLoadConfig, IsPluginEnabled, Plugin, ResolveConfig, ResolveFromAST } from '../../types/config.ts';
 import { collectPropertyValues } from '../../typescript/ast-helpers.ts';
-import { toDependency, toEntry } from '../../util/input.ts';
+import { type Input, toDependency, toEntry } from '../../util/input.ts';
+import { toAbsolute } from '../../util/path.ts';
 import { hasDependency } from '../../util/plugin.ts';
 import type { Entry, Options, TsdownConfig } from './types.ts';
 
@@ -41,20 +42,24 @@ const getExternalDependencies = (options: Options): string[] => {
   return values.filter(value => typeof value === 'string');
 };
 
-const resolveConfig: ResolveConfig<TsdownConfig> = async config => {
+export const getConfigInputs = (config: Options | Options[], dir: string): Input[] => {
+  const inputs: Input[] = [];
+  for (const item of [config].flat()) {
+    if (!item || typeof item !== 'object') continue;
+    const itemDir = typeof item.cwd === 'string' ? toAbsolute(item.cwd, dir) : dir;
+    for (const id of normalizeEntry(item.entry)) {
+      inputs.push(toEntry(id, { dir: itemDir, production: true, allowIncludeExports: true }));
+    }
+    for (const id of getExternalDependencies(item)) {
+      inputs.push(toDependency(id, { dir: itemDir, optional: true }));
+    }
+  }
+  return inputs;
+};
+
+const resolveConfig: ResolveConfig<TsdownConfig> = async (config, options) => {
   if (typeof config === 'function') config = await config({});
-
-  const entryPatterns = [config]
-    .flat()
-    .flatMap(config => normalizeEntry(config.entry))
-    .map(id => toEntry(id, { production: true, allowIncludeExports: true }));
-
-  const externalDependencies = [config]
-    .flat()
-    .flatMap(getExternalDependencies)
-    .map(id => toDependency(id, { optional: true }));
-
-  return [...entryPatterns, ...externalDependencies];
+  return getConfigInputs(config, options.cwd);
 };
 
 const resolveFromAST: ResolveFromAST = program => [

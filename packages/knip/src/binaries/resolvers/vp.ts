@@ -1,6 +1,7 @@
 import type { Word } from 'unbash';
-import parseArgs from '../../util/parse-args.ts';
 import type { BinaryResolver } from '../../types/config.ts';
+import { type Input, toEntry } from '../../util/input.ts';
+import parseArgs from '../../util/parse-args.ts';
 import { toAbsolute } from '../../util/path.ts';
 import { toCommandBinary } from '../util.ts';
 
@@ -20,6 +21,48 @@ const parseOptions = {
   alias: { filter: 'F', recursive: 'r', 'shell-mode': 'c', transitive: 't', 'workspace-root': 'w' },
 };
 
+const packParseOptions = {
+  string: [
+    'config-loader',
+    'format',
+    'deps.never-bundle',
+    'target',
+    'logLevel',
+    'out-dir',
+    'platform',
+    'on-success',
+    'copy',
+    'tsconfig',
+    'root',
+    'concurrency',
+    'filter',
+    'env-file',
+    'env-prefix',
+    'ignore-watch',
+  ],
+  boolean: [
+    'clean',
+    'minify',
+    'devtools',
+    'fail-on-warn',
+    'write',
+    'treeshake',
+    'sourcemap',
+    'shims',
+    'dts',
+    'publint',
+    'attw',
+    'unused',
+    'report',
+    'unbundle',
+    'exe',
+    'exports',
+    'help',
+    'version',
+  ],
+  alias: { format: 'f', logLevel: 'l', 'out-dir': 'd', filter: 'F', watch: 'w', workspace: 'W' },
+};
+
 const parseLeadingChdir = (words: Word[]): [dir: string | undefined, consumed: number] => {
   const first = words[0]?.value;
   if (first === '-C') return [words[1]?.value, 2];
@@ -36,6 +79,24 @@ export const resolve: BinaryResolver = (_binary, _words, options) => {
   const words = _words.slice(consumed);
   const parsed = parseArgs(words, parseOptions);
   const [command] = parsed._;
+
+  if (command === 'pack') {
+    const [packIndex] = parsed.positionalIndices!;
+    const packParsed = parseArgs(words.slice(packIndex + 1), packParseOptions);
+    const dir = C ? toAbsolute(C, options.cwd) : options.cwd;
+    const positionalEntries = packParsed._.filter(arg => typeof arg === 'string' && arg && !arg.includes('$'));
+    if (options.configArgsByPlugin) {
+      const commands = (options.configArgsByPlugin['vite-plus'] ??= []);
+      commands.push({ cwd: dir, args: { ...packParsed, _: ['pack', ...positionalEntries] } });
+    }
+    const inputs: Input[] = [binary];
+    if (!packParsed.help && !packParsed.version) {
+      for (const id of positionalEntries) {
+        inputs.push(toEntry(id, { dir, production: true, allowIncludeExports: true }));
+      }
+    }
+    return inputs;
+  }
 
   if (command !== 'exec') return [binary];
 

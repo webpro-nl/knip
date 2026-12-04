@@ -1,0 +1,10 @@
+{
+  "name": "@plugins/vite-plus-pack-workspace",
+  "workspaces": ["packages/*"],
+  "dependencies": {
+    "picocolors": "*"
+  },
+  "devDependencies": {
+    "vite-plus": "*"
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "@plugins/lib",
+  "scripts": {
+    "build": "vp pack"
+  }
+}

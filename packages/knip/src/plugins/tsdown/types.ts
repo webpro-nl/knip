@@ -2,6 +2,7 @@
 export type Entry = (string | Record<string, string[] | string>)[] | string | Record<string, string[] | string>;
 
 export type Options = {
+  cwd?: string;
   entry?: Entry;
   deps?: { neverBundle?: unknown };
 };
