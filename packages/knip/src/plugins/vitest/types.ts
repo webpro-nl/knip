@@ -54,6 +54,7 @@ export interface ViteConfig extends VitestConfig, VitePlusConfig {
     lib?: {
       entry: string | string[] | { [entryAlias: string]: string | string[] };
     };
+    ssr?: boolean | string;
   };
   optimizeDeps?: {
     include?: string[];

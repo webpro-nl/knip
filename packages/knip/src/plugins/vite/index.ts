@@ -1,8 +1,11 @@
 import type { Args } from '../../types/args.ts';
 import type { IsPluginEnabled, Plugin, RegisterVisitors, Resolve, ResolveFromAST } from '../../types/config.ts';
+import { findFileWithExtensions } from '../../util/fs.ts';
+import { toEntryPath } from '../../util/input.ts';
+import { join, toAbsolute } from '../../util/path.ts';
 import { hasDependency } from '../../util/plugin.ts';
 import { resolveConfig } from '../vitest/index.ts';
-import { configExtensions } from './config-env.ts';
+import { configExtensions, getSsrEntrySpecifier } from './config-env.ts';
 import { getBabelInputs, getIndexHtmlEntries, getMdxInputs } from './helpers.ts';
 import { createImportMetaGlobVisitor } from './visitors/importMetaGlob.ts';
 
@@ -34,6 +37,12 @@ const args: Args = {
   string: ['mode'],
   alias: { mode: ['m'] },
   passToConfig: true,
+  resolveInputs: (parsed, { cwd }) => {
+    const ssr = getSsrEntrySpecifier(parsed);
+    if (!ssr || parsed.config !== undefined) return [];
+    if (findFileWithExtensions(join(cwd, 'vite.config'), configExtensions)) return [];
+    return [toEntryPath(toAbsolute(ssr, cwd), { production: true })];
+  },
 };
 
 const plugin: Plugin = {
