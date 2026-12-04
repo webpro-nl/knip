@@ -7,7 +7,7 @@ import { resolve } from '../helpers/resolve.ts';
 
 const cwd = resolve('fixtures/plugins/jest-preset-root-dir');
 
-test('Resolve relative Jest preset from rootDir', async () => {
+test('Resolve a relative preset and inline project root from a nested Jest config', async () => {
   const options = await createOptions({ cwd });
   const { counters, hasConfigLoadErrors } = await main(options);
 
@@ -15,7 +15,7 @@ test('Resolve relative Jest preset from rootDir', async () => {
 
   assert.deepEqual(counters, {
     ...baseCounters,
-    processed: 3,
-    total: 3,
+    processed: 4,
+    total: 4,
   });
 });
