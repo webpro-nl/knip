@@ -3,7 +3,7 @@ import fs from 'node:fs/promises';
 import test from 'node:test';
 import { createGitignore, getGitRoot } from '../src/gitignore.ts';
 import { GlobWalker, type GlobInputs } from '../src/glob-walker.ts';
-import { join } from '../src/path.ts';
+import { dirname, join } from '../src/path.ts';
 import { copyFixture, createTree, resolve } from './fixtures.ts';
 
 const cwd = resolve('fixtures/gitignore');
@@ -243,6 +243,7 @@ test('getGitRoot: the nearest checkout with a .git directory or file, else the f
   const filesystemRoot = process.platform === 'win32' ? outside.slice(0, 3) : '/';
   assert.equal(getGitRoot(join(outside, 'src')), filesystemRoot);
   assert.equal(createGitignore(getGitRoot(join(outside, 'src'))).root, filesystemRoot);
+  assert.equal(getGitRoot(dirname(`${filesystemRoot}file.ts`)), filesystemRoot);
   assert.equal(createGitignore(join(root, 'apps/web')).root, root);
   assert.equal(createGitignore(join(root, 'vendor/lib/src')).root, join(root, 'vendor/lib'));
 });

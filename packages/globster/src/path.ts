@@ -11,8 +11,10 @@ export const join = path.posix.join;
 export const toPosix = isWin ? (value: string) => value.split(path.sep).join(path.posix.sep) : (value: string) => value;
 
 export const normalizeDirectory = (dir: string) => {
-  if (typeof dir !== 'string' || !isAbsolute(dir)) throw new TypeError(`Expected an absolute path, received ${dir}`);
-  return toPosix(path.resolve(dir));
+  const directory = isWin && /^[A-Za-z]:$/.test(dir) ? `${dir}/` : dir;
+  if (typeof directory !== 'string' || !isAbsolute(directory))
+    throw new TypeError(`Expected an absolute path, received ${dir}`);
+  return toPosix(path.resolve(directory));
 };
 
 export const rootOf = (dir: string) => toPosix(path.parse(dir).root);
