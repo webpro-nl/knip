@@ -19,6 +19,12 @@ export default {
           typecheck: { checker: 'tsgo' },
         },
       },
+      {
+        test: {
+          name: 'path-typecheck',
+          typecheck: { checker: './node_modules/typescript/bin/tsc' },
+        },
+      },
     ],
   },
 };
