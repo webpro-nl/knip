@@ -295,6 +295,8 @@ export const resolveConfig: ResolveConfig<ViteConfigOrFn | VitestWorkspaceConfig
     if (typeof cfg.build?.ssr === 'string' && cfg.build.ssr) {
       inputs.add(toEntryPath(toAbsolute(toPosix(cfg.build.ssr), viteRoot), { production: true }));
     }
+
+    if (cfg.build?.minify === 'terser') inputs.add(toDependency('terser'));
   }
 
   if (lintInputs.length > 0) {

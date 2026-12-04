@@ -1,0 +1,10 @@
+{
+  "name": "@plugins/vite-terser",
+  "scripts": {
+    "build": "vite build"
+  },
+  "devDependencies": {
+    "terser": "*",
+    "vite": "*"
+  }
+}
