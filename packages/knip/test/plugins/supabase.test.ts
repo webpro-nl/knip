@@ -12,14 +12,17 @@ test('Find dependencies with the Supabase plugin', async () => {
   const { issues, counters } = await main(options);
 
   assert(!('supabase/functions/hello-world/index.ts' in issues.files));
+  assert(!('supabase/functions/mcp-server/entry.ts' in issues.files));
+  assert(!('supabase/functions/mcp-tools/nested/entry.ts' in issues.files));
+  assert('supabase/functions/_shared/index.ts' in issues.files);
   assert('src/unrelated.ts' in issues.files);
   assert('supabase' in issues.devDependencies['package.json']);
 
   assert.deepEqual(counters, {
     ...baseCounters,
-    files: 1,
+    files: 2,
     devDependencies: 1,
-    processed: 2,
-    total: 2,
+    processed: 5,
+    total: 5,
   });
 });
