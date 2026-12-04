@@ -54,11 +54,17 @@ test('CLI watch refreshes import globs and reloads configuration', async t => {
     renameSync(tmpPath, join(cwd, fileName));
   };
 
+  const unusedPage = /^page-new\.ts *$/m;
+  // If a pass still queued for page-new.ts reads index.ts first, the index.ts event is skipped and prints no report
+  const indexHandled = /Watcher: (?:= index\.ts|\S+ index\.ts[\s\S]*\d+ files \()/;
   await waitForReport(report => report.includes('originalUnused') && report.includes('Unused files'));
   writeFileSync(join(cwd, 'page-new.ts'), 'export {};\n');
   await waitForReport(report => report.includes('page-new.ts'));
+  const offset = stdout.length;
   appendFileSync(join(cwd, 'index.ts'), '\n');
-  await waitForReport(report => !report.includes('page-new.ts') && report.includes('originalUnused'));
+  await waitForReport(
+    report => indexHandled.test(stdout.slice(offset)) && !unusedPage.test(report) && report.includes('originalUnused')
+  );
   writeFileSync(join(cwd, 'value.ts'), 'export const value = 1;\nexport const changedUnused = 2;\n');
   await waitForReport(report => report.includes('changedUnused') && report.includes('missing-command'));
 
