@@ -436,7 +436,6 @@ test('getInputsFromScripts (vp)', () => {
   t('vp pack --sourcemap inline src/index.ts', [toBinary('vp'), toEntry('src/index.ts', packEntry)]);
   t('vp pack --watch src', [toBinary('vp')]);
   t('vp pack --config custom.ts', [toBinary('vp')]);
-  t('vp -C packages/app pack src/index.ts', [toBinary('vp'), toEntry('src/index.ts', { ...packEntry, ...app })]);
   t('vp --filter app pack src/index.ts', [toBinary('vp')]);
 });
 

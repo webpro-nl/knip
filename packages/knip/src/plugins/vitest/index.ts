@@ -178,7 +178,7 @@ export const resolveConfig: ResolveConfig<ViteConfigOrFn | VitestWorkspaceConfig
 
   if (options.enabledPlugins.includes('vite-plus')) {
     for (const input of getTaskInputs(configs, options)) inputs.add(input);
-    for (const input of getPackInputs(configs, options)) inputs.add(input);
+    for (const input of getPackInputs(configs)) inputs.add(input);
   }
 
   const patterns = new Set<string>();
