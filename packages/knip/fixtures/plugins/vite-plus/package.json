@@ -1,5 +1,11 @@
 {
   "name": "@plugins/vite-plus",
+  "scripts": {
+    "pack": "vp pack src/cli.ts"
+  },
+  "dependencies": {
+    "external-dep": "*"
+  },
   "devDependencies": {
     "vite-plus": "*"
   }
