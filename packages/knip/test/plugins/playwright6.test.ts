@@ -7,13 +7,16 @@ import { resolve } from '../helpers/resolve.ts';
 
 const cwd = resolve('fixtures/plugins/playwright6');
 
-test('Match a testMatch pattern at any depth in testDir', async () => {
+test('Match a testMatch pattern at any depth in testDir, except testIgnore', async () => {
   const options = await createOptions({ cwd });
-  const { counters } = await main(options);
+  const { issues, counters } = await main(options);
+
+  assert('tests/retired/old.e2e.ts' in issues.files);
 
   assert.deepEqual(counters, {
     ...baseCounters,
-    processed: 4,
-    total: 4,
+    files: 1,
+    processed: 5,
+    total: 5,
   });
 });
