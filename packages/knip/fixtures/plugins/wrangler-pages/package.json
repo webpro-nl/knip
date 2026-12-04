@@ -1,0 +1,14 @@
+{
+  "name": "@plugins/wrangler-pages",
+  "scripts": {
+    "dev:worker": "wrangler dev -c ./worker/wrangler.jsonc",
+    "serve:site": "wrangler pages dev dist --cwd site",
+    "serve:advanced": "wrangler pages dev --cwd advanced",
+    "serve:advanced-dir": "wrangler pages dev --cwd advanced-dir",
+    "deploy:cli-only": "wrangler pages deploy --project-name demo dist --cwd cli-only",
+    "deploy:cli-advanced": "wrangler pages deploy dist --cwd cli-advanced"
+  },
+  "devDependencies": {
+    "wrangler": "*"
+  }
+}

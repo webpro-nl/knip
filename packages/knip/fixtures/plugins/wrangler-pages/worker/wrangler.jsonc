@@ -1,0 +1,4 @@
+{
+  "name": "worker-only",
+  "main": "src/worker.ts"
+}
