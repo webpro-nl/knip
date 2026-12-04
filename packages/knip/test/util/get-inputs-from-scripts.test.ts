@@ -356,6 +356,9 @@ test('getInputsFromScripts (bun)', () => {
   t('bun feedback', [toBinary('bun')]);
   t('bun ci', [toBinary('bun')]);
   t('bun --bun custom-tool build --require ./missing.cjs', [toBinary('bun'), toBinary('custom-tool')], withBuild);
+  t('bun build ./scripts/cron.ts', [toBinary('bun')], withBuild);
+  t('bun test src', [toBinary('bun')], lifecycle);
+  t('bun run build ./scripts/cron.ts', [toBinary('bun'), toBinary('node'), toEntryPath('./scripts/cron.ts', opt)], withBuild);
   t('bun -b custom-tool build --require ./missing.cjs', [toBinary('bun'), toBinary('custom-tool')], withBuild);
   t('bun --bun custom-tool serve', [toBinary('bun'), toBinary('custom-tool')]);
   t('bun --bun vite build', [toBinary('bun'), toBinary('vite')]);
