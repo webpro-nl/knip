@@ -22,8 +22,7 @@ import { _dirGlob, prependDirToPattern, removeProductionSuffix } from './util/gl
 import { graphSequencer } from './util/graph-sequencer.ts';
 import { isPluginName } from './util/is-plugin-name.ts';
 import mapWorkspaces from './util/map-workspaces.ts';
-import { expandIgnorePatterns } from './util/parse-and-convert-gitignores.ts';
-import { join, relative } from './util/path.ts';
+import { dirname, join, relative } from './util/path.ts';
 import { normalizePluginConfig } from './util/plugin.ts';
 import { toRegexOrString } from './util/regex.ts';
 import { ELLIPSIS } from './util/string.ts';
@@ -380,13 +379,23 @@ export class ConfigurationChief {
   }
 
   public createIgnoredWorkspaceMatcher(name: string) {
-    const [unignored, ignored] = partition(this.getIgnoredWorkspacesFor(name), pattern => pattern.startsWith('!'));
+    const ignored: string[] = [];
+    const excepted: string[] = [];
+    for (const pattern of this.ignoredWorkspacePatterns) {
+      const isException = pattern.startsWith('!');
+      const dir = isException ? pattern.slice(1) : pattern;
+      if (dir === name || (name !== ROOT_WORKSPACE_NAME && !dir.startsWith(name))) continue;
+      if (isException) excepted.push(dir);
+      else ignored.push(dir);
+    }
     if (ignored.length === 0) return () => false;
-    const isMatch = picomatch(expandIgnorePatterns(ignored), {
-      dot: true,
-      ignore: expandIgnorePatterns(unignored.map(pattern => pattern.slice(1))),
-    });
-    return (filePath: string) => isMatch(relative(this.cwd, filePath));
+    const isIgnored = picomatch(ignored, { dot: true, ignore: excepted });
+    return (filePath: string) => {
+      for (let dir = dirname(relative(this.cwd, filePath)); dir !== '.' && dir !== '/'; dir = dirname(dir)) {
+        if (isIgnored(dir)) return true;
+      }
+      return false;
+    };
   }
 
   public getNegatedWorkspacePatterns(name: string) {

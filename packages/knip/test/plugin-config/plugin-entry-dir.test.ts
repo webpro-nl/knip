@@ -15,13 +15,13 @@ const app = join(cwd, 'packages/app');
 const run = async (
   t: TestContext,
   inputs: Input[],
-  { isProduction = false, isIncludeEntryExports = false, workspace = '.' } = {}
+  { isProduction = false, isIncludeEntryExports = false, workspace = '.', dir = cwd } = {}
 ) => {
   const runPlugins = t.mock.method(WorkspaceWorker.prototype, 'runPlugins', async function (this: WorkspaceWorker) {
     return this.name === workspace ? inputs : [];
   });
   try {
-    return await main(await createOptions({ cwd, isProduction, isIncludeEntryExports }));
+    return await main(await createOptions({ cwd: dir, isProduction, isIncludeEntryExports }));
   } finally {
     runPlugins.mock.restore();
   }
@@ -262,3 +262,26 @@ for (const [location, { inputs, workspace }] of Object.entries(ignoredEntryPaths
     assert.deepEqual(counters, { ...baseCounters, files: 4, processed: 4, total: 4 });
   });
 }
+
+const patternsCwd = resolve('fixtures/plugin-config/plugin-entry-dir-ignore-patterns');
+
+test('Keep a resolved plugin file beside an ignored workspace in the entries', async t => {
+  const inputs = [
+    toEntryPath(join(patternsCwd, 'apps/worker.ts'), { containingFilePath: join(patternsCwd, 'package.json') }),
+  ];
+  const { issues, counters } = await run(t, inputs, { dir: patternsCwd });
+
+  assert.deepEqual(Object.keys(issues.files), ['packages/app/examples/keep/worker.ts']);
+  assert.deepEqual(counters, { ...baseCounters, files: 1, processed: 2, total: 2 });
+});
+
+test('Keep a resolved plugin file in a workspace excepted from ignoreWorkspaces in the entries', async t => {
+  const inputs = [
+    toEntryPath(join(patternsCwd, 'packages/app/examples/keep/worker.ts'), {
+      containingFilePath: join(patternsCwd, 'packages/app/package.json'),
+    }),
+  ];
+  const { counters } = await run(t, inputs, { dir: patternsCwd, workspace: 'packages/app' });
+
+  assert.deepEqual(counters, { ...baseCounters, dependencies: 1, processed: 1, total: 1 });
+});
