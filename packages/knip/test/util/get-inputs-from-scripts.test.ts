@@ -423,6 +423,21 @@ test('getInputsFromScripts (vp)', () => {
   t('vp check', [toBinary('vp')]);
   t('vp run build', [toBinary('vp')], withBuild);
   t('vp install --frozen-lockfile', [toBinary('vp')]);
+  const packEntry = { production: true, allowIncludeExports: true };
+  t('vp pack', [toBinary('vp')]);
+  t('vp pack src/index.ts', [toBinary('vp'), toEntry('src/index.ts', packEntry)]);
+  t('vp pack --entry src/cli.ts --deps.neverBundle react --publint --attw', [
+    toBinary('vp'),
+    toEntry('src/cli.ts', packEntry),
+    toDependency('react', opt),
+    toDependency('publint', opt),
+    toDependency('@arethetypeswrong/core', opt),
+  ]);
+  t('vp pack --sourcemap inline src/index.ts', [toBinary('vp'), toEntry('src/index.ts', packEntry)]);
+  t('vp pack --watch src', [toBinary('vp')]);
+  t('vp pack --config custom.ts', [toBinary('vp')]);
+  t('vp -C packages/app pack src/index.ts', [toBinary('vp'), toEntry('src/index.ts', { ...packEntry, ...app })]);
+  t('vp --filter app pack src/index.ts', [toBinary('vp')]);
 });
 
 test('getInputsFromScripts (pnpm)', () => {

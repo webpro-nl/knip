@@ -1,7 +1,15 @@
 import type { Args } from '../../types/args.ts';
-import type { IsLoadConfig, IsPluginEnabled, Plugin, ResolveConfig, ResolveFromAST } from '../../types/config.ts';
+import type {
+  IsLoadConfig,
+  IsPluginEnabled,
+  Plugin,
+  PluginOptions,
+  ResolveConfig,
+  ResolveFromAST,
+} from '../../types/config.ts';
 import { collectPropertyValues } from '../../typescript/ast-helpers.ts';
-import { toDependency, toEntry } from '../../util/input.ts';
+import { type Input, toDependency, toEntry } from '../../util/input.ts';
+import { toAbsolute } from '../../util/path.ts';
 import { hasDependency } from '../../util/plugin.ts';
 import type { Entry, Options, TsdownConfig } from './types.ts';
 
@@ -41,20 +49,27 @@ const getExternalDependencies = (options: Options): string[] => {
   return values.filter(value => typeof value === 'string');
 };
 
-const resolveConfig: ResolveConfig<TsdownConfig> = async config => {
-  if (typeof config === 'function') config = await config({});
+export const resolveOptions = (config: Options, options: PluginOptions): Input[] => {
+  const dir = typeof config.cwd === 'string' && config.cwd ? toAbsolute(config.cwd, options.configFileDir) : undefined;
+  const inputOpts = dir ? { dir } : {};
+  const entryPatterns = normalizeEntry(config.entry).map(id =>
+    toEntry(id, { ...inputOpts, production: true, allowIncludeExports: true })
+  );
 
-  const entryPatterns = [config]
-    .flat()
-    .flatMap(config => normalizeEntry(config.entry))
-    .map(id => toEntry(id, { production: true, allowIncludeExports: true }));
-
-  const externalDependencies = [config]
-    .flat()
-    .flatMap(getExternalDependencies)
-    .map(id => toDependency(id, { optional: true }));
+  const externalDependencies = getExternalDependencies(config).map(id =>
+    toDependency(id, { ...inputOpts, optional: true })
+  );
 
   return [...entryPatterns, ...externalDependencies];
+};
+
+const resolveConfig: ResolveConfig<TsdownConfig> = async (config, options) => {
+  if (typeof config === 'function') config = await config({});
+
+  return [config]
+    .flat()
+    .filter((item): item is Options => Boolean(item) && typeof item === 'object')
+    .flatMap(item => resolveOptions(item, options));
 };
 
 const resolveFromAST: ResolveFromAST = program => [

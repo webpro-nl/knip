@@ -1,7 +1,9 @@
 import type { Word } from 'unbash';
 import parseArgs from '../../util/parse-args.ts';
 import type { BinaryResolver } from '../../types/config.ts';
+import { isConfig } from '../../util/input.ts';
 import { toAbsolute } from '../../util/path.ts';
+import { resolve as resolvePlugin } from '../plugins.ts';
 import { toCommandBinary } from '../util.ts';
 
 const parseOptions = {
@@ -34,6 +36,16 @@ export const resolve: BinaryResolver = (_binary, _words, options) => {
   const binary = toCommandBinary(_binary, options);
   const [C, consumed] = parseLeadingChdir(_words);
   const words = _words.slice(consumed);
+
+  if (words[0]?.value === 'pack') {
+    const dir = C ? toAbsolute(C, options.cwd) : undefined;
+    const packOptions = dir ? { ...options, cwd: dir } : options;
+    const [, ...inputs] = resolvePlugin('tsdown', words.slice(1), packOptions);
+    const result = inputs.filter(input => !isConfig(input));
+    if (dir) for (const input of result) input.dir ??= dir;
+    return [binary, ...result];
+  }
+
   const parsed = parseArgs(words, parseOptions);
   const [command] = parsed._;
 
