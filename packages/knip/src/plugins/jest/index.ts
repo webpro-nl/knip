@@ -34,6 +34,25 @@ const rootDirRe = /<rootDir>/;
 const isBabelJest = (transformer: [string, unknown]): transformer is [string, BabelConfigObj] =>
   transformer[0] === 'babel-jest';
 
+// Only test files that the default runner executes are entries, and only when all of the project's filters are
+// positive patterns: its negations or ignore patterns would also apply to sibling projects
+const isTestProject = (project: JestInitialOptions) =>
+  (!project.runner || project.runner === 'jest-runner') &&
+  !project.roots &&
+  !project.testPathIgnorePatterns &&
+  arrayify(project.testMatch).every(pattern => !pattern.startsWith('!'));
+
+// An inline project resolves its rootDir from the directory of the config file that contains it
+// https://github.com/jestjs/jest/blob/202dd8a14777c270607c2416bd5034c3c0abc984/packages/jest-config/src/index.ts#L339-L345
+const getInlineProjectEntries = (project: JestInitialOptions, configFileDir: string) => {
+  if (!project.testMatch || !isTestProject(project)) return [];
+  const dir =
+    typeof project.rootDir === 'string'
+      ? toAbsolute(project.rootDir.replace(rootDirRe, configFileDir), configFileDir)
+      : configFileDir;
+  return arrayify(project.testMatch).map(pattern => toEntry(pattern.replace(rootDirRe, dir), { dir }));
+};
+
 const resolveDependencies = async (
   config: JestInitialOptions,
   rootDir: string,
@@ -68,12 +87,7 @@ const resolveDependencies = async (
         if (configExtensions.includes(extname(file).slice(1))) projects.push(toConfig('jest', file));
       }
     } else {
-      const projectRootDir =
-        typeof project.rootDir === 'string'
-          ? toAbsolute(project.rootDir.replace(rootDirRe, rootDir), rootDir)
-          : rootDir;
-      for (const pattern of arrayify(project.testMatch))
-        projects.push(toEntry(pattern.replace(rootDirRe, projectRootDir)));
+      for (const input of getInlineProjectEntries(project, options.configFileDir)) projects.push(input);
       const dependencies = await resolveDependencies(project, rootDir, options);
       for (const dependency of dependencies) projects.push(dependency);
     }
