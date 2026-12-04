@@ -24,7 +24,7 @@ test('Resolve pack, run.tasks, staged and vp pack scripts from the vite-plus con
   assert(!('scripts/check-format.ts' in issues.files));
   assert(!('src/library.ts' in issues.files));
   assert(!('src/utils.ts' in issues.files));
-  assert(!('src/cli.ts' in issues.files));
+  assert(!('src/bin.ts' in issues.files));
   assert.deepEqual(issues.dependencies, {});
   assert.deepEqual(issues.exports, {});
 
