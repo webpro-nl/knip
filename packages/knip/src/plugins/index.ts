@@ -164,6 +164,7 @@ import { default as stencil } from './stencil/index.ts';
 import { default as storybook } from './storybook/index.ts';
 import { default as stryker } from './stryker/index.ts';
 import { default as stylelint } from './stylelint/index.ts';
+import { default as supabase } from './supabase/index.ts';
 import { default as svelte } from './svelte/index.ts';
 import { default as sveltejsPackage } from './sveltejs-package/index.ts';
 import { default as sveltekit } from './sveltekit/index.ts';
@@ -389,6 +390,7 @@ export const Plugins = {
   storybook,
   stryker,
   stylelint,
+  supabase,
   svelte,
   'sveltejs-package': sveltejsPackage,
   sveltekit,

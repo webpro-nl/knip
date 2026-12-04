@@ -1087,6 +1087,10 @@
           "title": "stylelint plugin configuration (https://knip.dev/reference/plugins/stylelint)",
           "$ref": "#/definitions/plugin"
         },
+        "supabase": {
+          "title": "supabase plugin configuration (https://knip.dev/reference/plugins/supabase)",
+          "$ref": "#/definitions/plugin"
+        },
         "svelte": {
           "title": "svelte plugin configuration (https://knip.dev/reference/plugins/svelte)",
           "$ref": "#/definitions/plugin"
