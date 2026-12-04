@@ -9,6 +9,7 @@ export default defineConfig({
     reporter: 'spec',
   },
   component: {
+    devServer: { framework: 'react', bundler: 'vite' },
     reporter: 'github-actions',
   },
 });
