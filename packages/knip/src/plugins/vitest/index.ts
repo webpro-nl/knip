@@ -11,7 +11,7 @@ import { basename, isAbsolute, isInternal, join, toAbsolute, toPosix } from '../
 import { hasDependency } from '../../util/plugin.ts';
 import { resolveExtendedConfig } from '../oxlint/index.ts';
 import { getTaskInputs } from '../vite-plus/index.ts';
-import { getConfigEnvs } from '../vite/config-env.ts';
+import { getBuildSsrRoots, getConfigEnvs, getViteRoots } from '../vite/config-env.ts';
 import { getHtmlScriptEntries, getIndexHtmlEntries } from '../vite/helpers.ts';
 import { getAliasInputs, getExternalReporters, toEnvDependency } from './helpers.ts';
 import { createVitestMockVisitor } from './visitors/mock.ts';
@@ -116,8 +116,13 @@ const getOptimizeDepsIncludePackageName = (specifier: string) => {
   return getPackageNameFromModuleSpecifier(id);
 };
 
+interface EvaluatedConfig {
+  cfg: ViteConfig;
+  env?: ConfigEnv;
+}
+
 const getConfigs = async (localConfig: ViteConfigOrFn | VitestWorkspaceConfig, options: PluginOptions) => {
-  const configs: ViteConfig[] = [];
+  const configs: EvaluatedConfig[] = [];
   for (const config of [localConfig].flat()) {
     if (config && typeof config !== 'string') {
       if (typeof config === 'function') {
@@ -126,13 +131,20 @@ const getConfigs = async (localConfig: ViteConfigOrFn | VitestWorkspaceConfig, o
           const ssrVariants =
             env.command === 'build' && env.isSsrBuild === undefined ? [undefined, false, true] : [env.isSsrBuild];
           for (const isSsrBuild of ssrVariants) {
-            const cfg = await config({ ...env, isSsrBuild, ssrBuild: isSsrBuild });
-            configs.push(cfg, ...(await getProjectConfigs(cfg, !calledProjectFunctions)));
+            const evalEnv: ConfigEnv = { ...env, isSsrBuild, ssrBuild: isSsrBuild };
+            const cfg = await config(evalEnv);
+            configs.push({ cfg, env: evalEnv });
+            for (const projectCfg of await getProjectConfigs(cfg, !calledProjectFunctions)) {
+              configs.push({ cfg: projectCfg });
+            }
             calledProjectFunctions ||= cfg.test?.projects?.some(project => typeof project === 'function') ?? false;
           }
         }
       } else {
-        configs.push(config, ...(await getProjectConfigs(config)));
+        configs.push({ cfg: config });
+        for (const projectCfg of await getProjectConfigs(config)) {
+          configs.push({ cfg: projectCfg });
+        }
       }
     }
   }
@@ -160,7 +172,8 @@ export const resolveConfig: ResolveConfig<ViteConfigOrFn | VitestWorkspaceConfig
 
   inputs.add(toEntry(join(options.cwd, 'src/vite-env.d.ts')));
 
-  const configs = await getConfigs(localConfig, options);
+  const evaluatedConfigs = await getConfigs(localConfig, options);
+  const configs = evaluatedConfigs.map(entry => entry.cfg);
 
   if (options.enabledPlugins.includes('vite-plus')) {
     for (const input of getTaskInputs(configs, options)) inputs.add(input);
@@ -197,20 +210,23 @@ export const resolveConfig: ResolveConfig<ViteConfigOrFn | VitestWorkspaceConfig
 
   const seenRoots = new Set<string>();
 
-  for (const cfg of configs) {
+  for (const { cfg, env } of evaluatedConfigs) {
     const lint = cfg.lint;
     if (lint && options.enabledPlugins.includes('oxlint')) {
       for (const input of resolveExtendedConfig(lint, options.configFilePath)) lintInputs.push(input);
     }
 
-    const viteRoot = toAbsolute(cfg.root ?? '.', options.cwd);
-    const publicDir =
+    const defaultViteRoot = toAbsolute(cfg.root ?? '.', options.cwd);
+    const viteRoots = getViteRoots(options, defaultViteRoot, env);
+    const getPublicDir = (root: string) =>
       cfg.publicDir === false || cfg.publicDir === ''
         ? undefined
-        : toAbsolute(toPosix(cfg.publicDir ?? 'public'), viteRoot);
-    if (!seenRoots.has(viteRoot)) {
-      seenRoots.add(viteRoot);
-      for (const entry of await getIndexHtmlEntries(viteRoot, publicDir)) inputs.add(entry);
+        : toAbsolute(toPosix(cfg.publicDir ?? 'public'), root);
+    for (const viteRoot of viteRoots) {
+      if (!seenRoots.has(viteRoot)) {
+        seenRoots.add(viteRoot);
+        for (const entry of await getIndexHtmlEntries(viteRoot, getPublicDir(viteRoot))) inputs.add(entry);
+      }
     }
 
     const testRoot =
@@ -261,21 +277,30 @@ export const resolveConfig: ResolveConfig<ViteConfigOrFn | VitestWorkspaceConfig
     const _input = cfg.build?.rolldownOptions?.input ?? cfg.build?.rollupOptions?.input ?? [];
     const inputSpecifiers =
       typeof _input === 'string' ? [_input] : Array.isArray(_input) ? _input : Object.values(_input).flat();
+    const defaultPublicDir = getPublicDir(defaultViteRoot);
     for (const specifier of inputSpecifiers) {
-      const resolved = toAbsolute(toPosix(specifier), viteRoot);
+      const resolved = toAbsolute(toPosix(specifier), defaultViteRoot);
       inputs.add(toEntryPath(resolved, { production: true }));
       if (resolved.endsWith('.html')) {
-        for (const input of await getHtmlScriptEntries(resolved, viteRoot, publicDir)) inputs.add(input);
+        for (const input of await getHtmlScriptEntries(resolved, defaultViteRoot, defaultPublicDir)) inputs.add(input);
       }
     }
 
     const _entry = cfg.build?.lib?.entry ?? [];
     const entries =
       typeof _entry === 'string' ? [_entry] : Array.isArray(_entry) ? _entry : Object.values(_entry).flat();
-    const deps = entries
-      .map(specifier => toAbsolute(specifier, viteRoot))
-      .map(id => toEntryPath(id, { production: true }));
-    for (const dependency of deps) inputs.add(dependency);
+    for (const viteRoot of viteRoots) {
+      const deps = entries
+        .map(specifier => toAbsolute(specifier, viteRoot))
+        .map(id => toEntryPath(id, { production: true }));
+      for (const dependency of deps) inputs.add(dependency);
+    }
+
+    if (typeof cfg.build?.ssr === 'string') {
+      for (const ssrRoot of getBuildSsrRoots(options, defaultViteRoot, env)) {
+        inputs.add(toEntryPath(toAbsolute(toPosix(cfg.build.ssr), ssrRoot), { production: true }));
+      }
+    }
   }
 
   if (lintInputs.length > 0) {

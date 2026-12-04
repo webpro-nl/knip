@@ -8,7 +8,7 @@ import { DEFAULT_EXTENSIONS, FOREIGN_FILE_EXTENSIONS, IS_DTS, ROOT_WORKSPACE_NAM
 import type { DependencyDeputy } from '../DependencyDeputy.ts';
 import type { IssueCollector } from '../IssueCollector.ts';
 import type { ProjectPrincipal } from '../ProjectPrincipal.ts';
-import type { GetImportsAndExportsOptions, RegisterCompiler } from '../types/config.ts';
+import type { GetImportsAndExportsOptions, PluginCommand, RegisterCompiler } from '../types/config.ts';
 import type { Issue } from '../types/issues.ts';
 import type { FileNode, Import, ModuleGraph } from '../types/module-graph.ts';
 import type { PluginName } from '../types/PluginNames.ts';
@@ -55,7 +55,8 @@ import { getEntrySpecifiersFromManifest, getManifestImportDependencies } from '.
 import { dirname, extname, isAbsolute, isInNodeModules, isInternal, join, relative, toAbsolute } from '../util/path.ts';
 import { extensionAlias } from '../util/resolve.ts';
 import { augmentWorkspace, getToSourcePathsHandler, toSourceMappedSpecifiers } from '../util/to-source-path.ts';
-import { WorkspaceWorker } from '../WorkspaceWorker.ts';
+import { getFilteredScripts } from '../manifest/helpers.ts';
+import { getConfigArgTargetWorkspaces, WorkspaceWorker } from '../WorkspaceWorker.ts';
 import type { SubpathReferences } from './SubpathReferences.ts';
 
 interface BuildOptions {
@@ -84,6 +85,8 @@ export const build = timerify(async function build({
   options,
 }: BuildOptions) {
   const configFilesMap = new Map<string, Map<PluginName, Set<string>>>();
+  const configArgsMap = new Map<string, Partial<Record<PluginName, PluginCommand[]>>>();
+  const processedWorkspaces = new Set<string>();
   const configurationFiles = options.isSession ? new ConfigurationFiles(options) : undefined;
 
   const enabledPluginsStore = new Map<string, string[]>();
@@ -147,6 +150,44 @@ export const build = timerify(async function build({
     workspaceInputs.get(owner ?? ROOT_WORKSPACE_NAME)?.push(input);
   }
 
+  const findWorkspaceByFilePath = chief.findWorkspaceByFilePath.bind(chief);
+
+  for (const workspace of workspaces) {
+    const { name, dir, manifestPath } = workspace;
+    const manifest = chief.getManifestForWorkspace(name);
+    if (!manifest?.scripts) continue;
+
+    const [productionScripts, developmentScripts] = getFilteredScripts(manifest.scripts);
+    const scripts = [...Object.values(developmentScripts), ...Object.values(productionScripts)];
+    if (scripts.length === 0) continue;
+
+    const collected: Partial<Record<PluginName, PluginCommand[]>> = {};
+    _getInputsFromScripts(scripts, {
+      manifest: createManifest(manifest),
+      rootManifest,
+      cwd: dir,
+      rootCwd: options.cwd,
+      containingFilePath: manifestPath,
+      getManifest,
+      configArgsByPlugin: collected,
+    });
+
+    for (const [pluginName, commands] of Object.entries(collected)) {
+      if (!commands) continue;
+      const plugin = pluginName as PluginName;
+      for (const command of commands) {
+        for (const targetName of getConfigArgTargetWorkspaces(plugin, command, name, findWorkspaceByFilePath)) {
+          let targetMap = configArgsMap.get(targetName);
+          if (!targetMap) {
+            targetMap = {};
+            configArgsMap.set(targetName, targetMap);
+          }
+          (targetMap[plugin] ??= []).push(command);
+        }
+      }
+    }
+  }
+
   for (const workspace of workspaces) {
     const { name, dir, ancestors, config: baseConfig, manifestPath: filePath } = workspace;
 
@@ -194,6 +235,9 @@ export const build = timerify(async function build({
       enabledPluginsInAncestors: ancestors.flatMap(ancestor => enabledPluginsStore.get(ancestor) ?? []),
       readRawFile: (filePath: string) => principal.fileManager.readRawFile(filePath) ?? '',
       configFilesMap,
+      configArgsMap,
+      hasPrecollectedManifestConfigArgs: true,
+      processedWorkspaces,
       configurationFiles,
       options,
     });
@@ -317,6 +361,7 @@ export const build = timerify(async function build({
     principal.addRootDirs(compilerOptions.rootDirs, dir);
 
     const inputsFromPlugins = await worker.runPlugins();
+    processedWorkspaces.add(name);
     for (const id of inputsFromPlugins) inputs.add(Object.assign(id, { skipExportsAnalysis: !id.allowIncludeExports }));
     enabledPluginsStore.set(name, worker.enabledPlugins);
 

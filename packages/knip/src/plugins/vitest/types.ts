@@ -40,6 +40,7 @@ export interface ViteConfig extends VitestConfig, VitePlusConfig {
   publicDir?: string | false;
   plugins?: unknown[];
   build?: {
+    ssr?: boolean | string;
     rolldownOptions?: {
       input?: string | string[] | { [entryAlias: string]: string | string[] };
     };

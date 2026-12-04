@@ -1,0 +1,16 @@
+{
+  "name": "@plugins/vite-ssr",
+  "scripts": {
+    "build": "vite build",
+    "build:ssr": "vite build --ssr server/cli-entry.ts",
+    "build:site": "vite build --config site/vite.config.ts --ssr entry-server.ts",
+    "build:zero": "vite build zero --ssr entry-zero.ts",
+    "build:sub-config": "vite build sub-config --ssr server.ts",
+    "build:sub-ssr": "vite build sub-ssr --config configs/sub-ssr.mjs",
+    "build:mode-a": "vite build --config configs/modes.mjs --mode first --ssr a.ts",
+    "build:mode-b": "vite build --config configs/modes.mjs --mode second --ssr b.ts"
+  },
+  "devDependencies": {
+    "vite": "*"
+  }
+}

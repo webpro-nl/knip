@@ -32,7 +32,7 @@ import { _glob, hasNoProductionSuffix, hasProductionSuffix, negate } from './uti
 import { type ConfigInput, type Input, isConfig, isEntry, toDebugString, toEntry } from './util/input.ts';
 import { filterTransitiveDependencies } from './util/filter-transitive-dependencies.ts';
 import { timerify } from './util/Performance.ts';
-import { basename, dirname, extname, join, relative, toRelative } from './util/path.ts';
+import { basename, dirname, extname, join, relative, toAbsolute, toRelative } from './util/path.ts';
 import { extractPatternExtensions } from './util/pattern-extensions.ts';
 import { formatCauseMessage } from './util/errors.ts';
 import { logError } from './util/log.ts';
@@ -58,17 +58,50 @@ type WorkspaceManagerOptions = {
   ignoredWorkspacePatterns: string[];
   enabledPluginsInAncestors: string[];
   configFilesMap: Map<string, Map<PluginName, Set<string>>>;
+  configArgsMap?: Map<string, Partial<Record<PluginName, PluginCommand[]>>>;
+  hasPrecollectedManifestConfigArgs?: boolean;
+  processedWorkspaces?: Set<string>;
   configurationFiles?: ConfigurationFiles;
   options: MainOptions;
 };
 
-type CacheItem = { resolveConfig?: Input[]; resolveFromAST?: Input[]; configFile?: Input; configArgsKey?: string };
+type CacheItem = {
+  resolveConfig?: Input[];
+  resolveFromAST?: Input[];
+  configFile?: Input;
+  configArgsKey?: string;
+  configArgs?: Partial<Record<PluginName, PluginCommand[]>>;
+};
 
 const nullConfig: EnsuredPluginConfiguration = { config: null, entry: null, project: null };
 
 const hasNonManifestConfig = (paths: Iterable<string>) => {
   for (const path of paths) if (basename(path) !== 'package.json') return true;
   return false;
+};
+
+export const getConfigArgTargetWorkspaces = (
+  plugin: PluginName,
+  command: PluginCommand,
+  sourceWorkspaceName: string,
+  findWorkspaceByFilePath: (filePath: string) => Workspace | undefined
+): string[] => {
+  const targetDir =
+    plugin === 'wrangler' && typeof command.args.cwd === 'string' && command.args.cwd && !command.args.cwd.includes('$')
+      ? toAbsolute(command.args.cwd, command.cwd)
+      : command.cwd;
+  const targets = new Set<string>([sourceWorkspaceName]);
+  const cwdWs = findWorkspaceByFilePath(join(targetDir, 'package.json'));
+  if (cwdWs) targets.add(cwdWs.name);
+  if (command.args.config !== undefined) {
+    for (const cfg of [command.args.config].flat()) {
+      if (typeof cfg === 'string' && cfg && !cfg.includes('$')) {
+        const cfgWs = findWorkspaceByFilePath(toAbsolute(cfg, targetDir));
+        if (cfgWs) targets.add(cfgWs.name);
+      }
+    }
+  }
+  return Array.from(targets);
 };
 
 /**
@@ -102,6 +135,9 @@ export class WorkspaceWorker {
   cache: CacheConsultant<Partial<Record<PluginName, CacheItem>>>;
 
   configFilesMap: Map<string, Map<PluginName, Set<string>>>;
+  configArgsMap: Map<string, Partial<Record<PluginName, PluginCommand[]>>>;
+  hasPrecollectedManifestConfigArgs: boolean;
+  processedWorkspaces: Set<string>;
   configurationFiles: ConfigurationFiles | undefined;
 
   constructor({
@@ -122,6 +158,9 @@ export class WorkspaceWorker {
     getManifest,
     readRawFile,
     configFilesMap,
+    configArgsMap = new Map(),
+    hasPrecollectedManifestConfigArgs = false,
+    processedWorkspaces = new Set(),
     configurationFiles,
     options,
   }: WorkspaceManagerOptions) {
@@ -137,6 +176,9 @@ export class WorkspaceWorker {
     this.ignoredWorkspacePatterns = ignoredWorkspacePatterns;
     this.enabledPluginsInAncestors = enabledPluginsInAncestors;
     this.configFilesMap = configFilesMap;
+    this.configArgsMap = configArgsMap;
+    this.hasPrecollectedManifestConfigArgs = hasPrecollectedManifestConfigArgs;
+    this.processedWorkspaces = processedWorkspaces;
     this.configurationFiles = configurationFiles;
 
     this.handleInput = handleInput;
@@ -338,16 +380,53 @@ export class WorkspaceWorker {
     const baseScriptOptions = { ...baseOptions, isProduction, enabledPlugins: this.enabledPlugins, getScriptCommands };
     const [productionScripts, developmentScripts] = getFilteredScripts(manifest.scripts ?? {});
     const configArgsByPlugin: Partial<Record<PluginName, PluginCommand[]>> = {};
-    const manifestScriptOptions = { ...baseOptions, configArgsByPlugin };
+    const routedConfigArgs = this.configArgsMap.get(wsName);
+    if (routedConfigArgs) {
+      for (const [name, commands] of Object.entries(routedConfigArgs)) {
+        if (!commands) continue;
+        const plugin = name as PluginName;
+        (configArgsByPlugin[plugin] ??= []).push(...commands);
+      }
+      this.configArgsMap.delete(wsName);
+    }
+
+    const routeConfigArgs = (source?: Partial<Record<PluginName, PluginCommand[]>>) => {
+      if (!source) return;
+      for (const [name, commands] of Object.entries(source)) {
+        if (!commands) continue;
+        const plugin = name as PluginName;
+        for (const command of commands) {
+          let addedLocally = false;
+          for (const targetName of getConfigArgTargetWorkspaces(
+            plugin,
+            command,
+            wsName,
+            this.findWorkspaceByFilePath
+          )) {
+            if (targetName !== wsName && !this.processedWorkspaces.has(targetName)) {
+              let targetMap = this.configArgsMap.get(targetName);
+              if (!targetMap) {
+                targetMap = {};
+                this.configArgsMap.set(targetName, targetMap);
+              }
+              (targetMap[plugin] ??= []).push(command);
+            } else if (!addedLocally) {
+              addedLocally = true;
+              (configArgsByPlugin[plugin] ??= []).push(command);
+            }
+          }
+        }
+      }
+    };
+
+    const manifestConfigArgs: Partial<Record<PluginName, PluginCommand[]>> = {};
+    const manifestScriptOptions = this.hasPrecollectedManifestConfigArgs
+      ? baseOptions
+      : { ...baseOptions, configArgsByPlugin: manifestConfigArgs };
     const inputsFromManifest = _getInputsFromScripts(Object.values(developmentScripts), manifestScriptOptions);
     const productionInputsFromManifest = _getInputsFromScripts(Object.values(productionScripts), manifestScriptOptions);
     for (const input of productionInputsFromManifest) input.production = true;
-
-    const configArgsKeys: Record<string, string> = {};
-    if (this.options.isCache) {
-      for (const [name, commands] of Object.entries(configArgsByPlugin))
-        configArgsKeys[name] = JSON.stringify(commands);
-    }
+    if (!this.hasPrecollectedManifestConfigArgs) routeConfigArgs(manifestConfigArgs);
 
     // In production mode a development script that runs a single file names that file: it is resolved, not matched as
     // a pattern, so it never removes a production entry
@@ -357,9 +436,17 @@ export class WorkspaceWorker {
         : input;
 
     const createGetInputsFromScripts =
-      (containingFilePath: string): GetInputsFromScriptsPartial =>
+      (
+        containingFilePath: string,
+        collectedConfigArgs?: Partial<Record<PluginName, PluginCommand[]>>
+      ): GetInputsFromScriptsPartial =>
       (scripts, options) =>
-        _getInputsFromScripts(scripts, { ...baseOptions, ...options, containingFilePath }).map(toScriptInput);
+        _getInputsFromScripts(scripts, {
+          ...baseOptions,
+          ...options,
+          containingFilePath,
+          configArgsByPlugin: collectedConfigArgs ?? configArgsByPlugin,
+        }).map(toScriptInput);
 
     const inputs: Input[] = [];
 
@@ -460,7 +547,13 @@ export class WorkspaceWorker {
 
       if (typeof plugin.setup === 'function') await plugin.setup();
 
-      const configArgsKey = configArgsKeys[pluginName];
+      const rawConfigArgsKey =
+        this.options.isCache && configArgsByPlugin[pluginName]
+          ? JSON.stringify(configArgsByPlugin[pluginName])
+          : undefined;
+      const configArgsKey = rawConfigArgsKey
+        ? `${rawConfigArgsKey}\0${Array.from(configFilePaths).sort().join('\0')}`
+        : undefined;
       for (const configFilePath of configFilePaths) {
         if (seenConfigFiles.has(configFilePath)) continue;
         seenConfigFiles.add(configFilePath);
@@ -474,6 +567,7 @@ export class WorkspaceWorker {
           if (data.resolveConfig) for (const id of data.resolveConfig) addInput(id, configFilePath);
           if (data.resolveFromAST) for (const id of data.resolveFromAST) addInput(id, configFilePath);
           if (data.configFile) addInput(data.configFile);
+          routeConfigArgs(data.configArgs);
           continue;
         }
 
@@ -488,9 +582,10 @@ export class WorkspaceWorker {
           }
         }
 
+        const localConfigArgs: Partial<Record<PluginName, PluginCommand[]>> = {};
         const resolveOpts = {
           ...options,
-          getInputsFromScripts: createGetInputsFromScripts(configFilePath),
+          getInputsFromScripts: createGetInputsFromScripts(configFilePath, localConfigArgs),
           configFilePath,
           configFileDir: dirname(configFilePath),
           configFileName: basename(configFilePath),
@@ -548,6 +643,11 @@ export class WorkspaceWorker {
               }
             }
           }
+        }
+
+        if (Object.keys(localConfigArgs).length > 0) {
+          routeConfigArgs(localConfigArgs);
+          cache.configArgs = localConfigArgs;
         }
 
         if (cache.resolveFromAST) for (const input of cache.resolveFromAST) addInput(input, configFilePath);
