@@ -1,6 +1,6 @@
 import type { Args } from '../../types/args.ts';
 import type { IsPluginEnabled, Plugin, ResolveConfig } from '../../types/config.ts';
-import { toModule, toDependency, type Input } from '../../util/input.ts';
+import { toConfig, toModule, toDependency, type Input } from '../../util/input.ts';
 import { isInternal } from '../../util/path.ts';
 import { hasDependency } from '../../util/plugin.ts';
 import type { PrettierConfig, PrettierOptions } from './types.ts';
@@ -22,7 +22,7 @@ const config = [
 ];
 
 const resolveConfig: ResolveConfig<PrettierConfig> = config => {
-  if (typeof config === 'string') return [toModule(config)];
+  if (typeof config === 'string') return [toConfig('prettier', config)];
 
   const result = new Set<Input>();
 
