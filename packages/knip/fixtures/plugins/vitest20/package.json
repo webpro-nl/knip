@@ -1,0 +1,9 @@
+{
+  "name": "@plugins/vitest20",
+  "devDependencies": {
+    "@typescript/native-preview": "*",
+    "typescript": "*",
+    "vitest": "*",
+    "vue-tsc": "*"
+  }
+}

@@ -22,11 +22,16 @@ interface VitestConfig {
     };
     root?: string;
     dir?: string;
+    diff?: string | Record<string, unknown>;
     environment?: string;
     globalSetup?: string | string[];
     reporters?: (string | [string, unknown] | unknown)[];
+    runner?: string;
     setupFiles?: string | string[];
     snapshotSerializers?: string[];
+    typecheck?: {
+      checker?: string;
+    };
     workspace?: (ViteConfig & { test: VitestConfig['test'] & { workspace: never } })[];
     projects?: (string | VitestProject)[];
     alias?: AliasOptions;
