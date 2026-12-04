@@ -54,11 +54,12 @@ test('CLI watch refreshes import globs and reloads configuration', async t => {
     renameSync(tmpPath, join(cwd, fileName));
   };
 
+  const unusedPage = /^page-new\.ts *$/m;
   await waitForReport(report => report.includes('originalUnused') && report.includes('Unused files'));
   writeFileSync(join(cwd, 'page-new.ts'), 'export {};\n');
-  await waitForReport(report => report.includes('page-new.ts'));
+  await waitForReport(report => unusedPage.test(report));
   appendFileSync(join(cwd, 'index.ts'), '\n');
-  await waitForReport(report => !report.includes('page-new.ts') && report.includes('originalUnused'));
+  await waitForReport(report => !unusedPage.test(report) && report.includes('originalUnused'));
   writeFileSync(join(cwd, 'value.ts'), 'export const value = 1;\nexport const changedUnused = 2;\n');
   await waitForReport(report => report.includes('changedUnused') && report.includes('missing-command'));
 
