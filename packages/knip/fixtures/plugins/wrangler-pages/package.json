@@ -1,8 +1,7 @@
 {
   "name": "@plugins/wrangler-pages",
   "scripts": {
-    "dev": "wrangler pages dev public",
-    "deploy": "wrangler pages deploy --commit-dirty out"
+    "dev": "wrangler pages dev ."
   },
   "devDependencies": {
     "wrangler": "*"
