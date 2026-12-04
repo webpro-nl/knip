@@ -13,6 +13,12 @@ export default {
           diff: { expand: false },
         },
       },
+      {
+        test: {
+          name: 'native-typecheck',
+          typecheck: { checker: 'tsgo' },
+        },
+      },
     ],
   },
 };

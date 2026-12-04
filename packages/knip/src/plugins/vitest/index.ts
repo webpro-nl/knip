@@ -5,7 +5,7 @@ import type { IsPluginEnabled, Plugin, PluginOptions, ResolveConfig } from '../.
 import { filterTransitiveDependencies } from '../../util/filter-transitive-dependencies.ts';
 import { findFileWithExtensions } from '../../util/fs.ts';
 import { _dirGlob, _glob } from '../../util/glob.ts';
-import { type Input, toConfig, toModule, toEntryPath, toDependency, toEntry } from '../../util/input.ts';
+import { type Input, toBinary, toConfig, toModule, toEntryPath, toDependency, toEntry } from '../../util/input.ts';
 import { getPackageNameFromModuleSpecifier } from '../../util/modules.ts';
 import { basename, isAbsolute, isInternal, join, toAbsolute, toPosix } from '../../util/path.ts';
 import { hasDependency } from '../../util/plugin.ts';
@@ -56,7 +56,8 @@ const getCoverageInputs = (provider: string, customProviderModule: string | unde
       ? [toModule(customProviderModule, { dir })]
       : [];
 
-const getCheckerDependency = (checker: string) => toDependency(checker === 'tsc' ? 'typescript' : checker);
+const getCheckerInput = (checker: string) =>
+  checker === 'tsc' ? toDependency('typescript') : checker === 'vue-tsc' ? toDependency(checker) : toBinary(checker);
 
 const isProjectConfig = (project: string | VitestProject): project is VitestProjectConfig =>
   typeof project === 'object' && !(project instanceof Promise);
@@ -85,7 +86,7 @@ const findConfigDependencies = (localConfig: ViteConfig, options: PluginOptions,
   const globalSetup = [testConfig.globalSetup ?? []].flat().map(specifier => toModule(specifier, { dir: vitestRoot }));
   const runner = testConfig.runner ? [toModule(testConfig.runner, { dir: vitestRoot })] : [];
   const diff = typeof testConfig.diff === 'string' ? [toModule(testConfig.diff, { dir: vitestRoot })] : [];
-  const checker = testConfig.typecheck?.checker ? [getCheckerDependency(testConfig.typecheck.checker)] : [];
+  const checker = testConfig.typecheck?.checker ? [getCheckerInput(testConfig.typecheck.checker)] : [];
 
   const workspaceDependencies: Input[] = [];
   if (testConfig.workspace !== undefined) {
@@ -315,7 +316,7 @@ const args: Args = {
     const env = parsed['environment'];
     if (env && env !== 'node') inputs.push(isInternal(env) ? toModule(env, { dir: root }) : toEnvDependency(env));
     if (typeof parsed['typecheck'] === 'object' && parsed['typecheck'].checker) {
-      inputs.push(getCheckerDependency(parsed['typecheck'].checker));
+      inputs.push(getCheckerInput(parsed['typecheck'].checker));
     }
     return inputs;
   },
