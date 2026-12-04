@@ -56,6 +56,8 @@ const getCoverageInputs = (provider: string, customProviderModule: string | unde
       ? [toModule(customProviderModule, { dir })]
       : [];
 
+const getCheckerDependency = (checker: string) => toDependency(checker === 'tsc' ? 'typescript' : checker);
+
 const isProjectConfig = (project: string | VitestProject): project is VitestProjectConfig =>
   typeof project === 'object' && !(project instanceof Promise);
 
@@ -81,6 +83,9 @@ const findConfigDependencies = (localConfig: ViteConfig, options: PluginOptions,
     toModule(specifier, { dir: vitestRoot })
   );
   const globalSetup = [testConfig.globalSetup ?? []].flat().map(specifier => toModule(specifier, { dir: vitestRoot }));
+  const runner = testConfig.runner ? [toModule(testConfig.runner, { dir: vitestRoot })] : [];
+  const diff = typeof testConfig.diff === 'string' ? [toModule(testConfig.diff, { dir: vitestRoot })] : [];
+  const checker = testConfig.typecheck?.checker ? [getCheckerDependency(testConfig.typecheck.checker)] : [];
 
   const workspaceDependencies: Input[] = [];
   if (testConfig.workspace !== undefined) {
@@ -105,6 +110,9 @@ const findConfigDependencies = (localConfig: ViteConfig, options: PluginOptions,
     ...setupFiles,
     ...snapshotSerializers,
     ...globalSetup,
+    ...runner,
+    ...diff,
+    ...checker,
     ...workspaceDependencies,
     ...projectsDependencies,
   ];
@@ -307,7 +315,7 @@ const args: Args = {
     const env = parsed['environment'];
     if (env && env !== 'node') inputs.push(isInternal(env) ? toModule(env, { dir: root }) : toEnvDependency(env));
     if (typeof parsed['typecheck'] === 'object' && parsed['typecheck'].checker) {
-      inputs.push(toDependency(parsed['typecheck'].checker === 'tsc' ? 'typescript' : parsed['typecheck'].checker));
+      inputs.push(getCheckerDependency(parsed['typecheck'].checker));
     }
     return inputs;
   },
