@@ -5,8 +5,6 @@ const isWin = process.platform === 'win32';
 
 export const isAbsolute = path.isAbsolute;
 
-export const dirname = path.posix.dirname;
-
 export const extname = path.posix.extname;
 
 export const basename = path.posix.basename;
@@ -14,6 +12,8 @@ export const basename = path.posix.basename;
 export const join = path.posix.join;
 
 export const toPosix = isWin ? (value: string) => value.split(path.sep).join(path.posix.sep) : (value: string) => value;
+
+export const dirname = isWin ? (value: string) => toPosix(path.dirname(value)) : path.posix.dirname;
 
 export const toNative = isWin ? path.win32.normalize : (value: string) => value;
 

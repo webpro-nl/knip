@@ -355,7 +355,7 @@ class Directory {
 const findGitRoot = (cwd: string, metadataPaths: string[], found?: Set<string>) => {
   const rootLength = rootOf(cwd).length;
   for (let dir = cwd; ;) {
-    const dotGit = `${dir}/.git`;
+    const dotGit = dir.endsWith('/') ? `${dir}.git` : `${dir}/.git`;
     metadataPaths.push(dotGit);
     const stat = statSync(dotGit, { throwIfNoEntry: false });
     if (stat?.isDirectory() || stat?.isFile()) found?.add(dotGit);

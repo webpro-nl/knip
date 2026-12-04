@@ -15,7 +15,7 @@ import {
   rebasePattern,
   resetGlobs,
 } from '../../src/util/glob.ts';
-import { join, toPosix } from '../../src/util/path.ts';
+import { dirname, join, toPosix } from '../../src/util/path.ts';
 import { copyFixture } from '../helpers/copy-fixture.ts';
 import { resolve } from '../helpers/resolve.ts';
 
@@ -196,3 +196,15 @@ test(
     );
   }
 );
+
+test('isGitIgnored handles files directly under a filesystem root outside any git repository', () => {
+  const root = resolve('fixtures/infra/gitignore-mixed-patterns');
+  const fsRoot = process.platform === 'win32' ? `${root.slice(0, 2)}/` : '/';
+  assert.equal(dirname(`${fsRoot}outside-file.ts`), fsRoot);
+  assert.equal(dirname(fsRoot), fsRoot);
+
+  resetGlobs(root, true);
+  assert.equal(isGitIgnored(`${fsRoot}outside-file.ts`), false);
+  assert.equal(isGitIgnored(`${fsRoot}outside-dir/file.ts`), false);
+  assert.equal(isGitIgnored(`${root}/ignored/orphan.ts`), true);
+});

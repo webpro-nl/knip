@@ -4,11 +4,11 @@ const isWin = process.platform === 'win32';
 
 export const isAbsolute = path.isAbsolute;
 
-export const dirname = path.posix.dirname;
-
 export const join = path.posix.join;
 
 export const toPosix = isWin ? (value: string) => value.split(path.sep).join(path.posix.sep) : (value: string) => value;
+
+export const dirname = isWin ? (value: string) => toPosix(path.dirname(value)) : path.posix.dirname;
 
 export const normalizeDirectory = (dir: string) => {
   if (typeof dir !== 'string' || !isAbsolute(dir)) throw new TypeError(`Expected an absolute path, received ${dir}`);
