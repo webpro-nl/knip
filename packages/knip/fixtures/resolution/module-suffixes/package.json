@@ -1,0 +1,8 @@
+{
+  "name": "module-suffixes",
+  "workspaces": [
+    "strict",
+    "plain",
+    "empty"
+  ]
+}

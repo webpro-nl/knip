@@ -119,7 +119,7 @@ const walkReferences = (
 
 interface TSConfigInfo {
   isFile: boolean;
-  compilerOptions: CompilerOptions;
+  compilerOptions: CompilerOptions & { moduleSuffixes?: string[] };
   fileNames: string[];
   include: string[] | undefined;
   exclude: string[] | undefined;
@@ -147,7 +147,7 @@ export const loadTSConfig = async (
     const config = parseTsconfig(tsConfigFilePath);
 
     const dir = dirname(tsConfigFilePath);
-    const compilerOptions = (config.compilerOptions ?? {}) as CompilerOptions;
+    const compilerOptions = (config.compilerOptions ?? {}) as TSConfigInfo['compilerOptions'];
 
     if (compilerOptions.outDir) compilerOptions.outDir = absDir(compilerOptions.outDir, dir);
     if (compilerOptions.rootDir) compilerOptions.rootDir = absDir(compilerOptions.rootDir, dir);

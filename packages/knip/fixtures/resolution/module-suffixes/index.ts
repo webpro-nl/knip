@@ -1,0 +1,9 @@
+import './foo';
+import './bar';
+import './bar.js';
+import './fallback';
+import './mixed';
+import './dir';
+import './phantom';
+import './dots/self';
+import './dots/nested/up';

@@ -1,6 +1,6 @@
 import { existsSync } from 'node:fs';
 import { DEFAULT_EXTENSIONS, DTS_EXTENSIONS, IS_DTS } from '../constants.ts';
-import { isFile } from '../util/fs.ts';
+import { isDirectory, isFile, tryRealpath } from '../util/fs.ts';
 import {
   getPackageNameFromFilePath,
   getPackageNameFromModuleSpecifier,
@@ -10,7 +10,12 @@ import {
 import { expandPackageTarget, getPackageTargetPaths, toPackagePath } from '../util/package-json.ts';
 import { timerify } from '../util/Performance.ts';
 import { dirname, extname, isAbsolute, isInNodeModules, join, toPosix } from '../util/path.ts';
-import { _createSyncModuleResolver, _resolveModuleSync, resolvePackageManifestPath } from '../util/resolve.ts';
+import {
+  _createSyncModuleResolver,
+  _resolveModuleSync,
+  extensionAlias,
+  resolvePackageManifestPath,
+} from '../util/resolve.ts';
 import type { ToSourceFilePath, WorkspacePackageTargetHandler } from '../util/to-source-path.ts';
 import type { ResolveModule, ResolvedModule } from './ast-nodes.ts';
 
@@ -38,6 +43,8 @@ function pickStringTarget(value: unknown): string | undefined {
 
 type ScopedPaths = Array<{ scope: string; paths: Record<string, string[]> }>;
 type ScopedRootDirs = Array<{ scope: string; rootDirs: string[] }>;
+
+type ScopedModuleSuffixes = Array<{ scope: string; moduleSuffixes: string[] | undefined }>;
 
 interface PathMapping {
   prefix: string;
@@ -126,7 +133,11 @@ export function createGlobAliasResolver(scopedPaths: ScopedPaths | undefined): R
 }
 
 export function createCustomModuleResolver(
-  compilerOptions: { scopedPaths?: ScopedPaths; scopedRootDirs?: ScopedRootDirs },
+  compilerOptions: {
+    scopedPaths?: ScopedPaths;
+    scopedRootDirs?: ScopedRootDirs;
+    scopedModuleSuffixes?: ScopedModuleSuffixes;
+  },
   customCompilerExtensions: string[],
   toSourceFilePath: ToSourceFilePath,
   findWorkspacePackageTarget?: WorkspacePackageTargetHandler,
@@ -141,6 +152,30 @@ export function createCustomModuleResolver(
     hasCustomExts || tsConfigFile ? _createSyncModuleResolver(extensions, tsConfigFile) : _resolveModuleSync;
   const pathMappings = compilePathMappings(compilerOptions.scopedPaths);
   const rootDirMappings = compileRootDirs(compilerOptions.scopedRootDirs);
+  const suffixScopes = compilerOptions.scopedModuleSuffixes?.sort((a, b) => b.scope.length - a.scope.length);
+
+  function tryFileWithSuffixes(path: string, suffixes: string[]) {
+    const ext = DTS_EXTENSIONS.find(extension => path.endsWith(extension)) ?? extname(path);
+    const candidates = extensionAlias[ext] ?? (extensions.includes(ext) ? [ext] : undefined);
+    const stem = candidates ? path.slice(0, -ext.length) : path;
+    for (const extension of candidates ?? extensions) {
+      for (const suffix of suffixes) {
+        if (isFile(stem + suffix + extension)) return tryRealpath(stem + suffix + extension);
+      }
+    }
+  }
+
+  function resolveWithSuffixes(specifier: string, containingFile: string, suffixes: string[] | undefined) {
+    if (!suffixes) return resolveSync(specifier, containingFile);
+    const path = isAbsolute(specifier) ? specifier : join(dirname(containingFile), specifier);
+    const resolved =
+      tryFileWithSuffixes(path, suffixes) ??
+      (isDirectory(path) && !isFile(path, 'package.json')
+        ? tryFileWithSuffixes(join(path, 'index'), suffixes)
+        : undefined);
+    if (resolved) return resolved;
+    if (suffixes.includes('')) return resolveSync(specifier, containingFile);
+  }
 
   function toSourcePath(resolvedFileName: string): string {
     if (!hasCustomExts || !customCompilerExtensionsSet.has(extname(resolvedFileName))) {
@@ -186,11 +221,23 @@ export function createCustomModuleResolver(
 
     if (isBuiltin(specifier)) return undefined;
 
-    const resolvedFileName = resolveSync(specifier, containingFile);
+    let suffixes: string[] | undefined;
+    if (
+      suffixScopes &&
+      (specifier === '.' || specifier === '..' || specifier.startsWith('./') || specifier.startsWith('../'))
+    ) {
+      const dir = dirname(containingFile);
+      suffixes = suffixScopes.find(({ scope }) => dir === scope || dir.startsWith(`${scope}/`))?.moduleSuffixes;
+      if (suffixes?.length === 0) suffixes = undefined;
+    }
+
+    const resolvedFileName = suffixes
+      ? resolveWithSuffixes(specifier, containingFile, suffixes)
+      : resolveSync(specifier, containingFile);
     if (resolvedFileName) return toResult(specifier, containingFile, resolvedFileName);
 
     // Fallback for knip.json#paths not in tsconfig.json#compilerOptions.paths, scoped per workspace
-    if (pathMappings) {
+    if (pathMappings && (!suffixes || suffixes.includes(''))) {
       const dir = dirname(containingFile);
       for (const { prefix, wildcard, values, scope } of pathMappings) {
         if (dir !== scope && !dir.startsWith(`${scope}/`)) continue;
@@ -217,12 +264,14 @@ export function createCustomModuleResolver(
           const relPath = dir === rootDir ? '' : dir.slice(rootDir.length + 1);
           for (const targetRoot of rootDirs) {
             if (targetRoot === rootDir) continue;
-            const resolved = resolveSync(join(targetRoot, relPath, specifier), containingFile);
+            const resolved = resolveWithSuffixes(join(targetRoot, relPath, specifier), containingFile, suffixes);
             if (resolved) return toResult(specifier, containingFile, resolved);
           }
         }
       }
     }
+
+    if (suffixes && !suffixes.includes('')) return undefined;
 
     const workspaceTarget = findWorkspacePackageTarget?.(specifier, containingFile);
     if (workspaceTarget) {
