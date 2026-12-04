@@ -35,7 +35,7 @@
     "access": "public"
   },
   "scripts": {
-    "build": "tsc",
+    "build": "node ../knip/rmdir.js dist && tsc",
     "test": "tsx --test test/*.test.ts",
     "prepack": "pnpm build",
     "release": "release-it -c ../../.release-it.json"
