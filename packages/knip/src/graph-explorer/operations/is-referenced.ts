@@ -75,6 +75,7 @@ export const isReferenced = (
       const hasDirectReference =
         ((file.import.get(OPAQUE) || (isLoaderImport && !node.exports.has('default'))) && !hasOnlyNsRefs(file)) ||
         (isLoaderImport && identifier === 'default') ||
+        file.enumerated?.has(identifier) ||
         ((identifier === id || (identifier !== id && file.refs.has(id))) &&
           (file.import.has(identifier) || file.importAs.has(identifier)));
       if (hasDirectReference) {
