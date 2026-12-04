@@ -44,10 +44,23 @@ export const resolvePackageFilePath = (specifier: string, baseDir: string) => {
 export const resolvePackageManifestPath = (packageName: string, baseDir: string) =>
   resolvePackageFilePath(`${packageName}/package.json`, baseDir);
 
-const createSyncModuleResolver = (extensions: string[], tsConfigFile?: string) => {
+const expandExtensionAlias = (extensions: string[], moduleSuffixes: string[]): Record<string, string[]> => {
+  const result: Record<string, string[]> = {};
+  for (const [ext, targets] of Object.entries(extensionAlias)) {
+    result[ext] = moduleSuffixes.flatMap(suffix => targets.map(target => `${suffix}${target}`));
+  }
+  for (const ext of extensions) {
+    if (ext in result || ext.startsWith('.d.')) continue;
+    result[ext] = moduleSuffixes.map(suffix => `${suffix}${ext}`);
+  }
+  return result;
+};
+
+const createSyncModuleResolver = (extensions: string[], tsConfigFile?: string, moduleSuffixes?: string[]) => {
+  const suffixes = moduleSuffixes?.some(Boolean) ? [...new Set(moduleSuffixes)] : undefined;
   const baseOptions = {
-    extensions,
-    extensionAlias,
+    extensions: suffixes ? suffixes.flatMap(suffix => extensions.map(ext => `${suffix}${ext}`)) : extensions,
+    extensionAlias: suffixes ? expandExtensionAlias(extensions, suffixes) : extensionAlias,
     conditionNames: ['require', 'import', 'node', 'default'],
     nodePath: false,
   };
@@ -90,8 +103,8 @@ const resolveDeclarationSync = (specifier: string, containingFile: string) => {
 
 export const _resolveDeclarationSync = timerify(resolveDeclarationSync, 'resolveDeclarationSync');
 
-export const _createSyncModuleResolver = (extensions: string[], tsConfigFile?: string) =>
-  timerify(createSyncModuleResolver(extensions, tsConfigFile), 'resolveModuleSync');
+export const _createSyncModuleResolver = (extensions: string[], tsConfigFile?: string, moduleSuffixes?: string[]) =>
+  timerify(createSyncModuleResolver(extensions, tsConfigFile, moduleSuffixes), 'resolveModuleSync');
 
 const createSyncResolver = (extensions: string[]) => {
   const resolver = new ResolverFactory({

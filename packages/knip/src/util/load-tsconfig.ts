@@ -113,6 +113,7 @@ const walkReferences = (
     if (refOutDir && refRootDir && refOutDir !== refRootDir) pairs.push({ srcDir: refRootDir, outDir: refOutDir });
     if (refOutDir && !target.outDir) target.outDir = refOutDir;
     if (refRootDir && !target.rootDir) target.rootDir = refRootDir;
+    if (refOpts?.moduleSuffixes && !target.moduleSuffixes) target.moduleSuffixes = refOpts.moduleSuffixes;
     if (!refOutDir || !refRootDir) walkReferences(target, refConfig.references, refDir, visited, pairs, paths);
   }
 };

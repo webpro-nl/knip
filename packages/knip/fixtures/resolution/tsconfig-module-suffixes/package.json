@@ -1,0 +1,4 @@
+{
+  "name": "tsconfig-module-suffixes",
+  "workspaces": ["packages/*"]
+}
