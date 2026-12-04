@@ -17,21 +17,26 @@ const config = ['cypress.config.{js,ts,mjs,cjs}'];
 
 const TEST_FILE_PATTERNS = ['cypress/e2e/**/*.cy.{js,jsx,ts,tsx}'];
 
+const COMPONENT_TEST_FILE_PATTERNS = ['**/*.cy.{js,jsx,ts,tsx}'];
+
 const SUPPORT_FILE_PATTERNS = [
   'cypress/support/e2e.{js,jsx,ts,tsx}',
   'cypress/support/commands.{js,ts}',
-  'cypress/support/component.{js,ts}',
+  'cypress/support/component.{js,jsx,ts,tsx}',
   'cypress/plugins/index.js', // Deprecated since Cypress v10
 ];
 
 const entry = [...TEST_FILE_PATTERNS, ...SUPPORT_FILE_PATTERNS];
 
 const getInputs = (config: CypressConfig, reporters: Set<string>, cwd: string) => {
-  const specPatterns = [config.e2e?.specPattern ?? [], config.component?.specPattern ?? []].flat();
+  const specPatterns = [
+    config.e2e?.specPattern ?? TEST_FILE_PATTERNS,
+    config.component ? (config.component.specPattern ?? COMPONENT_TEST_FILE_PATTERNS) : [],
+  ].flat();
   const supportFiles = [config.e2e?.supportFile || [], config.component?.supportFile || []].flat();
   return [
     ...Array.from(reporters, id => toModule(id)),
-    ...(specPatterns.length > 0 ? specPatterns : TEST_FILE_PATTERNS).map(id => toEntry(id)),
+    ...specPatterns.map(id => toEntry(id)),
     ...(supportFiles.length > 0
       ? supportFiles.map(id => toEntryPath(id, { dir: cwd }))
       : SUPPORT_FILE_PATTERNS.map(id => toEntry(id))),
