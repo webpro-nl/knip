@@ -8,4 +8,7 @@ export default defineConfig({
   e2e: {
     reporter: 'spec',
   },
+  component: {
+    reporter: 'github-actions',
+  },
 });

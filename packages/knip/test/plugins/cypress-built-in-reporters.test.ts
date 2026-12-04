@@ -9,10 +9,13 @@ const cwd = resolve('fixtures/plugins/cypress-built-in-reporters');
 
 test('Ignore built-in Cypress reporters', async () => {
   const options = await createOptions({ cwd });
-  const { counters } = await main(options);
+  const { issues, counters } = await main(options);
+
+  assert(issues.unresolved['cypress.config.ts']['github-actions']);
 
   assert.deepEqual(counters, {
     ...baseCounters,
+    unresolved: 1,
     processed: 2,
     total: 2,
   });
