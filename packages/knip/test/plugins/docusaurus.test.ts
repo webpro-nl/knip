@@ -21,8 +21,8 @@ test('Find dependencies and literal script entries with the docusaurus plugin', 
     ...baseCounters,
     unlisted: 3,
     files: 1,
-    processed: 17,
-    total: 17,
+    processed: 18,
+    total: 18,
   });
 });
 
@@ -42,7 +42,7 @@ test('Find dependencies with the docusaurus plugin (production)', async () => {
     dependencies: 8,
     unlisted: 1,
     files: 1,
-    processed: 14,
-    total: 14,
+    processed: 15,
+    total: 15,
   });
 });
