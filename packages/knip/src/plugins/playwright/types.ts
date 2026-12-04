@@ -39,9 +39,10 @@ type ReporterDescription = Readonly<
   | [string, any]
 >;
 
-type Project = {
-  name: string;
-  use: string;
+export type PlaywrightProject = {
+  name?: string;
+  use?: string;
+  testDir?: string;
   testMatch?: string | RegExp | (string | RegExp)[]; // regexp not supported by Knip
 };
 
@@ -51,7 +52,7 @@ type TestConfigWebServer = {
 };
 
 export type PlaywrightTestConfig = {
-  projects?: Project[];
+  projects?: PlaywrightProject[];
   testMatch?: string | RegExp | (string | RegExp)[]; // regexp not supported by Knip
   testDir?: string;
   reporter?:
