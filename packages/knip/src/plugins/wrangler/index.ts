@@ -22,8 +22,8 @@ const production = ['functions/**/*.{js,jsx,mjs,ts,tsx}'];
 
 const pagesCommands = new Set(['dev', 'deploy', 'publish']);
 
-const toPagesWorkerEntry = (dir: string, baseDir?: string) =>
-  toEntry(join(toPosix(dir), '_worker.js{,/index.js}'), { production: true, ...(baseDir ? { dir: baseDir } : {}) });
+const toPagesWorkerEntry = (dir: string, baseDir: string) =>
+  toEntry(join(toPosix(dir), '_worker.js{,/index.js}'), { production: true, dir: baseDir });
 
 const resolveConfig: ResolveConfig<WranglerConfig> = async (config, options) => {
   const inputs: Input[] = (config.main ? [config.main] : []).map(id => toEntryPath(id, { production: true }));
@@ -47,14 +47,15 @@ const args: Args = {
   string: ['cwd'],
   boolean: ['commit-dirty'],
   resolveInputs: (parsed, { cwd }) => {
-    if (parsed._[0] === 'pages' && pagesCommands.has(parsed._[1])) {
-      const dir = parsed._[2];
-      if (typeof dir === 'string' && dir) {
-        const baseDir = typeof parsed.cwd === 'string' && parsed.cwd ? toAbsolute(parsed.cwd, cwd) : cwd;
-        return [toPagesWorkerEntry(dir, baseDir)];
-      }
+    const inputs: Input[] = [];
+    if (parsed._[0] !== 'pages' || !pagesCommands.has(parsed._[1])) return inputs;
+    const baseDir = typeof parsed.cwd === 'string' && parsed.cwd ? toAbsolute(parsed.cwd, cwd) : cwd;
+    if (baseDir !== cwd) {
+      for (const pattern of production) inputs.push(toEntry(pattern, { production: true, dir: baseDir }));
     }
-    return [];
+    const dir = parsed._[2];
+    if (typeof dir === 'string' && dir) inputs.push(toPagesWorkerEntry(dir, baseDir));
+    return inputs;
   },
 };
 

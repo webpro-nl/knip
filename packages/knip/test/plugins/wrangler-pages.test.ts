@@ -57,6 +57,11 @@ test('Parse wrangler pages CLI arguments', () => {
   ]);
   assert.deepEqual(_getInputsFromScripts('wrangler --cwd site pages deploy out', options), [
     toBinary('wrangler'),
+    toEntry('functions/**/*.{js,jsx,mjs,ts,tsx}', { production: true, dir: join(cwd, 'site') }),
     toEntry('out/_worker.js{,/index.js}', { production: true, dir: join(cwd, 'site') }),
+  ]);
+  assert.deepEqual(_getInputsFromScripts('wrangler pages deploy --cwd site --project-name app', options), [
+    toBinary('wrangler'),
+    toEntry('functions/**/*.{js,jsx,mjs,ts,tsx}', { production: true, dir: join(cwd, 'site') }),
   ]);
 });
