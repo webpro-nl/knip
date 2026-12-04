@@ -34,6 +34,21 @@ const rootDirRe = /<rootDir>/;
 const isBabelJest = (transformer: [string, unknown]): transformer is [string, BabelConfigObj] =>
   transformer[0] === 'babel-jest';
 
+const isTestProject = (project: JestInitialOptions) =>
+  (!project.runner || project.runner === 'jest-runner') &&
+  !project.roots &&
+  !project.testPathIgnorePatterns &&
+  arrayify(project.testMatch).every(pattern => !pattern.startsWith('!'));
+
+const getInlineProjectEntries = (project: JestInitialOptions, { configFileDir, cwd }: PluginOptions) => {
+  if (!project.testMatch || !isTestProject(project)) return [];
+  const dir =
+    typeof project.rootDir === 'string'
+      ? toAbsolute(project.rootDir.replace(rootDirRe, configFileDir), cwd)
+      : configFileDir;
+  return arrayify(project.testMatch).map(pattern => toEntry(pattern.replace(rootDirRe, dir), { dir }));
+};
+
 const resolveDependencies = async (
   config: JestInitialOptions,
   rootDir: string,
@@ -68,6 +83,7 @@ const resolveDependencies = async (
         if (configExtensions.includes(extname(file).slice(1))) projects.push(toConfig('jest', file));
       }
     } else {
+      for (const input of getInlineProjectEntries(project, options)) projects.push(input);
       const dependencies = await resolveDependencies(project, rootDir, options);
       for (const dependency of dependencies) projects.push(dependency);
     }
