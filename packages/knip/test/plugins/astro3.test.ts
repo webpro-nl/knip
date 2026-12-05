@@ -7,15 +7,16 @@ import { resolve } from '../helpers/resolve.ts';
 
 const cwd = resolve('fixtures/plugins/astro3');
 
-test('Astro plugin finds a JavaScript content config', async () => {
+test('Astro plugin finds a JavaScript content config and the live config', async () => {
   const options = await createOptions({ cwd });
   const { issues, counters } = await main(options);
 
   assert.equal('src/content.config.mjs' in issues.files, false);
+  assert.equal('src/live.config.ts' in issues.files, false);
 
   assert.deepEqual(counters, {
     ...baseCounters,
-    processed: 3,
-    total: 3,
+    processed: 4,
+    total: 4,
   });
 });

@@ -13,7 +13,11 @@ import { getStringValue } from '../../typescript/ast-nodes.ts';
 import { toConfig, toDependency, toEntry } from '../../util/input.ts';
 import { getAliasInputs } from '../vitest/helpers.ts';
 
-export const entry = ['src/content/config.{js,mjs,mts,ts}', 'src/content.config.{js,mjs,mts,ts}'];
+export const entry = [
+  'src/content/config.{js,mjs,mts,ts}',
+  'src/content.config.{js,mjs,mts,ts}',
+  'src/live.config.{js,mjs,mts,ts}',
+];
 
 export const production = [
   'src/pages/**/*.{astro,mdx,js,ts}',
