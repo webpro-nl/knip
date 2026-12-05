@@ -1,5 +1,6 @@
 import type { IsPluginEnabled, Plugin, ResolveConfig } from '../../types/config.ts';
 import { type Input, toDependency, toEntry } from '../../util/input.ts';
+import { join } from '../../util/path.ts';
 import { hasDependency } from '../../util/plugin.ts';
 import type { OclifConfig } from './types.ts';
 
@@ -15,11 +16,16 @@ const config = ['package.json'];
 
 const production = ['{,src/}commands/**/*.{js,mjs,cjs,jsx,ts,tsx,mts,cts}'];
 
-const resolveConfig: ResolveConfig<OclifConfig> = async config => {
+const resolveConfig: ResolveConfig<OclifConfig> = async (config, options) => {
   if (!config) return [];
   const inputs: Input[] = production.map(id => toEntry(id, { production: true }));
   for (const id of config.plugins ?? []) inputs.push(toDependency(id, { production: true }));
   for (const id of config.devPlugins ?? []) inputs.push(toDependency(id));
+  for (const id of Object.values(config.hooks ?? {}).flat()) {
+    if (typeof id !== 'string') continue;
+    const path = id.replace(/^\.\//, '').replace(/^(dist|lib)\//, 'src/').replace(/\.[cm]?js$/, '');
+    inputs.push(toEntry(join(options.configFileDir, `${path}.{js,mjs,cjs,ts,mts,cts}`), { production: true }));
+  }
   return inputs;
 };
 

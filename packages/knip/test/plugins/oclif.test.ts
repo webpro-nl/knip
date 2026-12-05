@@ -13,8 +13,8 @@ test('Find dependencies with the oclif plugin', async () => {
 
   assert.deepEqual(counters, {
     ...baseCounters,
-    processed: 0,
-    total: 0,
+    processed: 2,
+    total: 2,
   });
 });
 
@@ -24,7 +24,7 @@ test('Find dependencies with the oclif plugin (production)', async () => {
 
   assert.deepEqual(counters, {
     ...baseCounters,
-    processed: 0,
-    total: 0,
+    processed: 2,
+    total: 2,
   });
 });
