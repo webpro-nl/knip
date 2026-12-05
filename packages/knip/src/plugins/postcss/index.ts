@@ -1,8 +1,8 @@
 import type { IsPluginEnabled, Plugin, ResolveConfig } from '../../types/config.ts';
-import { toModule, toDependency } from '../../util/input.ts';
+import { type Input, toModule, toDependency } from '../../util/input.ts';
 import { hasDependency } from '../../util/plugin.ts';
 import { toLilconfig } from '../../util/plugin-config.ts';
-import type { PostCSSConfig } from './types.ts';
+import type { Options, PostCSSConfig } from './types.ts';
 
 // https://github.com/postcss/postcss-load-config/blob/main/src/index.js#L110
 // Additionally postcss.config.json is loaded by nextjs
@@ -19,7 +19,20 @@ const config = [
   ...toLilconfig('postcss', { configDir: false, additionalExtensions: ['mts', 'cts', 'yaml', 'yml'] }),
 ];
 
-const resolveConfig: ResolveConfig<PostCSSConfig> = config => {
+// postcss-load-config reads plugins before a config promise settles, but propagates a rejection.
+const resolveConfig: ResolveConfig<PostCSSConfig> = async (localConfig, options) => {
+  if (typeof localConfig !== 'function') return resolveOptions(localConfig);
+  const envs = new Set([process.env.NODE_ENV, 'development', 'production']);
+  const inputs: Input[] = [];
+  for (const env of envs) {
+    const config = localConfig({ cwd: options.cwd, env });
+    if (config instanceof Promise) await config;
+    else inputs.push(...resolveOptions(config));
+  }
+  return inputs;
+};
+
+const resolveOptions = (config: Options) => {
   const plugins = config.plugins
     ? (Array.isArray(config.plugins)
         ? config.plugins
