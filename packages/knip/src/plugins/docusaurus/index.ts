@@ -15,7 +15,12 @@ const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependenc
 
 const config = ['docusaurus.config.{js,cjs,mjs,ts,cts,mts}'];
 
-const production = ['src/pages/**/*.{js,ts,jsx,tsx}', '{blog,docs}/**/*.mdx', 'versioned_docs/**/*.{mdx,jsx,tsx}'];
+const production = [
+  'src/pages/**/*.{js,ts,jsx,tsx}',
+  'src/theme/**/*.{js,ts,jsx,tsx}',
+  '{blog,docs}/**/*.mdx',
+  'versioned_docs/**/*.{mdx,jsx,tsx}',
+];
 
 // https://docusaurus.io/docs/babel
 const resolve: Resolve = () => [toConfig('babel', 'babel.config')];
