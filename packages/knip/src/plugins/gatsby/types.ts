@@ -1,5 +1,9 @@
+export type GatsbyPlugin =
+  | string
+  | { resolve: string; options?: { plugins?: GatsbyPlugin[]; gatsbyRemarkPlugins?: GatsbyPlugin[] } };
+
 export type GatsbyConfig = {
-  plugins?: (string | { resolve: string })[];
+  plugins?: GatsbyPlugin[];
 };
 
 export type GatsbyActions = {
