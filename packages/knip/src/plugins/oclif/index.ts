@@ -24,6 +24,9 @@ const resolveConfig: ResolveConfig<OclifConfig> = async (config, options) => {
   for (const hook of Object.values(config.hooks ?? {}).flat()) {
     const id = typeof hook === 'string' ? hook : hook?.target;
     if (typeof id !== 'string') continue;
+    // Assumes the oclif generate layout: the source of a dist/ or lib/ hook path is in src/.
+    // Misses hooks in other build directories (e.g. build/) and in rootDir "." layouts (dist/src/...).
+    // A lookup through tsconfig outDir and rootDir would find some of those.
     const path = id
       .replace(/^\.\//, '')
       .replace(/^(dist|lib)\//, 'src/')
