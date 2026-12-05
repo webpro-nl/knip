@@ -1,0 +1,13 @@
+{
+  "name": "@plugins/angular5",
+  "scripts": {
+    "ng": "ng",
+    "test": "ng test"
+  },
+  "devDependencies": {
+    "@angular/build": "*",
+    "@angular/cli": "*",
+    "jsdom": "*",
+    "vitest": "*"
+  }
+}
