@@ -1,6 +1,7 @@
 {
   "name": "@plugins/ava",
   "devDependencies": {
+    "@ava/typescript": "*",
     "ava": "*"
   },
   "scripts": {
