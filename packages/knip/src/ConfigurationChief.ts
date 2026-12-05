@@ -382,19 +382,20 @@ export class ConfigurationChief {
     const ignored: string[] = [];
     const excepted: string[] = [];
     for (const pattern of this.ignoredWorkspacePatterns) {
-      const isException = pattern.startsWith('!');
-      const dir = isException ? pattern.slice(1) : pattern;
-      if (dir === name || (name !== ROOT_WORKSPACE_NAME && !dir.startsWith(name))) continue;
-      if (isException) excepted.push(dir);
-      else ignored.push(dir);
+      if (pattern.startsWith('!')) excepted.push(pattern.slice(1));
+      else if (pattern !== name && (name === ROOT_WORKSPACE_NAME || pattern.startsWith(name))) ignored.push(pattern);
     }
     if (ignored.length === 0) return () => false;
-    const isIgnored = picomatch(ignored, { dot: true, ignore: excepted });
+    const isIgnored = picomatch(ignored, { dot: true });
+    const isExcepted = picomatch(excepted, { dot: true });
     return (filePath: string) => {
+      let isMatch = false;
       for (let dir = dirname(relative(this.cwd, filePath)); dir !== '.' && dir !== '/'; dir = dirname(dir)) {
-        if (isIgnored(dir)) return true;
+        if (isExcepted(dir)) return false;
+        if (isIgnored(dir)) isMatch = true;
+        if (isMatch && this.workspacePackages.has(dir)) break;
       }
-      return false;
+      return isMatch;
     };
   }
 

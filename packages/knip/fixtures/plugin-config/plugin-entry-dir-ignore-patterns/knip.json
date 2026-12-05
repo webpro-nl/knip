@@ -1,5 +1,5 @@
 {
-  "ignoreWorkspaces": ["apps/*", "packages/app/examples/*", "!packages/app/examples/keep"],
+  "ignoreWorkspaces": ["apps/*", "packages/app/examples/**", "!packages/app/examples/keep"],
   "workspaces": {
     ".": {
       "entry": [],
