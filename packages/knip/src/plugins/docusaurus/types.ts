@@ -56,6 +56,7 @@ export type DocusaurusConfig = {
   presets: PresetConfig[];
   scripts?: (string | ScriptTag)[];
   stylesheets?: (string | StylesheetLink)[];
+  clientModules?: string[];
   future?: {
     experimental_faster?: boolean | { [key: string]: unknown };
     [key: string]: unknown;
