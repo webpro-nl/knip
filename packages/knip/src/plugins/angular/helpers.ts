@@ -43,6 +43,8 @@ const entriesByOption = (opts: Record<string, unknown>): EntriesByOption =>
     ['browser', toPaths(opts.browser)],
     ['server', toPaths(opts.server)],
     ['ssrEntry', toPaths(isObject(opts.ssr) ? opts.ssr.entry : undefined)],
+    ['providersFile', toPaths(opts.providersFile)],
+    ['setupFiles', toPaths(opts.setupFiles)],
   ]);
 
 export const getBuilderEntries = (
