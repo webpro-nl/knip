@@ -25,14 +25,23 @@ test('Find dependencies with the PostCSS plugin (postcss.config.js function)', a
   });
 });
 
+const pluginOptions = {
+  cwd,
+  manifest: createManifest({}),
+  configFilePath: resolve('fixtures/plugins/postcss/postcss.config.js'),
+} as PluginOptions;
+
 test('Ignore plugins of an async PostCSS config function', async () => {
-  const pluginOptions = {
-    cwd,
-    manifest: createManifest({}),
-    configFilePath: resolve('fixtures/plugins/postcss/postcss.config.js'),
-  } as PluginOptions;
   const resolveConfig = postcss.resolveConfig;
   assert(resolveConfig);
   const inputs = await resolveConfig(async () => ({ plugins: { autoprefixer: {} } }), pluginOptions);
   assert.deepEqual(inputs, []);
+});
+
+test('Ignore a rejecting async PostCSS config function', async () => {
+  const resolveConfig = postcss.resolveConfig;
+  assert(resolveConfig);
+  const inputs = await resolveConfig(() => Promise.reject(new Error('x')), pluginOptions);
+  assert.deepEqual(inputs, []);
+  await new Promise(resolve => setImmediate(resolve));
 });

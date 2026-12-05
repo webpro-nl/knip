@@ -25,7 +25,9 @@ const resolveConfig: ResolveConfig<PostCSSConfig> = (localConfig, options) => {
   const envs = new Set([process.env.NODE_ENV, 'development', 'production']);
   return Array.from(envs).flatMap(env => {
     const config = localConfig({ cwd: options.cwd, env });
-    return config instanceof Promise ? [] : resolveOptions(config);
+    if (!(config instanceof Promise)) return resolveOptions(config);
+    config.catch(() => {});
+    return [];
   });
 };
 
