@@ -4,10 +4,11 @@
     "build": "rollup",
     "build:web": "rollup --config configs/rollup.web.config.mjs",
     "build:watch": "rollup --config -w",
-    "build:ts": "rollup --config --configPlugin typescript"
+    "build:ts": "rollup --config --configPlugin typescript -p json-plugin"
   },
   "devDependencies": {
     "@rollup/plugin-typescript": "*",
+    "json-plugin": "npm:@rollup/plugin-json@*",
     "rollup": "*"
   }
 }
