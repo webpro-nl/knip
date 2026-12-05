@@ -1,5 +1,7 @@
+import { Visitor } from 'oxc-parser';
 import type { IsPluginEnabled, Plugin, Resolve, ResolveFromAST } from '../../types/config.ts';
-import { collectPropertyValues } from '../../typescript/ast-helpers.ts';
+import { findProperty } from '../../typescript/ast-helpers.ts';
+import { getStringValue } from '../../typescript/ast-nodes.ts';
 import { toDependency, toEntry } from '../../util/input.ts';
 import { join } from '../../util/path.ts';
 import { hasDependency } from '../../util/plugin.ts';
@@ -14,16 +16,26 @@ const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependenc
 
 const config = ['hardhat.config.{js,cjs,mjs,ts,cts,mts}'];
 
-const entry: string[] = ['hardhat.config.{js,cjs,mjs,ts,cts,mts}'];
+const testFiles = '**/*.{js,cjs,mjs,ts,cts,mts}';
+
+const entry: string[] = [`test/${testFiles}`];
 
 const resolve: Resolve = async () => {
   return [toDependency('hardhat')];
 };
 
 const resolveFromAST: ResolveFromAST = (program, options) => {
-  const tests = collectPropertyValues(program, 'tests');
-  const dirs = tests.size > 0 ? tests : ['test'];
-  return Array.from(dirs, dir => toEntry(join(options.configFileDir, dir, '**/*.{js,cjs,mjs,ts,cts,mts}')));
+  let tests: any;
+  new Visitor({
+    ObjectExpression(node) {
+      tests ??= findProperty(findProperty(node, 'paths'), 'tests');
+    },
+  }).visit(program);
+  const dir = getStringValue(tests);
+  const dirs = new Set(
+    dir ? [dir] : ['mocha', 'nodejs'].map(runner => getStringValue(findProperty(tests, runner)) ?? 'test')
+  );
+  return Array.from(dirs, dir => toEntry(join(options.configFileDir, dir, testFiles)));
 };
 
 const plugin: Plugin = {
