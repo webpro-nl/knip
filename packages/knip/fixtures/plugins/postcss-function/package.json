@@ -1,0 +1,11 @@
+{
+  "name": "@plugins/postcss-function",
+  "scripts": {
+    "postcss": "postcss"
+  },
+  "devDependencies": {
+    "autoprefixer": "*",
+    "postcss": "*",
+    "sugarss": "*"
+  }
+}

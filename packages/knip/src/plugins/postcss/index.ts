@@ -19,7 +19,12 @@ const config = [
   ...toLilconfig('postcss', { configDir: false, additionalExtensions: ['mts', 'cts', 'yaml', 'yml'] }),
 ];
 
-const resolveConfig: ResolveConfig<PostCSSConfig> = config => {
+const resolveConfig: ResolveConfig<PostCSSConfig> = async (localConfig, options) => {
+  const config =
+    typeof localConfig === 'function'
+      ? await localConfig({ cwd: options.cwd, env: process.env.NODE_ENV, file: {}, options: {} })
+      : localConfig;
+
   const plugins = config.plugins
     ? (Array.isArray(config.plugins)
         ? config.plugins
