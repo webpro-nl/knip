@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { isDeepStrictEqual } from 'node:util';
 import { main } from '../../src/index.ts';
 import postcss from '../../src/plugins/postcss/index.ts';
 import type { PluginOptions } from '../../src/types/config.ts';
@@ -34,14 +35,19 @@ const pluginOptions = {
 test('Ignore plugins of an async PostCSS config function', async () => {
   const resolveConfig = postcss.resolveConfig;
   assert(resolveConfig);
-  const inputs = await resolveConfig(async () => ({ plugins: { autoprefixer: {} } }), pluginOptions);
+  const contexts: unknown[] = [];
+  const inputs = await resolveConfig(async (ctx: unknown) => {
+    contexts.push(ctx);
+    return { plugins: { autoprefixer: {} } };
+  }, pluginOptions);
   assert.deepEqual(inputs, []);
+  assert(contexts.some(ctx => isDeepStrictEqual(ctx, { cwd, env: process.env.NODE_ENV })));
 });
 
-test('Ignore a rejecting async PostCSS config function', async () => {
+test('Report a rejected PostCSS config', async () => {
   const resolveConfig = postcss.resolveConfig;
   assert(resolveConfig);
-  const inputs = await resolveConfig(() => Promise.reject(new Error('x')), pluginOptions);
-  assert.deepEqual(inputs, []);
-  await new Promise(resolve => setImmediate(resolve));
+  await assert.rejects(async () => resolveConfig(() => Promise.reject(new Error('config failed')), pluginOptions), {
+    message: 'config failed',
+  });
 });

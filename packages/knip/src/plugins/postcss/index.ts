@@ -1,5 +1,5 @@
 import type { IsPluginEnabled, Plugin, ResolveConfig } from '../../types/config.ts';
-import { toModule, toDependency } from '../../util/input.ts';
+import { type Input, toModule, toDependency } from '../../util/input.ts';
 import { hasDependency } from '../../util/plugin.ts';
 import { toLilconfig } from '../../util/plugin-config.ts';
 import type { Options, PostCSSConfig } from './types.ts';
@@ -19,16 +19,17 @@ const config = [
   ...toLilconfig('postcss', { configDir: false, additionalExtensions: ['mts', 'cts', 'yaml', 'yml'] }),
 ];
 
-// postcss-load-config calls a function config with `{ cwd, env }` and does not await its result
-const resolveConfig: ResolveConfig<PostCSSConfig> = (localConfig, options) => {
+// postcss-load-config reads plugins before a config promise settles, but propagates a rejection.
+const resolveConfig: ResolveConfig<PostCSSConfig> = async (localConfig, options) => {
   if (typeof localConfig !== 'function') return resolveOptions(localConfig);
   const envs = new Set([process.env.NODE_ENV, 'development', 'production']);
-  return Array.from(envs).flatMap(env => {
+  const inputs: Input[] = [];
+  for (const env of envs) {
     const config = localConfig({ cwd: options.cwd, env });
-    if (!(config instanceof Promise)) return resolveOptions(config);
-    config.catch(() => {});
-    return [];
-  });
+    if (config instanceof Promise) await config;
+    else inputs.push(...resolveOptions(config));
+  }
+  return inputs;
 };
 
 const resolveOptions = (config: Options) => {
