@@ -1,7 +1,6 @@
-import { scriptExtractor, styleExtractor } from './compilers.ts';
+import { htmlCommentMatcher, scriptExtractor, styleExtractor } from './compilers.ts';
 import type { CompilerSync } from './types.ts';
 
-const htmlCommentMatcher = /<!--[\s\S]*?-->/g;
 const dynamicImportMatcher =
   /(?<![.\w$#])import(?:\s|\/\/[^\r\n\u2028\u2029]*(?:[\r\n\u2028\u2029]|$)|\/\*[\s\S]*?(?:\*\/|$))*\((?:\s|\/\/[^\r\n\u2028\u2029]*(?:[\r\n\u2028\u2029]|$)|\/\*[\s\S]*?(?:\*\/|$))*(?:"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'|`(?:\\[\s\S]|[^`\\$]|\$(?!\{))*`)[^)]*\)/g;
 const svelteExpressionMatcher = /{(?:[^{}]|{(?:[^{}]|{[^{}]*})*})*}/g;
