@@ -22,7 +22,7 @@ const config = [
 ];
 
 const resolveConfig: ResolveConfig<PrettierConfig> = config => {
-  if (typeof config === 'string') return [toConfig('prettier', config)];
+  if (typeof config === 'string') return [toModule(config), toConfig('prettier', config)];
 
   const result = new Set<Input>();
 
