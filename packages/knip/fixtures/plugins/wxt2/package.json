@@ -1,6 +1,0 @@
-{
-  "name": "@plugins/wxt2",
-  "dependencies": {
-    "wxt": "*"
-  }
-}
