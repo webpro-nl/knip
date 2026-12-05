@@ -7,7 +7,7 @@ import { resolve } from '../helpers/resolve.ts';
 
 const cwd = resolve('fixtures/plugins/docusaurus');
 
-test('Find dependencies and literal script entries with the docusaurus plugin', async () => {
+test('Find dependencies, literal script entries and client modules with the docusaurus plugin', async () => {
   const options = await createOptions({ cwd });
   const { issues, counters } = await main(options);
 
@@ -21,8 +21,8 @@ test('Find dependencies and literal script entries with the docusaurus plugin', 
     ...baseCounters,
     unlisted: 3,
     files: 1,
-    processed: 18,
-    total: 18,
+    processed: 19,
+    total: 19,
   });
 });
 
@@ -42,7 +42,7 @@ test('Find dependencies with the docusaurus plugin (production)', async () => {
     dependencies: 8,
     unlisted: 1,
     files: 1,
-    processed: 15,
-    total: 15,
+    processed: 16,
+    total: 16,
   });
 });
