@@ -8,6 +8,8 @@ minimumReleaseAge: 4320
 minimumReleaseAgeExclude:
   - '@astrojs/internal-helpers@0.13.1'
   - '@astrojs/markdown-satteri@0.4.7'
+  # Platform packages can be published minutes after the typescript version that pins them
+  - '@typescript/typescript-*'
 trustPolicy: no-downgrade
 trustPolicyExclude:
   - chokidar@4.0.3
