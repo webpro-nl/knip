@@ -1,0 +1,11 @@
+{
+  "name": "@plugins/astro3",
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build"
+  },
+  "dependencies": {
+    "astro": "*"
+  }
+}
