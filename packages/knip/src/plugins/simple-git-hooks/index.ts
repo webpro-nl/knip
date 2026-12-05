@@ -23,8 +23,8 @@ const resolveConfig: ResolveConfig<SimpleGitHooksConfig> = async (config, option
 
   const inputs = new Set<Input>();
 
-  for (const hook of Object.values(config)) {
-    for (const id of options.getInputsFromScripts(hook)) inputs.add(id);
+  for (const script of Object.values(config)) {
+    if (typeof script === 'string') for (const id of options.getInputsFromScripts(script)) inputs.add(id);
   }
 
   return [toDependency('simple-git-hooks'), ...Array.from(inputs)];
