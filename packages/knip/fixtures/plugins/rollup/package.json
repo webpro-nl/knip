@@ -3,9 +3,11 @@
   "scripts": {
     "build": "rollup",
     "build:web": "rollup --config configs/rollup.web.config.mjs",
-    "build:watch": "rollup --config -w"
+    "build:watch": "rollup --config -w",
+    "build:ts": "rollup --config --configPlugin typescript"
   },
   "devDependencies": {
+    "@rollup/plugin-typescript": "*",
     "rollup": "*"
   }
 }
