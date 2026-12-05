@@ -35,6 +35,12 @@ module.exports = {
       },
     },
     {
+      resolve: 'gatsby-plugin-mdx',
+      options: {
+        gatsbyRemarkPlugins: ['gatsby-remark-images'],
+      },
+    },
+    {
       resolve: 'gatsby-plugin-manifest',
     },
     'gatsby-plugin-remove-serviceworker',
