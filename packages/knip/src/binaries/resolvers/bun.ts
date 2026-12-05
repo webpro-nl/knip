@@ -77,7 +77,7 @@ export const resolve: BinaryResolver = (_binary, words, options) => {
   if (command === 'run' && manifest.scriptNames.has(script)) {
     return [binary, ...(expandScript(script, argsAfter(words, script), manifest.scripts, options) ?? [])];
   }
-  if (manifest.scriptNames.has(command)) {
+  if (command !== 'build' && command !== 'test' && manifest.scriptNames.has(command)) {
     return [binary, ...(expandScript(command, argsAfter(words, command), manifest.scripts, options) ?? [])];
   }
   if (command !== 'run' && commands.has(command)) return [binary];
