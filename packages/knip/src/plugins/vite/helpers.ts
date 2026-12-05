@@ -1,5 +1,10 @@
 import type { Program } from 'oxc-parser';
-import { blockCommentMatcher, lineCommentMatcher, scriptExtractor } from '../../compilers/compilers.ts';
+import {
+  blockCommentMatcher,
+  htmlCommentMatcher,
+  lineCommentMatcher,
+  scriptExtractor,
+} from '../../compilers/compilers.ts';
 import {
   findImportedCalls,
   findProperty,
@@ -106,7 +111,7 @@ export const getHtmlScriptEntries = async (
 ): Promise<Input[]> => {
   if (!isFile(htmlPath)) return [];
 
-  const html = await loadFile(htmlPath);
+  const html = (await loadFile(htmlPath)).replace(htmlCommentMatcher, '');
   return getScriptSources(html, dirname(htmlPath), rootDir, publicDir).map(src =>
     toEntryPath(src, { production: true })
   );
