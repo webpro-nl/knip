@@ -15,7 +15,8 @@
     "devPlugins": ["@oclif/plugin-warn-if-update-available"],
     "hooks": {
       "init": "./dist/hooks/init/check-update",
-      "prerun": ["./dist/hooks/prerun/analytics"]
+      "prerun": ["./lib/hooks/prerun/analytics.js"],
+      "postrun": { "target": "./dist/hooks/postrun/report.js", "identifier": "POSTRUN_HOOK" }
     }
   }
 }

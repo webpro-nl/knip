@@ -21,9 +21,13 @@ const resolveConfig: ResolveConfig<OclifConfig> = async (config, options) => {
   const inputs: Input[] = production.map(id => toEntry(id, { production: true }));
   for (const id of config.plugins ?? []) inputs.push(toDependency(id, { production: true }));
   for (const id of config.devPlugins ?? []) inputs.push(toDependency(id));
-  for (const id of Object.values(config.hooks ?? {}).flat()) {
+  for (const hook of Object.values(config.hooks ?? {}).flat()) {
+    const id = typeof hook === 'string' ? hook : hook?.target;
     if (typeof id !== 'string') continue;
-    const path = id.replace(/^\.\//, '').replace(/^(dist|lib)\//, 'src/').replace(/\.[cm]?js$/, '');
+    const path = id
+      .replace(/^\.\//, '')
+      .replace(/^(dist|lib)\//, 'src/')
+      .replace(/\.[cm]?js$/, '');
     inputs.push(toEntry(join(options.configFileDir, `${path}.{js,mjs,cjs,ts,mts,cts}`), { production: true }));
   }
   return inputs;
