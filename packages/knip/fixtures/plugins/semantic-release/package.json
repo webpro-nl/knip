@@ -15,6 +15,8 @@
     "@semantic-release/gitlab": "*",
     "@shared/release-config": "*",
     "@veggies/release-config": "*",
+    "conventional-changelog-conventionalcommits": "*",
+    "conventional-changelog-gitmoji-config": "*",
     "husky": "*",
     "semantic-release": "*",
     "semantic-release-monorepo": "*",

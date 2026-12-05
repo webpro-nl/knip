@@ -13,6 +13,7 @@ test('Find dependencies with the semantic-release plugin', async () => {
 
   assert(issues.unlisted['.releaserc']['@semantic-release/changelog']);
   assert(issues.unlisted['.releaserc']['@semantic-release/git']);
+  assert(issues.unlisted['.releaserc']['conventional-changelog-eslint']);
 
   assert(issues.unlisted['package.json']['@semantic-release/changelog']);
   assert(issues.unlisted['package.json']['@semantic-release/git']);
@@ -21,7 +22,7 @@ test('Find dependencies with the semantic-release plugin', async () => {
 
   assert.deepEqual(counters, {
     ...baseCounters,
-    unlisted: 5,
+    unlisted: 6,
     processed: 6,
     total: 6,
   });
