@@ -32,7 +32,16 @@ const excludePackages = [
   'conventional-changelog-angular',
 ];
 
-const changelogPlugins = ['@semantic-release/commit-analyzer', '@semantic-release/release-notes-generator'];
+const analyzer = '@semantic-release/commit-analyzer';
+
+const changelogPlugins = [analyzer, '@semantic-release/release-notes-generator'];
+
+const defaultPlugins = [
+  analyzer,
+  '@semantic-release/release-notes-generator',
+  '@semantic-release/npm',
+  '@semantic-release/github',
+];
 
 const resolveConfig: ResolveConfig<SemanticReleaseConfig> = (config, options) => {
   const inputs: Input[] = [];
@@ -40,20 +49,19 @@ const resolveConfig: ResolveConfig<SemanticReleaseConfig> = (config, options) =>
     if (isInternal(id)) inputs.push(toConfig('semantic-release', id, { containingFilePath: options.configFilePath }));
     else inputs.push(toDependency(id));
   }
-  const pluginOptions = new Map<string, PluginOptions | undefined>();
-  for (const plugin of config?.plugins ?? []) {
-    const [id, opts] = Array.isArray(plugin) ? plugin : [plugin];
+  const plugins = (config?.plugins ?? defaultPlugins).map((plugin): [string, PluginOptions?] =>
+    Array.isArray(plugin) ? plugin : [plugin]
+  );
+  if (!plugins.some(([id]) => id === analyzer)) plugins.push([analyzer]);
+  for (const [id, local] of plugins) {
     if (!excludePackages.includes(id)) inputs.push(toModule(id));
-    pluginOptions.set(id, opts);
-  }
-  for (const pluginName of changelogPlugins) {
-    const local = pluginOptions.get(pluginName);
-    const { preset, config: id } = { preset: config?.preset, config: config?.config, ...local };
-    if (typeof preset === 'string') {
+    if (!changelogPlugins.includes(id)) continue;
+    const { preset, config: changelogConfig } = { preset: config?.preset, config: config?.config, ...local };
+    if (preset) {
       const name = `conventional-changelog-${preset.toLowerCase()}`;
       if (!excludePackages.includes(name)) inputs.push(toDependency(name));
-    } else if (typeof id === 'string') {
-      inputs.push(toModule(id, { dir: options.cwd }));
+    } else if (changelogConfig) {
+      inputs.push(toModule(changelogConfig, { dir: options.cwd }));
     }
   }
   return inputs;

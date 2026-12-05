@@ -20,13 +20,16 @@ test('Find dependencies with the semantic-release plugin', async () => {
 
   assert(issues.unlisted['release.config.cjs']['semantic-release-config-gitmoji']);
 
+  assert(issues.unlisted['release.herbs.cjs']['conventional-changelog-atom']);
+  assert(issues.unlisted['release.herbs.cjs']['conventional-changelog-ember']);
+
   assert(issues.devDependencies['package.json']['conventional-changelog-gitmoji-config']);
 
   assert.deepEqual(counters, {
     ...baseCounters,
     devDependencies: 1,
-    unlisted: 6,
-    processed: 8,
-    total: 8,
+    unlisted: 8,
+    processed: 9,
+    total: 9,
   });
 });

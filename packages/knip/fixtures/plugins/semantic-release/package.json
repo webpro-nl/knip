@@ -18,6 +18,7 @@
     "@veggies/release-config": "*",
     "conventional-changelog-conventionalcommits": "*",
     "conventional-changelog-gitmoji-config": "*",
+    "conventional-changelog-jquery": "*",
     "husky": "*",
     "semantic-release": "*",
     "semantic-release-monorepo": "*",
@@ -27,6 +28,7 @@
     "branches": [
       "main"
     ],
+    "config": "conventional-changelog-jquery",
     "plugins": [
       "@semantic-release/commit-analyzer",
       "@semantic-release/release-notes-generator",
