@@ -9,5 +9,7 @@ export const resolveFromAST: ResolveFromAST = program => {
   const inputs: Input[] = [];
   for (const id of getPropertyValues(starlightConfig, 'components')) inputs.push(toEntry(id, { production: true }));
   for (const id of getPropertyValues(starlightConfig, 'customCss')) inputs.push(toEntry(id, { production: true }));
+  for (const id of getPropertyValues(starlightConfig, 'routeMiddleware'))
+    inputs.push(toEntry(id, { production: true }));
   return inputs;
 };

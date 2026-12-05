@@ -44,3 +44,16 @@ test('Find Starlight components in a config object using satisfies', async () =>
     total: 3,
   });
 });
+
+test('Find route middleware with the starlight plugin', async () => {
+  const cwd = resolve('fixtures/plugins/starlight/route-middleware');
+  const options = await createOptions({ cwd });
+  const { issues, counters } = await main(options);
+
+  assert.deepEqual(Object.keys(issues.files), []);
+  assert.deepEqual(counters, {
+    ...baseCounters,
+    processed: 2,
+    total: 2,
+  });
+});
