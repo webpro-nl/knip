@@ -5,7 +5,7 @@ import { isDirectory } from '../../util/fs.ts';
 import { type Input, toEntryPath, toEntry } from '../../util/input.ts';
 import { join, toAbsolute } from '../../util/path.ts';
 import { hasDependency } from '../../util/plugin.ts';
-import compiler from './compiler.ts';
+import compileSchema from './compiler.ts';
 import type { PrismaConfig } from './types.ts';
 
 // https://www.prisma.io/docs/orm/prisma-client/setup-and-configuration
@@ -56,8 +56,11 @@ const resolveConfig: ResolveConfig<PrismaConfig> = async (config, options) => {
   return inputs;
 };
 
-const registerCompilers: RegisterCompilers = ({ registerCompiler, hasDependency }) => {
-  if (hasDependency('prisma')) registerCompiler({ extension: '.prisma', compiler });
+const registerCompilers: RegisterCompilers = ({ registerCompiler, hasDependency, dependencies }) => {
+  if (hasDependency('prisma')) {
+    const hasPrismaClient = dependencies.has('@prisma/client');
+    registerCompiler({ extension: '.prisma', compiler: text => compileSchema(text, hasPrismaClient) });
+  }
 };
 
 const args: Args = {
