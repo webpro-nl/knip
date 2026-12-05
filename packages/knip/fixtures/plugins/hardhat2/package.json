@@ -1,0 +1,6 @@
+{
+  "name": "@plugins/hardhat2",
+  "devDependencies": {
+    "hardhat": "*"
+  }
+}
