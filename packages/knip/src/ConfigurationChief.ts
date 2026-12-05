@@ -22,7 +22,7 @@ import { _dirGlob, prependDirToPattern, removeProductionSuffix } from './util/gl
 import { graphSequencer } from './util/graph-sequencer.ts';
 import { isPluginName } from './util/is-plugin-name.ts';
 import mapWorkspaces from './util/map-workspaces.ts';
-import { join, relative } from './util/path.ts';
+import { dirname, join, relative } from './util/path.ts';
 import { normalizePluginConfig } from './util/plugin.ts';
 import { toRegexOrString } from './util/regex.ts';
 import { ELLIPSIS } from './util/string.ts';
@@ -378,12 +378,24 @@ export class ConfigurationChief {
     );
   }
 
-  public createIgnoredWorkspaceMatcher(name: string, dir: string) {
-    const ignoredWorkspaces = this.getIgnoredWorkspacesFor(name);
-    if (ignoredWorkspaces.length === 0) return () => false;
+  public createIgnoredWorkspaceMatcher(name: string) {
+    const ignored: string[] = [];
+    const excepted: string[] = [];
+    for (const pattern of this.ignoredWorkspacePatterns) {
+      if (pattern.startsWith('!')) excepted.push(pattern.slice(1));
+      else if (pattern !== name && (name === ROOT_WORKSPACE_NAME || pattern.startsWith(name))) ignored.push(pattern);
+    }
+    if (ignored.length === 0) return () => false;
+    const isIgnored = picomatch(ignored, { dot: true });
+    const isExcepted = picomatch(excepted, { dot: true });
     return (filePath: string) => {
-      const relativePath = filePath.startsWith(dir) ? filePath.slice(dir.length + 1) : filePath;
-      return picomatch.isMatch(relativePath, ignoredWorkspaces);
+      let isMatch = false;
+      for (let dir = dirname(relative(this.cwd, filePath)); dir !== '.' && dir !== '/'; dir = dirname(dir)) {
+        if (isExcepted(dir)) return false;
+        if (isIgnored(dir)) isMatch = true;
+        if (isMatch && this.workspacePackages.has(dir)) break;
+      }
+      return isMatch;
     };
   }
 

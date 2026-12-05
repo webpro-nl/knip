@@ -1,0 +1,11 @@
+{
+  "name": "@plugin-config/plugin-entry-dir-ignore-patterns",
+  "workspaces": [
+    "apps/*",
+    "packages/*",
+    "packages/app/examples/*"
+  ],
+  "dependencies": {
+    "picomatch": "*"
+  }
+}
