@@ -5,7 +5,8 @@
     "lint-staged": "*"
   },
   "simple-git-hooks": {
-    "pre-commit": "pnpm lint-staged"
+    "pre-commit": "pnpm lint-staged",
+    "preserveUnused": ["commit-msg", "post-merge"]
   },
   "lint-staged": {
     "*": "eslint --fix"
