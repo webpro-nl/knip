@@ -42,7 +42,9 @@ const resolveConfig: ResolveConfig<WebdriverIOConfig> = async (config, options) 
   const toInputs = (plugins: unknown[] | undefined, type: string) =>
     getNames(plugins).map(name => toPluginDependency(name, type, options.configFileDir, options.manifest));
 
-  const specs = [cfg.specs, ...Object.values(cfg.suites ?? {})].flat(2).filter(spec => typeof spec === 'string');
+  const specs = [cfg.specs, ...Object.values(cfg.suites ?? {})]
+    .flat(2)
+    .filter((spec): spec is string => typeof spec === 'string');
 
   return [
     ...specs.map(spec => toEntry(spec, { dir: options.configFileDir })),
