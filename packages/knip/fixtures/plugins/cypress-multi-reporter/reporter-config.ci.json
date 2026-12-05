@@ -1,0 +1,3 @@
+{
+  "reporterEnabled": "mochawesome, @testing-library/my-ci-reporter"
+}

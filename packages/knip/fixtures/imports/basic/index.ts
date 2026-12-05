@@ -306,6 +306,10 @@ function promiseTail() {
 
 (await import('./prop-access.js')).propAccess;
 
+Object.values((await import('./prop-access.js')).Members);
+
+Object.values((await import('./prop-access.js')).palette);
+
 const {
   default: defaultName3,
   identifier13: renamedIdentifier,

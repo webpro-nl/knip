@@ -3,7 +3,7 @@ import { arrayify } from '../../util/array.ts';
 import { type Input, toModule, toEntryPath, toEntry } from '../../util/input.ts';
 import { join, toAbsolute } from '../../util/path.ts';
 import { hasDependency } from '../../util/plugin.ts';
-import type { PlaywrightTestConfig } from './types.ts';
+import type { PlaywrightProject, PlaywrightTestConfig } from './types.ts';
 
 // https://playwright.dev/docs/test-configuration
 
@@ -17,21 +17,17 @@ const config = ['playwright.config.{js,cjs,mjs,ts,cts,mts}'];
 
 export const entry = ['**/*.@(spec|test).?(c|m)[jt]s?(x)'];
 
-const toEntryPatterns = (
-  testMatch: string | RegExp | Array<string | RegExp>,
-  configDir: string,
-  localConfig: PlaywrightTestConfig,
-  rootConfig: PlaywrightTestConfig
-) => {
-  const testDir = localConfig.testDir ?? rootConfig.testDir;
+const toEntryPatterns = (project: PlaywrightProject, rootConfig: PlaywrightTestConfig, configDir: string) => {
+  const testDir = project.testDir ?? rootConfig.testDir;
   const dir = testDir ? toAbsolute(testDir, configDir) : configDir;
-  const patterns = [testMatch].flat().filter((p): p is string => typeof p === 'string');
-  return patterns.map(pattern => toEntry(join(dir, pattern)));
+  const projectPatterns = arrayify(project.testMatch);
+  const patterns = projectPatterns.length ? projectPatterns : arrayify(rootConfig.testMatch ?? entry);
+  return patterns.map(pattern => toEntry(join(dir, pattern.startsWith('**/') ? pattern : `**/${pattern}`)));
 };
 
 const builtinReporters = ['dot', 'line', 'list', 'junit', 'html', 'blob', 'json', 'github', 'null'];
 
-export const resolveConfig: ResolveConfig<PlaywrightTestConfig> = async (localConfig, options) => {
+export const resolveConfig: ResolveConfig<PlaywrightTestConfig> = (localConfig, options) => {
   const { configFileDir } = options;
 
   const inputs: Input[] = [];
@@ -50,7 +46,7 @@ export const resolveConfig: ResolveConfig<PlaywrightTestConfig> = async (localCo
     }
   }
 
-  const projects = localConfig.projects ? [localConfig, ...localConfig.projects] : [localConfig];
+  const projects = localConfig.projects ?? [localConfig];
 
   const reporters = [localConfig.reporter].flat().flatMap(reporter => {
     const name = typeof reporter === 'string' ? reporter : reporter?.[0];
@@ -59,7 +55,7 @@ export const resolveConfig: ResolveConfig<PlaywrightTestConfig> = async (localCo
   });
 
   return projects
-    .flatMap(config => toEntryPatterns(config.testMatch ?? entry, configFileDir, config, localConfig))
+    .flatMap(project => toEntryPatterns(project, localConfig, configFileDir))
     .concat(reporters.map(id => toModule(id)))
     .concat(inputs);
 };

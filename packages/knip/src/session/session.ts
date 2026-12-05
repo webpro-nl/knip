@@ -4,8 +4,6 @@ import { createOptions, type MainOptions } from '../util/create-options.ts';
 import { createPreprocessor, toReporterOptions } from '../util/preprocessor.ts';
 import { clearResolverCache } from '../util/resolve.ts';
 import { clearModuleResolutionCaches } from '../typescript/resolve-module-names.ts';
-import { clearGlobCache } from '../util/glob-cache.ts';
-import { clearGitignoreCache } from '../util/gitignore-cache.ts';
 import { unload } from '../util/loader.ts';
 import type { WatchChange } from '../util/watch.ts';
 import { buildFileDescriptor, type FileDescriptorOptions } from './file-descriptor.ts';
@@ -59,8 +57,6 @@ export const createSession = async (options: MainOptions): Promise<Session> => {
       const startTime = performance.now();
       clearResolverCache();
       clearModuleResolutionCaches();
-      clearGlobCache();
-      clearGitignoreCache();
       const { configurationFiles } = current.session;
       if (configurationFiles) unload(configurationFiles.getAffected(changes, current.options.cwd));
       const nextOptions = await createOptions(current.options.createdFrom, true);

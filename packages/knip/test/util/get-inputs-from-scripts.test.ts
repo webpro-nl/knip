@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { _getInputsFromScripts } from '../../src/binaries/index.ts';
+import type { PluginCommand } from '../../src/types/config.ts';
 import { type Input, toBinary, toCatalog, toConfig, toModule, toEntryPath, toDependency, toEntry } from '../../src/util/input.ts';
 import { createManifest } from '../../src/util/package-json.ts';
 import { join } from '../../src/util/path.ts';
@@ -15,6 +16,7 @@ const pkgScripts = { cwd, manifest: toManifest(['program', 'spl:t']) };
 const withEnv = { cwd, manifest: createManifest({ scripts: { 'with-env': 'node --import tsx', loop: 'pnpm loop' } }) };
 const lifecycle = { cwd, manifest: createManifest({ scripts: { start: 'node --import tsx', test: 'node --import tsx' } }) };
 const withBuild = { cwd, manifest: createManifest({ scripts: { build: 'node' } }) };
+const withCheck = { cwd, manifest: createManifest({ scripts: { check: 'node' } }) };
 const forwardedArgs = { cwd, isForwardedArgs: true };
 const opt = { optional: true };
 
@@ -36,6 +38,20 @@ const t: T = (script, dependencies = [], options = { cwd }) =>
     }),
     dependencies
   );
+
+test('capture config arguments only in the known shell directory', () => {
+  const vite: PluginCommand[] = [];
+  const options = { cwd, configArgsByPlugin: { vite } };
+  t(
+    ['(cd sub && pnpm exec vite build --mode docs); vite build --mode site', 'cd sub && vite build --mode extra', 'vite build --mode root'],
+    [toBinary('cd'), toBinary('vite'), toBinary('vite'), toBinary('cd'), toBinary('vite'), toBinary('vite')],
+    options
+  );
+  assert.deepEqual(
+    vite.map(command => command.args.mode),
+    ['site', 'root']
+  );
+});
 
 test('getInputsFromScripts (unknown programs)', () => {
   t('program', [toBinary('program')]);
@@ -341,6 +357,10 @@ test('getInputsFromScripts (bun)', () => {
   t('bun feedback', [toBinary('bun')]);
   t('bun ci', [toBinary('bun')]);
   t('bun --bun custom-tool build --require ./missing.cjs', [toBinary('bun'), toBinary('custom-tool')], withBuild);
+  t('bun build ./scripts/cron.ts', [toBinary('bun')], withBuild);
+  t('bun test src', [toBinary('bun')], lifecycle);
+  t('bun run build ./scripts/cron.ts', [toBinary('bun'), toBinary('node'), toEntryPath('./scripts/cron.ts', opt)], withBuild);
+  t('bun check ./scripts/cron.ts', [toBinary('bun'), toBinary('node'), toEntryPath('./scripts/cron.ts', opt)], withCheck);
   t('bun -b custom-tool build --require ./missing.cjs', [toBinary('bun'), toBinary('custom-tool')], withBuild);
   t('bun --bun custom-tool serve', [toBinary('bun'), toBinary('custom-tool')]);
   t('bun --bun vite build', [toBinary('bun'), toBinary('vite')]);
@@ -408,6 +428,20 @@ test('getInputsFromScripts (vp)', () => {
   t('vp check', [toBinary('vp')]);
   t('vp run build', [toBinary('vp')], withBuild);
   t('vp install --frozen-lockfile', [toBinary('vp')]);
+  const packEntry = { production: true, allowIncludeExports: true };
+  t('vp pack', [toBinary('vp')]);
+  t('vp pack src/index.ts', [toBinary('vp'), toEntry('src/index.ts', packEntry)]);
+  t('vp pack --entry src/cli.ts --deps.neverBundle react --publint --attw', [
+    toBinary('vp'),
+    toEntry('src/cli.ts', packEntry),
+    toDependency('react', opt),
+    toDependency('publint', opt),
+    toDependency('@arethetypeswrong/core', opt),
+  ]);
+  t('vp pack --sourcemap inline src/index.ts', [toBinary('vp'), toEntry('src/index.ts', packEntry)]);
+  t('vp pack --watch src', [toBinary('vp')]);
+  t('vp pack --config custom.ts', [toBinary('vp')]);
+  t('vp --filter app pack src/index.ts', [toBinary('vp')]);
 });
 
 test('getInputsFromScripts (pnpm)', () => {
@@ -546,6 +580,9 @@ test('getInputsFromScripts (yarn)', () => {
   t('yarn program', [], pkgScripts);
   t('yarn node ./script.js', [toBinary('node'), js]);
   t('yarn --mode skip-build', []);
+  t('yarn --silent program', [toBinary('program')]);
+  t('yarn -s run program', [toBinary('program', opt)]);
+  t('yarn --silent run program', [], pkgScripts);
   const dir = join(cwd, 'components');
   t('yarn --cwd components vitest -c vitest.components.config.ts', [toBinary('vitest', { dir }), toConfig('vitest', 'vitest.components.config.ts', { dir })]);
   t('yarn program -- node script.js', [toBinary('node'), toEntryPath('script.js', opt)], pkgScripts);
@@ -608,6 +645,9 @@ test('getInputsFromScripts ("positionals")', () => {
   t('vite-node --script ./main.ts', [toBinary('vite-node'), ts]);
   t('vite-node ./main.ts build', [toBinary('vite-node'), ts]);
   t('zx --quiet script.js', [toBinary('zx'), toModule('script.js')]);
+  t('zx --install script.js', [toBinary('zx'), toModule('script.js')]);
+  t('zx --install false script.js', [toBinary('zx'), toModule('script.js')]);
+  t('zx --repl script.js', [toBinary('zx')]);
   t('npx --yes zx --quiet script.js', [toBinary('zx', opt), toModule('script.js')]);
   t('jiti script.js', [toBinary('jiti'), toModule('script.js')]);
   t('npx jiti script.js', [toBinary('jiti', opt), toModule('script.js')]);
@@ -670,6 +710,8 @@ test('getInputsFromScripts (concurrently)', () => {
   t('sleep 2 && concurrently "npm:watch-*"', [toBinary('sleep'), toBinary('concurrently')]);
   t('concurrently -g -c red,green,yellow,blue,magenta pnpm:lint:*', [toBinary('concurrently')]);
   t('concurrently "npm:lint:*(!fix)" program --names "lint:" --prefixColors auto', [toBinary('concurrently'), toBinary('program')]);
+  t('concurrently -k "tsx watch s.ts" vite', [toBinary('concurrently'), toBinary('tsx'), toEntryPath('s.ts', opt), toBinary('vite')]);
+  t('concurrently --kill-others-on-fail --raw "tsx watch s.ts" vite', [toBinary('concurrently'), toBinary('tsx'), toEntryPath('s.ts', opt), toBinary('vite')]);
 });
 
 test('getInputsFromScripts (start-server-and-test)', () => {
@@ -820,6 +862,9 @@ test('getInputsFromScripts (advanced bash syntax)', () => {
   t('program -- mvn exec:java -Dexec.args="-g -f"', [], forwardedArgs);
   t('node --maxWorkers="$(node -e \'process.stdout.write(os.cpus().length.toString())\')"', [toBinary('node'), toBinary('node')]);
   t(`pnpm exec "cat package.json | jq -r '\"\(.name)@\(.version)\"'" | sort`, [toBinary('cat'), toBinary('jq')]);
+  t('mocha --exit --reporter ${REPORTER:-spec}', [toBinary('mocha')]);
+  t('node --require "$PRELOAD" ./script.js', [toBinary('node'), js]);
+  t('node --import $(node ./main.ts) ./script.js', [toBinary('node'), js, toBinary('node'), ts]);
 });
 
 test('getInputsFromScripts (redirects and shell command wrappers)', () => {

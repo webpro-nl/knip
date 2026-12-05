@@ -4,9 +4,11 @@
     "postcss": "postcss"
   },
   "devDependencies": {
-    "postcss": "*"
+    "postcss": "*",
+    "postcss-scss": "*"
   },
   "postcss": {
+    "syntax": "postcss-scss",
     "plugins": [
       "autoprefixer"
     ]

@@ -50,6 +50,9 @@ minus `exclude`, `node_modules` and `outDir`) and from the tsconfig files in its
 Implicitly enabled in the [editor extension, MCP server and language server][1]
 when there is no Knip configuration file.
 
+In both modes, Knip uses the workspace tsconfig to find declaration entry files
+(`.d.ts`, `.d.mts` and `.d.cts`).
+
 ### `--tsConfig [file]`
 
 Shortcut: `-t`

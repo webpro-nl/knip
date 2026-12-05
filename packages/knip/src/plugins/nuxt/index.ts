@@ -105,13 +105,14 @@ const addAppEntries = (inputs: Input[], srcDir: string, serverDir: string, confi
     for (const id of config.css) inputs.push(toEntryPath(resolveAlias(id, srcDir, dir), { production: true }));
 };
 
-const findLayerConfigs = (cwd: string): string[] => _syncGlob({ cwd, patterns: [`layers/*/${config.at(0)}`] });
+const findLayerConfigs = (cwd: string) => _syncGlob({ cwd, patterns: [`layers/*/${config.at(0)}`] });
 
 const definitionFiles = [
   '.nuxt/imports.d.ts',
   '.nuxt/components.d.ts',
   '.nuxt/types/nitro-routes.d.ts',
   '.nuxt/types/nitro-imports.d.ts',
+  '.nuxt/types/server-imports.d.ts',
 ];
 
 const registerCompilers: RegisterCompilers = async ({ cwd, hasDependency, registerCompiler }) => {
@@ -175,10 +176,13 @@ const resolveConfig: ResolveConfig<NuxtConfig> = async (localConfig, options) =>
   for (const source of toLayerSources(localConfig.extends)) {
     if (remoteSourcePrefixes.some(prefix => source.startsWith(prefix))) continue;
     const target = resolveAlias(source, srcDir, cwd);
-    const resolved = isInternal(target) ? toAbsolute(target, cwd) : target;
-    const configs = _syncGlob({ cwd: resolved, patterns: config });
-    if (configs.length > 0) for (const cfg of configs) inputs.push(toConfig('nuxt', cfg));
-    else inputs.push(isInternal(target) ? toDependency(source) : toDependency(source, { production: true }));
+    if (!isInternal(target)) {
+      inputs.push(toDependency(source, { production: true }));
+      continue;
+    }
+    const configs = _syncGlob({ cwd: toAbsolute(target, cwd), patterns: config });
+    if (configs.size > 0) for (const cfg of configs) inputs.push(toConfig('nuxt', cfg));
+    else inputs.push(toDependency(source));
   }
 
   for (const layerConfig of findLayerConfigs(cwd)) {

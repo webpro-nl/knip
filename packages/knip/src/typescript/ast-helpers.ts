@@ -191,6 +191,112 @@ export const getStringValues = (node: any): Set<string> => {
   return values;
 };
 
+export type StaticShape = true | { [name: string]: StaticShape };
+
+const NOT_STATIC = Symbol('not static');
+
+const getStaticProperty = (object: any, name: string) => {
+  let hasPrototype = false;
+  for (let i = object.properties.length - 1; i >= 0; i--) {
+    const prop = object.properties[i];
+    if (prop.type === 'SpreadElement' || prop.computed) return NOT_STATIC;
+    const key = getPropertyKey(prop);
+    if (key === name) return prop.value;
+    if (key === '__proto__') hasPrototype = true;
+  }
+  if (hasPrototype) return NOT_STATIC;
+};
+
+const getStaticValue = (expression: any, shape: StaticShape): any => {
+  const node = unwrapExpression(expression);
+  if (node?.type === 'ArrayExpression') {
+    const values = [];
+    for (const element of node.elements) {
+      const value = getStaticValue(element, shape);
+      if (value === NOT_STATIC) return NOT_STATIC;
+      values.push(value);
+    }
+    return values;
+  }
+  if (node?.type === 'ObjectExpression' && shape !== true) {
+    const values: Record<string, unknown> = {};
+    for (const name in shape) {
+      const prop = getStaticProperty(node, name);
+      if (prop === NOT_STATIC) return NOT_STATIC;
+      if (prop === undefined) continue;
+      const value = getStaticValue(prop, shape[name]);
+      if (value === NOT_STATIC) return NOT_STATIC;
+      values[name] = value;
+    }
+    return values;
+  }
+  if (node?.type === 'Literal' && typeof node.value === 'boolean') return node.value;
+  return getStringValue(node) ?? NOT_STATIC;
+};
+
+const isRequireCall = (node: any, module: string) =>
+  node?.type === 'CallExpression' &&
+  node.callee.type === 'Identifier' &&
+  node.callee.name === 'require' &&
+  getStringValue(node.arguments[0]) === module;
+
+const isImportedAs = (program: Program, module: string, name: string, localName: string) => {
+  for (const node of program.body) {
+    if (node.type === 'ImportDeclaration') {
+      if (node.source.value !== module || node.importKind === 'type') continue;
+      for (const spec of node.specifiers) {
+        if (spec.type !== 'ImportSpecifier' || spec.importKind === 'type' || spec.local.name !== localName) continue;
+        return (spec.imported.type === 'Identifier' ? spec.imported.name : spec.imported.value) === name;
+      }
+    } else if (node.type === 'VariableDeclaration' && node.kind === 'const') {
+      for (const declaration of node.declarations) {
+        if (declaration.id.type !== 'ObjectPattern' || !isRequireCall(declaration.init, module)) continue;
+        for (const prop of declaration.id.properties) {
+          if (prop.type !== 'Property' || prop.value.type !== 'Identifier' || prop.value.name !== localName) continue;
+          return !prop.computed && getPropertyKey(prop) === name;
+        }
+      }
+    }
+  }
+  return false;
+};
+
+const isModuleExports = (node: any) =>
+  node.type === 'MemberExpression' &&
+  !node.computed &&
+  node.object.name === 'module' &&
+  node.property.name === 'exports';
+
+/**
+ * The config a file exports, read from literals: an object or array, directly or passed to the tool's `helper`.
+ * Holds only the properties in `shape`; a `true` property is a string, a boolean or an array of those.
+ * Returns `undefined` for any other config, so the caller loads the file instead.
+ */
+export const getStaticConfig = (program: Program, shape: StaticShape, helper: { module: string; name: string }) => {
+  let node: any;
+  for (const statement of program.body) {
+    if (statement.type === 'ExportDefaultDeclaration') node = statement.declaration;
+  }
+  // Code after `module.exports = …` could still change the export, so only the last statement counts
+  const last = program.body[program.body.length - 1];
+  if (last?.type === 'ExpressionStatement') {
+    const { expression } = last;
+    if (expression.type === 'AssignmentExpression' && expression.operator === '=' && isModuleExports(expression.left)) {
+      if (node) return;
+      node = expression.right;
+    }
+  }
+  node = unwrapExpression(node);
+  if (node?.type === 'CallExpression') {
+    const { callee } = node;
+    if (callee.type !== 'Identifier' || !isImportedAs(program, helper.module, helper.name, callee.name)) return;
+    node = unwrapExpression(node.arguments[0]);
+  }
+  if (node?.type !== 'ObjectExpression' && node?.type !== 'ArrayExpression') return;
+  const config = getStaticValue(node, shape);
+  if (config !== NOT_STATIC) return config;
+};
+
 export const isExternalReExportsOnly = (result: ParseResult): boolean => {
   const mod = result.module;
   if (mod.staticExports.length === 0) return false;

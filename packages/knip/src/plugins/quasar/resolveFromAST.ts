@@ -71,5 +71,9 @@ export const resolveFromAST: ResolveFromAST = (program, options) => {
     else inputs.push(toEntryPath(join(configFileDir, 'src/css', id), { production: true }));
   }
 
+  if (getStringValues(findProperty(config, 'extras')).size > 0) {
+    inputs.push(toDependency('@quasar/extras', { production: true }));
+  }
+
   return inputs;
 };

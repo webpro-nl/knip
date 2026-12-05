@@ -1,4 +1,5 @@
 [build]
+  command = "esbuild src/app.ts --bundle --outdir=dist"
   edge_functions = "myedgefunctions/"
 
 [[plugins]]
@@ -13,7 +14,7 @@ package = "/plugins/netlify-plugin-hello-world"
   directory = "myfunctions/"
   node_bundler = "esbuild"
   external_node_modules = ["package-1"]
-  included_files = ["files/*.md"]
+  included_files = ["files/*.md", "myfunctions/bar/data.ts"]
 
 [functions."api_*"]
   external_node_modules = ["package-2"]
@@ -22,3 +23,6 @@ package = "/plugins/netlify-plugin-hello-world"
 [functions.api_payment]
   external_node_modules = ["package-3", "package-4"]
   included_files = ["!files/post-2.md", "package.json", "images/**"]
+
+[server]
+  includedFiles = ["server-data/**"]

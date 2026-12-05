@@ -19,6 +19,7 @@
   ],
   "type": "module",
   "scripts": {
+    "changed-packages": "git diff --name-only \"$(git describe --abbrev=0)\".. packages | cut -d/ -f1,2 | uniq",
     "docs": "pnpm run --dir packages/docs dev",
     "test": "pnpm run --dir packages/knip test",
     "fmt": "oxfmt",
@@ -33,9 +34,9 @@
     "installed-check": "^11.0.0",
     "mdxlint": "^1.0.0",
     "mdxlint-preset-webpro": "^1.3.1",
-    "oxfmt": "^0.79.0",
-    "oxlint": "^1.94.0",
-    "release-it": "^21.1.2",
+    "oxfmt": "^0.80.0",
+    "oxlint": "^1.95.0",
+    "release-it": "^21.1.3",
     "remark-cli": "12.0.1",
     "remark-preset-webpro": "^2.2.2"
   },
@@ -52,7 +53,7 @@
   "engines": {
     "node": ">=22.0.0"
   },
-  "packageManager": "pnpm@11.28.8+sha512.f6988a32046b9a3f78d7d7ee0747926bbe905ff9dff73bf19abb87bd7d1906a2ac90d93f73be32b5f9e14c2899569bcb0c9c5ec8a19e083f5d71bbab6dd9e0b8",
+  "packageManager": "pnpm@11.29.0+sha512.d913f9b37cd5fe6780052e809774edabb7bdcf69a6e6d9b8fd3b38bc052fa8a7d891b6c201a38fb504a07ffce2e5e8c262ef54fb8f57db62f22d353a30bc8a96",
   "mdxlint": {
     "plugins": [
       "mdxlint-preset-webpro"

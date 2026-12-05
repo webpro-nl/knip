@@ -125,9 +125,9 @@ Vitest configuration.
 
 Configuration files may also contain references to entry files. For instance,
 Jest has `setupFilesAfterEnv: "<rootDir>/jest.setup.js"` or a reference may
-point to a file in another workspace in the same monorepo, e.g. `setupFiles:
-['@org/shared/jest-setup.ts']`. Those entry files may also contain imports of
-internal modules or external dependencies, and so on.
+point to a file in another workspace in the same monorepo, e.g.
+`setupFiles: ['@org/shared/jest-setup.ts']`. Those entry files may also contain
+imports of internal modules or external dependencies, and so on.
 
 ### Why is Knip so heavily engineered?
 
@@ -255,8 +255,8 @@ require more development efforts and maintenance. Time is limited and
 ### Where does Knip look for entry files?
 
 Knip discovers them from defaults, `package.json`, enabled plugins, source-code
-imports and resolution calls (`require.resolve`, `import.meta.resolve`, `new
-URL`, `new Worker`, `module.register`), and parsed scripts. See [Entry
+imports and resolution calls (`require.resolve`, `import.meta.resolve`,
+`new URL`, `new Worker`, `module.register`), and parsed scripts. See [Entry
 Files][16] for the complete list. Entry files are added to the module graph, and
 [module resolution][17] may result in more entry files recursively until none
 remain.
@@ -270,9 +270,9 @@ Knip visits all nodes of the generated AST to find:
 - Exports
 - Accessed properties on namespace imports and re-exports to track individual
   export usage
-- Entry files from `require.resolve`, `import.meta.resolve`, `new URL(specifier,
-import.meta.url)`, `new Worker(…)`, `child_process` `fork`/`spawn`/`execFile`,
-  and `module.register()`
+- Entry files from `require.resolve`, `import.meta.resolve`,
+  `new URL(specifier, import.meta.url)`, `new Worker(…)`, `child_process`
+  `fork`/`spawn`/`execFile`, and `module.register()`
 - Scripts passed to the [script parser][13]: tagged `$` templates (`bun`,
   `execa`, `zx`) and `node:child_process`, `execa` and `nano-spawn` calls
 

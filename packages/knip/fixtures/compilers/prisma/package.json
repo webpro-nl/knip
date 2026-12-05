@@ -3,6 +3,9 @@
   "scripts": {
     "prisma:generate": "prisma generate"
   },
+  "dependencies": {
+    "@prisma/client": "*"
+  },
   "devDependencies": {
     "prisma": "*",
     "prisma-json-types-generator": "*",

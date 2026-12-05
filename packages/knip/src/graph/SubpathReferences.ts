@@ -4,6 +4,7 @@ import { PackagePeeker } from '../PackagePeeker.ts';
 import type { ProjectPrincipal } from '../ProjectPrincipal.ts';
 import type { Issue } from '../types/issues.ts';
 import { isFile } from '../util/fs.ts';
+import { isGitIgnored } from '../util/glob.ts';
 import type { Input } from '../util/input.ts';
 import { getPackageNameFromModuleSpecifier, sanitizeSpecifier } from '../util/modules.ts';
 import { getEntriesFromExports, getExportEntries, getPackageTargetPaths } from '../util/package-json.ts';
@@ -17,7 +18,6 @@ interface SubpathReferencesOptions {
   principal: ProjectPrincipal;
   workspaces: Workspace[];
   findWorkspacePackageTarget: WorkspacePackageTargetHandler;
-  isGitIgnored: (filePath: string) => boolean;
 }
 
 export class SubpathReferences {
@@ -25,19 +25,17 @@ export class SubpathReferences {
   private principal: ProjectPrincipal;
   private workspaces: Workspace[];
   private findWorkspacePackageTarget: WorkspacePackageTargetHandler;
-  private isGitIgnored: (filePath: string) => boolean;
   private extensions: string[] = [];
   private isActive = false;
   private inputs = new Map<string, InputReference[]>();
   private seen = new Set<string>();
   private referenced = new Map<string, Set<string>>();
 
-  constructor({ chief, principal, workspaces, findWorkspacePackageTarget, isGitIgnored }: SubpathReferencesOptions) {
+  constructor({ chief, principal, workspaces, findWorkspacePackageTarget }: SubpathReferencesOptions) {
     this.chief = chief;
     this.principal = principal;
     this.workspaces = workspaces;
     this.findWorkspacePackageTarget = findWorkspacePackageTarget;
-    this.isGitIgnored = isGitIgnored;
   }
 
   private isSubpathSpecifier(specifier: string) {
@@ -70,8 +68,7 @@ export class SubpathReferences {
     for (const targetPath of getPackageTargetPaths(target.target, target.dir, target.patternMatch, true)) {
       const filePath =
         this.principal.toSourceFilePath(targetPath, this.extensions) ?? (isFile(targetPath) ? targetPath : undefined);
-      if (filePath && filePath !== skipFilePath && !this.isGitIgnored(filePath))
-        this.principal.claimEntryPath(filePath);
+      if (filePath && filePath !== skipFilePath && !isGitIgnored(filePath)) this.principal.claimEntryPath(filePath);
     }
   }
 

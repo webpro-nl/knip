@@ -30,7 +30,9 @@ const resolveConfig: ResolveConfig = (script, options) => {
     }
   }
 
-  return options.getInputsFromScripts(String(script), { optionalBinaries: true });
+  // Git runs hooks from the repository root
+  const inputs = options.getInputsFromScripts(String(script), { optionalBinaries: true });
+  return inputs.map(input => ({ ...input, dir: input.dir ?? options.cwd }));
 };
 
 const plugin: Plugin = {

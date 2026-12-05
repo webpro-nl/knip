@@ -35,11 +35,7 @@ export const debugLogObject = IS_DEBUG_ENABLED
   : noop;
 
 export const debugLogArray = IS_DEBUG_ENABLED
-  ? (
-      context: string | [string, string],
-      message: string,
-      elements: string[] | Set<string> | (() => string[] | Set<string>)
-    ) => {
+  ? (context: string | [string, string], message: string, elements: Iterable<string> | (() => Iterable<string>)) => {
       const collection = Array.from(typeof elements === 'function' ? elements() : elements);
       console.debug(`${ctx(context)} ${message} (${collection.length})`);
       logArray(collection);

@@ -7,15 +7,16 @@ import { resolve } from '../helpers/resolve.ts';
 
 const cwd = resolve('fixtures/plugins/drizzle');
 
-test('Find dependencies with the Drizzle plugin', async () => {
+test('Find Drizzle schemas in static, dynamic and JSON configs', async () => {
   const options = await createOptions({ cwd });
-  const { counters } = await main(options);
+  const { counters, issues, hasConfigLoadErrors } = await main(options);
 
+  assert.equal(hasConfigLoadErrors, false);
+  assert.deepEqual(Object.keys(issues.files), ['history.ts']);
   assert.deepEqual(counters, {
     ...baseCounters,
-    devDependencies: 0,
-    unlisted: 0,
-    processed: 5,
-    total: 5,
+    files: 1,
+    processed: 12,
+    total: 12,
   });
 });

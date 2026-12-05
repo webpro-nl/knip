@@ -1,14 +1,18 @@
-const directiveMatcher = /generator\s+(?!client)\w+\s*\{\s*provider\s*=\s*"([^"]+)"[^}]*\}/g;
+const generatorMatcher = /^[ \t]*generator\s+\w+\s*\{([^}]*)\}/gm;
+const providerMatcher = /^\s*provider\s*=\s*"([^"]+)"/m;
 
-const compiler = (text: string) => {
+const compiler = (text: string, hasPrismaClient: boolean) => {
   if (!text.includes('generator')) return '';
   const imports = [];
   let match: RegExpExecArray | null;
 
-  directiveMatcher.lastIndex = 0;
-  while ((match = directiveMatcher.exec(text))) {
-    if (match[1]) {
-      imports.push(`import '${match[1]}';`);
+  generatorMatcher.lastIndex = 0;
+  while ((match = generatorMatcher.exec(text))) {
+    const provider = providerMatcher.exec(match[1])?.[1];
+    if (provider === 'prisma-client' || provider === 'prisma-client-js') {
+      if (hasPrismaClient) imports.push("import '@prisma/client';");
+    } else if (provider) {
+      imports.push(`import '${provider}';`);
     }
   }
 

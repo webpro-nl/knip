@@ -1,0 +1,17 @@
+{
+  "ignoreWorkspaces": ["apps/*", "packages/app/examples/**", "!packages/app/examples/keep"],
+  "workspaces": {
+    ".": {
+      "entry": [],
+      "project": ["**/*.ts!"]
+    },
+    "packages/app": {
+      "entry": [],
+      "project": ["**/*.ts!"]
+    },
+    "packages/app/examples/keep": {
+      "entry": [],
+      "project": ["**/*.ts!"]
+    }
+  }
+}

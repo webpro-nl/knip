@@ -150,6 +150,10 @@ cd packages/knip
 pnpm build
 ```
 
+Knip resolves `globster` to `packages/globster/dist`, which this build updates
+first. After changing globster, build before running Knip or its tests from
+source.
+
 CI also type-checks against TypeScript 5.0.4 (`ci-legacy-5.0.4.yml`), which
 `pnpm build` can't catch. It doesn't narrow through an optional chain, so bind
 `o?.x` to a local before guarding it; missing runtime API declarations go in

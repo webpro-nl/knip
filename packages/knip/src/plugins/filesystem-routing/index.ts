@@ -1,4 +1,4 @@
-import { escapePath } from 'tinyglobby';
+import { escapePath } from 'globster';
 import type { IsPluginEnabled, Plugin, ResolveFromAST } from '../../types/config.ts';
 import { findImportedCalls, findProperty } from '../../typescript/ast-helpers.ts';
 import { getStringValue } from '../../typescript/ast-nodes.ts';

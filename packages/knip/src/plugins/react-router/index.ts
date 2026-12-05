@@ -51,7 +51,7 @@ const resolveConfig: ResolveConfig<PluginConfig> = async (localConfig, options) 
     ...routes.map(id => toEntryPath(id, { production: true })),
   ];
 
-  const serverEntries = await _glob({
+  const serverEntries = _glob({
     cwd: appDir,
     patterns: [`entry.server.${entryExtsGlob}`],
   });
@@ -60,7 +60,7 @@ const resolveConfig: ResolveConfig<PluginConfig> = async (localConfig, options) 
   // production dependencies, as @react-router/dev will add the
   // default entry.server.tsx automatically which depends on these.
   // See: https://github.com/remix-run/react-router/blob/react-router@8.5.1/packages/react-router-dev/config/defaults/entry.server.node.tsx
-  if (serverEntries.length === 0) {
+  if (serverEntries.size === 0) {
     resolved.push(toDependency('@react-router/node', { production: true }));
     resolved.push(toDependency('isbot', { production: true }));
   }

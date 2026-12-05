@@ -1,6 +1,7 @@
 import type { IsPluginEnabled, Plugin, PluginOptions } from '../../types/config.ts';
 import type { Input } from '../../util/input.ts';
 import { hasDependency } from '../../util/plugin.ts';
+import { resolveOptions as resolveTsdownOptions } from '../tsdown/index.ts';
 import type { VitePlusConfig } from './types.ts';
 
 // https://github.com/voidzero-dev/vite-plus
@@ -27,6 +28,14 @@ export const getTaskInputs = (configs: VitePlusConfig[], options: PluginOptions)
   }
 
   return options.getInputsFromScripts(commands, { optionalBinaries: true });
+};
+
+export const getPackInputs = (configs: VitePlusConfig[]): Input[] => {
+  const inputs: Input[] = [];
+  for (const { pack } of configs) {
+    for (const item of [pack ?? []].flat()) if (item) inputs.push(...resolveTsdownOptions(item));
+  }
+  return inputs;
 };
 
 const plugin: Plugin = {

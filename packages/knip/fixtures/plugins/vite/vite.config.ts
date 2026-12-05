@@ -3,16 +3,16 @@ import react from '@vitejs/plugin-react';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 
-export default defineConfig(({ isSsrBuild }) => ({
+export default defineConfig(({ command, mode, isSsrBuild }) => ({
   build: {
-    rollupOptions: { input: isSsrBuild ? './server/app.ts' : undefined },
+    rollupOptions: { input: isSsrBuild && mode === 'production' ? './server/app.ts' : undefined },
   },
   resolve: {
     alias: [
       { find: '@', replacement: fileURLToPath(new URL('./src', import.meta.url)) },
       { find: /^~icons\//, replacement: 'unplugin-icons/' },
     ],
-    dedupe: ['shared-state'],
+    dedupe: command === 'build' && mode === 'profile' ? ['shared-state'] : [],
   },
   optimizeDeps: {
     include: ['linked-package', 'many-components/**/*.vue', 'upstream-esm > nested-commonjs'],

@@ -5,20 +5,19 @@ import type { IsPluginEnabled, Plugin, PluginOptions, ResolveConfig } from '../.
 import { filterTransitiveDependencies } from '../../util/filter-transitive-dependencies.ts';
 import { findFileWithExtensions } from '../../util/fs.ts';
 import { _dirGlob, _glob } from '../../util/glob.ts';
-import { type Input, toConfig, toModule, toEntryPath, toDependency, toEntry } from '../../util/input.ts';
-import { getPackageNameFromModuleSpecifier } from '../../util/modules.ts';
+import { type Input, toBinary, toConfig, toModule, toEntryPath, toDependency, toEntry } from '../../util/input.ts';
+import { extractBinary, getPackageNameFromModuleSpecifier, isInNodeModulesBin } from '../../util/modules.ts';
 import { basename, isAbsolute, isInternal, join, toAbsolute, toPosix } from '../../util/path.ts';
 import { hasDependency } from '../../util/plugin.ts';
 import { resolveExtendedConfig } from '../oxlint/index.ts';
-import { getTaskInputs } from '../vite-plus/index.ts';
+import { getPackInputs, getTaskInputs } from '../vite-plus/index.ts';
+import { getConfigEnvs } from '../vite/config-env.ts';
 import { getHtmlScriptEntries, getIndexHtmlEntries } from '../vite/helpers.ts';
 import { getAliasInputs, getExternalReporters, toEnvDependency } from './helpers.ts';
 import { createVitestMockVisitor } from './visitors/mock.ts';
 import type {
   AliasOptions,
-  COMMAND,
-  MODE,
-  Options,
+  ConfigEnv,
   ViteConfig,
   ViteConfigOrFn,
   VitestProject,
@@ -57,6 +56,14 @@ const getCoverageInputs = (provider: string, customProviderModule: string | unde
       ? [toModule(customProviderModule, { dir })]
       : [];
 
+const getCheckerInput = (checker: string, dir: string) => {
+  if (checker === 'tsc') return toDependency('typescript');
+  if (checker === 'vue-tsc') return toDependency(checker);
+  if (isInNodeModulesBin(checker)) return toBinary(extractBinary(checker));
+  if (checker.startsWith('.') || isAbsolute(checker)) return toModule(checker, { dir });
+  return toBinary(checker);
+};
+
 const isProjectConfig = (project: string | VitestProject): project is VitestProjectConfig =>
   typeof project === 'object' && !(project instanceof Promise);
 
@@ -82,6 +89,9 @@ const findConfigDependencies = (localConfig: ViteConfig, options: PluginOptions,
     toModule(specifier, { dir: vitestRoot })
   );
   const globalSetup = [testConfig.globalSetup ?? []].flat().map(specifier => toModule(specifier, { dir: vitestRoot }));
+  const runner = testConfig.runner ? [toModule(testConfig.runner, { dir: vitestRoot })] : [];
+  const diff = typeof testConfig.diff === 'string' ? [toModule(testConfig.diff, { dir: vitestRoot })] : [];
+  const checker = testConfig.typecheck?.checker ? [getCheckerInput(testConfig.typecheck.checker, vitestRoot)] : [];
 
   const workspaceDependencies: Input[] = [];
   if (testConfig.workspace !== undefined) {
@@ -106,6 +116,9 @@ const findConfigDependencies = (localConfig: ViteConfig, options: PluginOptions,
     ...setupFiles,
     ...snapshotSerializers,
     ...globalSetup,
+    ...runner,
+    ...diff,
+    ...checker,
     ...workspaceDependencies,
     ...projectsDependencies,
   ];
@@ -117,17 +130,19 @@ const getOptimizeDepsIncludePackageName = (specifier: string) => {
   return getPackageNameFromModuleSpecifier(id);
 };
 
-const getConfigs = async (localConfig: ViteConfigOrFn | VitestWorkspaceConfig) => {
+const getConfigs = async (localConfig: ViteConfigOrFn | VitestWorkspaceConfig, options: PluginOptions) => {
   const configs: ViteConfig[] = [];
   for (const config of [localConfig].flat()) {
     if (config && typeof config !== 'string') {
       if (typeof config === 'function') {
-        for (const command of ['serve', 'build'] as COMMAND[]) {
-          for (const mode of ['development', 'production'] as MODE[]) {
-            for (const isSsrBuild of command === 'build' ? [undefined, false, true] : [undefined]) {
-              const cfg = await config({ command, mode, isSsrBuild, ssrBuild: isSsrBuild });
-              configs.push(cfg, ...(await getProjectConfigs(cfg, command === 'serve' && mode === 'development')));
-            }
+        let calledProjectFunctions = false;
+        for (const env of getConfigEnvs(options)) {
+          const ssrVariants =
+            env.command === 'build' && env.isSsrBuild === undefined ? [undefined, false, true] : [env.isSsrBuild];
+          for (const isSsrBuild of ssrVariants) {
+            const cfg = await config({ ...env, isSsrBuild, ssrBuild: isSsrBuild });
+            configs.push(cfg, ...(await getProjectConfigs(cfg, !calledProjectFunctions)));
+            calledProjectFunctions ||= cfg.test?.projects?.some(project => typeof project === 'function') ?? false;
           }
         }
       } else {
@@ -139,7 +154,7 @@ const getConfigs = async (localConfig: ViteConfigOrFn | VitestWorkspaceConfig) =
 };
 
 // Vitest calls project functions once, with this env
-const projectEnv: Options = { command: 'serve', mode: 'test', isPreview: false, isSsrBuild: false };
+const projectEnv: ConfigEnv = { command: 'serve', mode: 'test', isPreview: false, isSsrBuild: false };
 
 const getProjectConfigs = async (config: ViteConfig, isCallFunctions = true) => {
   const configs: ViteConfig[] = [];
@@ -159,10 +174,11 @@ export const resolveConfig: ResolveConfig<ViteConfigOrFn | VitestWorkspaceConfig
 
   inputs.add(toEntry(join(options.cwd, 'src/vite-env.d.ts')));
 
-  const configs = await getConfigs(localConfig);
+  const configs = await getConfigs(localConfig, options);
 
   if (options.enabledPlugins.includes('vite-plus')) {
     for (const input of getTaskInputs(configs, options)) inputs.add(input);
+    for (const input of getPackInputs(configs)) inputs.add(input);
   }
 
   const patterns = new Set<string>();
@@ -175,10 +191,9 @@ export const resolveConfig: ResolveConfig<ViteConfigOrFn | VitestWorkspaceConfig
   }
 
   if (patterns.size > 0) {
-    const [files, dirs] = await Promise.all([
-      _glob({ cwd: options.cwd, patterns: [...patterns], gitignore: false }),
-      _dirGlob({ cwd: options.cwd, patterns: [...patterns], gitignore: false }),
-    ]);
+    const projectPatterns = [...patterns];
+    const files = _glob({ cwd: options.cwd, patterns: projectPatterns, gitignore: false });
+    const dirs = _dirGlob({ cwd: options.cwd, patterns: projectPatterns });
     for (const file of files) {
       if (projectConfigFile.test(basename(file))) inputs.add(toConfig('vitest', file));
     }
@@ -276,6 +291,10 @@ export const resolveConfig: ResolveConfig<ViteConfigOrFn | VitestWorkspaceConfig
       .map(specifier => toAbsolute(specifier, viteRoot))
       .map(id => toEntryPath(id, { production: true }));
     for (const dependency of deps) inputs.add(dependency);
+
+    if (typeof cfg.build?.ssr === 'string' && cfg.build.ssr) {
+      inputs.add(toEntryPath(toAbsolute(toPosix(cfg.build.ssr), viteRoot), { production: true }));
+    }
   }
 
   if (lintInputs.length > 0) {
@@ -307,7 +326,7 @@ const args: Args = {
     const env = parsed['environment'];
     if (env && env !== 'node') inputs.push(isInternal(env) ? toModule(env, { dir: root }) : toEnvDependency(env));
     if (typeof parsed['typecheck'] === 'object' && parsed['typecheck'].checker) {
-      inputs.push(toDependency(parsed['typecheck'].checker === 'tsc' ? 'typescript' : parsed['typecheck'].checker));
+      inputs.push(getCheckerInput(parsed['typecheck'].checker, root));
     }
     return inputs;
   },

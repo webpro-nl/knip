@@ -20,13 +20,18 @@ const resolveConfig: ResolveConfig<MoonConfiguration> = async (config, options) 
   const tasks = config.tasks ? Object.values(config.tasks) : [];
   // Scripts resolve from options.cwd, and relative roots keep a cwd with spaces or parentheses out of the command
   const expand = (value: string) =>
-    value.replace('$workspaceRoot', relative(options.cwd, options.rootCwd)).replace('$projectRoot', '.');
-  const inputs = tasks
-    .map(task => task.command)
-    .filter(command => command)
-    .map(command => (Array.isArray(command) ? toShellCommand(command.map(expand)) : expand(command)))
-    .flatMap(command => options.getInputsFromScripts(command));
-  return [...inputs];
+    value.replaceAll('$workspaceRoot', relative(options.cwd, options.rootCwd)).replaceAll('$projectRoot', '.');
+  const toCommand = (value: string | string[]) =>
+    Array.isArray(value) ? toShellCommand(value.map(expand)) : expand(value);
+  const scripts: string[] = [];
+  for (const task of tasks) {
+    if (task.script) scripts.push(expand(task.script));
+    else if (task.command)
+      scripts.push(task.args ? `${toCommand(task.command)} ${toCommand(task.args)}` : toCommand(task.command));
+  }
+  const inputs = options.getInputsFromScripts(scripts);
+  for (const input of inputs) input.dir ??= options.cwd;
+  return inputs;
 };
 
 const plugin: Plugin = {

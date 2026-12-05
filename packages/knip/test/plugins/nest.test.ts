@@ -9,11 +9,14 @@ const cwd = resolve('fixtures/plugins/nest');
 
 test('Find dependencies with the nest plugin', async () => {
   const options = await createOptions({ cwd });
-  const { counters } = await main(options);
+  const { issues, counters } = await main(options);
+
+  assert(issues.exports['libs/shared/src/index.ts']['farewell']);
 
   assert.deepEqual(counters, {
     ...baseCounters,
-    processed: 6,
-    total: 6,
+    exports: 1,
+    processed: 9,
+    total: 9,
   });
 });

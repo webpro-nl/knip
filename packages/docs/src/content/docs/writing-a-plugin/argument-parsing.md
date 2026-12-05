@@ -33,11 +33,12 @@ Also see [type definitions][1] and [examples in existing plugins][2].
 - [config][7]
 - [fromArgs][8]
 - [nodeImportArgs][9]
-- [positional][10]
-- [resolve][11]
-- [resolveInputs][12]
-- [stopEarly][13]
-- [string][14]
+- [passToConfig][10]
+- [positional][11]
+- [resolve][12]
+- [resolveInputs][13]
+- [stopEarly][14]
+- [string][15]
 
 ## alias
 
@@ -83,7 +84,7 @@ Default: plugin name, e.g. for the ESLint plugin the value is `["eslint"]`
 ## boolean
 
 Mark arguments as boolean. By default, arguments are expected to have string
-values. Set to `true` to have only [string][14] arguments take a value, like
+values. Set to `true` to have only [string][15] arguments take a value, like
 Node.js does.
 
 ## config
@@ -155,6 +156,14 @@ Example:
 }
 ```
 
+## passToConfig
+
+Set to `true` to receive invocations from package scripts in
+`options.configArgs`. Each invocation contains the parsed `args` and the working
+directory (`cwd`). The Vite plugin uses these to match `--mode` to the config
+file the command selects. Knip omits invocations after a shell directory change
+when it cannot determine their working directory.
+
 ## positional
 
 Set to `true` to use the first positional argument as an entry point, or use a
@@ -217,8 +226,9 @@ returned as numbers.
 [7]: #config
 [8]: #fromargs
 [9]: #nodeimportargs
-[10]: #positional
-[11]: #resolve
-[12]: #resolveinputs
-[13]: #stopearly
-[14]: #string
+[10]: #passtoconfig
+[11]: #positional
+[12]: #resolve
+[13]: #resolveinputs
+[14]: #stopearly
+[15]: #string

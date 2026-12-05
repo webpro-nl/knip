@@ -1,0 +1,27 @@
+module.exports = {
+  rootDir: './app',
+  projects: [
+    {
+      displayName: 'integration',
+      testMatch: ['<rootDir>/test/*.int-spec.js'],
+    },
+    {
+      displayName: 'api',
+      rootDir: 'packages/api',
+      testMatch: ['**/*.int-spec.js'],
+    },
+    {
+      displayName: 'lint',
+      runner: 'jest-runner-eslint',
+      testMatch: ['<rootDir>/**/*.js'],
+    },
+    {
+      displayName: 'components',
+      testMatch: ['<rootDir>/e2e/*.e2e.js', '!**/a11y.e2e.js'],
+    },
+    {
+      displayName: 'accessibility',
+      testMatch: ['<rootDir>/e2e/a11y.e2e.js'],
+    },
+  ],
+};

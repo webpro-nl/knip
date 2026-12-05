@@ -53,6 +53,7 @@ export type PluginName =
   | 'flue'
   | 'fumadocs'
   | 'gatsby'
+  | 'git-hooks'
   | 'github-action'
   | 'github-actions'
   | 'glob'
@@ -109,6 +110,7 @@ export type PluginName =
   | 'openclaw'
   | 'orval'
   | 'osls'
+  | 'oxc-node'
   | 'oxfmt'
   | 'oxlint'
   | 'panda-css'
@@ -139,6 +141,7 @@ export type PluginName =
   | 'release-it'
   | 'remark'
   | 'remix'
+  | 'remotion'
   | 'retry-cli'
   | 'rolldown'
   | 'rollup'
@@ -146,6 +149,7 @@ export type PluginName =
   | 'rslib'
   | 'rslint'
   | 'rspack'
+  | 'rspress'
   | 'rstest'
   | 'sanity'
   | 'semantic-release'
@@ -161,6 +165,7 @@ export type PluginName =
   | 'storybook'
   | 'stryker'
   | 'stylelint'
+  | 'supabase'
   | 'svelte'
   | 'sveltejs-package'
   | 'sveltekit'
@@ -274,6 +279,7 @@ export const pluginNames = [
   'flue',
   'fumadocs',
   'gatsby',
+  'git-hooks',
   'github-action',
   'github-actions',
   'glob',
@@ -330,6 +336,7 @@ export const pluginNames = [
   'openclaw',
   'orval',
   'osls',
+  'oxc-node',
   'oxfmt',
   'oxlint',
   'panda-css',
@@ -360,6 +367,7 @@ export const pluginNames = [
   'release-it',
   'remark',
   'remix',
+  'remotion',
   'retry-cli',
   'rolldown',
   'rollup',
@@ -367,6 +375,7 @@ export const pluginNames = [
   'rslib',
   'rslint',
   'rspack',
+  'rspress',
   'rstest',
   'sanity',
   'semantic-release',
@@ -382,6 +391,7 @@ export const pluginNames = [
   'storybook',
   'stryker',
   'stylelint',
+  'supabase',
   'svelte',
   'sveltejs-package',
   'sveltekit',

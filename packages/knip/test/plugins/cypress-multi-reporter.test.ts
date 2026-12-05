@@ -15,12 +15,15 @@ test('Find dependencies with the cypress-multi-reporter plugin', async () => {
   assert(issues.unlisted['cypress/support/commands.ts']['@faker-js/faker']);
   assert(issues.unlisted['cypress/support/e2e.ts']['@testing-library/cypress']);
   assert(issues.unlisted['cypress.config.ts']['@testing-library/my-fake-reporter']);
+  assert(issues.unlisted['cypress.ci.config.ts']['@testing-library/my-ci-reporter']);
+  assert(issues.unresolved['cypress.config.ts']['junit']);
 
   assert.deepEqual(counters, {
     ...baseCounters,
     devDependencies: 0,
-    unlisted: 4,
-    processed: 3,
-    total: 3,
+    unlisted: 5,
+    unresolved: 1,
+    processed: 4,
+    total: 4,
   });
 });

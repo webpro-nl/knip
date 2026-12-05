@@ -10,7 +10,8 @@ test('Find dependencies with the kysely-codegen plugin', async () => {
   const options = await createOptions({ cwd });
   const { issues, counters } = await main(options);
 
-  assert.deepEqual(Object.keys(issues.files), ['.kysely-codegenrc.mjs', 'src/generated.ts']);
+  assert('.kysely-codegenrc.mjs' in issues.files);
+  assert('src/generated.ts' in issues.files);
   assert.deepEqual(counters, {
     ...baseCounters,
     files: 2,

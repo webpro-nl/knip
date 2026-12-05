@@ -1,6 +1,6 @@
 import type { IsPluginEnabled, Plugin, Resolve, ResolveConfig } from '../../types/config.ts';
 import { type Input, toAlias, toConfig, toEntryPath, toDependency, toIgnore, toEntry } from '../../util/input.ts';
-import { join } from '../../util/path.ts';
+import { join, toAbsolute } from '../../util/path.ts';
 import { hasDependency } from '../../util/plugin.ts';
 import { CORE_CLIENT_API, resolveConfigItems } from './helpers.ts';
 import type { DocusaurusConfig } from './types.ts';
@@ -15,7 +15,12 @@ const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependenc
 
 const config = ['docusaurus.config.{js,cjs,mjs,ts,cts,mts}'];
 
-const production = ['src/pages/**/*.{js,ts,jsx,tsx}', '{blog,docs}/**/*.mdx', 'versioned_docs/**/*.{mdx,jsx,tsx}'];
+const production = [
+  'src/pages/**/*.{js,ts,jsx,tsx}',
+  'src/theme/**/*.{js,ts,jsx,tsx}',
+  '{blog,docs}/**/*.mdx',
+  'versioned_docs/**/*.{mdx,jsx,tsx}',
+];
 
 // https://docusaurus.io/docs/babel
 const resolve: Resolve = () => [toConfig('babel', 'babel.config')];
@@ -41,6 +46,9 @@ const resolveConfig: ResolveConfig<DocusaurusConfig> = async (config, options) =
 
   const scripts = resolveStaticAssets(config.scripts ?? [], options.cwd);
   const stylesheets = resolveStaticAssets(config.stylesheets ?? [], options.cwd);
+  const clientModules = (config.clientModules ?? []).map(id =>
+    toEntryPath(toAbsolute(id, options.configFileDir), { production: true })
+  );
 
   return [
     toAlias('@site/*', './*'),
@@ -59,6 +67,7 @@ const resolveConfig: ResolveConfig<DocusaurusConfig> = async (config, options) =
     ...presets,
     ...scripts,
     ...stylesheets,
+    ...clientModules,
   ];
 };
 

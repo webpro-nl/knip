@@ -1,0 +1,13 @@
+{
+  "name": "@plugins/vite-mode",
+  "scripts": {
+    "build": "vite build --mode production",
+    "dev:app": "vite --config app.config.mjs --mode local",
+    "build:app": "vite build --config app.config.mjs --mode workflow-preview",
+    "test": "vitest"
+  },
+  "devDependencies": {
+    "vite": "*",
+    "vitest": "*"
+  }
+}

@@ -22,11 +22,16 @@ interface VitestConfig {
     };
     root?: string;
     dir?: string;
+    diff?: string | Record<string, unknown>;
     environment?: string;
     globalSetup?: string | string[];
     reporters?: (string | [string, unknown] | unknown)[];
+    runner?: string;
     setupFiles?: string | string[];
     snapshotSerializers?: string[];
+    typecheck?: {
+      checker?: string;
+    };
     workspace?: (ViteConfig & { test: VitestConfig['test'] & { workspace: never } })[];
     projects?: (string | VitestProject)[];
     alias?: AliasOptions;
@@ -49,6 +54,7 @@ export interface ViteConfig extends VitestConfig, VitePlusConfig {
     lib?: {
       entry: string | string[] | { [entryAlias: string]: string | string[] };
     };
+    ssr?: boolean | string;
   };
   optimizeDeps?: {
     include?: string[];
@@ -63,12 +69,9 @@ export interface ViteConfig extends VitestConfig, VitePlusConfig {
   };
 }
 
-export type COMMAND = 'serve' | 'build';
-export type MODE = 'development' | 'production' | 'test';
-
-export interface Options {
-  command: COMMAND;
-  mode: MODE;
+export interface ConfigEnv {
+  command: 'serve' | 'build';
+  mode: string;
   isSsrBuild?: boolean | undefined;
   ssrBuild?: boolean | undefined;
   isPreview?: boolean | undefined;
@@ -76,14 +79,14 @@ export interface Options {
 
 export type ViteConfigOrFn =
   | ViteConfig
-  | ((options: Options) => ViteConfig)
-  | ((options: Options) => Promise<ViteConfig>);
+  | ((options: ConfigEnv) => ViteConfig)
+  | ((options: ConfigEnv) => Promise<ViteConfig>);
 
 export type VitestProjectConfig = ViteConfig & { test: VitestConfig['test'] & { projects: never } };
 
 export type VitestProject =
   | VitestProjectConfig
   | Promise<VitestProjectConfig>
-  | ((options: Options) => VitestProjectConfig | Promise<VitestProjectConfig>);
+  | ((options: ConfigEnv) => VitestProjectConfig | Promise<VitestProjectConfig>);
 
 export type VitestWorkspaceConfig = (string | ViteConfig)[];

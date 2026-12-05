@@ -32,15 +32,10 @@ const parseJson = (raw: string): ExtendedPackageJson => {
   return result;
 };
 
-export const getEntriesFromExports = (obj: any): string[] => {
-  if (typeof obj === 'string') return [obj];
-  let values: string[] = [];
-  for (const prop in obj) {
-    if (typeof obj[prop] === 'string') {
-      values.push(obj[prop]);
-    } else if (obj[prop] && typeof obj[prop] === 'object') {
-      values = values.concat(getEntriesFromExports(obj[prop]));
-    }
+export const getEntriesFromExports = (obj: unknown, values: string[] = []): string[] => {
+  if (typeof obj === 'string') values.push(obj);
+  else if (obj && typeof obj === 'object') {
+    for (const child of Object.values(obj)) getEntriesFromExports(child, values);
   }
   return values;
 };
@@ -218,10 +213,19 @@ export const getExportEntries = (exports: NonNullable<PackageJson['exports']>) =
   return [['.', exports] as const];
 };
 
-export const isPublishedTypeExportTarget = (exports: PackageJson['exports'], candidate: string) => {
-  if (!exports) return false;
+export const getPublishedTypeExportMatcher = (exports: NonNullable<PackageJson['exports']>) => {
+  const exact = new Set<string>();
+  const patterns: [string, string][] = [];
   for (const [subpath, target] of getExportEntries(exports)) {
+    if (subpath === '.' && !getPackageMapTarget(exports, subpath)) continue;
     for (const pattern of getPublishedTypeExportSpecifiers(target)) {
+      if (pattern.includes('*')) patterns.push([subpath, pattern]);
+      else exact.add(pattern);
+    }
+  }
+  return (candidate: string) => {
+    if (exact.has(candidate)) return true;
+    for (const [subpath, pattern] of patterns) {
       const match = matchPublishedTypeTarget(pattern, candidate);
       if (!match) continue;
       const publicSubpath = match.patternMatch === undefined ? subpath : subpath.replaceAll('*', match.patternMatch);
@@ -231,8 +235,8 @@ export const isPublishedTypeExportTarget = (exports: PackageJson['exports'], can
         if (matchPublishedTypeTarget(selected, candidate)) return true;
       }
     }
-  }
-  return false;
+    return false;
+  };
 };
 
 export const load = async (filePath: string) => {

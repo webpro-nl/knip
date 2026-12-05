@@ -1,5 +1,5 @@
 import picomatch from 'picomatch';
-import { isDynamicPattern } from 'tinyglobby';
+import { isDynamicPattern } from 'globster';
 import { _getInputsFromScripts } from './binaries/index.ts';
 import { getScriptCommands } from './binaries/plugins.ts';
 import { CacheConsultant } from './CacheConsultant.ts';
@@ -12,6 +12,7 @@ import type {
   GetInputsFromScriptsPartial,
   HandleInput,
   Plugin,
+  PluginCommand,
   RegisterCompiler,
   RegisterVisitorsOptions,
   SourceMap,
@@ -28,7 +29,6 @@ import { compact } from './util/array.ts';
 import type { MainOptions } from './util/create-options.ts';
 import { debugLog, debugLogArray, debugLogObject } from './util/debug.ts';
 import { _glob, hasNoProductionSuffix, hasProductionSuffix, negate } from './util/glob.ts';
-import { expandIgnorePatterns } from './util/parse-and-convert-gitignores.ts';
 import { type ConfigInput, type Input, isConfig, isEntry, toDebugString, toEntry } from './util/input.ts';
 import { filterTransitiveDependencies } from './util/filter-transitive-dependencies.ts';
 import { timerify } from './util/Performance.ts';
@@ -62,9 +62,14 @@ type WorkspaceManagerOptions = {
   options: MainOptions;
 };
 
-type CacheItem = { resolveConfig?: Input[]; resolveFromAST?: Input[]; configFile?: Input };
+type CacheItem = { resolveConfig?: Input[]; resolveFromAST?: Input[]; configFile?: Input; configArgsKey?: string };
 
 const nullConfig: EnsuredPluginConfiguration = { config: null, entry: null, project: null };
+
+const hasNonManifestConfig = (paths: Iterable<string>) => {
+  for (const path of paths) if (basename(path) !== 'package.json') return true;
+  return false;
+};
 
 /**
  * - Determines enabled plugins
@@ -169,6 +174,7 @@ export class WorkspaceWorker {
         (typeof plugin.isEnabled === 'function' &&
           (await plugin.isEnabled({
             cwd: this.dir,
+            rootCwd: this.options.cwd,
             manifest,
             dependencies: this.dependencies,
             config: this.config,
@@ -230,11 +236,10 @@ export class WorkspaceWorker {
 
   getPluginEntryFilePatterns(patterns: string[], base?: string) {
     const negateWorkspaces = patterns.some(pattern => pattern.startsWith('**/')) ? this.negatedWorkspacePatterns : [];
-    // Patterns resolved from a base of their own start inside it, where a negated directory alone never prunes the crawl
     const prefix = `${this.name}/`;
     const toWorkspaceRelative = (name: string) => (name.startsWith(prefix) ? name.slice(prefix.length) : name);
     const ignoredWorkspaces = base
-      ? expandIgnorePatterns(this.ignoredWorkspacePatterns.map(toWorkspaceRelative))
+      ? this.ignoredWorkspacePatterns.map(toWorkspaceRelative)
       : this.ignoredWorkspacePatterns;
     return [patterns, negateWorkspaces, ignoredWorkspaces.map(negate)].flat();
   }
@@ -332,14 +337,29 @@ export class WorkspaceWorker {
     // Get dependencies from package.json#scripts
     const baseScriptOptions = { ...baseOptions, isProduction, enabledPlugins: this.enabledPlugins, getScriptCommands };
     const [productionScripts, developmentScripts] = getFilteredScripts(manifest.scripts ?? {});
-    const inputsFromManifest = _getInputsFromScripts(Object.values(developmentScripts), baseOptions);
-    const productionInputsFromManifest = _getInputsFromScripts(Object.values(productionScripts), baseOptions);
+    const configArgsByPlugin: Partial<Record<PluginName, PluginCommand[]>> = {};
+    const manifestScriptOptions = { ...baseOptions, configArgsByPlugin };
+    const inputsFromManifest = _getInputsFromScripts(Object.values(developmentScripts), manifestScriptOptions);
+    const productionInputsFromManifest = _getInputsFromScripts(Object.values(productionScripts), manifestScriptOptions);
     for (const input of productionInputsFromManifest) input.production = true;
+
+    const configArgsKeys: Record<string, string> = {};
+    if (this.options.isCache) {
+      for (const [name, commands] of Object.entries(configArgsByPlugin))
+        configArgsKeys[name] = JSON.stringify(commands);
+    }
+
+    // In production mode a development script that runs a single file names that file: it is resolved, not matched as
+    // a pattern, so it never removes a production entry
+    const toScriptInput = (input: Input): Input =>
+      isProduction && isEntry(input) && !isDynamicPattern(input.specifier)
+        ? { ...input, type: 'deferResolveEntry' }
+        : input;
 
     const createGetInputsFromScripts =
       (containingFilePath: string): GetInputsFromScriptsPartial =>
       (scripts, options) =>
-        _getInputsFromScripts(scripts, { ...baseOptions, ...options, containingFilePath });
+        _getInputsFromScripts(scripts, { ...baseOptions, ...options, containingFilePath }).map(toScriptInput);
 
     const inputs: Input[] = [];
 
@@ -384,10 +404,8 @@ export class WorkspaceWorker {
       const inputContainingFilePath = input.containingFilePath ?? containingFilePath;
       if (isConfig(input)) {
         storeConfigFilePath(input.pluginName, { ...input, containingFilePath: inputContainingFilePath });
-      } else if (isProduction && isEntry(input) && !isDynamicPattern(input.specifier)) {
-        inputs.push({ ...input, type: 'deferResolveEntry', containingFilePath: inputContainingFilePath });
       } else {
-        inputs.push({ ...input, containingFilePath: inputContainingFilePath });
+        inputs.push({ ...toScriptInput(input), containingFilePath: inputContainingFilePath });
       }
     }
 
@@ -408,11 +426,10 @@ export class WorkspaceWorker {
       };
 
       const label = 'config file';
-      const configFilePaths = await _glob({ patterns, cwd: rootCwd, dir: cwd, gitignore: false, label });
+      const configFilePaths = _glob({ patterns, cwd: rootCwd, dir: cwd, gitignore: false, label });
       if (isResolvedConfigFiles) {
-        const foundConfigFilePaths = new Set(configFilePaths);
         for (const filePath of patterns) {
-          if (!foundConfigFilePaths.has(filePath)) seenConfigFiles.add(filePath);
+          if (!configFilePaths.has(filePath)) seenConfigFiles.add(filePath);
         }
       }
 
@@ -420,6 +437,7 @@ export class WorkspaceWorker {
         ...baseScriptOptions,
         pluginName,
         config,
+        configArgs: configArgsByPlugin[pluginName],
         configFilePath: containingFilePath,
         configFileDir: cwd,
         configFileName: '',
@@ -432,7 +450,7 @@ export class WorkspaceWorker {
         for (const id of config.entry) inputs.push(toEntry(id, entryOptions));
       } else if (
         (!plugin.resolveConfig && !plugin.resolveFromAST) ||
-        (!configFilePaths.some(path => basename(path) !== 'package.json') &&
+        (!hasNonManifestConfig(configFilePaths) &&
           (!this.configFilesMap.get(wsName)?.get(pluginName) ||
             this.configFilesMap.get(wsName)?.get(pluginName)?.size === 0))
       ) {
@@ -442,6 +460,7 @@ export class WorkspaceWorker {
 
       if (typeof plugin.setup === 'function') await plugin.setup();
 
+      const configArgsKey = configArgsKeys[pluginName];
       for (const configFilePath of configFilePaths) {
         if (seenConfigFiles.has(configFilePath)) continue;
         seenConfigFiles.add(configFilePath);
@@ -451,7 +470,7 @@ export class WorkspaceWorker {
         const fd = isManifest ? undefined : this.cache.getFileDescriptor(configFilePath);
 
         const data = fd?.changed ? undefined : fd?.meta?.data?.[pluginName];
-        if (data) {
+        if (data && data.configArgsKey === configArgsKey) {
           if (data.resolveConfig) for (const id of data.resolveConfig) addInput(id, configFilePath);
           if (data.resolveFromAST) for (const id of data.resolveFromAST) addInput(id, configFilePath);
           if (data.configFile) addInput(data.configFile);
@@ -477,10 +496,20 @@ export class WorkspaceWorker {
           configFileName: basename(configFilePath),
         };
 
-        const cache: CacheItem = {};
+        const cache: CacheItem = { configArgsKey };
         let hasLoadConfigError = false;
+        let isLoadConfig = true;
 
-        if (plugin.resolveConfig) {
+        if (plugin.resolveFromAST && parsed) {
+          const result = plugin.resolveFromAST(parsed.program, { ...resolveOpts, readFile: this.readRawFile });
+          if (Array.isArray(result)) cache.resolveFromAST = result;
+          else if (DEFAULT_EXTENSIONS.has(extname(configFilePath)) && parsed.errors.length === 0) {
+            cache.resolveFromAST = result.inputs;
+            isLoadConfig = result.isLoadConfig !== false;
+          }
+        }
+
+        if (plugin.resolveConfig && isLoadConfig) {
           if (!plugin.parseConfig && parsed && isExternalReExportsOnly(parsed)) {
             cache.resolveConfig = [];
           }
@@ -521,12 +550,7 @@ export class WorkspaceWorker {
           }
         }
 
-        if (plugin.resolveFromAST && parsed) {
-          const resolveASTOpts = { ...resolveOpts, readFile: this.readRawFile };
-          const inputs = plugin.resolveFromAST(parsed.program, resolveASTOpts);
-          for (const input of inputs) addInput(input, configFilePath);
-          cache.resolveFromAST = inputs;
-        }
+        if (cache.resolveFromAST) for (const input of cache.resolveFromAST) addInput(input, configFilePath);
 
         if (!isManifest) {
           if (extname(configFilePath)) {
@@ -537,7 +561,7 @@ export class WorkspaceWorker {
           if (hasLoadConfigError || hasUnhandledRejection()) {
             this.cache.removeEntry(configFilePath);
           } else if (fd?.meta) {
-            fd.meta.data = { ...fd.meta.data, [pluginName]: cache };
+            this.cache.setFileData(configFilePath, { ...fd.meta.data, [pluginName]: cache });
           }
         }
       }
@@ -603,7 +627,7 @@ export class WorkspaceWorker {
   public getConfigurationHints(
     type: 'entry' | 'project',
     patterns: string[],
-    filePaths: string[],
+    filePaths: ReadonlySet<string>,
     includedPaths: Set<string>,
     compilerExtensions?: Set<string>
   ) {
@@ -617,7 +641,7 @@ export class WorkspaceWorker {
 
     if (userDefinedPatterns.length === 0) return hints;
 
-    if (filePaths.length === 0) {
+    if (filePaths.size === 0) {
       for (const pattern of userDefinedPatterns) {
         hints.push(hint(`${type}-empty`, pattern.replace(/!$/, '')));
       }
@@ -628,8 +652,10 @@ export class WorkspaceWorker {
     const dir = this.dir;
     const relativePaths: string[] = [];
     const hasMatch = (isMatch: (path: string) => boolean) => {
-      for (let i = 0; i < filePaths.length; i++) {
-        if (isMatch((relativePaths[i] ??= relative(dir, filePaths[i])))) return true;
+      let i = 0;
+      for (const path of filePaths) {
+        if (isMatch((relativePaths[i] ??= relative(dir, path)))) return true;
+        i++;
       }
       return false;
     };

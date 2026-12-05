@@ -35,6 +35,10 @@ const resolveConfig: ResolveConfig<PostCSSConfig> = config => {
 
   const inputs = plugins.map(id => toModule(id));
 
+  for (const id of [config.parser, config.syntax, config.stringifier]) {
+    if (typeof id === 'string') inputs.push(toModule(id));
+  }
+
   if (plugins.includes('tailwindcss')) {
     // Because postcss is not included in peerDependencies of tailwindcss
     return [...inputs, toDependency('postcss')];

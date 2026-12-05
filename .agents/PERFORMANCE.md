@@ -33,8 +33,9 @@ On large repos, in rough order of cost:
    Second-heaviest, and it can go super-linear on barrel-heavy or
    re-export-heavy code. `analyzeGraph` measures initial analysis and session
    re-analysis.
-3. **gitignore tree walk.** O(everything on disk). Historically the OOM source;
-   now pruned to workspace-relevant directories.
+3. **Glob crawl.** One listing per directory per run, shared by every glob. The
+   walker in `packages/globster` loads gitignore rules as it visits each
+   directory.
 4. **Per-workspace plugin pass.** Config-file globbing plus dynamically
    importing real tool configs (vite, jest, eslint, and so on). Scales with
    workspaces × plugins.
@@ -95,10 +96,11 @@ Don't trust the table blindly. Its blind spots:
 
 The wins that landed were almost all caching, not hot-loop micro-opts: a
 module-resolution cache (keyed by directory and specifier), skip-read-and-parse
-on a cache hit, a glob-result cache, a parsed-gitignore cache, and cache-I/O
-surgery. The fdir migration dropped several transitive deps for a modest
-speedup. Together these roughly halved warm runs and cut peak heap
-substantially.
+on a cache hit, a glob-result cache, and cache-I/O surgery. Together these
+roughly halved warm runs and cut peak heap substantially. A walker that shares
+listings across a run replaced tinyglobby. Replaying 2,006 recorded glob queries
+reduced directory reads from 37,824 to 12,987. The six measured workloads took
+65–76% less time on Node 26.
 
 ## 5. Dead ends (measured; don't re-chase)
 
@@ -115,11 +117,13 @@ substantially.
   closed. If revived, the only viable shape is a fused native crate that parses
   once and returns both AST and scope data, which is weeks of work plus
   native-binary maintenance.
-- **Glob fan-out consolidation.** Recon flagged globbing as a big share on
-  many-workspace monorepos, but consolidating per-workspace and per-plugin globs
+- **Glob fan-out consolidation.** Merging per-workspace and per-plugin globs
   either regressed or only helped the no-cache path while regressing the cached
-  path. The cost is mostly irreducible crawl work plus already-cached results,
-  not per-call overhead.
+  path. Shared directory listings removed the repeated crawl instead.
+- **Builtin `fs.glob`.** Node 20 lacks this API. On Node 26 the string exclusion
+  callback sees only a basename for some nested entries. The builtin returned
+  2,866 excluded paths. Sentry took 2.55 s with the builtin and 0.16 s with the
+  walker.
 - **Resolution dedup beyond the existing cache.** Negative-caching is already
   done, the error-path fallback resolver almost never helps, and the big
   redundancy (the same bare package re-resolved from many directories) can't be
@@ -137,32 +141,35 @@ substantially.
 ## 6. Load-bearing (don't "simplify")
 
 Much of the glob and gitignore intricacy exists for a specific, tested reason.
-Each of these looks removable but isn't:
+The walker and the gitignore engine live in `packages/globster` (`globster`),
+whose README gives the evidence. Each of these looks removable but isn't:
 
-- Workspace-relevance pruning of the gitignore walk, which prevents a large RSS
-  and time blowup on big monorepos.
-- The incremental gitignore matcher: ignores and un-ignores are separate
-  append-only matchers. Picomatch's `ignore` option recompiles un-ignores per
-  ignore pattern.
-- The un-ignore shadow filter, which reconciles knip's un-ignore-aware model
-  with the underlying glob library that can't express un-ignores.
-- Expanding a directory ignore so it also matches the directory's contents.
-- Git worktree handling (`.git` as a file), `info/exclude` rooting,
-  ancestor-gitignore handling, and the gitignore comment and escaping rules.
-- Platform and fast-path details: the directory-walk slicing assumptions,
-  reading a directory's `.gitignore` before its subdirectories (readdir order
-  varies by runtime), and not following symlinks (circular workspaces).
-- Cache-invalidation keys: a workspace-set-dependent gitignore cache, and always
-  tracking the base directory to catch new top-level entries.
+- One gitignore engine for the crawl and for point queries. The crawl never
+  opens an ignored directory, so nothing filters glob results afterwards.
+- Pruning runs picomatch on each pattern's directory prefixes with the file
+  options, so `(site)`, `[id]` and hidden directories follow the file rules.
+- Each run shares listings and applies its ignore rules throughout its tree,
+  including submodules. Other working trees load rules on first use. Watch and
+  session changes reset the glob state.
+- A directory shares its parent's rule chain unless a rule advances on its name
+  (418 of 1,516 on Sanity build one). Names match by set, prefix and suffix
+  first: one regex with leading `.*` alternatives took 74% of CPU on Sentry.
+- Git's semantics, compared with `git check-ignore` on fixtures: the last match
+  wins across files, nothing below an excluded directory is re-included, and the
+  comment, escape and class rules. Worktrees: `.git` files and `commondir`.
+- The engine includes its cwd and ancestors. Git rules apply below that start.
+  Knip excludes `node_modules`. The walker skips `.git` unless a literal pattern
+  prefix names it.
+- Matching is case-sensitive. Outside Git repositories, ancestor `.gitignore`
+  files apply up to the filesystem root.
+- Cache inputs: listed directories and files by mtime, metadata directories by
+  kind (`git add` rewrites `.git`), unlisted ancestors by `.gitignore` presence.
+- Not following symlinks in a crawl. Workspace discovery follows them but skips
+  links to an ancestor or to their own directory (circular workspaces).
 - Outside glob: char-code constants in hot string scanning (named beats magic
   numbers), the production-suffix `!` convention (modeling it structurally is a
   cross-cutting config-contract change), and the precomputed workspace-directory
   lookup used per file.
-
-Two engines explain most of the apparent glob redundancy. One matcher can
-express un-ignores (used for the per-file gitignore predicate and the walk); the
-glob crawler can't, so knip bridges down to it. Most of the "redundant" code is
-that bridge.
 
 ## 7. Architectural constraints (for any parallelism or restructure)
 
@@ -177,8 +184,8 @@ that bridge.
   which is process-global and so mutually exclusive with in-process parallel
   config eval. It's currently scoped and sequential, so it's safe, but it
   forecloses that parallelism.
-- Ordering: config and plugin files first (they affect plugin enablement), and
-  ancestor gitignores before the walk.
+- Ordering: config and plugin files first (they affect plugin enablement), and a
+  directory's rules, its ancestors' first, before its entries are filtered.
 
 ## 8. Levers worth pursuing (ranked, with honest cost)
 

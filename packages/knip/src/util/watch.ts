@@ -8,10 +8,10 @@ import { getFileTopology, hasSameTopology, isIncrementalFile } from '../session/
 import type { ModuleGraph } from '../types/module-graph.ts';
 import type { MainOptions } from './create-options.ts';
 import { debugLog } from './debug.ts';
+import { resetGlobs } from './glob.ts';
 import { updateImportMap } from './module-graph.ts';
 import { toAbsolute, toRelative } from './path.ts';
 import { clearModuleResolutionCaches } from '../typescript/resolve-module-names.ts';
-import { clearGlobCache } from './glob-cache.ts';
 import { clearResolverCache } from './resolve.ts';
 
 export type WatchChange = {
@@ -19,7 +19,7 @@ export type WatchChange = {
   filePath: string;
 };
 
-export type SessionHandler = Awaited<ReturnType<typeof getSessionHandler>>;
+export type SessionHandler = ReturnType<typeof getSessionHandler>;
 
 type WatchOptions = {
   analyzedFiles: Set<string>;
@@ -42,7 +42,7 @@ const createUpdate = (options: { startTime: number }) => {
   return { duration, mem };
 };
 
-export const getSessionHandler = async (
+export const getSessionHandler = (
   options: MainOptions,
   {
     analyzedFiles,
@@ -69,6 +69,7 @@ export const getSessionHandler = async (
     let hasRelevantChanges = false;
     const configurationChange = configurationFiles?.getChange(changes, options.cwd);
     if (configurationChange) throw configurationChange;
+    resetGlobs(options.cwd, options.gitignore);
 
     for (const change of changes) {
       const filePath = toAbsolute(change.filePath, options.cwd);
@@ -146,7 +147,6 @@ export const getSessionHandler = async (
     } else {
       clearResolverCache();
       clearModuleResolutionCaches();
-      clearGlobCache();
       invalidateCache(graph);
 
       subpathReferences.reset();

@@ -15,11 +15,14 @@ const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependenc
 const config = ['?(.)stryker.{conf,config}.{js,mjs,cjs,json}'];
 
 const resolveConfig: ResolveConfig<StrykerConfig> = localConfig => {
-  const runners = localConfig.testRunner ? [`@stryker-mutator/${localConfig.testRunner}-runner`] : [];
+  const runners =
+    localConfig.testRunner && localConfig.testRunner !== 'command'
+      ? [`@stryker-mutator/${localConfig.testRunner}-runner`]
+      : [];
   const checkers = localConfig.checkers
     ? localConfig.checkers.map(checker => `@stryker-mutator/${checker}-checker`)
     : [];
-  const plugins = localConfig.plugins ?? [];
+  const plugins = localConfig.plugins?.filter(id => !id.includes('*')) ?? [];
 
   return [...runners, ...checkers].map(id => toDependency(id)).concat(plugins.map(id => toModule(id)));
 };

@@ -1,5 +1,8 @@
 {
   "name": "@plugins/cypress-multi-reporter",
+  "scripts": {
+    "test:ci": "cypress run --config-file cypress.ci.config.ts"
+  },
   "devDependencies": {
     "cypress": "*",
     "cypress-multi-reporters": "*",

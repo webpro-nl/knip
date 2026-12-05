@@ -2,7 +2,12 @@
   "name": "@plugins/drizzle",
   "scripts": {
     "migrate": "drizzle-kit push:pg",
-    "generate:dev": "drizzle-kit generate --config=drizzle-dev.config.ts"
+    "generate:dev": "drizzle-kit generate --config=drizzle-dev.config.ts",
+    "generate:archive": "drizzle-kit generate --config=drizzle-archive.config.json",
+    "generate:ledger": "drizzle-kit generate --config=drizzle-ledger.config.ts",
+    "generate:empty": "drizzle-kit generate --config=drizzle-empty.config.ts",
+    "generate:inherited": "drizzle-kit generate --config=drizzle-inherited.config.ts",
+    "pull": "drizzle-kit pull --config=drizzle-pull.config.ts"
   },
   "devDependencies": {
     "drizzle-orm": "*",
