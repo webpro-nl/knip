@@ -1,6 +1,6 @@
 import type { Args } from '../../types/args.ts';
 import type { IsPluginEnabled, Plugin, ResolveConfig } from '../../types/config.ts';
-import { toConfig, toDependency } from '../../util/input.ts';
+import { toConfig, toDependency, toEntry } from '../../util/input.ts';
 import type { Manifest } from '../../util/package-json.ts';
 import { isAbsolute } from '../../util/path.ts';
 import { hasDependency } from '../../util/plugin.ts';
@@ -42,7 +42,10 @@ const resolveConfig: ResolveConfig<WebdriverIOConfig> = async (config, options) 
   const toInputs = (plugins: unknown[] | undefined, type: string) =>
     getNames(plugins).map(name => toPluginDependency(name, type, options.configFileDir, options.manifest));
 
+  const specs = [cfg.specs, ...Object.values(cfg.suites ?? {})].flat(2).filter(spec => typeof spec === 'string');
+
   return [
+    ...specs.map(spec => toEntry(spec, { dir: options.configFileDir })),
     ...toInputs([cfg.framework], 'framework'),
     ...toInputs([cfg.runner ?? 'local'], 'runner'),
     ...toInputs(cfg.reporters, 'reporter'),
