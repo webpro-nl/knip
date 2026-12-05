@@ -1,6 +1,0 @@
-{
-  "name": "@plugins/cypress3",
-  "devDependencies": {
-    "cypress": "*"
-  }
-}

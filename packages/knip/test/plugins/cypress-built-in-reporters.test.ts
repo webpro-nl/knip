@@ -7,7 +7,7 @@ import { resolve } from '../helpers/resolve.ts';
 
 const cwd = resolve('fixtures/plugins/cypress-built-in-reporters');
 
-test('Ignore built-in Cypress reporters', async () => {
+test('Ignore built-in Cypress reporters and find component tests with the default spec pattern', async () => {
   const options = await createOptions({ cwd });
   const { issues, counters } = await main(options);
 
@@ -16,7 +16,7 @@ test('Ignore built-in Cypress reporters', async () => {
   assert.deepEqual(counters, {
     ...baseCounters,
     unresolved: 1,
-    processed: 2,
-    total: 2,
+    processed: 6,
+    total: 6,
   });
 });
