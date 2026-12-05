@@ -23,6 +23,7 @@ export const production = [
   'src/middleware.{js,ts}',
   'src/middleware/index.{js,ts}',
   'src/actions/index.{js,ts}',
+  'src/live.config.{js,mjs,mts,ts}',
 ];
 
 const getSrcDir = (program: Program): string => collectFirstPropertyValue(program, 'srcDir') ?? 'src';
