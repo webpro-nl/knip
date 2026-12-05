@@ -20,3 +20,14 @@ test('Astro plugin finds a JavaScript content config and the live config', async
     total: 4,
   });
 });
+
+test('Astro plugin finds the live config in production mode', async () => {
+  const options = await createOptions({ cwd, isProduction: true });
+  const { counters } = await main(options);
+
+  assert.deepEqual(counters, {
+    ...baseCounters,
+    processed: 2,
+    total: 2,
+  });
+});
