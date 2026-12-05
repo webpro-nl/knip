@@ -2,7 +2,7 @@ import type { IsPluginEnabled, Plugin, PluginOptions, ResolveConfig } from '../.
 import { arrayify } from '../../util/array.ts';
 import { _glob } from '../../util/glob.ts';
 import { type Input, toConfig, toModule, toDependency, toEntry } from '../../util/input.ts';
-import { extname, isInternal, join, normalize, toAbsolute } from '../../util/path.ts';
+import { extname, isInNodeModules, isInternal, join, normalize, toAbsolute } from '../../util/path.ts';
 import { hasDependency } from '../../util/plugin.ts';
 import { getDependenciesFromConfig } from '../babel/index.ts';
 import type { BabelConfigObj } from '../babel/types.ts';
@@ -138,7 +138,9 @@ const resolveDependencies = async (
   const testResultsProcessor = config.testResultsProcessor ? [config.testResultsProcessor] : [];
   const snapshotResolver = config.snapshotResolver ? [config.snapshotResolver] : [];
   const snapshotSerializers = config.snapshotSerializers ?? [];
-  const prettierPath = config.prettierPath ? [config.prettierPath] : [];
+  const prettierPath = config.prettierPath
+    ? [toModule(config.prettierPath, isInNodeModules(config.prettierPath) ? { optional: true } : undefined)]
+    : [];
   const dependencyExtractor = config.dependencyExtractor ? [config.dependencyExtractor] : [];
   const hasteImpl = config.haste?.hasteImplModulePath ? [config.haste.hasteImplModulePath] : [];
   const testSequencer = config.testSequencer

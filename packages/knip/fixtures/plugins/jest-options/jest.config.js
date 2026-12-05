@@ -5,6 +5,10 @@ module.exports = {
   haste: { hasteImplModulePath: './config/haste-impl.js' },
   projects: [
     { displayName: 'custom', testRunner: '<rootDir>/config/test-runner.js' },
-    { displayName: 'circus', testRunner: 'jest-circus/runner' },
+    {
+      displayName: 'circus',
+      testRunner: 'jest-circus/runner',
+      prettierPath: '<rootDir>/node_modules/prettier/index.js',
+    },
   ],
 };
