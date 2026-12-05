@@ -7,16 +7,18 @@ import { resolve } from '../helpers/resolve.ts';
 
 const cwd = resolve('fixtures/plugins/wxt');
 
-test('Find dependencies with the wxt plugin', async () => {
+test('Find configured entrypoints, app config and modules with the wxt plugin', async () => {
   const options = await createOptions({ cwd });
   const { issues, counters } = await main(options);
 
   assert(issues.dependencies['package.json']['unused-module']);
+  assert('src/app.config.js' in issues.files);
 
   assert.deepEqual(counters, {
     ...baseCounters,
     dependencies: 1,
-    processed: 2,
-    total: 2,
+    files: 1,
+    processed: 4,
+    total: 4,
   });
 });
