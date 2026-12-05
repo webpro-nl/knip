@@ -16,6 +16,7 @@ const pkgScripts = { cwd, manifest: toManifest(['program', 'spl:t']) };
 const withEnv = { cwd, manifest: createManifest({ scripts: { 'with-env': 'node --import tsx', loop: 'pnpm loop' } }) };
 const lifecycle = { cwd, manifest: createManifest({ scripts: { start: 'node --import tsx', test: 'node --import tsx' } }) };
 const withBuild = { cwd, manifest: createManifest({ scripts: { build: 'node' } }) };
+const withCheck = { cwd, manifest: createManifest({ scripts: { check: 'node' } }) };
 const forwardedArgs = { cwd, isForwardedArgs: true };
 const opt = { optional: true };
 
@@ -359,6 +360,7 @@ test('getInputsFromScripts (bun)', () => {
   t('bun build ./scripts/cron.ts', [toBinary('bun')], withBuild);
   t('bun test src', [toBinary('bun')], lifecycle);
   t('bun run build ./scripts/cron.ts', [toBinary('bun'), toBinary('node'), toEntryPath('./scripts/cron.ts', opt)], withBuild);
+  t('bun check ./scripts/cron.ts', [toBinary('bun'), toBinary('node'), toEntryPath('./scripts/cron.ts', opt)], withCheck);
   t('bun -b custom-tool build --require ./missing.cjs', [toBinary('bun'), toBinary('custom-tool')], withBuild);
   t('bun --bun custom-tool serve', [toBinary('bun'), toBinary('custom-tool')]);
   t('bun --bun vite build', [toBinary('bun'), toBinary('vite')]);
