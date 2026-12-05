@@ -1,1 +1,1 @@
-module.exports = { plugins: ['@semantic-release/gitlab'] };
+module.exports = { preset: '', config: './changelog.hook.cjs', plugins: ['@semantic-release/gitlab'] };
