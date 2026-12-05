@@ -8,6 +8,7 @@ export default defineConfig({
         Head: './components/Head.astro',
         Footer: './components/Footer.astro',
       },
+      routeMiddleware: './src/routeData.ts',
     }),
   ],
 });
