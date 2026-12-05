@@ -4,8 +4,10 @@
     "postcss": "postcss"
   },
   "devDependencies": {
+    "cssnano": "*",
     "postcss": "*",
-    "postcss-scss": "*"
+    "postcss-scss": "*",
+    "sugarss": "*"
   },
   "postcss": {
     "syntax": "postcss-scss",

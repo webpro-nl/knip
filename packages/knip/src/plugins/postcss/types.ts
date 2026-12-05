@@ -1,4 +1,4 @@
-type Options = {
+export type Options = {
   parser?: unknown;
   syntax?: unknown;
   stringifier?: unknown;

@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { main } from '../../src/index.ts';
+import postcss from '../../src/plugins/postcss/index.ts';
+import type { PluginOptions } from '../../src/types/config.ts';
+import { createManifest } from '../../src/util/package-json.ts';
 import baseCounters from '../helpers/baseCounters.ts';
 import { createOptions } from '../helpers/create-options.ts';
 import { resolve } from '../helpers/resolve.ts';
@@ -17,7 +20,19 @@ test('Find dependencies with the PostCSS plugin (postcss.config.js function)', a
   assert.deepEqual(counters, {
     ...baseCounters,
     unlisted: 2,
-    processed: 1,
-    total: 1,
+    processed: 2,
+    total: 2,
   });
+});
+
+test('Ignore plugins of an async PostCSS config function', async () => {
+  const pluginOptions = {
+    cwd,
+    manifest: createManifest({}),
+    configFilePath: resolve('fixtures/plugins/postcss/postcss.config.js'),
+  } as PluginOptions;
+  const resolveConfig = postcss.resolveConfig;
+  assert(resolveConfig);
+  const inputs = await resolveConfig(async () => ({ plugins: { autoprefixer: {} } }), pluginOptions);
+  assert.deepEqual(inputs, []);
 });
