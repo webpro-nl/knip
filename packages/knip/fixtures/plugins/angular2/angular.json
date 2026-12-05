@@ -101,6 +101,13 @@
             "scripts": [],
             "karmaConfig": "another-karma.conf.js"
           }
+        },
+        "unit-test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "providersFile": "src/test-providers.ts",
+            "setupFiles": ["src/test-setup.ts"]
+          }
         }
       }
     }

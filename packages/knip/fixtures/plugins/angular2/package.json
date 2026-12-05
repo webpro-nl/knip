@@ -11,6 +11,7 @@
     "@angular/ssr": "*",
     "@angular-builders/custom-esbuild": "*",
     "@angular/build": "*",
+    "jsdom": "*",
     "karma": "*"
   }
 }
