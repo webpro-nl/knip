@@ -176,24 +176,22 @@ export class ProjectPrincipal {
   }
 
   addEntryPath(filePath: string, options?: { skipExportsAnalysis: boolean }) {
-    if (!isInNodeModules(filePath) && this.hasAcceptedExtension(filePath)) {
-      this.claimedEntryPaths.delete(filePath);
-      this.entryPaths.add(filePath);
-      this.projectPaths.add(filePath);
-      if (options) {
-        if (options.skipExportsAnalysis) {
-          if (!this.includeExportsAnalysis.has(filePath)) this.skipExportsAnalysis.add(filePath);
-        } else {
-          this.includeExportsAnalysis.add(filePath);
-          this.skipExportsAnalysis.delete(filePath);
-        }
-      }
-      this.onPathAdded?.(filePath);
-    }
+    if (!isInNodeModules(filePath) && this.hasAcceptedExtension(filePath)) this.recordEntryPath(filePath, options);
   }
 
-  addEntryPaths(filePaths: Iterable<string>, options?: { skipExportsAnalysis: boolean }) {
-    for (const filePath of filePaths) this.addEntryPath(filePath, options);
+  recordEntryPath(filePath: string, options?: { skipExportsAnalysis: boolean }) {
+    this.claimedEntryPaths.delete(filePath);
+    this.entryPaths.add(filePath);
+    this.projectPaths.add(filePath);
+    if (options) {
+      if (options.skipExportsAnalysis) {
+        if (!this.includeExportsAnalysis.has(filePath)) this.skipExportsAnalysis.add(filePath);
+      } else {
+        this.includeExportsAnalysis.add(filePath);
+        this.skipExportsAnalysis.delete(filePath);
+      }
+    }
+    this.onPathAdded?.(filePath);
   }
 
   addProgramPath(filePath: string) {
@@ -227,6 +225,7 @@ export class ProjectPrincipal {
   }
 
   removeProjectPath(filePath: string) {
+    this.fileManager.compilersByPath.delete(filePath);
     this.claimedEntryPaths.delete(filePath);
     this.entryPaths.delete(filePath);
     this.projectPaths.delete(filePath);
@@ -368,7 +367,7 @@ export class ProjectPrincipal {
 
     if (options.isFixExports || options.isFixTypes) {
       const ext = extname(filePath);
-      if (!DEFAULT_EXTENSIONS.has(ext) && this.compilers.has(ext)) {
+      if (!DEFAULT_EXTENSIONS.has(ext) && this.fileManager.getCompiler(filePath, ext)) {
         options = { ...options, isFixExports: false, isFixTypes: false };
       }
     }

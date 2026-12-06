@@ -4,6 +4,7 @@ import type { CatalogCounselor } from '../CatalogCounselor.ts';
 import { isDefaultPattern, type ConfigurationChief, type Workspace } from '../ConfigurationChief.ts';
 import type { ConsoleStreamer } from '../ConsoleStreamer.ts';
 import { getIncludedCompilers, normalizeCompilerExtension } from '../compilers/index.ts';
+import type { Compilers } from '../compilers/types.ts';
 import { DEFAULT_EXTENSIONS, FOREIGN_FILE_EXTENSIONS, IS_DTS, ROOT_WORKSPACE_NAME } from '../constants.ts';
 import type { DependencyDeputy } from '../DependencyDeputy.ts';
 import type { IssueCollector } from '../IssueCollector.ts';
@@ -209,10 +210,23 @@ export const build = timerify(async function build({
       if (compilers.has(ext)) return;
       compilers.set(ext, compiler);
     };
+    const entryCompilers: Compilers = new Map();
+    const registerEntryCompiler: RegisterCompiler = ({ extension, compiler }) => {
+      entryCompilers.set(normalizeCompilerExtension(extension), compiler);
+    };
 
-    await worker.registerCompilers(registerCompiler);
+    await worker.registerCompilers(registerCompiler, registerEntryCompiler);
 
     principal.addCompilers(name, compilers);
+    const addWorkspaceEntry = (filePath: string, options?: { skipExportsAnalysis: boolean }) => {
+      if (isInNodeModules(filePath)) return;
+      if (!principal.hasAcceptedExtension(filePath)) {
+        const compiler = entryCompilers.get(extname(filePath));
+        if (!compiler) return;
+        principal.fileManager.compilersByPath.set(filePath, compiler);
+      }
+      principal.recordEntryPath(filePath, options);
+    };
 
     const extensions = [...compilers.keys()];
     const sourceExtensions = [...DEFAULT_EXTENSIONS, ...extensions];
@@ -397,7 +411,7 @@ export const build = timerify(async function build({
           if (options.isProduction && !input.production) {
             if (!input.optional) collector.addReferencedFile(resolvedFilePath);
           } else {
-            principal.addEntryPath(resolvedFilePath, { skipExportsAnalysis: input.skipExportsAnalysis ?? true });
+            addWorkspaceEntry(resolvedFilePath, { skipExportsAnalysis: input.skipExportsAnalysis ?? true });
           }
         }
       }
@@ -446,7 +460,7 @@ export const build = timerify(async function build({
         );
         const label = `entry paths from plugins${group !== DEFAULT_GROUP ? ` - ${group}` : ''}`;
         const pluginWorkspaceEntryPaths = _glob({ ...sharedGlobOptions, patterns, label });
-        principal.addEntryPaths(productionPaths(pluginWorkspaceEntryPaths));
+        for (const filePath of productionPaths(pluginWorkspaceEntryPaths)) addWorkspaceEntry(filePath);
       }
 
       {
@@ -459,7 +473,8 @@ export const build = timerify(async function build({
         );
         const label = `entry paths from plugins (ignore exports)${group !== DEFAULT_GROUP ? ` - ${group}` : ''}`;
         const pluginWorkspaceEntryPaths = _glob({ ...sharedGlobOptions, patterns, label });
-        principal.addEntryPaths(pluginWorkspaceEntryPaths, { skipExportsAnalysis: true });
+        const entryOptions = { skipExportsAnalysis: true };
+        for (const filePath of pluginWorkspaceEntryPaths) addWorkspaceEntry(filePath, entryOptions);
       }
     }
 
@@ -472,10 +487,8 @@ export const build = timerify(async function build({
     }
 
     const hasExplicitEntries = config.entry.some(pattern => !isDefaultPattern('entry', pattern));
-    principal.addEntryPaths(
-      productionPaths(userEntryPaths),
-      hasExplicitEntries ? { skipExportsAnalysis: false } : undefined
-    );
+    const entryOptions = hasExplicitEntries ? { skipExportsAnalysis: false } : undefined;
+    for (const filePath of productionPaths(userEntryPaths)) addWorkspaceEntry(filePath, entryOptions);
 
     if (tscSourcePaths) {
       debugLogArray(name, 'Using tsconfig files as project files', tscSourcePaths);
