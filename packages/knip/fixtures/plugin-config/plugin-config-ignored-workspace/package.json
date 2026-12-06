@@ -1,0 +1,12 @@
+{
+  "name": "@plugin-config/plugin-config-ignored-workspace",
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "test": "vitest"
+  },
+  "devDependencies": {
+    "vitest": "*"
+  }
+}

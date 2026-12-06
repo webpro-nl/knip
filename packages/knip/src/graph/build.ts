@@ -178,6 +178,8 @@ export const build = timerify(async function build({
       else tscSourcePaths?.push(filePath);
     }
 
+    const isIgnoredWorkspace = chief.createIgnoredWorkspaceMatcher(name);
+
     const worker = new WorkspaceWorker({
       name,
       dir,
@@ -187,7 +189,10 @@ export const build = timerify(async function build({
       dependencies,
       allDependencies: deputy.getAllDependencies(name),
       rootManifest,
-      handleInput: (input: Input) => handleInput(input, workspace),
+      handleInput: (input: Input) => {
+        const filePath = handleInput(input, workspace);
+        if (filePath && !isIgnoredWorkspace(filePath)) return filePath;
+      },
       handleConfigLoadError: () => collector.addConfigLoadError(),
       findWorkspaceByFilePath: chief.findWorkspaceByFilePath.bind(chief),
       getManifest,
@@ -378,8 +383,6 @@ export const build = timerify(async function build({
           workspaceInputs.get(owner.name)?.push({ ...input, specifier, dir: undefined });
       }
     };
-
-    const isIgnoredWorkspace = chief.createIgnoredWorkspaceMatcher(name);
 
     for (const input of inputs) {
       if (input.group) groups.set(input.group, undefined);

@@ -1,0 +1,6 @@
+{
+  "name": "@plugin-config/plugin-config-ignored-workspace__kept",
+  "devDependencies": {
+    "happy-dom": "*"
+  }
+}
