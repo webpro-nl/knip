@@ -1,5 +1,6 @@
 export type PM2Application = {
   script?: string;
+  cwd?: string;
 };
 
 type PM2Applications = PM2Application | PM2Application[];

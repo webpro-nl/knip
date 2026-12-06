@@ -7,6 +7,11 @@
     {
       "name": "another",
       "script": "./src/another.js"
+    },
+    {
+      "name": "worker",
+      "cwd": "apps/worker",
+      "script": "./index.js"
     }
   ]
 }
