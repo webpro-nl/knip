@@ -602,6 +602,18 @@ test('getInputsFromScripts (rollup)', () => {
   t('rollup -p ./require.js', [toBinary('rollup'), req]);
   t('rollup --plugin @rollup/plugin-node-resolve', [toBinary('rollup'), toModule('@rollup/plugin-node-resolve')]);
   t('rollup --configPlugin @rollup/plugin-typescript', [toBinary('rollup'), toModule('@rollup/plugin-typescript')]);
+  const rollupPlugins = {
+    cwd,
+    manifest: createManifest({
+      devDependencies: { '@rollup/plugin-typescript': '*', 'rollup-plugin-typescript': '*', '@rollup/plugin-node-resolve': '*', 'rollup-plugin-esbuild': '*', esbuild: '*', typescript: '*' },
+    }),
+  };
+  t('rollup --configPlugin typescript', [toBinary('rollup'), toModule('@rollup/plugin-typescript')], rollupPlugins);
+  t('rollup --configPlugin esbuild', [toBinary('rollup'), toModule('rollup-plugin-esbuild')], rollupPlugins);
+  t('rollup -p node-resolve,commonjs', [toBinary('rollup'), toModule('@rollup/plugin-node-resolve'), toModule('@rollup/plugin-commonjs')], rollupPlugins);
+  t('rollup -p "node-resolve={browser:true}"', [toBinary('rollup'), toModule('@rollup/plugin-node-resolve')], rollupPlugins);
+  t('rollup -p node-resolve -p esbuild', [toBinary('rollup'), toModule('@rollup/plugin-node-resolve'), toModule('rollup-plugin-esbuild')], rollupPlugins);
+  t('rollup -p "{transform(c){return c}}"', [toBinary('rollup')], rollupPlugins);
   t('rollup -p', [toBinary('rollup')]);
   t('rollup --config', [toBinary('rollup')]);
   t('rollup --config --watch', [toBinary('rollup')]);
