@@ -137,7 +137,7 @@ const resolveConfig: ResolveConfig<GraphqlCodegenTypes | GraphqlConfigTypes | Gr
     ...[...presets, ...flatPlugins, ...nestedPlugins, ...outputs].map(id =>
       typeof id === 'string' ? toDependency(id) : id
     ),
-    ...options.getInputsFromScripts(hooks),
+    ...options.getInputsFromScripts(hooks).map(input => ({ ...input, dir: input.dir ?? options.cwd })),
   ];
 };
 

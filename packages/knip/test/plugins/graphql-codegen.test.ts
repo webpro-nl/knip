@@ -52,13 +52,14 @@ test('Find dependencies from a graphql-codegen script config', async () => {
 
   assert(!issues.files['src/codegen.ts']);
   assert(!issues.files['src/codegen-helpers.ts']);
+  assert(!issues.files['scripts/format.js']);
   assert(!issues.dependencies['package.json']?.['@graphql-codegen/typescript']);
   assert(!issues.dependencies['package.json']?.['@graphql-codegen/typescript-operations']);
   assert(!issues.dependencies['package.json']?.['@graphql-codegen/typescript-graphql-request']);
 
   assert.deepEqual(counters, {
     ...baseCounters,
-    processed: 2,
-    total: 2,
+    processed: 3,
+    total: 3,
   });
 });
