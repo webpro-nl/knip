@@ -1,6 +1,7 @@
 import type { IsPluginEnabled, Plugin, ResolveConfig } from '../../types/config.ts';
 import { toModule, toEntryPath, toDependency, toEntry } from '../../util/input.ts';
 import { get } from '../../util/object.ts';
+import type { Manifest } from '../../util/package-json.ts';
 import { isInternal, join, normalize } from '../../util/path.ts';
 import { hasDependency } from '../../util/plugin.ts';
 import type {
@@ -52,10 +53,21 @@ const config = [
   'graphql.config.{json,yml,yaml,toml,js,cjs,ts}',
 ];
 
-// https://github.com/dotansimha/graphql-code-generator/blob/master/packages/graphql-codegen-cli/src/plugins.ts#L8-L18
-const getPluginPackageName = (name: string) => {
+// https://github.com/dotansimha/graphql-code-generator/blob/e07a3620307401e7cf0f1a7d284454341daf4e67/packages/graphql-codegen-cli/src/plugins.ts#L8-L18
+const getPluginPackageName = (name: string, manifest: Manifest) => {
   if (name.startsWith('@') || name.includes('codegen-')) return name;
-  return `@graphql-codegen/${name}`;
+  const candidates = [
+    `@graphql-codegen/${name}`,
+    `@graphql-codegen/${name}-template`,
+    `@graphql-codegen/${name}-plugin`,
+    `graphql-codegen-${name}`,
+    `graphql-codegen-${name}-template`,
+    `graphql-codegen-${name}-plugin`,
+    `codegen-${name}`,
+    `codegen-${name}-template`,
+    name,
+  ];
+  return candidates.find(id => manifest.allDependencies.has(id)) ?? candidates[0];
 };
 
 // https://the-guild.dev/graphql/codegen/docs/presets/near-operation-file
@@ -110,7 +122,7 @@ const resolveConfig: ResolveConfig<GraphqlCodegenTypes | GraphqlConfigTypes | Gr
   const flatPlugins = generateSet
     .filter((config): config is ConfiguredPlugin => !isConfigurationOutput(config))
     .flatMap(item => Object.keys(item))
-    .map(plugin => getPluginPackageName(plugin));
+    .map(plugin => getPluginPackageName(plugin, options.manifest));
 
   const nestedPlugins = configurationOutput
     .flatMap(configOutput => (configOutput.plugins ? configOutput.plugins : []))
@@ -121,7 +133,7 @@ const resolveConfig: ResolveConfig<GraphqlCodegenTypes | GraphqlConfigTypes | Gr
     .flatMap(plugin => {
       if (typeof plugin !== 'string') return [];
       if (isInternal(plugin)) return [toEntryPath(plugin, { dir: options.cwd })];
-      return [toDependency(getPluginPackageName(plugin))];
+      return [toDependency(getPluginPackageName(plugin, options.manifest))];
     });
 
   // https://github.com/dotansimha/graphql-code-generator/blob/e07a3620307401e7cf0f1a7d284454341daf4e67/packages/graphql-codegen-cli/src/generate-and-save.ts#L72-L164
