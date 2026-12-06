@@ -124,9 +124,21 @@ const resolveConfig: ResolveConfig<GraphqlCodegenTypes | GraphqlConfigTypes | Gr
       return [toDependency(getPluginPackageName(plugin))];
     });
 
-  return [...presets, ...flatPlugins, ...nestedPlugins, ...outputs].map(id =>
-    typeof id === 'string' ? toDependency(id) : id
-  );
+  // https://github.com/dotansimha/graphql-code-generator/blob/e07a3620307401e7cf0f1a7d284454341daf4e67/packages/graphql-codegen-cli/src/generate-and-save.ts#L72-L164
+  // Root hooks all run, per-output hooks only on file writes; string hooks are shell commands
+  const hooks = [
+    ...generateConfigs.flatMap(config => Object.values(config.hooks ?? {})),
+    ...configurationOutput.flatMap(output => [output.hooks?.beforeOneFileWrite, output.hooks?.afterOneFileWrite]),
+  ]
+    .flat()
+    .filter((hook): hook is string => typeof hook === 'string');
+
+  return [
+    ...[...presets, ...flatPlugins, ...nestedPlugins, ...outputs].map(id =>
+      typeof id === 'string' ? toDependency(id) : id
+    ),
+    ...options.getInputsFromScripts(hooks).map(input => ({ ...input, dir: input.dir ?? options.cwd })),
+  ];
 };
 
 const plugin: Plugin = {

@@ -8,6 +8,9 @@ const config = {
       plugins: getClientPlugins(),
     },
   },
+  hooks: {
+    afterAllFileWrite: 'node scripts/format.js',
+  },
 };
 
 export default config;

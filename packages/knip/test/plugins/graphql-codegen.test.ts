@@ -33,8 +33,12 @@ test('Find dependencies and literal outputs with the graphql-codegen plugin', as
 
   assert(issues.unlisted['package.json']['@graphql-codegen/client-preset']);
 
+  assert(issues.binaries['codegen.ts']['eslint']);
+  assert(issues.binaries['codegen.ts']['prettier']);
+
   assert.deepEqual(counters, {
     ...baseCounters,
+    binaries: 2,
     unlisted: 16,
     files: 1,
     processed: 4,
@@ -48,13 +52,14 @@ test('Find dependencies from a graphql-codegen script config', async () => {
 
   assert(!issues.files['src/codegen.ts']);
   assert(!issues.files['src/codegen-helpers.ts']);
+  assert(!issues.files['scripts/format.js']);
   assert(!issues.dependencies['package.json']?.['@graphql-codegen/typescript']);
   assert(!issues.dependencies['package.json']?.['@graphql-codegen/typescript-operations']);
   assert(!issues.dependencies['package.json']?.['@graphql-codegen/typescript-graphql-request']);
 
   assert.deepEqual(counters, {
     ...baseCounters,
-    processed: 2,
-    total: 2,
+    processed: 3,
+    total: 3,
   });
 });
