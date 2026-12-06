@@ -22,6 +22,10 @@ generator nestgraphql {
   provider = "node node_modules/prisma-nestjs-graphql"
 }
 
+generator local {
+  provider = "node ./prisma/generator.js"
+}
+
 datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
