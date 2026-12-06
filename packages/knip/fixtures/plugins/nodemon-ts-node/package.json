@@ -1,0 +1,10 @@
+{
+  "name": "@plugins/nodemon-ts-node",
+  "scripts": {
+    "dev": "nodemon src/index.ts"
+  },
+  "devDependencies": {
+    "nodemon": "*",
+    "ts-node": "*"
+  }
+}
