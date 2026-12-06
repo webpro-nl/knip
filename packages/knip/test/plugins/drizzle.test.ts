@@ -12,11 +12,11 @@ test('Find Drizzle schemas in static, dynamic and JSON configs', async () => {
   const { counters, issues, hasConfigLoadErrors } = await main(options);
 
   assert.equal(hasConfigLoadErrors, false);
-  assert.deepEqual(Object.keys(issues.files), ['history.ts']);
+  assert.deepEqual(Object.keys(issues.files).sort(), ['history.ts', 'src/db/schema/nested/posts.ts']);
   assert.deepEqual(counters, {
     ...baseCounters,
-    files: 1,
-    processed: 12,
-    total: 12,
+    files: 2,
+    processed: 16,
+    total: 16,
   });
 });
