@@ -12,13 +12,13 @@ test('Find configured entrypoints, app config and modules with the wxt plugin', 
   const { issues, counters } = await main(options);
 
   assert(issues.dependencies['package.json']['unused-module']);
-  assert('src/app.config.js' in issues.files);
+  assert.deepEqual(Object.keys(issues.files).sort(), ['public/dev-only.js', 'src/app.config.js']);
 
   assert.deepEqual(counters, {
     ...baseCounters,
     dependencies: 1,
-    files: 1,
-    processed: 4,
-    total: 4,
+    files: 2,
+    processed: 8,
+    total: 8,
   });
 });
