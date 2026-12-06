@@ -198,9 +198,10 @@ type RegisterCompilersOptions = {
   dependencies: Set<string>;
   hasDependency: HasDependency;
   registerCompiler: RegisterCompiler;
+  registerEntryCompiler: RegisterCompiler;
 };
 
-/** Plugin compilers are registered if the plugin is enabled, but might be gated by `hasDependency` */
+/** Called for every plugin that is not disabled, so gate `registerCompiler` on `hasDependency` */
 export type RegisterCompilers = (options: RegisterCompilersOptions) => Promise<void> | void;
 
 export type PluginVisitorContext = {

@@ -8,8 +8,8 @@ export const inlineCodeMatcher = /`[^`]+`/g;
 export const scriptExtractor = /<script(?=[\s/>])((?:[^>"']|"[^"]*"|'[^']*')*)(?<!\/)>([\s\S]*?)<\/script>/gi;
 export const styleExtractor = /<style(?![\w-])((?:[^>"']|"[^"]*"|'[^']*')*)>([\s\S]*?)<\/style>/gi;
 const langAttrMatcher = /\blang\s*=\s*["']([^"']+)["']/i;
-export const blockCommentMatcher = /\/\*[\s\S]*?\*\//g;
-export const lineCommentMatcher = /^[ \t]*\/\/.*$/gm;
+const blockCommentMatcher = /\/\*[\s\S]*?\*\//g;
+const lineCommentMatcher = /^[ \t]*\/\/.*$/gm;
 export const importMatcher =
   /(?<![.\w$#])import\b(?!\s*\.)(?:\s*\(\s*['"][^'"]+['"][^)]*\)|(?!\s*\()[^'"]+['"][^'"]+['"])/g;
 

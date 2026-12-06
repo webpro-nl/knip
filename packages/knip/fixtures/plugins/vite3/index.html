@@ -4,9 +4,31 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Vite App</title>
+    <link
+      rel="stylesheet"
+      href="./src/styles/multi-line.scss"
+    />
+    <link rel='stylesheet' href='./src/styles/single-quoted.scss'>
+    <LINK REL="stylesheet" HREF="./src/styles/uppercase.scss">
+    <link rel=stylesheet href=./src/styles/unquoted.scss>
+    <link rel="stylesheet" href="./src/styles/percent%20encoded.scss">
+    <link rel="stylesheet" href="./src/styles/entity&#45;encoded.scss">
+    <link rel="stylesheet" href="./src/styles/named&lowbar;reference.scss">
+    <script>
+      document.write('<link rel="stylesheet" href="./src/styles/script-string.scss">');
+    </script>
+    <script>
+      <!-- document.write('<script></script><link rel="stylesheet" href="./src/styles/escaped-script.scss">') -->
+    </script>
+    <script type="module" vite-ignore src="/runtime-config.js"></script>
   </head>
   <body>
     <div id="app"></div>
+    <svg><title><link rel="stylesheet" href="./src/styles/svg-title.scss"></title></svg>
+    <svg><![CDATA[a > b <link rel="stylesheet" href="./src/styles/svg-cdata.scss">]]></svg>
+    <script src="./src/classic.js"></script>
     <script type="module" src="/src/App.tsx"></script>
+    <script type=module src=./src/unquoted.ts></script>
+    <script type="module" data-src="lazy" src="./src/after-data-src.ts"></script>
   </body>
 </html>

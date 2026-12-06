@@ -15,6 +15,11 @@ interface VitestConfig {
     benchmark?: {
       include?: string[];
     };
+    browser?: {
+      enabled?: boolean;
+      testerHtmlPath?: string;
+      instances?: { testerHtmlPath?: string }[];
+    };
     coverage?: {
       enabled?: boolean;
       provider: string;

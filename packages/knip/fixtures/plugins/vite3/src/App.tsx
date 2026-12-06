@@ -1,1 +1,3 @@
-export const App = () => null;
+import template from './template.html?raw';
+
+export const App = () => template;

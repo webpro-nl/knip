@@ -1,6 +1,7 @@
 {
   "name": "@plugins/vitest19",
   "devDependencies": {
+    "@vitest/browser-playwright": "*",
     "vitest": "*"
   }
 }

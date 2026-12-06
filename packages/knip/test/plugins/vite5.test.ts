@@ -21,7 +21,7 @@ test('Find literal entries from Vite index.html inline module scripts', async ()
   assert.deepEqual(counters, {
     ...baseCounters,
     files: 4,
-    processed: 6,
-    total: 6,
+    processed: 7,
+    total: 7,
   });
 });

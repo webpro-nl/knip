@@ -66,6 +66,8 @@ type CacheItem = { resolveConfig?: Input[]; resolveFromAST?: Input[]; configFile
 
 const nullConfig: EnsuredPluginConfiguration = { config: null, entry: null, project: null };
 
+const noop = () => {};
+
 const hasNonManifestConfig = (paths: Iterable<string>) => {
   for (const path of paths) if (basename(path) !== 'package.json') return true;
   return false;
@@ -283,14 +285,16 @@ export class WorkspaceWorker {
     return pluginConfig.config ?? this.getPluginConfig(plugin) ?? [];
   }
 
-  public async registerCompilers(registerCompiler: RegisterCompiler) {
+  public async registerCompilers(registerCompiler: RegisterCompiler, registerEntryCompiler: RegisterCompiler) {
     const cwd = this.dir;
     const hasDependency = (packageName: string) => this.dependencies.has(packageName);
+    const options = { cwd, dependencies: this.allDependencies, hasDependency, registerCompiler };
     for (const [pluginName, plugin] of PluginEntries) {
       if (!plugin.registerCompilers) continue;
       if (this.config[pluginName] === false) continue;
       if (this.options.cwd !== this.dir && plugin.isRootOnly) continue;
-      await plugin.registerCompilers({ cwd, dependencies: this.allDependencies, hasDependency, registerCompiler });
+      const isEnabled = this.enabledPluginsMap[pluginName];
+      await plugin.registerCompilers({ ...options, registerEntryCompiler: isEnabled ? registerEntryCompiler : noop });
     }
   }
 

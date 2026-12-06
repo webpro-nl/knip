@@ -1,10 +1,18 @@
+import compiler from '../../compilers/html.ts';
 import type { Args } from '../../types/args.ts';
-import type { IsPluginEnabled, Plugin, RegisterVisitors, Resolve, ResolveFromAST } from '../../types/config.ts';
+import type {
+  IsPluginEnabled,
+  Plugin,
+  RegisterCompilers,
+  RegisterVisitors,
+  Resolve,
+  ResolveFromAST,
+} from '../../types/config.ts';
 import { toEntryPath } from '../../util/input.ts';
 import { hasDependency } from '../../util/plugin.ts';
 import { resolveConfig } from '../vitest/index.ts';
 import { configExtensions } from './config-env.ts';
-import { getBabelInputs, getIndexHtmlEntries, getMdxInputs } from './helpers.ts';
+import { getBabelInputs, getIndexHtmlInputs, getMdxInputs } from './helpers.ts';
 import { createImportMetaGlobVisitor } from './visitors/importMetaGlob.ts';
 
 // https://vitejs.dev/config/
@@ -26,9 +34,10 @@ const registerVisitors: RegisterVisitors = ({ ctx, registerVisitor }) => {
   registerVisitor(createImportMetaGlobVisitor(ctx));
 };
 
-const resolve: Resolve = async options => {
-  return getIndexHtmlEntries(options.cwd);
-};
+const registerCompilers: RegisterCompilers = ({ registerEntryCompiler }) =>
+  registerEntryCompiler({ extension: '.html', compiler });
+
+const resolve: Resolve = options => getIndexHtmlInputs(options.cwd);
 
 const args: Args = {
   config: true,
@@ -47,6 +56,7 @@ const plugin: Plugin = {
   resolveConfig,
   resolveFromAST,
   resolve,
+  registerCompilers,
   registerVisitors,
   args,
 };

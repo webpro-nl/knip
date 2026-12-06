@@ -1,7 +1,11 @@
 {
   "name": "@fixtures/configuration-hints-extension-excluded",
   "type": "module",
+  "scripts": {
+    "dev": "vite"
+  },
   "devDependencies": {
-    "tailwindcss": "*"
+    "tailwindcss": "*",
+    "vite": "*"
   }
 }

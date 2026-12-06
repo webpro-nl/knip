@@ -14,13 +14,21 @@ test('Find dependencies with the Vitest plugin when string projects match direct
   assert(!hasConfigLoadErrors);
   assert(!issues.files['packages/core/setup.ts']);
   assert(!issues.files['packages/ui/setup.ts']);
+  assert(!issues.files['packages/ui/setup-browser.ts']);
+  assert(!issues.files['packages/ui/setup-firefox.ts']);
   assert(issues.files['packages/legacy/vitest.config.ts']);
   assert(issues.files['packages/legacy/setup.ts']);
 
   assert.deepEqual(counters, {
     ...baseCounters,
     files: 2,
-    processed: 8,
-    total: 8,
+    processed: 12,
+    total: 12,
   });
+});
+
+test('Keep browser tester pages out of production', async () => {
+  const { issues } = await main(await createOptions({ cwd, isProduction: true }));
+  assert('packages/ui/setup-browser.ts' in issues.files);
+  assert('packages/ui/setup-firefox.ts' in issues.files);
 });
