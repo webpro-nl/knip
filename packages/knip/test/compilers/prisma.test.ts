@@ -14,11 +14,15 @@ test('Built-in compiler for Prisma schema', async () => {
 
   assert(issues.devDependencies['package.json']['prisma-openapi']);
 
+  // Known false positive: Prisma runs generator commands from its working directory, Knip resolves them from the schema directory.
+  assert('prisma/generator.js' in issues.files);
+
   assert.deepEqual(counters, {
     ...baseCounters,
     devDependencies: 1,
-    processed: 1,
-    total: 1,
+    files: 1,
+    processed: 2,
+    total: 2,
   });
 });
 
