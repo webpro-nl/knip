@@ -1,9 +1,9 @@
 import parseArgs from '../../util/parse-args.ts';
 import type { BinaryResolver } from '../../types/config.ts';
-import { toBinary, toEntryPath } from '../../util/input.ts';
+import { toAlias, toBinary, toEntry, toEntryPath } from '../../util/input.ts';
 import { isAbsolute, join } from '../../util/path.ts';
 import { _resolveSync } from '../../util/resolve.ts';
-import { argsAfter, expandScript, toCommandBinary } from '../util.ts';
+import { argsAfter, expandScript, isGlobLike, toCommandBinary } from '../util.ts';
 import { resolveX } from './bunx.ts';
 
 const commands = new Set([
@@ -61,7 +61,7 @@ export const resolve: BinaryResolver = (_binary, words, options) => {
   const binary = toCommandBinary(_binary, options);
   const parsed = parseArgs(words, {
     string: ['cwd'],
-    boolean: ['bun', 'hot', 'if-present', 'silent', 'smol', 'watch'],
+    boolean: ['bun', 'hot', 'if-present', 'minify', 'production', 'silent', 'smol', 'watch'],
     alias: { bun: 'b' },
     isStorePositions: true,
   });
@@ -79,6 +79,16 @@ export const resolve: BinaryResolver = (_binary, words, options) => {
   }
   if (command !== 'build' && command !== 'test' && manifest.scriptNames.has(command)) {
     return [binary, ...(expandScript(command, argsAfter(words, command), manifest.scripts, options) ?? [])];
+  }
+  if (command === 'build') {
+    // https://bun.com/docs/bundler/html-static
+    const dir = parsed.cwd ? join(cwd, parsed.cwd) : cwd;
+    const inputs = [binary];
+    for (const id of parsed._) {
+      if (id.endsWith('.html')) inputs.push((isGlobLike(id) ? toEntry : toEntryPath)(id, { dir, production: true }));
+    }
+    if (inputs.length > 1) inputs.push(toAlias('/*', ['./*'], { dir }));
+    return inputs;
   }
   if (command !== 'run' && commands.has(command)) return [binary];
 

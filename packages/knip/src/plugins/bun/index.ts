@@ -1,4 +1,12 @@
-import type { GetScriptCommands, IsPluginEnabled, Plugin, Resolve, ResolveConfig } from '../../types/config.ts';
+import compiler from '../../compilers/html.ts';
+import type {
+  GetScriptCommands,
+  IsPluginEnabled,
+  Plugin,
+  RegisterCompilers,
+  Resolve,
+  ResolveConfig,
+} from '../../types/config.ts';
 import { isFile } from '../../util/fs.ts';
 import { type Input, toModule, toEntry, toIgnore } from '../../util/input.ts';
 import parseArgs from '../../util/parse-args.ts';
@@ -70,6 +78,9 @@ const resolve: Resolve = options => {
   return inputs;
 };
 
+const registerCompilers: RegisterCompilers = ({ registerEntryCompiler }) =>
+  registerEntryCompiler({ extension: '.html', compiler });
+
 const plugin: Plugin = {
   title,
   enablers,
@@ -77,6 +88,7 @@ const plugin: Plugin = {
   config,
   resolve,
   resolveConfig,
+  registerCompilers,
 };
 
 export default plugin;
