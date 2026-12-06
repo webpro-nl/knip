@@ -4,7 +4,11 @@
     "codegen": "graphql-codegen"
   },
   "devDependencies": {
-    "@graphql-codegen/cli": "*"
+    "@graphql-codegen/cli": "*",
+    "@graphql-codegen/typescript-msw": "*",
+    "graphql-codegen-typescript-msw": "*",
+    "graphql-codegen-typescript-mock-data": "*",
+    "my-graphql-plugin": "*"
   },
   "codegen": {
     "schema": "schema.graphql",
