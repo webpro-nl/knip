@@ -156,6 +156,14 @@ const resolveConfig: ResolveConfig<NuxtConfig> = async (localConfig, options) =>
     if (typeof src === 'string') inputs.push(toModule(resolveAlias(src, srcDir, cwd), { dir: cwd, production: true }));
   }
 
+  for (const { handler } of localConfig.serverHandlers ?? []) {
+    if (typeof handler !== 'string') continue;
+    const specifier = handler.startsWith('#server/')
+      ? join(cwd, serverDir, handler.slice(8))
+      : resolveAlias(handler, srcDir, cwd);
+    inputs.push(toEntryPath(specifier, { production: true }));
+  }
+
   addAppEntries(inputs, srcDir, serverDir, localConfig, cwd);
 
   const sharedDir = toAbsolute(localConfig.dir?.shared ?? 'shared', cwd);

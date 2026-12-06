@@ -7,6 +7,10 @@ export default defineNuxtConfig({
   plugins: ['my-plugins/custom/deep', { src: '~/my-plugins/custom/client.js', mode: 'client' }],
   css: ['animate.css/animate.min.css', '@fontsource/roboto/400.css'],
   components: ['~/components', '~/other-components'],
+  serverHandlers: [
+    { route: '/health', handler: '#server/handlers/health.ts' },
+    { route: '/legacy', handler: '~~/handlers/legacy.ts' },
+  ],
   imports: {
     dirs: ['custom-utils'],
   },

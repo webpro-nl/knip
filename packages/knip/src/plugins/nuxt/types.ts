@@ -20,5 +20,6 @@ export interface NuxtConfig {
   extends?: NuxtLayer | NuxtLayer[];
   components?: Array<string | { path: string }> | { dirs?: Array<string | { path: string }> };
   css?: string[];
+  serverHandlers?: Array<{ route?: string; handler: string }>;
   alias?: Record<string, string>;
 }
