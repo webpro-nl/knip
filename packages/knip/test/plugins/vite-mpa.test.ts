@@ -20,7 +20,7 @@ test('Find module entries from nested Vite multi-page index.html files', async (
     files: 1,
     devDependencies: 1,
     binaries: 1,
-    processed: 6,
-    total: 6,
+    processed: 9,
+    total: 9,
   });
 });

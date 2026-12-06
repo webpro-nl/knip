@@ -12,7 +12,7 @@ import { hasDependency } from '../../util/plugin.ts';
 import { resolveExtendedConfig } from '../oxlint/index.ts';
 import { getPackInputs, getTaskInputs } from '../vite-plus/index.ts';
 import { getConfigEnvs } from '../vite/config-env.ts';
-import { getHtmlScriptEntries, getIndexHtmlEntries } from '../vite/helpers.ts';
+import { getIndexHtmlInputs } from '../vite/helpers.ts';
 import { getAliasInputs, getExternalReporters, toEnvDependency } from './helpers.ts';
 import { createVitestMockVisitor } from './visitors/mock.ts';
 import type {
@@ -219,13 +219,10 @@ export const resolveConfig: ResolveConfig<ViteConfigOrFn | VitestWorkspaceConfig
     }
 
     const viteRoot = toAbsolute(cfg.root ?? '.', options.cwd);
-    const publicDir =
-      cfg.publicDir === false || cfg.publicDir === ''
-        ? undefined
-        : toAbsolute(toPosix(cfg.publicDir ?? 'public'), viteRoot);
+    const publicDir = cfg.publicDir === false ? undefined : toPosix(cfg.publicDir ?? 'public');
     if (!seenRoots.has(viteRoot)) {
       seenRoots.add(viteRoot);
-      for (const entry of await getIndexHtmlEntries(viteRoot, publicDir)) inputs.add(entry);
+      for (const input of getIndexHtmlInputs(viteRoot, publicDir)) inputs.add(input);
     }
 
     const testRoot =
@@ -279,9 +276,6 @@ export const resolveConfig: ResolveConfig<ViteConfigOrFn | VitestWorkspaceConfig
     for (const specifier of inputSpecifiers) {
       const resolved = toAbsolute(toPosix(specifier), viteRoot);
       inputs.add(toEntryPath(resolved, { production: true }));
-      if (resolved.endsWith('.html')) {
-        for (const input of await getHtmlScriptEntries(resolved, viteRoot, publicDir)) inputs.add(input);
-      }
     }
 
     const _entry = cfg.build?.lib?.entry ?? [];

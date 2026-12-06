@@ -1,0 +1,10 @@
+{
+  "name": "@plugins/vite-html-compiler",
+  "scripts": {
+    "dev": "vite"
+  },
+  "devDependencies": {
+    "sass": "*",
+    "vite": "*"
+  }
+}

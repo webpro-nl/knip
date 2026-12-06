@@ -12,10 +12,11 @@ test('Follow renderer <script> tags from the electron-vite HTML entry', async ()
   const { issues, counters } = await main(options);
 
   assert(!('src/renderer/renderer.ts' in issues.files));
+  assert(!('src/renderer/settings.ts' in issues.files));
 
   assert.deepEqual(counters, {
     ...baseCounters,
-    processed: 4,
-    total: 4,
+    processed: 6,
+    total: 6,
   });
 });

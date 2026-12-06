@@ -16,7 +16,7 @@ test('Respect disabled Vite public directories', async () => {
   assert.deepEqual(counters, {
     ...baseCounters,
     files: 2,
-    processed: 4,
-    total: 4,
+    processed: 5,
+    total: 5,
   });
 });
