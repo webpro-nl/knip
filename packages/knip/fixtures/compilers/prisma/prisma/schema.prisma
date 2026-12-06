@@ -14,6 +14,14 @@ generator json {
   provider = "prisma-json-types-generator"
 }
 
+generator zodTypes {
+  provider = "npx zod-prisma-types"
+}
+
+generator nestgraphql {
+  provider = "node node_modules/prisma-nestjs-graphql"
+}
+
 datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")

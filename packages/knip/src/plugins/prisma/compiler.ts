@@ -11,6 +11,8 @@ const compiler = (text: string, hasPrismaClient: boolean) => {
     const provider = providerMatcher.exec(match[1])?.[1];
     if (provider === 'prisma-client' || provider === 'prisma-client-js') {
       if (hasPrismaClient) imports.push("import '@prisma/client';");
+    } else if (provider?.includes(' ')) {
+      imports.push(`$\`${provider}\`;`);
     } else if (provider) {
       imports.push(`import '${provider}';`);
     }
