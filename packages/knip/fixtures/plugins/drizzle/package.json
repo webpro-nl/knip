@@ -3,6 +3,7 @@
   "scripts": {
     "migrate": "drizzle-kit push:pg",
     "generate:dev": "drizzle-kit generate --config=drizzle-dev.config.ts",
+    "generate:db": "drizzle-kit generate --config=drizzle-db.config.ts",
     "generate:archive": "drizzle-kit generate --config=drizzle-archive.config.json",
     "generate:ledger": "drizzle-kit generate --config=drizzle-ledger.config.ts",
     "generate:empty": "drizzle-kit generate --config=drizzle-empty.config.ts",

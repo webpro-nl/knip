@@ -76,7 +76,7 @@ test('A JavaScript export in a JSON config cannot supply AST inputs or skip load
   const unused = JSON.parse(result.stdout)
     .issues.map(({ file }: { file: string }) => file)
     .sort();
-  assert.deepEqual(unused, ['history.ts', 'src/archive.ts', 'src/schema.ts']);
+  assert.deepEqual(unused, ['history.ts', 'src/archive.ts', 'src/db/schema/nested/posts.ts', 'src/schema.ts']);
 });
 
 skipIfBun('Immediate floating rejection in a config fails the run after reporting', () => {
