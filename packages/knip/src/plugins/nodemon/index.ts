@@ -1,8 +1,10 @@
 import type { Args } from '../../types/args.ts';
 import type { IsPluginEnabled, Plugin, ResolveConfig } from '../../types/config.ts';
 import { hasDependency } from '../../util/plugin.ts';
+import type { NodemonConfig } from './types.ts';
 
 // https://github.com/remy/nodemon/blob/v3.1.14/README.md#config-files
+// https://github.com/remy/nodemon/blob/v3.1.14/doc/events.md
 
 const title = 'nodemon';
 
@@ -14,9 +16,13 @@ const config = ['nodemon.json', 'package.json'];
 
 const packageJsonPath = 'nodemonConfig';
 
-const resolveConfig: ResolveConfig<{ exec?: string }> = (config, options) => {
-  if (!config.exec) return [];
-  const inputs = options.getInputsFromScripts(config.exec, { optionalBinaries: true });
+const resolveConfig: ResolveConfig<NodemonConfig> = (config, options) => {
+  const scripts: string[] = [];
+  for (const script of [config.exec, ...Object.values(config.execMap ?? {}), ...Object.values(config.events ?? {})]) {
+    if (typeof script === 'string') scripts.push(script);
+  }
+  if (scripts.length === 0) return [];
+  const inputs = options.getInputsFromScripts(scripts, { optionalBinaries: true });
   for (const input of inputs) input.dir ??= options.cwd;
   return inputs;
 };
