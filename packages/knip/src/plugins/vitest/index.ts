@@ -12,7 +12,7 @@ import { hasDependency } from '../../util/plugin.ts';
 import { resolveExtendedConfig } from '../oxlint/index.ts';
 import { getPackInputs, getTaskInputs } from '../vite-plus/index.ts';
 import { getConfigEnvs } from '../vite/config-env.ts';
-import { getIndexHtmlInputs } from '../vite/helpers.ts';
+import { getIndexHtmlInputs, toRootAlias } from '../vite/helpers.ts';
 import { getAliasInputs, getExternalReporters, toEnvDependency } from './helpers.ts';
 import { createVitestMockVisitor } from './visitors/mock.ts';
 import type {
@@ -245,6 +245,19 @@ export const resolveConfig: ResolveConfig<ViteConfigOrFn | VitestWorkspaceConfig
       if (!options.config.entry) for (const dependency of mocks) inputs.add(toEntry(join(vitestRoot, dependency)));
 
       if (cfg.test?.alias) addAliases(cfg.test.alias);
+      const browser = cfg.test?.browser;
+      if (browser && browser.enabled !== false) {
+        const testers = new Set<string>();
+        const instances = browser.instances?.length ? browser.instances : [browser];
+        for (const instance of instances) {
+          const path = instance.testerHtmlPath ?? browser.testerHtmlPath;
+          if (path) testers.add(path);
+        }
+        for (const path of testers) inputs.add(toEntryPath(toPosix(path), { dir: vitestRoot }));
+        if (testers.size && !options.isProduction && vitestRoot !== viteRoot) {
+          inputs.add(toRootAlias(vitestRoot, publicDir));
+        }
+      }
     }
 
     if (cfg.resolve?.alias) addAliases(cfg.resolve.alias);
