@@ -4,6 +4,7 @@ module.exports = {
   generates: {
     './src/[locale]/generated.ts': {
       plugins: ['typescript'],
+      hooks: { afterOneFileWrite: 'eslint --fix' },
     },
     './graphql.schema.json': {
       plugins: ['introspection', 'graphql-codegen-typescript-validation-schema'],
@@ -21,5 +22,8 @@ module.exports = {
       preset: 'near-operation-file-preset',
       plugins: ['typescript-operations', 'typescript-msw', 'graphql-codegen-apollo-next-ssr'],
     },
+  },
+  hooks: {
+    afterAllFileWrite: ['prettier --write', () => {}],
   },
 };

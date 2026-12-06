@@ -33,8 +33,12 @@ test('Find dependencies and literal outputs with the graphql-codegen plugin', as
 
   assert(issues.unlisted['package.json']['@graphql-codegen/client-preset']);
 
+  assert(issues.binaries['codegen.ts']['eslint']);
+  assert(issues.binaries['codegen.ts']['prettier']);
+
   assert.deepEqual(counters, {
     ...baseCounters,
+    binaries: 2,
     unlisted: 16,
     files: 1,
     processed: 4,
