@@ -151,7 +151,6 @@ export const loadTSConfig = async (
 
     if (compilerOptions.outDir) compilerOptions.outDir = absDir(compilerOptions.outDir, dir);
     if (compilerOptions.rootDir) compilerOptions.rootDir = absDir(compilerOptions.rootDir, dir);
-    if (compilerOptions.rootDirs) compilerOptions.rootDirs = compilerOptions.rootDirs.map(d => absDir(d, dir));
 
     const tsconfigPaths: Record<string, string[]> = {};
     collectPaths(tsconfigPaths, compilerOptions.paths, pathsBaseDir(compilerOptions, dir));

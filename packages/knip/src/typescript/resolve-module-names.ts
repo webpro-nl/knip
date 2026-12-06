@@ -37,7 +37,6 @@ function pickStringTarget(value: unknown): string | undefined {
 }
 
 type ScopedPaths = Array<{ scope: string; paths: Record<string, string[]> }>;
-type ScopedRootDirs = Array<{ scope: string; rootDirs: string[] }>;
 
 interface PathMapping {
   prefix: string;
@@ -80,14 +79,6 @@ function compilePathMappings(scopedPaths: ScopedPaths | undefined): PathMapping[
   return mappings;
 }
 
-function compileRootDirs(scopedRootDirs: ScopedRootDirs | undefined): ScopedRootDirs | undefined {
-  if (!scopedRootDirs) return undefined;
-  const scoped = scopedRootDirs.filter(({ rootDirs }) => rootDirs.length > 1);
-  if (scoped.length === 0) return undefined;
-  scoped.sort((a, b) => b.scope.length - a.scope.length);
-  return scoped;
-}
-
 export type ResolveGlobPattern = (pattern: string, dir: string) => string[];
 
 export function createGlobAliasResolver(scopedPaths: ScopedPaths | undefined): ResolveGlobPattern {
@@ -126,7 +117,7 @@ export function createGlobAliasResolver(scopedPaths: ScopedPaths | undefined): R
 }
 
 export function createCustomModuleResolver(
-  compilerOptions: { scopedPaths?: ScopedPaths; scopedRootDirs?: ScopedRootDirs },
+  scopedPaths: ScopedPaths | undefined,
   customCompilerExtensions: string[],
   toSourceFilePath: ToSourceFilePath,
   findWorkspacePackageTarget?: WorkspacePackageTargetHandler,
@@ -139,8 +130,7 @@ export function createCustomModuleResolver(
   const sourceExtensions = [...DEFAULT_EXTENSIONS, ...customCompilerExtensions];
   const resolveSync =
     hasCustomExts || tsConfigFile ? _createSyncModuleResolver(extensions, tsConfigFile) : _resolveModuleSync;
-  const pathMappings = compilePathMappings(compilerOptions.scopedPaths);
-  const rootDirMappings = compileRootDirs(compilerOptions.scopedRootDirs);
+  const pathMappings = compilePathMappings(scopedPaths);
 
   function toSourcePath(resolvedFileName: string): string {
     if (!hasCustomExts || !customCompilerExtensionsSet.has(extname(resolvedFileName))) {
@@ -200,24 +190,6 @@ export function createCustomModuleResolver(
             const starIdx = value.indexOf('*');
             const mapped = starIdx >= 0 ? value.slice(0, starIdx) + captured + value.slice(starIdx + 1) : value;
             const resolved = resolveSync(mapped, containingFile);
-            if (resolved) return toResult(specifier, containingFile, resolved);
-          }
-        }
-      }
-    }
-
-    // Fallback for tsconfig#compilerOptions.rootDirs (e.g. SvelteKit `$types`), scoped per workspace.
-    // oxc-resolver doesn't apply a nested tsconfig's rootDirs when an ancestor tsconfig.json exists.
-    if (rootDirMappings && !isAbsolute(specifier)) {
-      const dir = dirname(containingFile);
-      for (const { scope, rootDirs } of rootDirMappings) {
-        if (dir !== scope && !dir.startsWith(`${scope}/`)) continue;
-        for (const rootDir of rootDirs) {
-          if (dir !== rootDir && !dir.startsWith(`${rootDir}/`)) continue;
-          const relPath = dir === rootDir ? '' : dir.slice(rootDir.length + 1);
-          for (const targetRoot of rootDirs) {
-            if (targetRoot === rootDir) continue;
-            const resolved = resolveSync(join(targetRoot, relPath, specifier), containingFile);
             if (resolved) return toResult(specifier, containingFile, resolved);
           }
         }

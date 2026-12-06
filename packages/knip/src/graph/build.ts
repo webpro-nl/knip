@@ -329,7 +329,6 @@ export const build = timerify(async function build({
 
     principal.addPaths(config.paths, dir, dir);
     if (tsConfigPaths) principal.addPaths(tsConfigPaths, dir, dir);
-    principal.addRootDirs(compilerOptions.rootDirs, dir);
 
     const inputsFromPlugins = await worker.runPlugins();
     for (const id of inputsFromPlugins) inputs.add(Object.assign(id, { skipExportsAnalysis: !id.allowIncludeExports }));

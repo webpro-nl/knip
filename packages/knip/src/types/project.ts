@@ -20,7 +20,6 @@ export interface CompilerOptions {
   paths?: Record<string, string[]>;
   plugins?: Array<{ name: string } | string>;
   rootDir?: string;
-  rootDirs?: string[];
   skipDefaultLibCheck?: boolean;
   skipLibCheck?: boolean;
   sourceMap?: boolean;

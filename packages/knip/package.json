@@ -100,7 +100,7 @@
     "globster": "workspace:^",
     "jiti": "^2.7.0",
     "oxc-parser": "^0.161.0",
-    "oxc-resolver": "11.24.2",
+    "oxc-resolver": "11.25.0",
     "picomatch": "^4.0.7",
     "smol-toml": "^1.9.1",
     "strip-json-comments": "5.0.3",
