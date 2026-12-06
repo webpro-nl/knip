@@ -143,6 +143,15 @@ mdx/scss/less/ stylus) auto-enable on a known dependency; plugins gate on
 `hasDependency`. Regex extractors, not parsers. The same scope and tradeoffs
 apply when adding new compilers; read [COMPILERS.md][5] first.
 
+`registerEntryCompiler` registers a compiler that reads entry files only and
+adds no project extension. Core applies it only where the plugin is enabled,
+also through an ancestor workspace, so it needs no gate. A plugin that returns
+HTML pages as entries (Vite, Parcel, webpack, Bun) registers `compilers/html.ts`
+this way. It then compiles every entry with that extension in the workspace,
+whichever plugin or `entry` pattern selected it. Return HTML as entries only for
+pages such a tool serves: a module script in an Eleventy template points into
+Eleventy's output and is reported as unresolved.
+
 ## Visitors (`registerVisitors`)
 
 Library-specific AST patterns that generic traversal misses are caught by

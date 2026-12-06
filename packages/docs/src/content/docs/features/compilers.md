@@ -19,6 +19,7 @@ dependencies or plugins in parentheses:
 - `.astro` (Astro)
 - `.css` (Tailwind)
 - `.gjs` + `.gts` (Ember)
+- `.html` (Bun, electron-vite, Parcel, Vite, webpack, WXT)
 - `.less` (`less`)
 - `.marko` (Marko)
 - `.md` (unplugin-vue-markdown)
@@ -74,6 +75,11 @@ stylesheet imports, which is a common source of false positives:
 `@import 'tailwindcss'` in an excluded `.css` file gets `tailwindcss` reported
 as an unused dependency. Knip reports a configuration hint when a compiled
 extension is excluded this way.
+
+The built-in `.html` compiler is the exception: it does not add `.html` to the
+`project` patterns, so HTML files are not reported as unused. It compiles HTML
+entries such as Vite's `index.html`, Vitest's `browser.testerHtmlPath`, Parcel's
+`source` and webpack's `entry`, and follows their scripts and stylesheets.
 
 ## Custom compilers
 
