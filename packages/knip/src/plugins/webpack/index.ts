@@ -1,7 +1,14 @@
 import type { ParsedArgs } from '../../util/parse-args.ts';
 import type { ResolveOptions, RuleSetRule, RuleSetUseItem } from 'webpack';
+import compiler from '../../compilers/html.ts';
 import type { Args } from '../../types/args.ts';
-import type { IsPluginEnabled, Plugin, RegisterVisitors, ResolveConfig } from '../../types/config.ts';
+import type {
+  IsPluginEnabled,
+  Plugin,
+  RegisterCompilers,
+  RegisterVisitors,
+  ResolveConfig,
+} from '../../types/config.ts';
 import { type Input, toAlias, toModule, toEntryPath, toDependency } from '../../util/input.ts';
 import { extname, isInternal, join } from '../../util/path.ts';
 import { hasDependency } from '../../util/plugin.ts';
@@ -149,13 +156,19 @@ export const findWebpackDependenciesFromConfig: ResolveConfig<WebpackConfig> = a
 
       if (entries.length === 0 && opts.context) entries.push('./src/index');
 
+      const dir = opts.context ? opts.context : cwd;
       for (const entry of entries) {
         if (isInternal(entry) || entry.startsWith('#')) {
-          const dir = opts.context ? opts.context : cwd;
           inputs.add(toEntryPath(entry, { production: isProduction, dir }));
         } else {
           inputs.add(toModule(entry, { production: isProduction }));
         }
+      }
+
+      // https://webpack.js.org/guides/native-html/
+      if (entries.some(entry => entry.endsWith('.html'))) {
+        const roots = (opts.resolve?.roots ?? [dir]).map(root => join(root, '*'));
+        inputs.add(toAlias('/*', roots, { dir }));
       }
 
       const processAlias = (aliases: NonNullable<ResolveOptions['alias']>) => {
@@ -199,6 +212,9 @@ const registerVisitors: RegisterVisitors = ({ ctx, registerVisitor }) => {
   registerVisitor(createRequireContextVisitor(ctx));
 };
 
+const registerCompilers: RegisterCompilers = ({ registerEntryCompiler }) =>
+  registerEntryCompiler({ extension: '.html', compiler });
+
 const isFilterTransitiveDependencies = true;
 
 const args: Args = {
@@ -217,6 +233,7 @@ const plugin: Plugin = {
   isEnabled,
   config,
   resolveConfig,
+  registerCompilers,
   registerVisitors,
   isFilterTransitiveDependencies,
   args,
