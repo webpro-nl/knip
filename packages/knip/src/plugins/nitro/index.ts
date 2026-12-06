@@ -1,7 +1,7 @@
 import type { IsPluginEnabled, Plugin, Resolve, ResolveConfig } from '../../types/config.ts';
 import type { Input } from '../../util/input.ts';
-import { toModule, toDependency, toIgnore, toEntry } from '../../util/input.ts';
-import { isInternal, join } from '../../util/path.ts';
+import { toModule, toDependency, toIgnore, toEntry, toEntryPath } from '../../util/input.ts';
+import { isInternal, join, toAbsolute } from '../../util/path.ts';
 import { hasDependency } from '../../util/plugin.ts';
 import type { NitroConfig } from './types.ts';
 
@@ -34,8 +34,28 @@ const setup = async () => {
 
 const resolve: Resolve = () => [toIgnore('^#nitro-internal-', 'unresolved')];
 
-const resolveConfig: ResolveConfig<NitroConfig> = async localConfig => {
+const resolveConfig: ResolveConfig<NitroConfig> = async (localConfig, options) => {
   const srcDir = localConfig.srcDir ?? '.';
+  const rootDir = options.configFileDir;
+  const srcDirPath = toAbsolute(srcDir, rootDir);
+
+  const toHandlerPath = (id: string) => {
+    if (id.startsWith('~~/') || id.startsWith('@@/')) return join(rootDir, id.slice(3));
+    if (id.startsWith('~/') || id.startsWith('@/')) return join(srcDirPath, id.slice(2));
+    if (isInternal(id)) return toAbsolute(id, srcDirPath);
+  };
+
+  const handlers = [
+    localConfig.errorHandler,
+    ...(localConfig.handlers?.map(handler => handler.handler) ?? []),
+    ...(localConfig.plugins ?? []),
+  ];
+
+  const handlerEntries = handlers.reduce<Input[]>((acc, id) => {
+    const path = id && toHandlerPath(id);
+    if (path) acc.push(toEntryPath(path, { production: true }));
+    return acc;
+  }, []);
 
   const patterns = [
     toEntry('.nitro/types/*.d.ts', { production: true }),
@@ -55,7 +75,7 @@ const resolveConfig: ResolveConfig<NitroConfig> = async localConfig => {
       return acc;
     }, []) ?? [];
 
-  return [...deps, ...patterns];
+  return [...deps, ...patterns, ...handlerEntries];
 };
 
 const note = `Knip works best with [manual imports](https://nitro.build/guide/utils#manual-imports).
