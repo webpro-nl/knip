@@ -587,6 +587,11 @@ test('getInputsFromScripts (yarn)', () => {
   t('yarn --silent program', [toBinary('program')]);
   t('yarn -s run program', [toBinary('program', opt)]);
   t('yarn --silent run program', [], pkgScripts);
+  const topLevel = { optional: true, dir: cwd };
+  t('yarn run --top-level oxlint --type-aware src', [toBinary('oxlint', topLevel)]);
+  t('yarn run -T oxfmt --check', [toBinary('oxfmt', topLevel)]);
+  t('yarn run -T -B tsc --noEmit', [toBinary('tsc', topLevel)]);
+  t('yarn run -T program', [], pkgScripts);
   const dir = join(cwd, 'components');
   t('yarn --cwd components vitest -c vitest.components.config.ts', [toBinary('vitest', { dir }), toConfig('vitest', 'vitest.components.config.ts', { dir })]);
   t('yarn program -- node script.js', [toBinary('node'), toEntryPath('script.js', opt)], pkgScripts);
