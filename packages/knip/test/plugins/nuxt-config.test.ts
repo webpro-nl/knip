@@ -19,8 +19,8 @@ test('Find dependencies and literal module type imports with the nuxt plugin (co
   assert.deepEqual(counters, {
     ...baseCounters,
     files: 1,
-    processed: 12,
-    total: 12,
+    processed: 14,
+    total: 14,
   });
 });
 
