@@ -1,7 +1,7 @@
 {
   "name": "@plugins/nodemon-exec-map",
   "scripts": {
-    "dev": "nodemon"
+    "dev": "nodemon src/index.ts"
   },
   "devDependencies": {
     "nodemon": "*",

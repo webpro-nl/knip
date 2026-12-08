@@ -2,7 +2,7 @@
   "watch": ["src"],
   "ext": "ts",
   "execMap": {
-    "ts": "tsx src/server.ts"
+    "ts": "tsx"
   },
   "events": {
     "crash": "notify -t nodemon -m crashed"
