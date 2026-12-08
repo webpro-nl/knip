@@ -1,0 +1,11 @@
+{
+  "name": "@plugins/nodemon-exec-map",
+  "scripts": {
+    "dev": "nodemon src/index.ts"
+  },
+  "devDependencies": {
+    "nodemon": "*",
+    "notify-cli": "*",
+    "tsx": "*"
+  }
+}

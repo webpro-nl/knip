@@ -39,3 +39,14 @@ test('Find commands in nodemonConfig in package.json', async () => {
     total: 1,
   });
 });
+
+test('Find commands in nodemon execMap and events', async () => {
+  const options = await createOptions({ cwd: resolve('fixtures/plugins/nodemon-exec-map') });
+  const { counters } = await main(options);
+
+  assert.deepEqual(counters, {
+    ...baseCounters,
+    processed: 1,
+    total: 1,
+  });
+});
