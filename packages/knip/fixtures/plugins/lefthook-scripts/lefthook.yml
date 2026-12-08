@@ -1,0 +1,9 @@
+pre-commit:
+  scripts:
+    'check.ts':
+      runner: tsx
+
+pre-push:
+  jobs:
+    - script: verify.mjs
+      runner: node
