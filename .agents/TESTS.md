@@ -17,7 +17,9 @@ the path is explicit, not relative to the test file.
   more than one.
 - Assert `assert.deepEqual(counters, { ...baseCounters, ...expected })`.
   `baseCounters` zeroes every issue type, so assert on `issues.*` only for a
-  non-zero count or a specific identifier.
+  non-zero count or a specific identifier. Leave out empty checks such as
+  `assert.deepEqual(Object.keys(issues.files), [])`: the `counters` assertion
+  already covers them.
 - `counters.total` counts project files and `processed` analyzed files; neither
   counts findings.
 

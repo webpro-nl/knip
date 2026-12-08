@@ -77,6 +77,9 @@ Don't trust the table blindly. Its blind spots:
 - **Use 5-run warm means, minimum.** Small-repo variance swings 5–10% or more,
   so a 1–2% effect needs many samples. Reject anything under the noise floor:
   roughly 3% on mid and large repos, 10% on small ones.
+- **Count filesystem calls as well as time.** Added glob, stat and read calls on
+  a common path are a cost even when wall time stays inside the noise floor.
+  Count them on a large real project and avoid them with a cheap guard.
 - **Discard the cold run** (jiti, disk, and JIT warmup). Compare two builds
   back-to-back in one session, since system state drifts between sessions.
 - **Measure on an idle machine.** Readings taken while other agents ran swung

@@ -65,6 +65,8 @@ JavaScript and TypeScript projects.
   writing any fix.
 - Before fixing a case, check that it occurs in code or configuration people
   actually write. A correct fix for a contrived case is still code to maintain.
+- A change that adds logic to core needs a real use case. Push back against a
+  pull request built on a fabricated example.
 - Find repositories/CodeSandbox/StackBlitz source files and local fixtures to
   actually reproduce the issue at hand.
 - To fetch a stackblitz.com reproduction:

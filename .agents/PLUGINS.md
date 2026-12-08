@@ -13,6 +13,9 @@ Read the writing-a-plugin docs first:
 - Consider implementing `resolve*` functions for custom plugin-specific needs.
   Leave regular module resolution and tracking imports, exports and external
   dependencies to the core routine.
+- Keep filesystem access, globbing and module resolution out of plugins: return
+  patterns and specifiers as inputs. Core caches them per config file, so a
+  globbed file list goes stale under `--cache`.
 - Keep fixes local to the plugin and its tests. Discuss changes to core modules,
   inputs, import flags, caches before implementing them.
 - Use the existing plugin lifecycle. Do not add core machinery solely to carry
@@ -28,6 +31,9 @@ Read the writing-a-plugin docs first:
 - Use `toModule` for package-first resolution and `toEntryPath` for file-first
   resolution that ignores missing local files. Both can credit dependencies. Set
   `production: true` for production inputs.
+- For a package, `production: true` means the shipped app or library loads it at
+  runtime or bundles it. A package that only runs at build time stays a
+  development input, even where its ecosystem lists it in `dependencies`.
 - Enable a plugin on the tool's package with `hasDependency`. File or manifest
   checks in `isEnabled` add I/O per workspace; reserve them for tools without a
   package, such as package managers, mise, Task or CI configs.
@@ -48,6 +54,10 @@ Read the writing-a-plugin docs first:
   the project's (see prettier, metro, webpack).
 - Flag re-derived facts core owns, such as the set of declared dependencies from
   `options.manifest` and `rootManifest`.
+- Cross-workspace cases are core's job. Look up declared packages in the current
+  workspace's manifest only: core credits ancestor workspaces itself, except
+  under `--strict`. For a command that runs elsewhere, set `dir` on its inputs
+  and don't rebuild the tool's project graph.
 
 ## Creating a new plugin
 
