@@ -12,6 +12,11 @@
       "name": "worker",
       "cwd": "apps/worker",
       "script": "./index.js"
+    },
+    {
+      "name": "server",
+      "cwd": "/var/www/app",
+      "script": "./src/server.js"
     }
   ]
 }
