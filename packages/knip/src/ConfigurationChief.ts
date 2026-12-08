@@ -8,7 +8,7 @@ import type {
   PluginsConfiguration,
   RawConfiguration,
   RawPluginConfiguration,
-  SourceMap,
+  OutDirsMap,
   WorkspaceConfiguration,
 } from './types/config.ts';
 import type { ConfigurationHint } from './types/issues.ts';
@@ -76,7 +76,7 @@ export type Workspace = {
   manifestPath: string;
   manifestStr: string;
   ignoreMembers: IgnorePatterns;
-  sourceMaps?: SourceMap[];
+  outDirMaps?: OutDirsMap[];
   configKey: string | undefined;
 };
 

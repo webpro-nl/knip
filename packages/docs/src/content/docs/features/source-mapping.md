@@ -93,8 +93,10 @@ If the target workspace has a `tsconfig.json` file with an `outDir` option, Knip
 will try to map the "dist" file to the "src" file. Then if `src/index.ts`
 exists, Knip will use that file instead of `dist/index.js`.
 
-Currently this only works based on `tsconfig.json`, in the future more source
-mappings may be added.
+Some build tools write to an output directory that `tsconfig.json` does not
+describe. For example, the [@sveltejs/package][2] and [Ember][3] plugins
+implement `resolveOutDirs` to add the directories of `svelte-package` and
+`@embroider/addon-dev`, respectively.
 
 ## Example 3: source conditions
 
@@ -119,3 +121,5 @@ to the first conditional target of the workspace package that exists on disk,
 regardless of the condition's name. No build step or configuration required.
 
 [1]: ../reference/configuration.md#includeentryexports
+[2]: ../reference/plugins/sveltejs-package.md
+[3]: ../reference/plugins/ember.md

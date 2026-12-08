@@ -1,4 +1,4 @@
-import type { SourceMap } from '../types/config.ts';
+import type { OutDirsMap } from '../types/config.ts';
 import type { CompilerOptions } from '../types/project.ts';
 import type { ConfigurationChief, Workspace } from '../ConfigurationChief.ts';
 import { DEFAULT_EXTENSIONS } from '../constants.ts';
@@ -16,7 +16,7 @@ const matchExt = /(\.d)?\.(m|c)?(j|t)sx?$/;
 
 const sourceExtensions = [...DEFAULT_EXTENSIONS];
 
-const tsconfigSourceMaps = (dir: string, compilerOptions: CompilerOptions): SourceMap[] => {
+const tsconfigSourceMaps = (dir: string, compilerOptions: CompilerOptions): OutDirsMap[] => {
   const { rootDir, outDir } = compilerOptions;
   const srcDir = join(dir, 'src');
   const outDirHasSrc = outDir && isDirectory(outDir, 'src');
@@ -30,24 +30,24 @@ export const augmentWorkspace = (
   workspace: Workspace,
   dir: string,
   compilerOptions: CompilerOptions | undefined,
-  pluginSourceMaps: SourceMap[] = []
+  pluginSourceMaps: OutDirsMap[] = []
 ) => {
   const all = compilerOptions ? [...pluginSourceMaps, ...tsconfigSourceMaps(dir, compilerOptions)] : pluginSourceMaps;
   if (all.length === 0) return;
   const seen = new Set<string>();
-  const unique: SourceMap[] = [];
+  const unique: OutDirsMap[] = [];
   for (const sm of all) {
     const key = `${sm.srcDir}\0${sm.outDir}`;
     if (seen.has(key)) continue;
     seen.add(key);
     unique.push(sm);
   }
-  workspace.sourceMaps = unique.sort((a, b) => b.outDir.length - a.outDir.length);
+  workspace.outDirMaps = unique.sort((a, b) => b.outDir.length - a.outDir.length);
 };
 
 const isUnderOutDir = (absPath: string, outDir: string) => absPath === outDir || absPath.startsWith(`${outDir}/`);
 
-const rewriteOne = (pair: SourceMap, absSpecifier: string, extensions: string) => {
+const rewriteOne = (pair: OutDirsMap, absSpecifier: string, extensions: string) => {
   if (pair.srcDir === pair.outDir || !isUnderOutDir(absSpecifier, pair.outDir)) return;
   return pair.srcDir + absSpecifier.slice(pair.outDir.length).replace(matchExt, extensions);
 };
@@ -87,8 +87,8 @@ export const getModuleSourcePathHandler = (chief: ConfigurationChief) => {
     if (toSourceMapCache.has(filePath)) return toSourceMapCache.get(filePath);
     const workspace = chief.findWorkspaceByFilePath(filePath);
     let result: string | undefined;
-    if (workspace?.sourceMaps) {
-      for (const { srcDir, outDir } of workspace.sourceMaps) {
+    if (workspace?.outDirMaps) {
+      for (const { srcDir, outDir } of workspace.outDirMaps) {
         if (!(isUnderOutDir(filePath, outDir) || srcDir === outDir)) continue;
         const basePath = (srcDir + filePath.slice(outDir.length)).replace(matchExt, '');
         const srcFilePath = findFileWithExtensions(basePath, extensions);
@@ -138,8 +138,8 @@ export const toSourceMappedSpecifiers = (
   extensions = defaultExtensions
 ) => {
   const out: string[] = [];
-  if (ws?.sourceMaps) {
-    for (const sm of ws.sourceMaps) {
+  if (ws?.outDirMaps) {
+    for (const sm of ws.outDirMaps) {
       const r = rewriteOne(sm, absSpecifier, extensions);
       if (r) out.push(r);
     }

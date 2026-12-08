@@ -7,7 +7,7 @@ import { resolve } from '../helpers/resolve.ts';
 const cwd = resolve('fixtures/resolution/jsx-dist-source-map');
 const srcDir = join(cwd, 'src');
 const outDir = join(cwd, 'dist');
-const workspace = { sourceMaps: [{ srcDir, outDir }] } as Workspace;
+const workspace = { outDirMaps: [{ srcDir, outDir }] } as Workspace;
 const chief = { cwd, findWorkspaceByFilePath: () => workspace } as unknown as ConfigurationChief;
 test('Map JSX output paths back to TSX source files', () => {
   const distPath = join(outDir, 'index.jsx');

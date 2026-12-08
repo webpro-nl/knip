@@ -15,7 +15,7 @@ import type {
   PluginCommand,
   RegisterCompiler,
   RegisterVisitorsOptions,
-  SourceMap,
+  OutDirsMap,
   WorkspaceConfiguration,
 } from './types/config.ts';
 import type { ConfigurationHint } from './types/issues.ts';
@@ -306,11 +306,11 @@ export class WorkspaceWorker {
       rootManifest: this.rootManifest,
       dependencies: this.dependencies,
     };
-    const pairs: SourceMap[] = [];
+    const pairs: OutDirsMap[] = [];
     for (const pluginName of this.enabledPlugins) {
       const plugin = Plugins[pluginName];
-      if (!plugin.resolveSourceMap) continue;
-      for (const pair of await plugin.resolveSourceMap(options)) pairs.push(pair);
+      if (!plugin.resolveOutDirs) continue;
+      for (const pair of await plugin.resolveOutDirs(options)) pairs.push(pair);
     }
     return pairs;
   }

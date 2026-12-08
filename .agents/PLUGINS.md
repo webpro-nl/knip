@@ -178,6 +178,19 @@ first. To match calls of an imported API, use `findImportedCalls` from
 `ast-helpers.ts`; matching raw identifiers in source order turns unrelated calls
 into graph facts.
 
+## Source mapping (`resolveOutDirs`)
+
+Core maps `package.json` entry fields and resolved imports from `outDir` back to
+source, using `{ srcDir, outDir }` pairs from `tsconfig.json` and
+`resolveOutDirs`. Implement it only for a build tool whose output directory
+`tsconfig.json` does not describe (`svelte-package`, Embroider `addon-dev`). It
+runs before config files are loaded, so read the tool's options from
+`manifest.scripts`. Don't guess: a pair redirects every `package.json` entry
+under its `outDir`, with or without a source file.
+
+Plugin inputs are not mapped: for a config value that points into build output,
+return a pattern for the source location (see `oclif`).
+
 ## Fixtures
 
 See [TESTS.md][6] for fixture conventions, including plugin fixtures.

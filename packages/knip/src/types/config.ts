@@ -165,9 +165,9 @@ export type ResolveConfig<T = any> = (config: T, options: PluginOptions) => Prom
 
 export type Resolve = (options: PluginOptions) => Promise<Input[]> | Input[];
 
-export type SourceMap = { srcDir: string; outDir: string };
+export type OutDirsMap = { srcDir: string; outDir: string };
 
-interface ResolveSourceMapOptions {
+interface ResolveOutDirsOptions {
   cwd: string;
   manifest: Manifest;
   dependencies: Set<string>;
@@ -175,7 +175,7 @@ interface ResolveSourceMapOptions {
   rootManifest: Manifest | undefined;
 }
 
-export type ResolveSourceMap = (options: ResolveSourceMapOptions) => Promise<SourceMap[]> | SourceMap[];
+export type ResolveOutDirs = (options: ResolveOutDirsOptions) => Promise<OutDirsMap[]> | OutDirsMap[];
 
 export type HandleInput = (input: Input) => string | undefined;
 
@@ -250,13 +250,7 @@ export interface Plugin {
   parseConfig?: ParseConfig;
   resolveConfig?: ResolveConfig;
   resolve?: Resolve;
-  /**
-   * Contributes src↔out mappings so knip can rewire files in the emitted output tree back to
-   * their source counterparts (e.g. `package.json#exports` pointing into `dist/`). Runs per
-   * workspace, before any other plugin hook, so it cannot depend on state populated by
-   * `resolveConfig`/`resolveFromAST`/`resolve`.
-   */
-  resolveSourceMap?: ResolveSourceMap;
+  resolveOutDirs?: ResolveOutDirs;
   resolveFromAST?: ResolveFromAST;
   isFilterTransitiveDependencies?: boolean;
   registerCompilers?: RegisterCompilers;
