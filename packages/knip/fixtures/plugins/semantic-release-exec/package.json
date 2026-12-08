@@ -6,8 +6,8 @@
   },
   "devDependencies": {
     "@semantic-release/exec": "*",
-    "release-notifier": "*",
-    "semantic-release": "*"
+    "semantic-release": "*",
+    "semver": "*"
   },
   "release": {
     "extends": "./release.shared.cjs"
