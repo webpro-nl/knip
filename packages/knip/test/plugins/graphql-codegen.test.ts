@@ -20,7 +20,6 @@ test('Find dependencies and literal outputs with the graphql-codegen plugin', as
   assert(issues.unlisted['codegen.ts']['@graphql-codegen/typescript']);
   assert(issues.unlisted['codegen.ts']['@graphql-codegen/typescript-operations']);
   assert(issues.unlisted['codegen.ts']['@graphql-codegen/typescript-urql']);
-  assert(issues.unlisted['codegen.ts']['@graphql-codegen/typescript-msw']);
   assert(issues.unlisted['codegen.ts']['@graphql-codegen/graphql-modules-preset']);
   assert(issues.unlisted['codegen.ts']['graphql-codegen-typescript-validation-schema']);
   assert(issues.unlisted['codegen.ts']['graphql-codegen-apollo-next-ssr']);
@@ -29,9 +28,10 @@ test('Find dependencies and literal outputs with the graphql-codegen plugin', as
   assert(issues.unlisted['codegen.yaml']['@graphql-codegen/typescript']);
   assert(issues.unlisted['codegen.yaml']['@graphql-codegen/typescript-operations']);
   assert(issues.unlisted['codegen.yaml']['@graphql-codegen/typed-document-node']);
-  assert(issues.unlisted['codegen.yaml']['@graphql-codegen/typescript-resolvers']);
 
   assert(issues.unlisted['package.json']['@graphql-codegen/client-preset']);
+
+  assert.deepEqual(Object.keys(issues.devDependencies['package.json']), ['graphql-codegen-typescript-resolvers']);
 
   assert(issues.binaries['codegen.ts']['eslint']);
   assert(issues.binaries['codegen.ts']['prettier']);
@@ -39,7 +39,8 @@ test('Find dependencies and literal outputs with the graphql-codegen plugin', as
   assert.deepEqual(counters, {
     ...baseCounters,
     binaries: 2,
-    unlisted: 16,
+    devDependencies: 1,
+    unlisted: 14,
     files: 1,
     processed: 4,
     total: 4,

@@ -4,7 +4,13 @@
     "codegen": "graphql-codegen"
   },
   "devDependencies": {
-    "@graphql-codegen/cli": "*"
+    "@graphql-codegen/cli": "*",
+    "@graphql-codegen/typescript-msw": "*",
+    "@graphql-codegen/typescript-resolvers": "*",
+    "apollo-playground-maker": "*",
+    "graphql-codegen-typescript-mock-data": "*",
+    "graphql-codegen-typescript-resolvers": "*",
+    "typescript": "*"
   },
   "codegen": {
     "schema": "schema.graphql",
