@@ -13,6 +13,8 @@ import parseArgs from '../../util/parse-args.ts';
 import type { BunfigConfig } from './types.ts';
 
 // https://bun.sh/docs/cli/test
+// https://bun.sh/docs/runtime/bunfig
+// https://github.com/oven-sh/bun/blob/bun-v1.4.5/src/bunfig/bunfig.rs
 
 const title = 'Bun';
 
@@ -39,8 +41,10 @@ const isEnabled: IsPluginEnabled = ({ cwd, manifest, getScriptCommands }) =>
 const config = ['bunfig.toml'];
 
 const resolveConfig: ResolveConfig<BunfigConfig> = localConfig => {
-  const preload = localConfig.test?.preload ?? [];
-  return preload.map(specifier => toModule(specifier));
+  const inputs: Input[] = [];
+  const specifiers = [localConfig.preload, localConfig.serve?.static?.plugins, localConfig.test?.preload];
+  for (const specifier of specifiers.flat()) if (specifier) inputs.push(toModule(specifier));
+  return inputs;
 };
 
 // Bun reads only `./`, `../` and `/` arguments as paths; any other argument filters test files by path
