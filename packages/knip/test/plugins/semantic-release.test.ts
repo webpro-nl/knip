@@ -29,7 +29,7 @@ test('Find dependencies with the semantic-release plugin', async () => {
     ...baseCounters,
     devDependencies: 1,
     unlisted: 8,
-    processed: 9,
-    total: 9,
+    processed: 11,
+    total: 11,
   });
 });

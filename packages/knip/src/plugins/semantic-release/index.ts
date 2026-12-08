@@ -1,7 +1,7 @@
 import type { Args } from '../../types/args.ts';
 import type { IsPluginEnabled, Plugin, ResolveConfig } from '../../types/config.ts';
 import { type Input, toConfig, toModule, toDependency } from '../../util/input.ts';
-import { isInternal } from '../../util/path.ts';
+import { isInternal, toAbsolute } from '../../util/path.ts';
 import { hasDependency } from '../../util/plugin.ts';
 import { toCosmiconfig } from '../../util/plugin-config.ts';
 import type { PluginOptions, SemanticReleaseConfig } from './types.ts';
@@ -11,6 +11,7 @@ import type { PluginOptions, SemanticReleaseConfig } from './types.ts';
 // https://github.com/semantic-release/semantic-release/blob/v25.0.9/cli.js
 // https://github.com/semantic-release/commit-analyzer/blob/master/lib/load-parser-config.js
 // https://github.com/semantic-release/release-notes-generator/blob/master/lib/load-changelog-config.js
+// https://github.com/semantic-release/exec/blob/v7.1.0/lib/exec.js
 
 const title = 'Semantic Release';
 
@@ -36,6 +37,8 @@ const analyzer = '@semantic-release/commit-analyzer';
 
 const changelogPlugins = [analyzer, '@semantic-release/release-notes-generator'];
 
+const exec = '@semantic-release/exec';
+
 const defaultPlugins = [
   analyzer,
   '@semantic-release/release-notes-generator',
@@ -55,6 +58,14 @@ const resolveConfig: ResolveConfig<SemanticReleaseConfig> = (config, options) =>
   if (!plugins.some(([id]) => id === analyzer)) plugins.push([analyzer]);
   for (const [id, local] of plugins) {
     if (!excludePackages.includes(id)) inputs.push(toModule(id));
+    if (id === exec && local) {
+      const cwd = local.execCwd ? toAbsolute(local.execCwd, options.cwd) : options.cwd;
+      const scripts: string[] = [];
+      for (const [key, value] of Object.entries(local))
+        if (key.endsWith('Cmd') && typeof value === 'string') scripts.push(value);
+      for (const input of options.getInputsFromScripts(scripts, { optionalBinaries: true, cwd }))
+        inputs.push({ ...input, dir: input.dir ?? cwd });
+    }
     if (!changelogPlugins.includes(id)) continue;
     const { preset, config: changelogConfig } = { preset: config?.preset, config: config?.config, ...local };
     if (preset) {
