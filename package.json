@@ -34,8 +34,8 @@
     "installed-check": "^11.0.0",
     "mdxlint": "^1.0.0",
     "mdxlint-preset-webpro": "^1.3.1",
-    "oxfmt": "^0.80.0",
-    "oxlint": "^1.95.0",
+    "oxfmt": "^0.81.0",
+    "oxlint": "^1.96.0",
     "release-it": "^21.1.3",
     "remark-cli": "12.0.1",
     "remark-preset-webpro": "^2.2.2"
