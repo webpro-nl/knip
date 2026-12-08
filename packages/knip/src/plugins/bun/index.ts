@@ -42,8 +42,9 @@ const config = ['bunfig.toml'];
 
 const resolveConfig: ResolveConfig<BunfigConfig> = localConfig => {
   const inputs: Input[] = [];
-  const specifiers = [localConfig.preload, localConfig.serve?.static?.plugins, localConfig.test?.preload];
-  for (const specifier of specifiers.flat()) if (specifier) inputs.push(toModule(specifier));
+  const runtime = [localConfig.preload, localConfig.serve?.static?.plugins].flat();
+  for (const specifier of runtime) if (specifier) inputs.push(toModule(specifier, { production: true }));
+  for (const specifier of [localConfig.test?.preload].flat()) if (specifier) inputs.push(toModule(specifier));
   return inputs;
 };
 

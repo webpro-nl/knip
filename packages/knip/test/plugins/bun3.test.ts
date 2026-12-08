@@ -17,3 +17,14 @@ test('Find dependencies with the Bun plugin (preload, serve.static plugins)', as
     total: 6,
   });
 });
+
+test('Find dependencies with the Bun plugin (production)', async () => {
+  const options = await createOptions({ cwd, isProduction: true });
+  const { counters } = await main(options);
+
+  assert.deepEqual(counters, {
+    ...baseCounters,
+    processed: 2,
+    total: 5,
+  });
+});

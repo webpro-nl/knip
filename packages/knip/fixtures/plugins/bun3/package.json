@@ -3,7 +3,7 @@
   "scripts": {
     "test": "bun test --preload ./setup.ts --preload ./setup-env.ts"
   },
-  "devDependencies": {
+  "dependencies": {
     "bun-plugin-tailwind": "*"
   }
 }
