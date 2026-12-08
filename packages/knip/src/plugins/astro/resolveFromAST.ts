@@ -80,12 +80,12 @@ export const resolveFromAST: ResolveFromAST = (program, options) => {
 
   const config = getStaticConfig(
     program,
-    { image: { service: { entrypoint: true } } },
+    { image: { service: { entrypoint: true, build: { entrypoint: true }, runtime: { entrypoint: true } } } },
     { module: 'astro/config', name: 'defineConfig' }
   );
-  const imageService = config?.image?.service?.entrypoint;
-  if (typeof imageService === 'string' && isInternal(imageService)) {
-    inputs.push(toEntryPath(imageService, { dir: options.cwd, production: true }));
+  const service = config?.image?.service;
+  for (const id of [service?.entrypoint, service?.build?.entrypoint, service?.runtime?.entrypoint]) {
+    if (typeof id === 'string' && isInternal(id)) inputs.push(toEntryPath(id, { dir: options.cwd, production: true }));
   }
 
   if (!usesPassthroughImageService(program)) inputs.push(toDependency('sharp', { optional: true }));
