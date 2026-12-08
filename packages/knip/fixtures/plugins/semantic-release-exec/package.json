@@ -1,0 +1,15 @@
+{
+  "name": "@plugins/semantic-release-exec",
+  "scripts": {
+    "release": "semantic-release",
+    "release:docs": "semantic-release --extends ./release.docs.cjs"
+  },
+  "devDependencies": {
+    "@semantic-release/exec": "*",
+    "release-notifier": "*",
+    "semantic-release": "*"
+  },
+  "release": {
+    "extends": "./release.shared.cjs"
+  }
+}

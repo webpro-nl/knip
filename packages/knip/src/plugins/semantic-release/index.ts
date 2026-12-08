@@ -11,6 +11,8 @@ import type { PluginOptions, SemanticReleaseConfig } from './types.ts';
 // https://github.com/semantic-release/semantic-release/blob/v25.0.9/cli.js
 // https://github.com/semantic-release/commit-analyzer/blob/master/lib/load-parser-config.js
 // https://github.com/semantic-release/release-notes-generator/blob/master/lib/load-changelog-config.js
+// https://github.com/semantic-release/semantic-release/blob/v25.0.9/lib/plugins/normalize.js
+// https://github.com/semantic-release/exec/blob/v7.1.0/index.js
 // https://github.com/semantic-release/exec/blob/v7.1.0/lib/exec.js
 
 const title = 'Semantic Release';
@@ -39,6 +41,18 @@ const changelogPlugins = [analyzer, '@semantic-release/release-notes-generator']
 
 const exec = '@semantic-release/exec';
 
+const execHooks = [
+  'verifyConditions',
+  'analyzeCommits',
+  'verifyRelease',
+  'generateNotes',
+  'prepare',
+  'publish',
+  'addChannel',
+  'success',
+  'fail',
+] as const;
+
 const defaultPlugins = [
   analyzer,
   '@semantic-release/release-notes-generator',
@@ -58,11 +72,13 @@ const resolveConfig: ResolveConfig<SemanticReleaseConfig> = (config, options) =>
   if (!plugins.some(([id]) => id === analyzer)) plugins.push([analyzer]);
   for (const [id, local] of plugins) {
     if (!excludePackages.includes(id)) inputs.push(toModule(id));
-    if (id === exec && local) {
-      const cwd = local.execCwd ? toAbsolute(local.execCwd, options.cwd) : options.cwd;
-      const scripts: string[] = [];
-      for (const [key, value] of Object.entries(local))
-        if (key.endsWith('Cmd') && typeof value === 'string') scripts.push(value);
+    if (id === exec) {
+      const execOptions: PluginOptions = { ...config, ...local };
+      const cwd = execOptions.execCwd ? toAbsolute(execOptions.execCwd, options.cwd) : options.cwd;
+      const commands = execHooks.map(hook => execOptions[`${hook}Cmd`]);
+      // `cmd` runs for each hook without a command of its own
+      if (commands.some(command => !command)) commands.push(execOptions.cmd);
+      const scripts = commands.filter((command): command is string => typeof command === 'string');
       for (const input of options.getInputsFromScripts(scripts, { optionalBinaries: true, cwd }))
         inputs.push({ ...input, dir: input.dir ?? cwd });
     }
