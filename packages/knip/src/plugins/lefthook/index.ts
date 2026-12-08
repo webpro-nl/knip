@@ -2,7 +2,7 @@ import type { IsPluginEnabled, Plugin, ResolveConfig } from '../../types/config.
 import { getGitHookPaths } from '../../util/git.ts';
 import { fromBinary, toDependency } from '../../util/input.ts';
 import { findByKeyDeep } from '../../util/object.ts';
-import { extname, toAbsolute } from '../../util/path.ts';
+import { extname, join, toAbsolute } from '../../util/path.ts';
 import { hasDependency } from '../../util/plugin.ts';
 
 // https://github.com/evilmartians/lefthook
@@ -28,6 +28,36 @@ type Command = {
   root: string;
 };
 
+type Scripts = {
+  scripts: Record<string, { runner?: string }>;
+};
+
+type ScriptJob = {
+  script: string;
+  runner?: string;
+};
+
+// Lefthook calls `<runner> <source_dir>/<hook>/<script>`
+// https://lefthook.dev/configuration/runner
+const getScriptCommands = (config: Record<string, unknown>) => {
+  const sourceDir = typeof config.source_dir === 'string' ? config.source_dir : '.lefthook';
+  const commands: string[] = [];
+  for (const [hook, hookConfig] of Object.entries(config)) {
+    if (!hookConfig || typeof hookConfig !== 'object') continue;
+    for (const { scripts } of findByKeyDeep<Scripts>(hookConfig, 'scripts')) {
+      if (!scripts || typeof scripts !== 'object') continue;
+      for (const [script, options] of Object.entries(scripts)) {
+        if (options?.runner) commands.push(`${options.runner} ${join(sourceDir, hook, script)}`);
+      }
+    }
+    for (const job of findByKeyDeep<ScriptJob>(hookConfig, 'script')) {
+      if (job.runner && typeof job.script === 'string')
+        commands.push(`${job.runner} ${join(sourceDir, hook, job.script)}`);
+    }
+  }
+  return commands;
+};
+
 const resolveConfig: ResolveConfig = async (localConfig, options) => {
   if (options.isProduction) return [];
 
@@ -42,11 +72,16 @@ const resolveConfig: ResolveConfig = async (localConfig, options) => {
       return deps.flatMap(dependency => ({ ...dependency, dir }));
     });
 
+    const hookScriptInputs = getInputsFromScripts(getScriptCommands(localConfig), {
+      ...options,
+      optionalBinaries: true,
+    });
+
     const lefthook = process.env.CI
       ? enablers.filter(dependency => inputs.some(d => d.specifier === dependency)).map(id => toDependency(id))
       : [];
 
-    return [...scripts, ...lefthook];
+    return [...scripts, ...hookScriptInputs, ...lefthook];
   }
 
   const script = localConfig;
