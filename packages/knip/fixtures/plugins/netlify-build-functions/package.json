@@ -1,0 +1,1 @@
+{"name":"@plugins/netlify-build-functions","dependencies":{"node-fetch":"*"},"devDependencies":{"netlify-cli":"*"}}

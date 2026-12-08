@@ -2,6 +2,7 @@ type BuildConfig = {
   base?: string;
   command?: string;
   edge_functions?: string;
+  functions?: string;
 };
 
 type ServerConfig = {
