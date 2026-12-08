@@ -18,7 +18,7 @@ test('Find dependencies with the Vitest plugin (4)', async () => {
     ...baseCounters,
     files: 1,
     unlisted: 1,
-    processed: 5,
-    total: 5,
+    processed: 6,
+    total: 6,
   });
 });
