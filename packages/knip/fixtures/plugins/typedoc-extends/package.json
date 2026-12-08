@@ -1,0 +1,8 @@
+{
+  "name": "@plugins/typedoc-extends",
+  "devDependencies": {
+    "@acme/typedoc-config": "*",
+    "typedoc": "*",
+    "typedoc-plugin-markdown": "*"
+  }
+}
