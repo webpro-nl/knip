@@ -17,6 +17,15 @@
       "name": "server",
       "cwd": "/var/www/app",
       "script": "./src/server.js"
+    },
+    {
+      "name": "scheduler",
+      "script": "src/scheduler.js"
+    },
+    {
+      "name": "web",
+      "script": "npm",
+      "args": "start"
     }
   ]
 }

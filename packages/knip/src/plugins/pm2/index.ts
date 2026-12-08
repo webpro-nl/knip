@@ -1,6 +1,6 @@
 import type { IsPluginEnabled, Plugin, ResolveConfig } from '../../types/config.ts';
 import { type Input, toEntryPath } from '../../util/input.ts';
-import { isAbsolute, isInternal, join } from '../../util/path.ts';
+import { extname, isAbsolute, join } from '../../util/path.ts';
 import { hasDependency } from '../../util/plugin.ts';
 import type { PM2Application, PM2Config } from './types.ts';
 
@@ -14,7 +14,8 @@ const config = ['pm2.config.{json,js,cjs,mjs}', 'ecosystem.config.{json,js,cjs,m
 
 const addApplicationEntry = (application: PM2Application, entries: Input[], cwd: string) => {
   const dir = application.cwd && !isAbsolute(application.cwd) ? join(cwd, application.cwd) : cwd;
-  if (application.script && isInternal(application.script)) entries.push(toEntryPath(application.script, { dir }));
+  const { script } = application;
+  if (script && (script.includes('/') || extname(script))) entries.push(toEntryPath(script, { dir }));
 };
 
 const resolveConfig: ResolveConfig<PM2Config> = (config, { cwd }) => {
