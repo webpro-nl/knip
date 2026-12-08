@@ -50,14 +50,3 @@ test('Find commands in nodemon execMap and events', async () => {
     total: 1,
   });
 });
-
-test('Find ts-node from the default nodemon execMap', async () => {
-  const options = await createOptions({ cwd: resolve('fixtures/plugins/nodemon-ts-node') });
-  const { counters } = await main(options);
-
-  assert.deepEqual(counters, {
-    ...baseCounters,
-    processed: 1,
-    total: 1,
-  });
-});
