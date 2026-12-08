@@ -67,7 +67,7 @@ const getPluginPackageName = (name: string, manifest: Manifest) => {
     `codegen-${name}-template`,
     name,
   ];
-  return candidates.find(id => manifest.allDependencies.has(id)) ?? candidates[0];
+  return candidates.find(id => id !== 'typescript' && manifest.allDependencies.has(id)) ?? candidates[0];
 };
 
 // https://the-guild.dev/graphql/codegen/docs/presets/near-operation-file

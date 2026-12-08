@@ -9,7 +9,7 @@ generates:
       - typescript-operations
       - typed-document-node
       - typescript-mock-data
-      - my-graphql-plugin
+      - apollo-playground-maker
       - ./codegen/UserErrorsPlugin.cjs
       - add:
           content: "/* cSpell:disable */\nimport { type SerializedMoney } from '@contra/money';"
