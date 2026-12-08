@@ -149,3 +149,18 @@ test('Find dependencies with the Netlify plugin (production)', async () => {
     total: 17,
   });
 });
+
+test('Find dependencies with the Netlify plugin using the build functions directory', async () => {
+  const options = await createOptions({ cwd: resolve('fixtures/plugins/netlify-build-functions') });
+  const { issues, counters } = await main(options);
+
+  assert.deepEqual(Object.keys(issues.files), []);
+  assert.deepEqual(Object.keys(issues.dependencies), []);
+
+  assert.deepEqual(counters, {
+    ...baseCounters,
+    devDependencies: 1,
+    processed: 1,
+    total: 1,
+  });
+});
