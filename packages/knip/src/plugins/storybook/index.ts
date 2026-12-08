@@ -1,5 +1,7 @@
 import MDX from '../../compilers/mdx.ts';
+import type { Args } from '../../types/args.ts';
 import type { IsPluginEnabled, Plugin, RegisterCompilers, ResolveConfig, ResolveFromAST } from '../../types/config.ts';
+import { findFileWithExtensions } from '../../util/fs.ts';
 import { type Input, toConfig, toModule, toDependency, toEntry } from '../../util/input.ts';
 import { join, toAbsolute } from '../../util/path.ts';
 import { hasDependency } from '../../util/plugin.ts';
@@ -22,10 +24,9 @@ const config = [
 
 const stories = ['**/*.@(mdx|stories.@(mdx|js|jsx|mjs|ts|tsx))'];
 
-const restEntry = [
-  '.{storybook,rnstorybook}/{manager,preview}.{js,jsx,ts,tsx,mjs,mts,cjs,cts}',
-  '.{storybook,rnstorybook}/{index,vitest.setup}.{js,jsx,ts,tsx}',
-];
+const configDirEntry = ['{manager,preview}.{js,jsx,ts,tsx,mjs,mts,cjs,cts}', '{index,vitest.setup}.{js,jsx,ts,tsx}'];
+
+const restEntry = configDirEntry.map(id => `.{storybook,rnstorybook}/${id}`);
 
 const entry = [...restEntry, ...stories];
 
@@ -39,7 +40,7 @@ const resolveConfig: ResolveConfig<StorybookConfig> = async (localConfig, option
     return join(toAbsolute(pattern.directory, configFileDir), pattern.files ?? stories[0]);
   });
   const patterns = [
-    ...(options.config.entry ?? restEntry),
+    ...(options.config.entry ?? configDirEntry.map(id => join(configFileDir, id))),
     ...(storyPatterns && storyPatterns.length > 0 ? storyPatterns : stories),
   ];
 
@@ -82,6 +83,18 @@ const resolveConfig: ResolveConfig<StorybookConfig> = async (localConfig, option
   ];
 };
 
+const configExtensions = ['.js', '.jsx', '.ts', '.tsx', '.mjs', '.mts', '.cjs', '.cts'];
+
+const args: Args = {
+  string: ['config-dir'],
+  alias: { 'config-dir': ['c'] },
+  resolveInputs: (parsed, { cwd }) => {
+    const configDir = parsed['config-dir'];
+    const configFile = configDir && findFileWithExtensions(join(toAbsolute(configDir, cwd), 'main'), configExtensions);
+    return configFile ? [toConfig('storybook', configFile)] : [];
+  },
+};
+
 const registerCompilers: RegisterCompilers = ({ registerCompiler, hasDependency }) => {
   if (hasDependency('@storybook/addon-docs') || hasDependency('@storybook/addon-essentials')) {
     registerCompiler({ extension: '.mdx', compiler: MDX.compiler });
@@ -99,6 +112,7 @@ const plugin: Plugin = {
   project,
   resolveConfig,
   resolveFromAST,
+  args,
   registerCompilers,
 };
 
