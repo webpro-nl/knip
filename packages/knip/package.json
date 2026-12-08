@@ -88,7 +88,7 @@
     "test": "node scripts/run-test.js",
     "prebuild": "tsc -p ../globster && pnpm run generate-plugin-defs && node rmdir.js dist",
     "build": "tsc",
-    "qa": "pnpm lint && pnpm build && pnpm knip && pnpm knip:production && pnpm test",
+    "qa": "pnpm lint && pnpm fmt --check && pnpm build && pnpm knip && pnpm knip:production && pnpm test",
     "release": "NODE_OPTIONS=--no-deprecation release-it",
     "create-plugin": "node ./scripts/create-new-plugin.ts",
     "postcreate-plugin": "pnpm run build && (oxfmt schema.json schema-jsonc.json || true)",

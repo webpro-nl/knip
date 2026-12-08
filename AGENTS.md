@@ -136,8 +136,9 @@ pnpm build
 pnpm test
 ```
 
-Before pushing, run `pnpm qa` in `packages/knip` (lint, build, dogfood, all
-tests), also for fixture-only changes: fixtures are shared across tests.
+Before pushing, run `pnpm qa` in `packages/knip` (lint, format check, build,
+dogfood, all tests), also for fixture-only changes: fixtures are shared across
+tests.
 
 See [TESTS.md][10] for test and fixture conventions and placements.
 
