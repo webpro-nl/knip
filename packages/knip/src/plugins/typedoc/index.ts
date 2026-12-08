@@ -1,8 +1,8 @@
 import type { IsPluginEnabled, Plugin, ResolveConfig } from '../../types/config.ts';
 import { arrayify } from '../../util/array.ts';
-import { type Input, toModule, toEntryPath } from '../../util/input.ts';
+import { type Input, toConfig, toDependency, toEntryPath, toModule } from '../../util/input.ts';
 import type { ParsedArgs } from '../../util/parse-args.ts';
-import { join } from '../../util/path.ts';
+import { isInternal, join } from '../../util/path.ts';
 import { hasDependency } from '../../util/plugin.ts';
 import type { TypeDocConfig } from './types.ts';
 
@@ -36,6 +36,10 @@ const resolveConfig: ResolveConfig<TypeDocConfig | { typedocOptions: TypeDocConf
   const inputs: Input[] = [...plugins, ...themes].map(id => toModule(id));
   for (const file of [cfg?.customCss, cfg?.customJs]) {
     if (file) inputs.push(toEntryPath(join(options.configFileDir, file)));
+  }
+  for (const id of arrayify(cfg?.extends)) {
+    if (isInternal(id)) inputs.push(toConfig('typedoc', id, { containingFilePath: options.configFilePath }));
+    else inputs.push(toDependency(id));
   }
   return inputs;
 };
