@@ -6,7 +6,7 @@ export default defineNitroConfig({
   srcDir: 'server',
   imports: false,
   modules: ['./modules/my-module.ts'],
-  errorHandler: '~/error',
+  errorHandler: ['~/error'],
   handlers: [{ route: '/health', handler: './handlers/health' }],
   plugins: ['~~/shared/logger.ts'],
 });

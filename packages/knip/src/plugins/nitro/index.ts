@@ -1,8 +1,10 @@
 import type { IsPluginEnabled, Plugin, Resolve, ResolveConfig } from '../../types/config.ts';
+import { arrayify } from '../../util/array.ts';
 import type { Input } from '../../util/input.ts';
 import { toModule, toDependency, toIgnore, toEntry, toEntryPath } from '../../util/input.ts';
 import { isInternal, join, toAbsolute } from '../../util/path.ts';
 import { hasDependency } from '../../util/plugin.ts';
+import { resolveAlias } from '../nuxt/index.ts';
 import type { NitroConfig } from './types.ts';
 
 const title = 'Nitro';
@@ -39,23 +41,14 @@ const resolveConfig: ResolveConfig<NitroConfig> = async (localConfig, options) =
   const rootDir = options.configFileDir;
   const srcDirPath = toAbsolute(srcDir, rootDir);
 
-  const toHandlerPath = (id: string) => {
-    if (id.startsWith('~~/') || id.startsWith('@@/')) return join(rootDir, id.slice(3));
-    if (id.startsWith('~/') || id.startsWith('@/')) return join(srcDirPath, id.slice(2));
-    if (isInternal(id)) return toAbsolute(id, srcDirPath);
-  };
+  const toFileEntry = (id: string, dir: string) =>
+    toEntryPath(resolveAlias(id, srcDirPath, rootDir), { dir, production: true });
 
-  const handlers = [
-    localConfig.errorHandler,
-    ...(localConfig.handlers?.map(handler => handler.handler) ?? []),
-    ...(localConfig.plugins ?? []),
-  ];
-
-  const handlerEntries = handlers.reduce<Input[]>((acc, id) => {
-    const path = id && toHandlerPath(id);
-    if (path) acc.push(toEntryPath(path, { production: true }));
-    return acc;
-  }, []);
+  const handlerEntries: Input[] = [];
+  for (const id of arrayify(localConfig.errorHandler)) handlerEntries.push(toFileEntry(id, rootDir));
+  for (const id of arrayify(localConfig.handlers?.map(handler => handler.handler)))
+    handlerEntries.push(toFileEntry(id, rootDir));
+  for (const id of arrayify(localConfig.plugins)) handlerEntries.push(toFileEntry(id, srcDirPath));
 
   const patterns = [
     toEntry('.nitro/types/*.d.ts', { production: true }),
