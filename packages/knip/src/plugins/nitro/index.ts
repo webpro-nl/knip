@@ -1,8 +1,10 @@
 import type { IsPluginEnabled, Plugin, Resolve, ResolveConfig } from '../../types/config.ts';
+import { arrayify } from '../../util/array.ts';
 import type { Input } from '../../util/input.ts';
-import { toModule, toDependency, toIgnore, toEntry } from '../../util/input.ts';
-import { isInternal, join } from '../../util/path.ts';
+import { toModule, toDependency, toIgnore, toEntry, toEntryPath } from '../../util/input.ts';
+import { isInternal, join, toAbsolute } from '../../util/path.ts';
 import { hasDependency } from '../../util/plugin.ts';
+import { resolveAlias } from '../nuxt/index.ts';
 import type { NitroConfig } from './types.ts';
 
 const title = 'Nitro';
@@ -34,8 +36,19 @@ const setup = async () => {
 
 const resolve: Resolve = () => [toIgnore('^#nitro-internal-', 'unresolved')];
 
-const resolveConfig: ResolveConfig<NitroConfig> = async localConfig => {
+const resolveConfig: ResolveConfig<NitroConfig> = async (localConfig, options) => {
   const srcDir = localConfig.srcDir ?? '.';
+  const rootDir = options.configFileDir;
+  const srcDirPath = toAbsolute(srcDir, rootDir);
+
+  const toFileEntry = (id: string, dir: string) =>
+    toEntryPath(resolveAlias(id, srcDirPath, rootDir), { dir, production: true });
+
+  const handlerEntries: Input[] = [];
+  for (const id of arrayify(localConfig.errorHandler)) handlerEntries.push(toFileEntry(id, rootDir));
+  for (const id of arrayify(localConfig.handlers?.map(handler => handler.handler)))
+    handlerEntries.push(toFileEntry(id, rootDir));
+  for (const id of arrayify(localConfig.plugins)) handlerEntries.push(toFileEntry(id, srcDirPath));
 
   const patterns = [
     toEntry('.nitro/types/*.d.ts', { production: true }),
@@ -55,7 +68,7 @@ const resolveConfig: ResolveConfig<NitroConfig> = async localConfig => {
       return acc;
     }, []) ?? [];
 
-  return [...deps, ...patterns];
+  return [...deps, ...patterns, ...handlerEntries];
 };
 
 const note = `Knip works best with [manual imports](https://nitro.build/guide/utils#manual-imports).

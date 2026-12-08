@@ -66,7 +66,7 @@ const resolve: Resolve = () => [
 ];
 
 // Nuxt aliases are unavailable until `nuxt prepare` generates `.nuxt/tsconfig.json`.
-const resolveAlias = (specifier: string, srcDir: string, rootDir: string) => {
+export const resolveAlias = (specifier: string, srcDir: string, rootDir: string) => {
   if (specifier.startsWith('~~/') || specifier.startsWith('@@/')) return join(rootDir, specifier.slice(3));
   if (specifier.startsWith('~/') || specifier.startsWith('@/')) return join(srcDir, specifier.slice(2));
   return specifier;
