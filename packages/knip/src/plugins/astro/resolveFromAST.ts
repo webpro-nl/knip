@@ -6,11 +6,13 @@ import {
   findProperty,
   getPropertyKey,
   getPropertyValues,
+  getStaticConfig,
   hasImportSpecifier,
   resolveObjectArg,
 } from '../../typescript/ast-helpers.ts';
 import { getStringValue } from '../../typescript/ast-nodes.ts';
-import { toConfig, toDependency, toEntry } from '../../util/input.ts';
+import { toConfig, toDependency, toEntry, toEntryPath } from '../../util/input.ts';
+import { isInternal } from '../../util/path.ts';
 import { getAliasInputs } from '../vitest/helpers.ts';
 
 export const entry = ['src/content/config.{js,mjs,mts,ts}', 'src/content.config.{js,mjs,mts,ts}'];
@@ -75,6 +77,16 @@ export const resolveFromAST: ResolveFromAST = (program, options) => {
     ...production.map(setSrcDir).map(path => toEntry(path, { production: true })),
     ...getAliasInputs(getViteAliases(program), options.cwd),
   ];
+
+  const config = getStaticConfig(
+    program,
+    { image: { service: { entrypoint: true, build: { entrypoint: true }, runtime: { entrypoint: true } } } },
+    { module: 'astro/config', name: 'defineConfig' }
+  );
+  const service = config?.image?.service;
+  for (const id of [service?.entrypoint, service?.build?.entrypoint, service?.runtime?.entrypoint]) {
+    if (typeof id === 'string' && isInternal(id)) inputs.push(toEntryPath(id, { dir: options.cwd, production: true }));
+  }
 
   if (!usesPassthroughImageService(program)) inputs.push(toDependency('sharp', { optional: true }));
 
