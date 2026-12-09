@@ -18,7 +18,7 @@ import { arrayify, compact, partition } from './util/array.ts';
 import type { MainOptions } from './util/create-options.ts';
 import { createWorkspaceGraph, type WorkspaceGraph } from './util/create-workspace-graph.ts';
 import { isDirectory, isFile } from './util/fs.ts';
-import { _dirGlob, prependDirToPattern, removeProductionSuffix } from './util/glob.ts';
+import { prependDirToPattern, removeProductionSuffix } from './util/glob.ts';
 import { graphSequencer } from './util/graph-sequencer.ts';
 import { isPluginName } from './util/is-plugin-name.ts';
 import mapWorkspaces from './util/map-workspaces.ts';
@@ -264,12 +264,10 @@ export class ConfigurationChief {
   }
 
   private getAdditionalWorkspaceNames() {
-    const workspaceKeys = this.getConfiguredWorkspaceKeys();
-    const patterns = workspaceKeys.filter(key => key.includes('*'));
-    const dirs = workspaceKeys.filter(key => !key.includes('*'));
-    const globbedDirs = _dirGlob({ patterns, cwd: this.cwd });
     const isIgnored = picomatch(this.ignoredWorkspacePatterns);
-    return new Set([...dirs, ...globbedDirs].filter(name => name !== ROOT_WORKSPACE_NAME && !isIgnored(name)));
+    // A pattern key is left to mapWorkspaces, which globs it for manifests like the package manager's patterns
+    const isAdditional = (key: string) => key !== ROOT_WORKSPACE_NAME && (key.includes('*') || !isIgnored(key));
+    return new Set(this.getConfiguredWorkspaceKeys().filter(isAdditional));
   }
 
   private getAvailableWorkspaceNames(names: Iterable<string>) {
