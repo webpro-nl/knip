@@ -13,6 +13,31 @@ const write = (cwd: string, suppressions: Suppressions['suppressions'], file = F
 
 const read = (cwd: string, file = FILE) => readFile(join(cwd, file), 'utf8');
 
+for (const writeFlag of ['--suppress-all', '--prune-suppressions']) {
+  test(`${writeFlag} rejects fix options before changing any files`, async () => {
+    const cwd = await copyFixture('fixtures/suppressions');
+    await write(cwd, { 'deleted.ts': { files: { 'deleted.ts': {} } } });
+    const baseline = await read(cwd);
+    const source = await read(cwd, 'module.ts');
+    const manifest = await read(cwd, 'package.json');
+    const unused = await read(cwd, 'unused.ts');
+
+    for (const fixArgs of [['--fix'], ['--fix-type', 'exports'], ['--allow-remove-files']]) {
+      const { status, stderr } = exec([...fixArgs, writeFlag, '--no-exit-code'], { cwd });
+      assert.equal(status, 2);
+      assert.equal(
+        stderr,
+        `ERROR: Cannot combine ${fixArgs[0]} with ${writeFlag}. Run fixes first, then run Knip with ${writeFlag}.`
+      );
+      assert.equal(await read(cwd), baseline);
+      assert.equal(await read(cwd, 'module.ts'), source);
+      assert.equal(await read(cwd, 'package.json'), manifest);
+      assert.equal(await read(cwd, 'unused.ts'), unused);
+    }
+    assert.equal(exec(['--format', writeFlag], { cwd }).status, 0);
+  });
+}
+
 test('Default, production and strict mode manage separate suppressions files', async () => {
   const cwd = await copyFixture('fixtures/suppressions');
   const productionFile = '.knip-suppressions.production.json';
