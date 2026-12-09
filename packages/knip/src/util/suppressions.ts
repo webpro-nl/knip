@@ -1,6 +1,6 @@
 import { existsSync } from 'node:fs';
 import { readFile, writeFile } from 'node:fs/promises';
-import { DEFAULT_SUPPRESSIONS_FILE, ISSUE_TYPES } from '../constants.ts';
+import { ISSUE_TYPES } from '../constants.ts';
 import type { Counters, IssueRecords, Issues, IssueType, Rules } from '../types/issues.ts';
 import type {
   AnalysisScope,
@@ -12,11 +12,9 @@ import type {
 } from '../types/suppressions.ts';
 import { initIssues } from './issue-initializers.ts';
 import { timerify } from './Performance.ts';
-import { join } from './path.ts';
+import { join, toAbsolute } from './path.ts';
 
 const getRecords = (issues: Issues, issueType: string) => issues[issueType as IssueType] as IssueRecords;
-
-const getDefaultSuppressionsFilePath = (cwd: string) => join(cwd, DEFAULT_SUPPRESSIONS_FILE);
 
 const loadSuppressions = async (filePath: string): Promise<Suppressions | undefined> => {
   if (!existsSync(filePath)) return undefined;
@@ -167,7 +165,7 @@ interface SuppressionsOptions {
   isProduction: boolean;
   isSuppressAll: boolean;
   isPruneSuppressions: boolean;
-  suppressionsFilePath?: string;
+  suppressionsLocation: string;
   noSuppressions: boolean;
   checkSuppressions: boolean;
   rules: Rules;
@@ -215,8 +213,7 @@ const countEntries = (suppressions: Suppressions) => {
   return count;
 };
 
-const getSuppressionsFilePath = (options: SuppressionsOptions) =>
-  options.suppressionsFilePath ?? getDefaultSuppressionsFilePath(options.cwd);
+const getSuppressionsFilePath = (options: SuppressionsOptions) => toAbsolute(options.suppressionsLocation, options.cwd);
 
 const createScope =
   (options: SuppressionsOptions, scope: AnalysisScope): SuppressionScope =>
@@ -257,7 +254,7 @@ export const writeSuppressions = async (
   state: SuppressionsState | undefined
 ): Promise<{ message: string } | { staleCount: number }> => {
   const filePath = getSuppressionsFilePath(options);
-  const location = options.suppressionsFilePath ?? DEFAULT_SUPPRESSIONS_FILE;
+  const location = options.suppressionsLocation;
   const isInScope = createScope(options, scope);
 
   if (options.isSuppressAll) {

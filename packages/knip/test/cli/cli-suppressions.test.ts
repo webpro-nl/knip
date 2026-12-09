@@ -13,6 +13,25 @@ const write = (cwd: string, suppressions: Suppressions['suppressions']) =>
 
 const read = (cwd: string) => readFile(join(cwd, FILE), 'utf8');
 
+test('A relative suppressions location is printed as supplied', async () => {
+  const cwd = await copyFixture('fixtures/re-exports/aliased-ns');
+  const args = ['--suppressions-location', './custom.json'];
+
+  assert.equal(exec([...args, '--suppress-all'], { cwd }).stdout, 'Suppressions written to ./custom.json');
+  assert.equal(exec([...args, '--check-suppressions'], { cwd }).status, 0);
+  assert.equal(exec([...args, '--prune-suppressions'], { cwd }).stdout, 'Pruned 0 suppressions from ./custom.json');
+});
+
+test('An absolute suppressions location is used for reads and writes', async () => {
+  const cwd = await copyFixture('fixtures/re-exports/aliased-ns');
+  const file = join(cwd, 'custom.json');
+  const args = ['--suppressions-location', file];
+
+  assert.equal(exec([...args, '--suppress-all'], { cwd }).status, 0);
+  assert.match(await readFile(file, 'utf8'), /"2-second\.ts"/);
+  assert.equal(exec([...args, '--check-suppressions'], { cwd }).status, 0);
+});
+
 test('A config load error leaves the suppression file intact in write modes', async () => {
   const cwd = await copyFixture('fixtures/plugin-config/load-error-only');
   await write(cwd, { 'old.ts': { files: { 'old.ts': {} } } });

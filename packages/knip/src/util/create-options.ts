@@ -1,4 +1,4 @@
-import { ISSUE_TYPES, KNIP_CONFIG_LOCATIONS } from '../constants.ts';
+import { DEFAULT_SUPPRESSIONS_FILE, ISSUE_TYPES, KNIP_CONFIG_LOCATIONS } from '../constants.ts';
 import type { IssueType } from '../types/issues.ts';
 import type { Options } from '../types/options.ts';
 import type { PackageJson } from '../types/package-json.ts';
@@ -229,7 +229,7 @@ export const createOptions = timerify(async (options: CreateOptions, isReload = 
     noSuppressions: options.noSuppressions ?? args['no-suppressions'] ?? false,
     rules,
     tags,
-    suppressionsFilePath: args['suppressions-location'] ? join(cwd, args['suppressions-location']) : undefined,
+    suppressionsLocation: args['suppressions-location'] ?? DEFAULT_SUPPRESSIONS_FILE,
     traceDependency: args['trace-dependency'],
     traceExport: args['trace-export'],
     traceFile: args['trace-file'] ? toAbsolute(args['trace-file'], cwd) : undefined,
