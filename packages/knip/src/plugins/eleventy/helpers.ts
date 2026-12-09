@@ -1,3 +1,5 @@
+import type { EleventyConfig } from './types.ts';
+
 // https://github.com/11ty/eleventy/blob/main/src/UserConfig.js
 
 /** @public */
@@ -86,11 +88,21 @@ export class DummyEleventyConfig {
   setDataFileBaseName() {}
   getMergingConfigObject() {}
   isVirtualTemplate() {}
-  setInputDirectory() {}
-  setOutputDirectory() {}
-  setDataDirectory() {}
-  setIncludesDirectory() {}
-  setLayoutsDirectory() {}
+  setInputDirectory(dir: string) {
+    this.directoryAssignments.input = dir;
+  }
+  setOutputDirectory(dir: string) {
+    this.directoryAssignments.output = dir;
+  }
+  setDataDirectory(dir: string) {
+    this.directoryAssignments.data = dir;
+  }
+  setIncludesDirectory(dir: string) {
+    this.directoryAssignments.includes = dir;
+  }
+  setLayoutsDirectory(dir: string) {
+    this.directoryAssignments.layouts = dir;
+  }
   setFreezeReservedData() {}
   addDateParsing() {}
   addBundle() {}
@@ -121,6 +133,7 @@ export class DummyEleventyConfig {
   markdownHighlighter = null;
   libraryOverrides = {};
   passthroughCopies: Record<string, Record<never, never>> = {};
+  directoryAssignments: NonNullable<EleventyConfig['dir']> = {};
   layoutAliases = {};
   layoutResolution = true;
   linters = {};
