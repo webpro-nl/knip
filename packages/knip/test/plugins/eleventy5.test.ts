@@ -7,7 +7,7 @@ import { resolve } from '../helpers/resolve.ts';
 
 const cwd = resolve('fixtures/plugins/eleventy5');
 
-// Uses `export const config` together with a `set*Directory` call
+// Uses the `setInputDirectory` and `setDataDirectory` configuration API
 test('Find dependencies with the Eleventy plugin (5)', async () => {
   const options = await createOptions({ cwd });
   const { counters } = await main(options);
