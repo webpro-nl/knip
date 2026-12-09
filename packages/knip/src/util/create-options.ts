@@ -36,6 +36,19 @@ interface CreateOptions extends Partial<Options> {
 export const createOptions = timerify(async (options: CreateOptions, isReload = false) => {
   const { args = {} } = options;
   const cwd = resolveCwd(options.cwd ?? args.directory ?? '.');
+  const fixTypes = (options.fixTypes ?? args['fix-type'] ?? []).flatMap(type => type.split(','));
+  const isFixFiles = args['allow-remove-files'] && (fixTypes.length === 0 || fixTypes.includes('files'));
+  const isFix = args.fix ?? options.isFix ?? isFixFiles ?? fixTypes.length > 0;
+  const isSuppressAll = args['suppress-all'] ?? false;
+  const isPruneSuppressions = args['prune-suppressions'] ?? false;
+
+  if (isFix && (isSuppressAll || isPruneSuppressions)) {
+    const fixFlag = args.fix || options.isFix ? '--fix' : fixTypes.length ? '--fix-type' : '--allow-remove-files';
+    const writeFlag = isSuppressAll ? '--suppress-all' : '--prune-suppressions';
+    throw new ConfigurationError(
+      `Cannot combine ${fixFlag} with ${writeFlag}. Run fixes first, then run Knip with ${writeFlag}.`
+    );
+  }
 
   const manifestPath = findFile(cwd, 'package.json');
   const manifest: PackageJson = manifestPath && (await loadJSON(manifestPath));
@@ -112,6 +125,7 @@ export const createOptions = timerify(async (options: CreateOptions, isReload = 
 
   const isStrict = options.isStrict ?? args.strict ?? false;
   const isProduction = options.isProduction ?? args.production ?? isStrict;
+  const suppressionsSuffix = isStrict ? '.strict' : isProduction ? '.production' : '';
   const isDebug = args.debug ?? false;
   const isTrace = Boolean(args.trace ?? args['trace-file'] ?? args['trace-export'] ?? args['trace-dependency']);
 
@@ -136,8 +150,6 @@ export const createOptions = timerify(async (options: CreateOptions, isReload = 
     if (!value) rules[key] = 'off';
   }
 
-  const fixTypes = (options.fixTypes ?? args['fix-type'] ?? []).flatMap(type => type.split(','));
-  const isFixFiles = args['allow-remove-files'] && (fixTypes.length === 0 || fixTypes.includes('files'));
   const tags = splitTags(args.tags ?? options.tags ?? parsedConfig.tags ?? []);
 
   const workspace = options.workspace ?? args.workspace;
@@ -171,7 +183,7 @@ export const createOptions = timerify(async (options: CreateOptions, isReload = 
     isDebug,
     isDisableConfigHints: args['no-config-hints'] || isProduction,
     isDisableTagHints: Boolean(args['no-tag-hints']),
-    isFix: args.fix ?? options.isFix ?? isFixFiles ?? fixTypes.length > 0,
+    isFix,
     isFixCatalog: fixTypes.length === 0 || fixTypes.includes('catalog'),
     isFixDependencies: fixTypes.length === 0 || fixTypes.includes('dependencies'),
     isFixFiles,
@@ -212,6 +224,8 @@ export const createOptions = timerify(async (options: CreateOptions, isReload = 
       typeof process.stdout.cursorTo === 'function',
 
     isStrict,
+    isPruneSuppressions,
+    isSuppressAll,
     isTrace,
     isTreatConfigHintsAsErrors: args['treat-config-hints-as-errors'] ?? parsedConfig.treatConfigHintsAsErrors ?? false,
     isTreatTagHintsAsErrors: args['treat-tag-hints-as-errors'] ?? parsedConfig.treatTagHintsAsErrors ?? false,
@@ -223,8 +237,11 @@ export const createOptions = timerify(async (options: CreateOptions, isReload = 
     preprocessor,
     preprocessorInputs,
     preprocessorOptions,
+    checkSuppressions: args['check-suppressions'] ?? false,
+    noSuppressions: options.noSuppressions ?? args['no-suppressions'] ?? false,
     rules,
     tags,
+    suppressionsLocation: args['suppressions-location'] ?? `.knip-suppressions${suppressionsSuffix}.json`,
     traceDependency: args['trace-dependency'],
     traceExport: args['trace-export'],
     traceFile: args['trace-file'] ? toAbsolute(args['trace-file'], cwd) : undefined,

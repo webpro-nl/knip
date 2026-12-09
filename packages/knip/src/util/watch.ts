@@ -1,11 +1,12 @@
 import type { ConfigurationChief } from '../ConfigurationChief.ts';
 import type { SubpathReferences } from '../graph/SubpathReferences.ts';
 import { invalidateCache } from '../graph-explorer/cache.ts';
-import type { IssueCollector } from '../IssueCollector.ts';
+import type { CollectorIssues, IssueCollector } from '../IssueCollector.ts';
 import type { ProjectPrincipal } from '../ProjectPrincipal.ts';
 import type { ConfigurationFiles } from '../session/configuration.ts';
 import { getFileTopology, hasSameTopology, isIncrementalFile } from '../session/incremental.ts';
 import type { ModuleGraph } from '../types/module-graph.ts';
+import type { ApplyResult } from '../types/suppressions.ts';
 import type { MainOptions } from './create-options.ts';
 import { debugLog } from './debug.ts';
 import { resetGlobs } from './glob.ts';
@@ -21,6 +22,8 @@ export type WatchChange = {
 
 export type SessionHandler = ReturnType<typeof getSessionHandler>;
 
+type SessionIssues = CollectorIssues & Partial<ApplyResult>;
+
 type WatchOptions = {
   analyzedFiles: Set<string>;
   analyzeSourceFile: (filePath: string) => Promise<void>;
@@ -32,6 +35,7 @@ type WatchOptions = {
   graph: ModuleGraph;
   configurationFiles?: ConfigurationFiles;
   isIgnored: (path: string) => boolean;
+  transformIssues?: (issues: CollectorIssues) => SessionIssues;
   unreferencedFiles: Set<string>;
   entryPaths: Set<string>;
 };
@@ -55,6 +59,7 @@ export const getSessionHandler = (
     graph,
     configurationFiles,
     isIgnored,
+    transformIssues,
     unreferencedFiles,
     entryPaths,
   }: WatchOptions
@@ -228,7 +233,10 @@ export const getSessionHandler = (
     return update;
   };
 
-  const getIssues = () => collector.getIssues();
+  const getIssues = (): SessionIssues => {
+    const issues = collector.getIssues();
+    return transformIssues ? transformIssues(issues) : issues;
+  };
 
   const getEntryPaths = () => entryPaths;
 

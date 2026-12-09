@@ -23,11 +23,10 @@ export interface Session {
 
 export const createSession = async (options: MainOptions): Promise<Session> => {
   const initialize = async (options: MainOptions) => {
-    const { session, results } = await run(options);
+    const { session, results, suppressionsState } = await run(options);
     if (!session) throw new Error('Unable to initialize watch session');
     const preprocess = options.preprocessor.length > 0 ? await createPreprocessor(options.preprocessor) : undefined;
-    const updateResults = async () => {
-      const collected = session.getIssues();
+    const updateResults = async (collected = session.getIssues()) => {
       const data = preprocess
         ? await preprocess({ ...toReporterOptions(options, results), ...structuredClone(collected) })
         : collected;
@@ -35,10 +34,12 @@ export const createSession = async (options: MainOptions): Promise<Session> => {
       results.counters = data.counters;
       results.tagHints = data.tagHints;
       results.configurationHints = data.configurationHints;
+      results.suppressedIssues = data.suppressedIssues ?? results.suppressedIssues;
+      results.suppressedCount = data.suppressedCount ?? 0;
       results.hasConfigLoadErrors = collected.hasConfigLoadErrors;
     };
-    await updateResults();
-    return { session, results, options, updateResults, preprocess };
+    if (preprocess) await updateResults(results);
+    return { session, results, options, updateResults, hasTransformedIssues: Boolean(preprocess || suppressionsState) };
   };
 
   let current = await initialize(options);
@@ -76,7 +77,7 @@ export const createSession = async (options: MainOptions): Promise<Session> => {
       );
       return update;
     },
-    getIssues: () => (current.preprocess ? results : current.session.getIssues()),
+    getIssues: () => (current.hasTransformedIssues ? results : current.session.getIssues()),
     getResults: () => results,
     describeFile: (filePath, opts) =>
       buildFileDescriptor(

@@ -39,6 +39,8 @@ test('session runs configured preprocessors for issues and results', async () =>
     'includedWorkspaceDirs',
     'issues',
     'selectedWorkspaces',
+    'suppressedCount',
+    'suppressedIssues',
     'tagHints',
   ]);
 

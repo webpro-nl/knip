@@ -41,6 +41,13 @@ Fix
       --allow-remove-files     Allow Knip to remove files (with --fix)
   -F, --format                 Format modified files after --fix using the local formatter
 
+Suppressions
+      --suppress-all           Generate suppressions file for all current issues
+      --prune-suppressions     Remove entries that no longer apply from suppressions file
+      --check-suppressions     Fail if suppressions file needs updating
+      --suppressions-location  Override the default suppressions file for this mode
+      --no-suppressions        Ignore suppressions
+
 Output
       --preprocessor           Preprocess the results before providing them to the reporter(s), can be repeated
       --preprocessor-options   Pass extra options to the preprocessor (as JSON string, see --reporter-options example)
@@ -100,6 +107,7 @@ export default function parseCLIArgs() {
     options: {
       cache: { type: 'boolean' },
       'cache-location': { type: 'string' },
+      'check-suppressions': { type: 'boolean' },
       config: { type: 'string', short: 'c' },
       cycles: { type: 'boolean' },
       debug: { type: 'boolean', short: 'd' },
@@ -126,6 +134,7 @@ export default function parseCLIArgs() {
       'no-gitignore': { type: 'boolean' },
       'no-progress': { type: 'boolean', short: 'n' },
       'no-tag-hints': { type: 'boolean' },
+      'no-suppressions': { type: 'boolean' },
       'output-file': { type: 'string', multiple: true },
       performance: { type: 'boolean' },
       'performance-fn': { type: 'string' },
@@ -136,6 +145,9 @@ export default function parseCLIArgs() {
       'reporter-options': { type: 'string' },
       duration: { type: 'boolean', short: 'u' },
       strict: { type: 'boolean', short: 's' },
+      'prune-suppressions': { type: 'boolean' },
+      'suppress-all': { type: 'boolean' },
+      'suppressions-location': { type: 'string' },
       trace: { type: 'boolean' },
       'trace-dependency': { type: 'string' },
       'trace-export': { type: 'string' },

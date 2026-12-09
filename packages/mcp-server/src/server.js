@@ -21,6 +21,21 @@ const pkg = JSON.parse(readFileSync(join(__dirname, '../package.json'), 'utf-8')
 
 const DOCS = 'knip://docs';
 
+const ISSUE_SAMPLE_SCHEMA = {
+  files: z.array(z.string()),
+  issues: z.record(
+    z.string(),
+    z.array(
+      z.looseObject({
+        file: z.string(),
+        symbol: z.string(),
+        line: z.number().optional(),
+        parent: z.string().optional(),
+      })
+    )
+  ),
+};
+
 const RUN_OUTPUT_SCHEMA = {
   reviewHint: z.string().optional(),
   versionHint: z.string().optional(),
@@ -40,18 +55,8 @@ const RUN_OUTPUT_SCHEMA = {
     locations: z.array(z.string()).optional(),
   }),
   enabledPlugins: z.record(z.string(), z.array(z.string())),
-  files: z.array(z.string()),
-  issues: z.record(
-    z.string(),
-    z.array(
-      z.looseObject({
-        file: z.string(),
-        symbol: z.string(),
-        line: z.number().optional(),
-        parent: z.string().optional(),
-      })
-    )
-  ),
+  ...ISSUE_SAMPLE_SCHEMA,
+  suppressed: z.object({ note: z.string(), count: z.number(), ...ISSUE_SAMPLE_SCHEMA }).optional(),
 };
 
 class MCP {

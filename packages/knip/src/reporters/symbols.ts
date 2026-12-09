@@ -45,4 +45,8 @@ export default (options: InternalReporterOptions) => {
   ) {
     options.write('✂️  Excellent, Knip found no issues.');
   }
+
+  if (options.suppressedCount && options.suppressedCount > 0) {
+    options.write(dim(`(${options.suppressedCount} suppressed)`));
+  }
 };
