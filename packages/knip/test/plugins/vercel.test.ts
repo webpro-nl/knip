@@ -40,7 +40,7 @@ test('Find Vercel Functions in the api directory', async () => {
   const options = await createOptions({ cwd: functionsCwd });
   const { issues, counters } = await main(options);
 
-  assert.deepEqual(Object.keys(issues.files), ['api/.well-known/config.js', 'api/_unused.js']);
+  assert.deepEqual(Object.keys(issues.files).sort(), ['api/.well-known/config.js', 'api/_unused.js']);
 
   assert.deepEqual(counters, {
     ...baseCounters,
@@ -54,7 +54,7 @@ test('Find Vercel Functions in the api directory (production)', async () => {
   const options = await createOptions({ cwd: functionsCwd, isProduction: true });
   const { issues, counters } = await main(options);
 
-  assert.deepEqual(Object.keys(issues.files), ['api/.well-known/config.js', 'api/_unused.js']);
+  assert.deepEqual(Object.keys(issues.files).sort(), ['api/.well-known/config.js', 'api/_unused.js']);
 
   assert.deepEqual(counters, {
     ...baseCounters,
