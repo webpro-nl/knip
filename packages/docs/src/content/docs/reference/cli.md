@@ -437,12 +437,14 @@ The default exit codes:
 
 ## Suppressions
 
+Read more at [Bulk Suppressions][19].
+
 ### `--suppress-all`
 
 Write the suppressions file for the current mode to suppress all currently
 reported issues.
 
-Combine with [scope][19] flags like `--exports` or `--workspace` to suppress
+Combine with [scope][20] flags like `--exports` or `--workspace` to suppress
 only part of what Knip reports.
 
 ### `--prune-suppressions`
@@ -472,7 +474,7 @@ Run Knip ignoring any existing suppressions file.
 
 Shortcut: `-d`
 
-Show [debug output][20].
+Show [debug output][21].
 
 ### `--memory`
 
@@ -549,7 +551,7 @@ Total running time: 5s
 - `sum`: the accumulated time of all invocations
 
 This is not yet available in Bun, since it does not support
-`performance.timerify` ([GitHub issue][21]).
+`performance.timerify` ([GitHub issue][22]).
 
 ### `--duration`
 
@@ -579,20 +581,20 @@ Total running time: 12.9s
 
 Trace exports to see where they are imported.
 
-Also see [Trace][22].
+Also see [Trace][23].
 
 ### `--trace-dependency [name]`
 
 Trace package or binary name to see where it's referenced. Implies
-[`--trace`][23].
+[`--trace`][24].
 
 ### `--trace-export [name]`
 
-Trace export name to see where it's imported. Implies [`--trace`][23].
+Trace export name to see where it's imported. Implies [`--trace`][24].
 
 ### `--trace-file [path]`
 
-Trace file to see where its exports are imported. Implies [`--trace`][23].
+Trace file to see where its exports are imported. Implies [`--trace`][24].
 
 [1]: ./integrations.md
 [2]: https://bun.sh
@@ -612,8 +614,9 @@ Trace file to see where its exports are imported. Implies [`--trace`][23].
 [16]: #--reporter-reporter
 [17]: ../features/reporters.md
 [18]: ../features/reporters.md#writing-to-a-file
-[19]: #scope
-[20]: ../guides/troubleshooting.md#debug
-[21]: https://github.com/oven-sh/bun/issues/9271
-[22]: ../guides/troubleshooting.md#trace
-[23]: #--trace
+[19]: ../features/bulk-suppressions.md
+[20]: #scope
+[21]: ../guides/troubleshooting.md#debug
+[22]: https://github.com/oven-sh/bun/issues/9271
+[23]: ../guides/troubleshooting.md#trace
+[24]: #--trace
