@@ -1,10 +1,9 @@
 import type { ParsedArgs } from '../../util/parse-args.ts';
 import type { Args } from '../../types/args.ts';
-import type { IsPluginEnabled, Plugin, RegisterCompilers, ResolveConfig } from '../../types/config.ts';
+import type { Plugin, RegisterCompilers, ResolveConfig } from '../../types/config.ts';
 import { isDirectory } from '../../util/fs.ts';
 import { type Input, toEntryPath, toEntry } from '../../util/input.ts';
 import { join, toAbsolute } from '../../util/path.ts';
-import { hasDependency } from '../../util/plugin.ts';
 import compileSchema from './compiler.ts';
 import type { PrismaConfig } from './types.ts';
 
@@ -15,8 +14,6 @@ import type { PrismaConfig } from './types.ts';
 const title = 'Prisma';
 
 const enablers = ['prisma', /^@prisma\/.*/];
-
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
 
 const entry: string[] = ['prisma/schema.prisma', 'schema.prisma'];
 
@@ -77,7 +74,6 @@ const args: Args = {
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   entry,
   config,
   args,

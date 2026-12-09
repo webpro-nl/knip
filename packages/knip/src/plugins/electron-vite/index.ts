@@ -1,8 +1,7 @@
 import { registerHtmlEntryCompiler } from '../../compilers/html.ts';
-import type { IsPluginEnabled, Plugin, ResolveConfig } from '../../types/config.ts';
+import type { Plugin, ResolveConfig } from '../../types/config.ts';
 import { type Input, toEntryPath, toEntry } from '../../util/input.ts';
 import { dirname, toAbsolute } from '../../util/path.ts';
-import { hasDependency } from '../../util/plugin.ts';
 import { toRootAlias } from '../vite/helpers.ts';
 import type { ElectronViteConfig } from './types.ts';
 
@@ -11,8 +10,6 @@ import type { ElectronViteConfig } from './types.ts';
 const title = 'electron-vite';
 
 const enablers = ['electron-vite'];
-
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
 
 const config = ['electron.vite.config.{js,mjs,cjs,ts,mts,cts}'];
 
@@ -59,7 +56,6 @@ const resolveConfig: ResolveConfig<ElectronViteConfig> = async (localConfig, opt
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   config,
   production,
   resolveConfig,

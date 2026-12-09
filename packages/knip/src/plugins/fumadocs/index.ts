@@ -1,14 +1,11 @@
 import MDX from '../../compilers/mdx.ts';
-import type { IsPluginEnabled, Plugin, RegisterCompilers } from '../../types/config.ts';
-import { hasDependency } from '../../util/plugin.ts';
+import type { Plugin, RegisterCompilers } from '../../types/config.ts';
 
 // https://fumadocs.dev
 
 const title = 'Fumadocs';
 
 const enablers = ['fumadocs-core', 'fumadocs-mdx', 'fumadocs-ui'];
-
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
 
 const entry = ['source.config.{js,ts,mjs}', 'content/**/*.mdx'];
 
@@ -19,7 +16,6 @@ const registerCompilers: RegisterCompilers = ({ registerCompiler, hasDependency 
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   entry,
   registerCompilers,
 };

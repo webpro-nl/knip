@@ -1,14 +1,11 @@
-import type { IsPluginEnabled, Plugin, ResolveConfig } from '../../types/config.ts';
+import type { Plugin, ResolveConfig } from '../../types/config.ts';
 import { type Input, toEntryPath } from '../../util/input.ts';
 import { extname, isAbsolute, join } from '../../util/path.ts';
-import { hasDependency } from '../../util/plugin.ts';
 import type { PM2Application, PM2Config } from './types.ts';
 
 const title = 'pm2';
 
 const enablers = ['pm2'];
-
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
 
 const config = ['pm2.config.{json,js,cjs,mjs}', 'ecosystem.config.{json,js,cjs,mjs}'];
 
@@ -39,7 +36,6 @@ const resolveConfig: ResolveConfig<PM2Config> = (config, { cwd }) => {
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   config,
   resolveConfig,
 };

@@ -1,9 +1,9 @@
-import type { IsPluginEnabled, Plugin, ResolveConfig } from '../../types/config.ts';
+import type { Plugin, ResolveConfig } from '../../types/config.ts';
 import { compact } from '../../util/array.ts';
 import { type Input, toConfig, toModule, toDependency } from '../../util/input.ts';
 import { getPackageNameFromSpecifier } from '../../util/modules.ts';
 import { isInNodeModules } from '../../util/path.ts';
-import { getSpecifiers, hasDependency } from '../../util/plugin.ts';
+import { getSpecifiers } from '../../util/plugin.ts';
 import { api, resolveName } from './helpers.ts';
 import type { BabelConfig, BabelConfigObj } from './types.ts';
 
@@ -15,8 +15,6 @@ import type { BabelConfig, BabelConfigObj } from './types.ts';
 const title = 'Babel';
 
 const enablers = [/^@babel\//];
-
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
 
 const config = [
   'babel.config.{json,js,cjs,mjs,cts,ts,mts}',
@@ -73,7 +71,6 @@ const resolveConfig: ResolveConfig<BabelConfig> = async config => {
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   config,
   resolveConfig,
 };

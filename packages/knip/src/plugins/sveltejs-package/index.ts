@@ -1,6 +1,5 @@
-import type { IsPluginEnabled, Plugin, ResolveOutDirs, OutDirsMap } from '../../types/config.ts';
+import type { Plugin, ResolveOutDirs, OutDirsMap } from '../../types/config.ts';
 import { join } from '../../util/path.ts';
-import { hasDependency } from '../../util/plugin.ts';
 import { DEFAULT_INPUT, DEFAULT_OUTPUT, parseScripts } from './helpers.ts';
 
 // https://svelte.dev/docs/kit/packaging
@@ -8,8 +7,6 @@ import { DEFAULT_INPUT, DEFAULT_OUTPUT, parseScripts } from './helpers.ts';
 const title = '@sveltejs/package';
 
 const enablers = ['@sveltejs/package'];
-
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
 
 const resolveOutDirs: ResolveOutDirs = ({ cwd, manifest }) => {
   const ios = parseScripts(manifest.scripts);
@@ -28,7 +25,6 @@ const resolveOutDirs: ResolveOutDirs = ({ cwd, manifest }) => {
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   resolveOutDirs,
 };
 

@@ -1,9 +1,8 @@
 import type { Args } from '../../types/args.ts';
-import type { IsLoadConfig, IsPluginEnabled, Plugin, ResolveConfig, ResolveFromAST } from '../../types/config.ts';
+import type { IsLoadConfig, Plugin, ResolveConfig, ResolveFromAST } from '../../types/config.ts';
 import { collectPropertyValues } from '../../typescript/ast-helpers.ts';
 import { arrayify } from '../../util/array.ts';
 import { type Input, toDependency, toEntry } from '../../util/input.ts';
-import { hasDependency } from '../../util/plugin.ts';
 import type { Entry, Options, TsdownConfig } from './types.ts';
 
 // https://github.com/rolldown/tsdown/blob/main/src/options/index.ts
@@ -11,8 +10,6 @@ import type { Entry, Options, TsdownConfig } from './types.ts';
 const title = 'tsdown';
 
 const enablers = ['tsdown'];
-
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
 
 const config = ['tsdown.config.{ts,mts,cts,js,mjs,cjs,json}', 'package.json'];
 
@@ -101,7 +98,6 @@ const args: Args = {
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   config,
   isLoadConfig,
   resolveConfig,

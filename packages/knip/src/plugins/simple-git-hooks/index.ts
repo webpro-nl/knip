@@ -1,7 +1,6 @@
-import type { IsPluginEnabled, Plugin, ResolveConfig } from '../../types/config.ts';
+import type { Plugin, ResolveConfig } from '../../types/config.ts';
 import type { Input } from '../../util/input.ts';
 import { toDependency } from '../../util/input.ts';
-import { hasDependency } from '../../util/plugin.ts';
 import type { SimpleGitHooksConfig } from './types.ts';
 
 // https://github.com/toplenboren/simple-git-hooks
@@ -9,8 +8,6 @@ import type { SimpleGitHooksConfig } from './types.ts';
 const title = 'simple-git-hooks';
 
 const enablers = ['simple-git-hooks'];
-
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
 
 const config = ['.simple-git-hooks.{js,cjs,mjs,json}', 'simple-git-hooks.{js,cjs,mjs,json}', 'package.json'];
 
@@ -33,7 +30,6 @@ const resolveConfig: ResolveConfig<SimpleGitHooksConfig> = async (config, option
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   config,
   resolveConfig,
 };

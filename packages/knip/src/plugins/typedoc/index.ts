@@ -1,9 +1,8 @@
-import type { IsPluginEnabled, Plugin, ResolveConfig } from '../../types/config.ts';
+import type { Plugin, ResolveConfig } from '../../types/config.ts';
 import { arrayify } from '../../util/array.ts';
 import { type Input, toConfig, toDependency, toEntryPath, toModule } from '../../util/input.ts';
 import type { ParsedArgs } from '../../util/parse-args.ts';
 import { isInternal, join } from '../../util/path.ts';
-import { hasDependency } from '../../util/plugin.ts';
 import type { TypeDocConfig } from './types.ts';
 
 // https://typedoc.org/guides/overview/
@@ -12,8 +11,6 @@ import type { TypeDocConfig } from './types.ts';
 const title = 'TypeDoc';
 
 const enablers = ['typedoc'];
-
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
 
 const packageJsonPath = 'typedocOptions';
 
@@ -54,7 +51,6 @@ const args = {
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   packageJsonPath,
   config,
   resolveConfig,

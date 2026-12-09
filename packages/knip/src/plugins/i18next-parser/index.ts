@@ -1,13 +1,10 @@
-import type { IsPluginEnabled, Plugin } from '../../types/config.ts';
-import { hasDependency } from '../../util/plugin.ts';
+import type { Plugin } from '../../types/config.ts';
 
 // https://github.com/i18next/i18next-parser
 
 const title = 'i18next Parser';
 
 const enablers = ['i18next-parser'];
-
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
 
 const entry = ['i18next-parser.config.{js,mjs,json,ts,yaml,yml}'];
 
@@ -19,7 +16,6 @@ const args = {
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   entry,
   args,
 };

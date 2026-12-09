@@ -1,9 +1,8 @@
 import type { Args } from '../../types/args.ts';
-import type { IsPluginEnabled, Plugin, ResolveConfig } from '../../types/config.ts';
+import type { Plugin, ResolveConfig } from '../../types/config.ts';
 import { arrayify } from '../../util/array.ts';
 import { type Input, toConfig, toEntry } from '../../util/input.ts';
 import { join, toAbsolute } from '../../util/path.ts';
-import { hasDependency } from '../../util/plugin.ts';
 import { isObject } from '../../util/validation.ts';
 import type {
   MikroOrmConfig,
@@ -23,8 +22,6 @@ import type {
 const title = 'MikroORM';
 
 const enablers = [/^@mikro-orm\//];
-
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
 
 const config = [
   'src/mikro-orm.config.{ts,js}',
@@ -112,7 +109,6 @@ const args: Args = {
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   config,
   args,
   resolveConfig,

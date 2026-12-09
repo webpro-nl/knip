@@ -1,8 +1,7 @@
-import type { IsPluginEnabled, Plugin, PluginOptions, ResolveConfig } from '../../types/config.ts';
+import type { Plugin, PluginOptions, ResolveConfig } from '../../types/config.ts';
 import { arrayify } from '../../util/array.ts';
 import { type Input, toConfig, toDependency, toEntryPath } from '../../util/input.ts';
 import { toAbsolute } from '../../util/path.ts';
-import { hasDependency } from '../../util/plugin.ts';
 import { isObject } from '../../util/validation.ts';
 import { findWebpackDependenciesFromConfig } from '../webpack/index.ts';
 
@@ -14,8 +13,6 @@ import { findWebpackDependenciesFromConfig } from '../webpack/index.ts';
 const title = 'Electron Forge';
 
 const enablers = ['@electron-forge/cli'];
-
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
 
 const packageJsonPath = 'config.forge';
 
@@ -85,7 +82,6 @@ const resolveConfig: ResolveConfig<unknown> = async (localConfig, options) => {
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   packageJsonPath,
   config,
   resolveConfig,

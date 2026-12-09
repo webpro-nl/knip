@@ -1,9 +1,8 @@
 import { join } from '../../util/path.ts';
 import type { Args } from '../../types/args.ts';
-import type { IsPluginEnabled, Plugin } from '../../types/config.ts';
+import type { Plugin } from '../../types/config.ts';
 import { isDirectory } from '../../util/fs.ts';
 import { toEntry } from '../../util/input.ts';
-import { hasDependency } from '../../util/plugin.ts';
 
 // https://mastra.ai/reference/project-structure
 // https://mastra.ai/docs/develop
@@ -13,8 +12,6 @@ import { hasDependency } from '../../util/plugin.ts';
 const title = 'Mastra';
 
 const enablers = ['mastra'];
-
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
 
 const extensions = '{js,ts}';
 
@@ -68,7 +65,6 @@ const args: Args = {
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   production,
   args,
 };

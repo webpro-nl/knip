@@ -1,9 +1,8 @@
 import type { Args } from '../../types/args.ts';
-import type { IsPluginEnabled, Plugin, ResolveConfig } from '../../types/config.ts';
+import type { Plugin, ResolveConfig } from '../../types/config.ts';
 import { isDirectory } from '../../util/fs.ts';
 import { toModule } from '../../util/input.ts';
 import { toAbsolute } from '../../util/path.ts';
-import { hasDependency } from '../../util/plugin.ts';
 import type { AwsCdkConfig } from './types.ts';
 
 // https://docs.aws.amazon.com/cdk/v2/guide/cli.html#cli-config
@@ -13,8 +12,6 @@ import type { AwsCdkConfig } from './types.ts';
 const title = 'AWS CDK';
 
 const enablers = ['aws-cdk', 'aws-cdk-lib'];
-
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
 
 const config = ['cdk.json'];
 
@@ -39,7 +36,6 @@ const args: Args = {
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   config,
   resolveConfig,
   args,

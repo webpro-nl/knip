@@ -1,15 +1,12 @@
 import type { Args } from '../../types/args.ts';
-import type { IsPluginEnabled, Plugin } from '../../types/config.ts';
+import type { Plugin } from '../../types/config.ts';
 import { toDependency, toEntry } from '../../util/input.ts';
-import { hasDependency } from '../../util/plugin.ts';
 
 // https://react.email/docs/cli
 
 const title = 'React Email';
 
 const enablers = ['react-email'];
-
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
 
 const entry = ['emails/**/*.tsx'];
 
@@ -32,7 +29,6 @@ const args: Args = {
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   entry,
   args,
 };

@@ -1,7 +1,6 @@
 import type { Args } from '../../types/args.ts';
-import type { IsPluginEnabled, Plugin, RegisterCompilers, Resolve } from '../../types/config.ts';
+import type { Plugin, RegisterCompilers, Resolve } from '../../types/config.ts';
 import { toConfig, toDependency } from '../../util/input.ts';
-import { hasDependency } from '../../util/plugin.ts';
 import compiler from './compiler.ts';
 import mdxCompiler from './compiler-mdx.ts';
 import { entry, production, resolveFromAST } from './resolveFromAST.ts';
@@ -11,8 +10,6 @@ import { entry, production, resolveFromAST } from './resolveFromAST.ts';
 const title = 'Astro';
 
 const enablers = ['astro'];
-
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
 
 export const config = ['astro.config.{js,cjs,mjs,ts,mts}'];
 
@@ -48,7 +45,6 @@ const args: Args = {
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   config,
   entry,
   production,

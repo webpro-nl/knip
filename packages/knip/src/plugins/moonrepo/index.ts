@@ -1,6 +1,5 @@
-import type { IsPluginEnabled, Plugin, ResolveConfig } from '../../types/config.ts';
+import type { Plugin, ResolveConfig } from '../../types/config.ts';
 import { relative } from '../../util/path.ts';
-import { hasDependency } from '../../util/plugin.ts';
 import { toShellCommand } from '../../util/scripts.ts';
 import type { MoonConfiguration } from './types.ts';
 
@@ -9,8 +8,6 @@ import type { MoonConfiguration } from './types.ts';
 const title = 'moonrepo';
 
 const enablers = ['@moonrepo/cli'];
-
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
 
 const isRootOnly = true;
 
@@ -37,7 +34,6 @@ const resolveConfig: ResolveConfig<MoonConfiguration> = async (config, options) 
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   isRootOnly,
   config,
   resolveConfig,

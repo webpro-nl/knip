@@ -2,10 +2,10 @@ import type { ParsedArgs } from '../../util/parse-args.ts';
 import type { ResolveOptions, RuleSetRule, RuleSetUseItem } from 'webpack';
 import { registerHtmlEntryCompiler } from '../../compilers/html.ts';
 import type { Args } from '../../types/args.ts';
-import type { IsPluginEnabled, Plugin, RegisterVisitors, ResolveConfig } from '../../types/config.ts';
+import type { Plugin, RegisterVisitors, ResolveConfig } from '../../types/config.ts';
 import { type Input, toAlias, toModule, toEntryPath, toDependency } from '../../util/input.ts';
 import { extname, isInternal, join } from '../../util/path.ts';
-import { getSpecifiers, hasDependency } from '../../util/plugin.ts';
+import { getSpecifiers } from '../../util/plugin.ts';
 import { getDependenciesFromConfig } from '../babel/index.ts';
 import type { BabelConfigObj } from '../babel/types.ts';
 import type { SWCConfig } from '../swc/types.ts';
@@ -16,8 +16,6 @@ import { createRequireContextVisitor } from './visitors/requireContext.ts';
 const title = 'webpack';
 
 const enablers = ['webpack', 'webpack-cli'];
-
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
 
 const config = ['webpack.config.{js,ts,mjs,cjs,mts,cts}'];
 
@@ -217,7 +215,6 @@ const args: Args = {
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   config,
   resolveConfig,
   registerCompilers: registerHtmlEntryCompiler,

@@ -1,7 +1,6 @@
 import type { Args } from '../../types/args.ts';
-import type { IsPluginEnabled, Plugin, ResolveConfig } from '../../types/config.ts';
+import type { Plugin, ResolveConfig } from '../../types/config.ts';
 import type { Input } from '../../util/input.ts';
-import { hasDependency } from '../../util/plugin.ts';
 import { toShellCommand } from '../../util/scripts.ts';
 import type { BufGenConfig } from './types.ts';
 
@@ -11,8 +10,6 @@ import type { BufGenConfig } from './types.ts';
 const title = 'Buf';
 
 const enablers = ['@bufbuild/buf', '@bufbuild/protoc-gen-es'];
-
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
 
 const config = ['buf.gen.yaml'];
 
@@ -38,7 +35,6 @@ const resolveConfig: ResolveConfig<BufGenConfig> = (config, options) => {
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   config,
   args,
   resolveConfig,

@@ -1,9 +1,8 @@
-import type { IsPluginEnabled, Plugin, ResolveConfig } from '../../types/config.ts';
+import type { Plugin, ResolveConfig } from '../../types/config.ts';
 import { getGitHookPaths } from '../../util/git.ts';
 import { fromBinary, toDependency } from '../../util/input.ts';
 import { findByKeyDeep } from '../../util/object.ts';
 import { extname, join, toAbsolute } from '../../util/path.ts';
-import { hasDependency } from '../../util/plugin.ts';
 
 // https://github.com/evilmartians/lefthook
 // https://lefthook.dev/configuration/#config-file-name
@@ -11,8 +10,6 @@ import { hasDependency } from '../../util/plugin.ts';
 const title = 'Lefthook';
 
 const enablers = ['lefthook', '@arkweid/lefthook', '@evilmartians/lefthook'];
-
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
 
 const configFiles = [
   'lefthook.{yml,yaml,json,jsonc,toml}',
@@ -96,7 +93,6 @@ const resolveConfig: ResolveConfig = async (localConfig, options) => {
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   config: options => [...configFiles, ...getGitHookPaths('.git/hooks', true, options.cwd)],
   resolveConfig,
 };

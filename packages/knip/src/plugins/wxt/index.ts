@@ -1,9 +1,8 @@
 import { registerHtmlEntryCompiler } from '../../compilers/html.ts';
-import type { IsPluginEnabled, Plugin, ResolveConfig } from '../../types/config.ts';
+import type { Plugin, ResolveConfig } from '../../types/config.ts';
 import type { Input } from '../../util/input.ts';
 import { toDependency, toEntry } from '../../util/input.ts';
 import { join, toAbsolute, toPosix } from '../../util/path.ts';
-import { hasDependency } from '../../util/plugin.ts';
 import { toRootAlias } from '../vite/helpers.ts';
 import type { WxtConfig } from './types.ts';
 
@@ -12,8 +11,6 @@ import type { WxtConfig } from './types.ts';
 const title = 'WXT';
 
 const enablers = ['wxt'];
-
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
 
 const config = ['wxt.config.{js,cjs,mjs,ts,cts,mts}'];
 
@@ -42,7 +39,6 @@ const resolveConfig: ResolveConfig<WxtConfig> = async (localConfig, { cwd }) => 
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   config,
   production,
   resolveConfig,

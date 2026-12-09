@@ -1,10 +1,9 @@
 import type { Program } from 'oxc-parser';
 import type { Args } from '../../types/args.ts';
-import type { IsPluginEnabled, Plugin, ResolveFromAST } from '../../types/config.ts';
+import type { Plugin, ResolveFromAST } from '../../types/config.ts';
 import { findProperty, getPropertyValues, resolveObjectArg } from '../../typescript/ast-helpers.ts';
 import { type Input, toDependency, toEntry } from '../../util/input.ts';
 import { toAbsolute } from '../../util/path.ts';
-import { hasDependency } from '../../util/plugin.ts';
 
 // https://modern-web.dev/docs/test-runner/cli-and-configuration/
 // https://github.com/modernweb-dev/web/blob/ed64db24393a49fadf078829b0b34d3ffcaca7e1/packages/test-runner/src/config/readFileConfig.ts
@@ -15,8 +14,6 @@ import { hasDependency } from '../../util/plugin.ts';
 const title = 'Web Test Runner';
 
 const enablers = ['@web/test-runner'];
-
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
 
 const config = ['web-test-runner.config.{js,cjs,mjs}'];
 
@@ -103,7 +100,6 @@ const args: Args = {
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   config,
   resolveFromAST,
   args,

@@ -1,7 +1,6 @@
-import type { IsPluginEnabled, Plugin, RegisterCompilers, ResolveConfig } from '../../types/config.ts';
+import type { Plugin, RegisterCompilers, ResolveConfig } from '../../types/config.ts';
 import { type Input, toModule, toEntry } from '../../util/input.ts';
 import { join } from '../../util/path.ts';
-import { hasDependency } from '../../util/plugin.ts';
 import { createCompiler } from './compiler.ts';
 import { getTaglibDependencies } from './taglibs.ts';
 import type { MarkoTagDef } from './types.ts';
@@ -12,8 +11,6 @@ import type { MarkoTagDef } from './types.ts';
 const title = 'Marko';
 
 const enablers = ['marko'];
-
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
 
 const config = ['**/marko.json', '**/marko-tag.json'];
 
@@ -68,7 +65,6 @@ const registerCompilers: RegisterCompilers = async ({ cwd, dependencies, registe
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   config,
   production,
   resolveConfig,

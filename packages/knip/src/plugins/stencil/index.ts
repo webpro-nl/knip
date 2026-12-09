@@ -1,6 +1,5 @@
 import scss from '../../compilers/scss.ts';
-import type { IsPluginEnabled, Plugin, RegisterCompilers, RegisterVisitors } from '../../types/config.ts';
-import { hasDependency } from '../../util/plugin.ts';
+import type { Plugin, RegisterCompilers, RegisterVisitors } from '../../types/config.ts';
 import { createComponentStyleUrlsVisitor } from '../_component-style-urls/component-style-urls-visitor.ts';
 import { createCustomElementVisitor } from '../_custom-elements/custom-element-visitor.ts';
 import { entry, resolveFromAST } from './resolveFromAST.ts';
@@ -10,8 +9,6 @@ import { entry, resolveFromAST } from './resolveFromAST.ts';
 const title = 'Stencil';
 
 const enablers = ['@stencil/core'];
-
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
 
 const config = ['stencil.config.{ts,js}'];
 
@@ -34,7 +31,6 @@ const registerVisitors: RegisterVisitors = ({ ctx, registerVisitor }) => {
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   config,
   entry,
   production,

@@ -1,15 +1,12 @@
 import { toAbsolute } from '../../util/path.ts';
 import type { Args } from '../../types/args.ts';
-import type { IsPluginEnabled, Plugin, ResolveConfig } from '../../types/config.ts';
+import type { Plugin, ResolveConfig } from '../../types/config.ts';
 import { toEntryPath, toEntry } from '../../util/input.ts';
-import { hasDependency } from '../../util/plugin.ts';
 import type { LunariaConfig } from './types.ts';
 
 const title = 'Lunaria';
 
 const enablers = ['@lunariajs/core', '@lunariajs/starlight'];
-
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
 
 const config: string[] = ['lunaria.config.json'];
 
@@ -36,7 +33,6 @@ const args: Args = {
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   config,
   resolveConfig,
   args,

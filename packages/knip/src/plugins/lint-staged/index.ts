@@ -1,7 +1,6 @@
-import type { IsPluginEnabled, Plugin, ResolveConfig } from '../../types/config.ts';
+import type { Plugin, ResolveConfig } from '../../types/config.ts';
 import { arrayify } from '../../util/array.ts';
 import type { Input } from '../../util/input.ts';
-import { hasDependency } from '../../util/plugin.ts';
 import type { Entry, LintStagedConfig } from './types.ts';
 
 // https://github.com/okonet/lint-staged
@@ -9,8 +8,6 @@ import type { Entry, LintStagedConfig } from './types.ts';
 const title = 'lint-staged';
 
 const enablers = ['lint-staged'];
-
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
 
 const config = [
   'package.{json,yaml,yml}',
@@ -48,7 +45,6 @@ const resolveConfig: ResolveConfig<LintStagedConfig> = async (config, options) =
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   config,
   resolveConfig,
 };

@@ -1,5 +1,5 @@
-import type { IsPluginEnabled, Plugin, ResolveConfig } from '../../types/config.ts';
-import { getSpecifiers, hasDependency } from '../../util/plugin.ts';
+import type { Plugin, ResolveConfig } from '../../types/config.ts';
+import { getSpecifiers } from '../../util/plugin.ts';
 import type { RemarkConfig } from './types.ts';
 import { resolveLoadPluginStylePluginName } from './helpers.ts';
 
@@ -8,8 +8,6 @@ import { resolveLoadPluginStylePluginName } from './helpers.ts';
 const title = 'Remark';
 
 const enablers = ['remark-cli'];
-
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
 
 const packageJsonPath = 'remarkConfig';
 
@@ -34,7 +32,6 @@ const resolveConfig: ResolveConfig<RemarkConfig> = (config, options) => {
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   packageJsonPath,
   config,
   resolveConfig,

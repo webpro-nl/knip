@@ -1,12 +1,11 @@
 import type { ParsedArgs } from '../../util/parse-args.ts';
-import type { IsPluginEnabled, Plugin, Resolve, ResolveConfig } from '../../types/config.ts';
+import type { Plugin, Resolve, ResolveConfig } from '../../types/config.ts';
 import type { PluginName } from '../../types/PluginNames.ts';
 import { compact } from '../../util/array.ts';
 import { isFile, loadJSON } from '../../util/fs.ts';
 import { type Input, toConfig, toModule, toEntryPath, toDependency } from '../../util/input.ts';
 import { get } from '../../util/object.ts';
 import { dirname, isInternal, join, relative, toAbsolute } from '../../util/path.ts';
-import { hasDependency } from '../../util/plugin.ts';
 import { substringBefore } from '../../util/string.ts';
 import { getBuilderEntries } from '../angular/helpers.ts';
 import type { NxCollection, NxConfigRoot, NxProjectConfiguration } from './types.ts';
@@ -14,8 +13,6 @@ import type { NxCollection, NxConfigRoot, NxProjectConfiguration } from './types
 const title = 'Nx';
 
 const enablers = ['nx', /^@nrwl\//, /^@nx\//];
-
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
 
 const config = ['nx.json', 'project.json', '{apps,libs}/**/project.json', 'package.json'];
 
@@ -185,7 +182,6 @@ export const docs = {
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   config,
   resolveConfig,
   resolve,

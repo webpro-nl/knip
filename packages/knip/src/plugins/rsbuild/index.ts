@@ -1,8 +1,7 @@
 import type { Configuration } from 'webpack';
-import type { IsPluginEnabled, Plugin, ResolveConfig } from '../../types/config.ts';
+import type { Plugin, ResolveConfig } from '../../types/config.ts';
 import { arrayify } from '../../util/array.ts';
 import { type Input, toModule, toEntry } from '../../util/input.ts';
-import { hasDependency } from '../../util/plugin.ts';
 import { resolveConfig as resolveRspackConfig } from '../rspack/index.ts';
 import { getSwcPluginSpecifiers } from '../webpack/index.ts';
 import type { AliasChain, RsbuildConfig, RsbuildConfigOrFn } from './types.ts';
@@ -12,8 +11,6 @@ import type { AliasChain, RsbuildConfig, RsbuildConfigOrFn } from './types.ts';
 const title = 'Rsbuild';
 
 const enablers = ['@rsbuild/core'];
-
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
 
 const config = ['rsbuild*.config.{mjs,ts,js,cjs,mts,cts}'];
 
@@ -129,7 +126,6 @@ export const resolveConfig: ResolveConfig<RsbuildConfigOrFn> = async (configOrFn
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   config,
   resolveConfig,
 };

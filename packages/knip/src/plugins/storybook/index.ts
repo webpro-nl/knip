@@ -1,8 +1,7 @@
 import MDX from '../../compilers/mdx.ts';
-import type { IsPluginEnabled, Plugin, RegisterCompilers, ResolveConfig, ResolveFromAST } from '../../types/config.ts';
+import type { Plugin, RegisterCompilers, ResolveConfig, ResolveFromAST } from '../../types/config.ts';
 import { type Input, toConfig, toModule, toDependency, toEntry } from '../../util/input.ts';
 import { join, toAbsolute } from '../../util/path.ts';
-import { hasDependency } from '../../util/plugin.ts';
 import { getBabelInputs } from '../vite/helpers.ts';
 import type { StorybookConfig } from './types.ts';
 
@@ -12,8 +11,6 @@ import type { StorybookConfig } from './types.ts';
 const title = 'Storybook';
 
 const enablers = [/^@storybook\//, '@nrwl/storybook'];
-
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
 
 const config = [
   '.{storybook,rnstorybook}/main.{js,jsx,ts,tsx,mjs,mts,cjs,cts}',
@@ -93,7 +90,6 @@ const resolveFromAST: ResolveFromAST = getBabelInputs;
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   config,
   entry,
   project,

@@ -1,5 +1,4 @@
-import type { IsPluginEnabled, Plugin, RegisterVisitors } from '../../types/config.ts';
-import { hasDependency } from '../../util/plugin.ts';
+import type { Plugin, RegisterVisitors } from '../../types/config.ts';
 import { createCustomElementVisitor } from '../_custom-elements/custom-element-visitor.ts';
 
 // https://lit.dev
@@ -7,8 +6,6 @@ import { createCustomElementVisitor } from '../_custom-elements/custom-element-v
 const title = 'Lit';
 
 const enablers = ['lit', 'lit-element', '@lit/reactive-element'];
-
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
 
 /** Specifiers from which a `customElement` import is a genuine Lit decorator. */
 const isLitDecoratorsSpecifier = (specifier: string): boolean =>
@@ -30,7 +27,6 @@ const registerVisitors: RegisterVisitors = ({ ctx, registerVisitor }) => {
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   registerVisitors,
 };
 

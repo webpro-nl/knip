@@ -1,11 +1,11 @@
 import type { Args } from '../../types/args.ts';
-import type { IsPluginEnabled, Plugin, ResolveConfig } from '../../types/config.ts';
+import type { Plugin, ResolveConfig } from '../../types/config.ts';
 import { arrayify } from '../../util/array.ts';
 import { findFileWithExtensions } from '../../util/fs.ts';
 import { _dirGlob, _glob, negate } from '../../util/glob.ts';
 import { type Input, toAlias, toConfig, toModule, toEntryPath, toDependency, toEntry } from '../../util/input.ts';
 import { dirname, join, toAbsolute } from '../../util/path.ts';
-import { hasDependency, load } from '../../util/plugin.ts';
+import { load } from '../../util/plugin.ts';
 import { createMockVisitor } from '../_test-runner/mock-visitor.ts';
 import type { RstestConfigOrFn, RstestProjectConfig } from './types.ts';
 
@@ -14,8 +14,6 @@ import type { RstestConfigOrFn, RstestProjectConfig } from './types.ts';
 const title = 'Rstest';
 
 const enablers = ['@rstest/core'];
-
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
 
 const configExtensions = ['.mts', '.mjs', '.ts', '.js', '.cjs', '.cts'];
 
@@ -157,7 +155,6 @@ const registerVisitors: Plugin['registerVisitors'] = ({ ctx, registerVisitor }) 
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   config,
   entry,
   resolveConfig,

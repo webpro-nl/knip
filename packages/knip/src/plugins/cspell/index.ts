@@ -1,6 +1,5 @@
-import type { IsPluginEnabled, Plugin, ResolveConfig } from '../../types/config.ts';
+import type { Plugin, ResolveConfig } from '../../types/config.ts';
 import { toModule } from '../../util/input.ts';
-import { hasDependency } from '../../util/plugin.ts';
 import type { CSpellConfig } from './types.ts';
 
 // https://cspell.org/configuration/
@@ -9,8 +8,6 @@ import type { CSpellConfig } from './types.ts';
 const title = 'CSpell';
 
 const enablers = ['cspell'];
-
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
 
 const config = [
   'package.json',
@@ -34,7 +31,6 @@ const resolveConfig: ResolveConfig<CSpellConfig> = config => {
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   config,
   resolveConfig,
 };

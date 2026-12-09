@@ -1,8 +1,7 @@
-import type { IsPluginEnabled, Plugin, ResolveConfig } from '../../types/config.ts';
+import type { Plugin, ResolveConfig } from '../../types/config.ts';
 import { toModule, toDependency } from '../../util/input.ts';
 import { getPackageNameFromFilePath } from '../../util/modules.ts';
 import { isInternal } from '../../util/path.ts';
-import { hasDependency } from '../../util/plugin.ts';
 import type { ChangesetsConfig } from './types.ts';
 
 // https://github.com/changesets/changesets/blob/main/docs/config-file-options.md
@@ -10,8 +9,6 @@ import type { ChangesetsConfig } from './types.ts';
 const title = 'Changesets';
 
 const enablers = ['@changesets/cli'];
-
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
 
 const isRootOnly = true;
 
@@ -36,7 +33,6 @@ const resolveConfig: ResolveConfig<ChangesetsConfig> = config => {
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   isRootOnly,
   config,
   resolveConfig,

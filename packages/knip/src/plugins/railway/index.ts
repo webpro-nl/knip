@@ -1,21 +1,18 @@
 import type { Expression } from 'oxc-parser';
 import { Visitor } from 'oxc-parser';
 import type { Args } from '../../types/args.ts';
-import type { IsPluginEnabled, Plugin, ResolveFromAST } from '../../types/config.ts';
+import type { Plugin, ResolveFromAST } from '../../types/config.ts';
 import { findProperty, getFirstPropertyValue, getStringValues } from '../../typescript/ast-helpers.ts';
 import { getStringValue } from '../../typescript/ast-nodes.ts';
 import { getGitRemoteUrls } from '../../util/git.ts';
 import type { Input } from '../../util/input.ts';
 import { join } from '../../util/path.ts';
-import { hasDependency } from '../../util/plugin.ts';
 
 // https://docs.railway.com/infrastructure-as-code
 
 const title = 'Railway';
 
 const enablers = ['railway'];
-
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
 
 const config = ['.railway/railway.ts'];
 
@@ -143,7 +140,6 @@ const resolveFromAST: ResolveFromAST = (program, options) => {
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   config,
   args,
   resolveFromAST,

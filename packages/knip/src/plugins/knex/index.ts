@@ -1,8 +1,7 @@
 import type { Args } from '../../types/args.ts';
-import type { IsPluginEnabled, Plugin, RegisterVisitors, ResolveConfig } from '../../types/config.ts';
+import type { Plugin, RegisterVisitors, ResolveConfig } from '../../types/config.ts';
 import { type Input, toConfig, toEntry, toDependency } from '../../util/input.ts';
 import { toAbsolute } from '../../util/path.ts';
-import { hasDependency } from '../../util/plugin.ts';
 import { clientToPackages } from './helpers.ts';
 import type { KnexConfig } from './types.ts';
 import { createKnexClientVisitor } from './visitors/clientCall.ts';
@@ -12,8 +11,6 @@ import { createKnexClientVisitor } from './visitors/clientCall.ts';
 const title = 'Knex';
 
 const enablers = ['knex'];
-
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
 
 const config = ['knexfile.{js,cjs,mjs,ts,cts,mts}'];
 
@@ -56,7 +53,6 @@ const args: Args = {
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   config,
   resolveConfig,
   registerVisitors,

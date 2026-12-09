@@ -1,5 +1,4 @@
-import type { IsPluginEnabled, Plugin, ResolveConfig } from '../../types/config.ts';
-import { hasDependency } from '../../util/plugin.ts';
+import type { Plugin, ResolveConfig } from '../../types/config.ts';
 import type { WireitConfig } from './types.ts';
 
 // https://github.com/google/wireit
@@ -7,8 +6,6 @@ import type { WireitConfig } from './types.ts';
 const title = 'Wireit';
 
 const enablers = ['wireit'];
-
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
 
 const config = ['package.json'];
 
@@ -23,7 +20,6 @@ const resolveConfig: ResolveConfig<WireitConfig> = (localConfig, options) => {
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   config,
   resolveConfig,
 };

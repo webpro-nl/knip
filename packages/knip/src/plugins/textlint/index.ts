@@ -1,8 +1,7 @@
 import type { Args } from '../../types/args.ts';
-import type { IsPluginEnabled, Plugin, ResolveConfig } from '../../types/config.ts';
+import type { Plugin, ResolveConfig } from '../../types/config.ts';
 import type { Input } from '../../util/input.ts';
 import { isInternal } from '../../util/path.ts';
-import { hasDependency } from '../../util/plugin.ts';
 import { toFilterRuleDependency, toPluginDependency, toRuleDependency } from './helpers.ts';
 import type { TextlintConfig } from './types.ts';
 
@@ -12,8 +11,6 @@ import type { TextlintConfig } from './types.ts';
 const title = 'textlint';
 
 const enablers = ['textlint'];
-
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
 
 const packageJsonPath = 'textlint';
 
@@ -56,7 +53,6 @@ const args: Args = {
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   packageJsonPath,
   config,
   resolveConfig,

@@ -1,13 +1,10 @@
-import type { IsPluginEnabled, Plugin } from '../../types/config.ts';
-import { hasDependency } from '../../util/plugin.ts';
+import type { Plugin } from '../../types/config.ts';
 
 // https://vercel.com/docs/functions/og-image-generation
 
 const title = 'Vercel OG';
 
 const enablers = ['next', '@vercel/og'];
-
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
 
 const production = [
   '{src/,}pages/api/og.{jsx,tsx}',
@@ -18,7 +15,6 @@ const production = [
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   production,
 };
 

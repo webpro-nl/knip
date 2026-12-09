@@ -1,14 +1,13 @@
 import type { ParsedArgs } from '../../util/parse-args.ts';
 import { DEFAULT_EXTENSIONS } from '../../constants.ts';
 import type { Args } from '../../types/args.ts';
-import type { IsPluginEnabled, Plugin, PluginOptions, ResolveConfig } from '../../types/config.ts';
+import type { Plugin, PluginOptions, ResolveConfig } from '../../types/config.ts';
 import { filterTransitiveDependencies } from '../../util/filter-transitive-dependencies.ts';
 import { findFileWithExtensions } from '../../util/fs.ts';
 import { _dirGlob, _glob } from '../../util/glob.ts';
 import { type Input, toBinary, toConfig, toModule, toEntryPath, toDependency, toEntry } from '../../util/input.ts';
 import { extractBinary, getPackageNameFromModuleSpecifier, isInNodeModulesBin } from '../../util/modules.ts';
 import { basename, isAbsolute, isInternal, join, toAbsolute, toPosix } from '../../util/path.ts';
-import { hasDependency } from '../../util/plugin.ts';
 import { createMockVisitor } from '../_test-runner/mock-visitor.ts';
 import { resolveExtendedConfig } from '../oxlint/index.ts';
 import { getPackInputs, getTaskInputs } from '../vite-plus/index.ts';
@@ -30,8 +29,6 @@ import type {
 const title = 'Vitest';
 
 const enablers = ['vitest', 'vite-plus'];
-
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
 
 const configExtensions = ['.ts', '.mts', '.cts', '.js', '.mjs', '.cjs'];
 
@@ -346,7 +343,6 @@ const registerVisitors: Plugin['registerVisitors'] = ({ ctx, registerVisitor }) 
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   config,
   entry,
   resolveConfig,

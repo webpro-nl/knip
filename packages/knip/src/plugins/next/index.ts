@@ -7,14 +7,13 @@ import {
   Visitor,
 } from 'oxc-parser';
 import type { Args } from '../../types/args.ts';
-import type { IsPluginEnabled, Plugin, ResolveConfig, ResolveFromAST } from '../../types/config.ts';
+import type { Plugin, ResolveConfig, ResolveFromAST } from '../../types/config.ts';
 import { findProperty, getPropertyValues, resolveObjectArg } from '../../typescript/ast-helpers.ts';
 import { getStringValue } from '../../typescript/ast-nodes.ts';
 import { isDirectory } from '../../util/fs.ts';
 import { toConfig, toModule, toEntryPath, toEntry } from '../../util/input.ts';
 import { getPackageNameFromModuleSpecifier } from '../../util/modules.ts';
 import { isInNodeModules, join, toAbsolute } from '../../util/path.ts';
-import { hasDependency } from '../../util/plugin.ts';
 import { isObject } from '../../util/validation.ts';
 import type { NextConfigModule } from './types.ts';
 
@@ -24,8 +23,6 @@ import type { NextConfigModule } from './types.ts';
 const title = 'Next.js';
 
 const enablers = ['next'];
-
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
 
 const config = ['next.config.{js,ts,cjs,mjs,mts}'];
 
@@ -245,7 +242,6 @@ export const docs = { note };
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   config,
   production,
   isLoadConfigOptional: true,

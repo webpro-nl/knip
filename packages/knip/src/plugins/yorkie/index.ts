@@ -1,6 +1,5 @@
-import type { IsPluginEnabled, Plugin, ResolveConfig } from '../../types/config.ts';
+import type { Plugin, ResolveConfig } from '../../types/config.ts';
 import { type Input, toDependency } from '../../util/input.ts';
-import { hasDependency } from '../../util/plugin.ts';
 import type { LintStagedConfig } from '../lint-staged/types.ts';
 
 // https://github.com/yyx990803/yorkie
@@ -8,8 +7,6 @@ import type { LintStagedConfig } from '../lint-staged/types.ts';
 const title = 'yorkie';
 
 const enablers = ['yorkie'];
-
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
 
 const packageJsonPath = 'gitHooks';
 
@@ -30,7 +27,6 @@ const resolveConfig: ResolveConfig<LintStagedConfig> = (config, options) => {
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   packageJsonPath,
   config,
   resolveConfig,

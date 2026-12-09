@@ -1,6 +1,6 @@
-import type { IsPluginEnabled, Plugin, ResolveConfig } from '../../types/config.ts';
+import type { Plugin, ResolveConfig } from '../../types/config.ts';
 import { type Input, toModule, toDependency } from '../../util/input.ts';
-import { getSpecifiers, hasDependency } from '../../util/plugin.ts';
+import { getSpecifiers } from '../../util/plugin.ts';
 import { toLilconfig } from '../../util/plugin-config.ts';
 import type { Options, PostCSSConfig } from './types.ts';
 
@@ -10,8 +10,6 @@ import type { Options, PostCSSConfig } from './types.ts';
 const title = 'PostCSS';
 
 const enablers = ['postcss', 'postcss-cli', 'next', '@tailwindcss/postcss'];
-
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
 
 const config = [
   'package.json',
@@ -58,7 +56,6 @@ const resolveOptions = (config: Options) => {
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   config,
   resolveConfig,
 };

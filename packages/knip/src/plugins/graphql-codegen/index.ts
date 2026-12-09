@@ -1,9 +1,8 @@
-import type { IsPluginEnabled, Plugin, ResolveConfig } from '../../types/config.ts';
+import type { Plugin, ResolveConfig } from '../../types/config.ts';
 import { toModule, toEntryPath, toDependency, toEntry } from '../../util/input.ts';
 import { get } from '../../util/object.ts';
 import type { Manifest } from '../../util/package-json.ts';
 import { isInternal, join, normalize } from '../../util/path.ts';
-import { hasDependency } from '../../util/plugin.ts';
 import type {
   ConfiguredOutput,
   ConfiguredPlugin,
@@ -30,8 +29,6 @@ import {
 const title = 'GraphQL Codegen';
 
 const enablers = [/^@graphql-codegen\//, 'graphql-config'];
-
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
 
 const args = {
   config: true,
@@ -157,7 +154,6 @@ const plugin: Plugin = {
   title,
   args,
   enablers,
-  isEnabled,
   packageJsonPath,
   config,
   resolveConfig,

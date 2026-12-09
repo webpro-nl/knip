@@ -1,6 +1,5 @@
-import type { IsPluginEnabled, Plugin, ResolveConfig } from '../../types/config.ts';
+import type { Plugin, ResolveConfig } from '../../types/config.ts';
 import type { Input } from '../../util/input.ts';
-import { hasDependency } from '../../util/plugin.ts';
 import type { NanoStagedConfig } from './types.ts';
 
 // https://github.com/usmanyunusov/nano-staged
@@ -8,8 +7,6 @@ import type { NanoStagedConfig } from './types.ts';
 const title = 'Nano Staged';
 
 const enablers = ['nano-staged'];
-
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
 
 const config: string[] = [
   'package.json',
@@ -39,7 +36,6 @@ const resolveConfig: ResolveConfig<NanoStagedConfig> = async (config, options) =
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   config,
   resolveConfig,
 };

@@ -1,8 +1,7 @@
-import type { IsPluginEnabled, Plugin, ResolveConfig } from '../../types/config.ts';
+import type { Plugin, ResolveConfig } from '../../types/config.ts';
 import { toModule, toEntry } from '../../util/input.ts';
 import type { ParsedArgs } from '../../util/parse-args.ts';
 import { isDirectory } from '../../util/fs.ts';
-import { hasDependency } from '../../util/plugin.ts';
 import type { CucumberConfig, Format } from './types.ts';
 
 // https://github.com/cucumber/cucumber-js/blob/main/docs/configuration.md
@@ -11,8 +10,6 @@ import type { CucumberConfig, Format } from './types.ts';
 const title = 'Cucumber';
 
 const enablers = ['@cucumber/cucumber'];
-
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
 
 const config = ['cucumber.{json,yaml,yml,js,cjs,mjs}'];
 
@@ -75,7 +72,6 @@ const args = {
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   config,
   entry,
   resolveConfig,
