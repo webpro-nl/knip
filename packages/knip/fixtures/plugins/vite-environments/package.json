@@ -1,0 +1,9 @@
+{
+  "name": "@plugins/vite-environments",
+  "scripts": {
+    "build": "vite build"
+  },
+  "devDependencies": {
+    "vite": "*"
+  }
+}

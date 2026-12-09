@@ -280,24 +280,29 @@ export const resolveConfig: ResolveConfig<ViteConfigOrFn | VitestWorkspaceConfig
       }
     }
     for (const dependency of findConfigDependencies(cfg, options, vitestRoot)) inputs.add(dependency);
-    const _input = cfg.build?.rolldownOptions?.input ?? cfg.build?.rollupOptions?.input ?? [];
-    const inputSpecifiers =
-      typeof _input === 'string' ? [_input] : Array.isArray(_input) ? _input : Object.values(_input).flat();
-    for (const specifier of inputSpecifiers) {
-      const resolved = toAbsolute(toPosix(specifier), viteRoot);
-      inputs.add(toEntryPath(resolved, { production: true }));
-    }
 
-    const _entry = cfg.build?.lib?.entry ?? [];
-    const entries =
-      typeof _entry === 'string' ? [_entry] : Array.isArray(_entry) ? _entry : Object.values(_entry).flat();
-    const deps = entries
-      .map(specifier => toAbsolute(specifier, viteRoot))
-      .map(id => toEntryPath(id, { production: true }));
-    for (const dependency of deps) inputs.add(dependency);
+    const builds = [cfg.build];
+    for (const environment of Object.values(cfg.environments ?? {})) builds.push(environment.build);
+    for (const build of builds) {
+      const _input = build?.rolldownOptions?.input ?? build?.rollupOptions?.input ?? [];
+      const inputSpecifiers =
+        typeof _input === 'string' ? [_input] : Array.isArray(_input) ? _input : Object.values(_input).flat();
+      for (const specifier of inputSpecifiers) {
+        const resolved = toAbsolute(toPosix(specifier), viteRoot);
+        inputs.add(toEntryPath(resolved, { production: true }));
+      }
 
-    if (typeof cfg.build?.ssr === 'string' && cfg.build.ssr) {
-      inputs.add(toEntryPath(toAbsolute(toPosix(cfg.build.ssr), viteRoot), { production: true }));
+      const _entry = build?.lib?.entry ?? [];
+      const entries =
+        typeof _entry === 'string' ? [_entry] : Array.isArray(_entry) ? _entry : Object.values(_entry).flat();
+      const deps = entries
+        .map(specifier => toAbsolute(specifier, viteRoot))
+        .map(id => toEntryPath(id, { production: true }));
+      for (const dependency of deps) inputs.add(dependency);
+
+      if (typeof build?.ssr === 'string' && build.ssr) {
+        inputs.add(toEntryPath(toAbsolute(toPosix(build.ssr), viteRoot), { production: true }));
+      }
     }
   }
 
