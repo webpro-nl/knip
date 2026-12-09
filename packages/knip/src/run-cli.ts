@@ -61,7 +61,7 @@ export const runCLI = async (args: ParsedCLIArgs) => {
 
     if (staleSuppressionsCount > 0) {
       const label = staleSuppressionsCount === 1 ? 'suppression no longer applies' : 'suppressions no longer apply';
-      console.log(
+      console.error(
         `\nSuppressions file is out of date: ${staleSuppressionsCount} ${label}. Rerun with \`--prune-suppressions\` to update it.`
       );
     }

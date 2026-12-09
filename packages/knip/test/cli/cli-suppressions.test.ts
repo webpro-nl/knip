@@ -90,12 +90,12 @@ test('--check-suppressions does not write, and reports issues before failing', a
   });
   const before = await read(cwd);
 
-  const { stdout, status } = exec('knip --check-suppressions', { cwd });
+  const { stdout, stderr, status } = exec('knip --check-suppressions', { cwd });
 
   assert.equal(await read(cwd), before);
   assert.match(stdout, /anotherUnused/);
   assert.match(stdout, /unused-pkg/);
-  assert.match(stdout, /1 suppression no longer applies/);
+  assert.match(stderr, /1 suppression no longer applies/);
   assert.equal(status, 1);
 });
 
@@ -120,11 +120,11 @@ test('Regular run never writes the suppressions file', async () => {
   await write(cwd, stale);
   const before = await read(cwd);
 
-  const { stdout, status } = exec('knip', { cwd });
+  const { stderr, status } = exec('knip', { cwd });
 
   assert.equal(await read(cwd), before);
-  assert.match(stdout, /1 suppression no longer applies/);
-  assert.match(stdout, /--prune-suppressions/);
+  assert.match(stderr, /1 suppression no longer applies/);
+  assert.match(stderr, /--prune-suppressions/);
   assert.equal(status, 0);
 });
 

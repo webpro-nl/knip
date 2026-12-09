@@ -13,11 +13,14 @@ const write = (cwd: string, suppressions: Suppressions['suppressions']) =>
 test('JSON reporter reports suppressed issues separately from live ones', async () => {
   const cwd = await copyFixture('fixtures/suppressions');
   await write(cwd, {
-    'module.ts': { exports: { unusedExport: {} } },
+    'module.ts': { exports: { unusedExport: {}, resolvedExport: {} } },
     'package.json': { dependencies: { 'unused-pkg': {} } },
   });
 
-  const report: JSONReport = JSON.parse(exec('knip --reporter json', { cwd }).stdout);
+  const { stdout, stderr, status } = exec('knip --reporter json --check-suppressions', { cwd });
+  const report: JSONReport = JSON.parse(stdout);
+  assert.match(stderr, /1 suppression no longer applies/);
+  assert.equal(status, 1);
 
   const live = report.issues.find(entry => entry.file === 'module.ts');
   assert.deepEqual(
