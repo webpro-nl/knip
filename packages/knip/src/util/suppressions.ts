@@ -10,16 +10,21 @@ import type {
   SuppressionsByType,
   SuppressionScope,
 } from '../types/suppressions.ts';
+import { LoaderError } from './errors.ts';
 import { initIssues } from './issue-initializers.ts';
 import { timerify } from './Performance.ts';
 import { join, toAbsolute } from './path.ts';
 
 const getRecords = (issues: Issues, issueType: string) => issues[issueType as IssueType] as IssueRecords;
 
-const loadSuppressions = async (filePath: string): Promise<Suppressions | undefined> => {
+const loadSuppressions = async (filePath: string, location: string): Promise<Suppressions | undefined> => {
   if (!existsSync(filePath)) return undefined;
   const contents = await readFile(filePath, 'utf8');
-  return JSON.parse(contents);
+  try {
+    return JSON.parse(contents);
+  } catch (cause) {
+    throw new LoaderError(`Error parsing suppressions file ${location}`, { cause });
+  }
 };
 
 const saveSuppressions = async (filePath: string, suppressions: Suppressions) => {
@@ -234,7 +239,7 @@ const readAndApplySuppressions = async (
 ): Promise<SuppressionsState | undefined> => {
   if (options.isSuppressAll || options.noSuppressions) return undefined;
 
-  const suppressions = await loadSuppressions(getSuppressionsFilePath(options));
+  const suppressions = await loadSuppressions(getSuppressionsFilePath(options), options.suppressionsLocation);
   if (!suppressions) return undefined;
 
   return applySuppressionsToResults(issues, counters, suppressions, options.rules);
@@ -258,7 +263,7 @@ export const writeSuppressions = async (
 
   if (options.isSuppressAll) {
     const newSuppressions = generateSuppressions(issues, options.rules);
-    const existing = await loadSuppressions(filePath);
+    const existing = await loadSuppressions(filePath, location);
     const merged = existing
       ? mergeSuppressions(pruneSuppressions(issues, initIssues(), existing, isInScope), newSuppressions)
       : newSuppressions;

@@ -83,6 +83,24 @@ test('A config load error leaves the suppression file intact in write modes', as
   }
 });
 
+for (const [label, contents, flag] of [
+  ['truncated JSON', '{"version":', '--check-suppressions'],
+  ['an empty file', '', '--suppress-all'],
+  ['a merge conflict', '{\n<<<<<<< HEAD\n=======\n>>>>>>> topic\n}', '--prune-suppressions'],
+]) {
+  test(`Report ${label} in a suppressions file as bad input`, async () => {
+    const cwd = await copyFixture('fixtures/suppressions');
+    await writeFile(join(cwd, 'custom.json'), contents);
+
+    const { status, stderr } = exec([flag, '--suppressions-location', './custom.json', '--no-exit-code'], { cwd });
+    assert.equal(status, 2);
+    assert.match(stderr, /^ERROR: Error parsing suppressions file \.\/custom\.json$/m);
+    assert.match(stderr, /Reason: .+/);
+    assert.doesNotMatch(stderr, /^\s*at /m);
+    assert.equal(await read(cwd, 'custom.json'), contents);
+  });
+}
+
 test('--check-suppressions does not write, and reports issues before failing', async () => {
   const cwd = await copyFixture('fixtures/suppressions');
   await write(cwd, {
