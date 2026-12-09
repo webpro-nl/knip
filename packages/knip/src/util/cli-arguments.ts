@@ -45,7 +45,7 @@ Suppressions
       --suppress-all           Generate suppressions file for all current issues
       --prune-suppressions     Remove entries that no longer apply from suppressions file
       --check-suppressions     Fail if suppressions file needs updating
-      --suppressions-location  Suppressions file location (default: .knip-suppressions.json)
+      --suppressions-location  Override the default suppressions file for this mode
       --no-suppressions        Ignore suppressions
 
 Output

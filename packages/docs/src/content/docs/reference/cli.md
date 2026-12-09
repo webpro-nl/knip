@@ -439,8 +439,8 @@ The default exit codes:
 
 ### `--suppress-all`
 
-Generate a `.knip-suppressions.json` file to suppress all currently reported
-issues.
+Write the suppressions file for the current mode to suppress all currently
+reported issues.
 
 Combine with [scope][19] flags like `--exports` or `--workspace` to suppress
 only part of what Knip reports.
@@ -452,7 +452,9 @@ run reports them but never writes.
 
 ### `--suppressions-location`
 
-Path to the suppressions file. Default: `.knip-suppressions.json`.
+Path to the suppressions file. The default is `.knip-suppressions.json`,
+`.knip-suppressions.production.json` with `--production`, or
+`.knip-suppressions.strict.json` with `--strict`.
 
 ### `--check-suppressions`
 

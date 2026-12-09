@@ -162,7 +162,6 @@ export const mergeSuppressions = (existing: Suppressions, incoming: Suppressions
 
 interface SuppressionsOptions {
   cwd: string;
-  isProduction: boolean;
   isSuppressAll: boolean;
   isPruneSuppressions: boolean;
   suppressionsLocation: string;
@@ -233,7 +232,7 @@ const readAndApplySuppressions = async (
   counters: Counters,
   options: SuppressionsOptions
 ): Promise<SuppressionsState | undefined> => {
-  if (options.isProduction || options.isSuppressAll || options.noSuppressions) return undefined;
+  if (options.isSuppressAll || options.noSuppressions) return undefined;
 
   const suppressions = await loadSuppressions(getSuppressionsFilePath(options));
   if (!suppressions) return undefined;

@@ -8,10 +8,48 @@ import { exec } from '../helpers/exec.ts';
 
 const FILE = '.knip-suppressions.json';
 
-const write = (cwd: string, suppressions: Suppressions['suppressions']) =>
-  writeFile(join(cwd, FILE), JSON.stringify({ version: 1, suppressions }, null, 2));
+const write = (cwd: string, suppressions: Suppressions['suppressions'], file = FILE) =>
+  writeFile(join(cwd, file), JSON.stringify({ version: 1, suppressions }, null, 2));
 
-const read = (cwd: string) => readFile(join(cwd, FILE), 'utf8');
+const read = (cwd: string, file = FILE) => readFile(join(cwd, file), 'utf8');
+
+test('Default, production and strict mode manage separate suppressions files', async () => {
+  const cwd = await copyFixture('fixtures/suppressions');
+  const productionFile = '.knip-suppressions.production.json';
+  const strictFile = '.knip-suppressions.strict.json';
+  const initial = await read(cwd);
+
+  assert.equal(
+    exec('knip --strict --suppress-all', { cwd }).stdout,
+    'Suppressions written to .knip-suppressions.strict.json'
+  );
+  const strict = await read(cwd, strictFile);
+  assert.equal(exec('knip --strict --check-suppressions', { cwd }).status, 0);
+
+  await write(cwd, { 'deleted.ts': { files: { 'deleted.ts': {} } } }, productionFile);
+  assert.equal(exec('knip --production --check-suppressions', { cwd }).status, 1);
+  assert.equal(
+    exec('knip --production --prune-suppressions', { cwd }).stdout,
+    'Pruned 1 suppression from .knip-suppressions.production.json'
+  );
+  assert.equal(
+    exec('knip --production --suppress-all', { cwd }).stdout,
+    'Suppressions written to .knip-suppressions.production.json'
+  );
+  assert.equal(exec('knip --production --check-suppressions', { cwd }).status, 0);
+  assert.equal(exec('knip --check-suppressions', { cwd }).status, 0);
+  assert.equal(await read(cwd, strictFile), strict);
+  assert.equal(await read(cwd), initial);
+});
+
+test('An explicit location overrides the default file in every mode', async () => {
+  const cwd = await copyFixture('fixtures/re-exports/aliased-ns');
+  for (const mode of [[], ['--production'], ['--strict']]) {
+    const args = [...mode, '--suppressions-location', 'shared.json'];
+    assert.equal(exec([...args, '--suppress-all'], { cwd }).stdout, 'Suppressions written to shared.json');
+    assert.equal(exec([...args, '--check-suppressions'], { cwd }).status, 0);
+  }
+});
 
 test('A relative suppressions location is printed as supplied', async () => {
   const cwd = await copyFixture('fixtures/re-exports/aliased-ns');

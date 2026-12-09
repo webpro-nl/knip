@@ -6,7 +6,9 @@ Knip supports a suppression system to ignore reported issues. This is useful
 when introducing Knip to a large, existing codebase, or when you want to
 temporarily ignore specific issues.
 
-Suppressions are not yet supported in [production][1]/[strict][2] mode.
+The default file is `.knip-suppressions.json`. [Production mode][1] uses
+`.knip-suppressions.production.json` and [strict mode][2] uses
+`.knip-suppressions.strict.json`.
 
 ## Generating suppressions
 
@@ -26,6 +28,10 @@ Flags:
 - Use existing [scope flags][3] like `--include`, `--exports` and `--workspace`
   to filter suppressions.
 
+Use separate `--suppressions-location` paths when runs in one mode analyze the
+same files differently because of config, tsconfig, export flags, tags,
+gitignore, preprocessors or workspace selection in strict mode.
+
 ## Managing suppressions
 
 Only `--suppress-all` and `--prune-suppressions` write to the suppressions file.
@@ -36,15 +42,15 @@ When you fix an issue (or delete the code), its entry no longer applies. Knip
 says so, and `knip --prune-suppressions` removes them:
 
 ```
-Suppressions file is out of date: 3 suppressions no longer apply. Run `knip --prune-suppressions` to update it.
+Suppressions file is out of date: 3 suppressions no longer apply. Rerun with `--prune-suppressions` to update it.
 ```
 
 A prune only removes what the run analyzed. Under a [scope flag][3] such as
 `--workspace` or `--exports`, or a `--config` that covers part of the project,
 entries outside that scope are left untouched, so a run never discards
-suppressions it knows nothing about. This also means several passes with
-different configuration files can share one suppressions file. Entries for files
-that no longer exist are always pruned.
+suppressions it knows nothing about. Configurations that cover separate files
+can share one suppressions file. Entries for files that no longer exist are
+always pruned.
 
 ### Tackling suppressed issues
 

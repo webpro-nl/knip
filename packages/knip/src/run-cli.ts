@@ -41,7 +41,7 @@ export const runCLI = async (args: ParsedCLIArgs) => {
 
     let staleSuppressionsCount = 0;
 
-    if (!options.isProduction && !results.hasConfigLoadErrors && !hasUnhandledRejection()) {
+    if (!results.hasConfigLoadErrors && !hasUnhandledRejection()) {
       const result = await writeSuppressions(results.issues, options, scope, suppressionsState);
 
       if ('message' in result) {
@@ -62,7 +62,7 @@ export const runCLI = async (args: ParsedCLIArgs) => {
     if (staleSuppressionsCount > 0) {
       const label = staleSuppressionsCount === 1 ? 'suppression no longer applies' : 'suppressions no longer apply';
       console.log(
-        `\nSuppressions file is out of date: ${staleSuppressionsCount} ${label}. Run \`knip --prune-suppressions\` to update it.`
+        `\nSuppressions file is out of date: ${staleSuppressionsCount} ${label}. Rerun with \`--prune-suppressions\` to update it.`
       );
     }
 

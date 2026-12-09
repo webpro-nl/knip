@@ -1,4 +1,4 @@
-import { DEFAULT_SUPPRESSIONS_FILE, ISSUE_TYPES, KNIP_CONFIG_LOCATIONS } from '../constants.ts';
+import { ISSUE_TYPES, KNIP_CONFIG_LOCATIONS } from '../constants.ts';
 import type { IssueType } from '../types/issues.ts';
 import type { Options } from '../types/options.ts';
 import type { PackageJson } from '../types/package-json.ts';
@@ -112,6 +112,7 @@ export const createOptions = timerify(async (options: CreateOptions, isReload = 
 
   const isStrict = options.isStrict ?? args.strict ?? false;
   const isProduction = options.isProduction ?? args.production ?? isStrict;
+  const suppressionsSuffix = isStrict ? '.strict' : isProduction ? '.production' : '';
   const isDebug = args.debug ?? false;
   const isTrace = Boolean(args.trace ?? args['trace-file'] ?? args['trace-export'] ?? args['trace-dependency']);
 
@@ -229,7 +230,7 @@ export const createOptions = timerify(async (options: CreateOptions, isReload = 
     noSuppressions: options.noSuppressions ?? args['no-suppressions'] ?? false,
     rules,
     tags,
-    suppressionsLocation: args['suppressions-location'] ?? DEFAULT_SUPPRESSIONS_FILE,
+    suppressionsLocation: args['suppressions-location'] ?? `.knip-suppressions${suppressionsSuffix}.json`,
     traceDependency: args['trace-dependency'],
     traceExport: args['trace-export'],
     traceFile: args['trace-file'] ? toAbsolute(args['trace-file'], cwd) : undefined,
