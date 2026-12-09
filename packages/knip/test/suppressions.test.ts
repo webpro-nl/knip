@@ -44,14 +44,14 @@ test('A consumer can rename its namespace alias without invalidating a suppressi
 test('Suppress type exports by their own names', async () => {
   const options = await createOptions({ cwd: resolve('fixtures/exports/basic') });
   const { issues } = await main(options);
-  const entries = generateSuppressions(issues).suppressions['my-namespace.ts'];
+  const entries = generateSuppressions(issues, options.cwd).suppressions['my-namespace.ts'];
   assert.deepEqual(Object.keys(entries.types ?? {}), ['MyNamespace']);
 });
 
 test('Keep the declaring enum and namespace in member suppressions', async () => {
   const options = await createOptions({ cwd: resolve('fixtures/namespaces/ts-namespace-dynamic-import') });
   const { issues } = await main(options);
-  const entries = generateSuppressions(issues).suppressions['util.ts'];
+  const entries = generateSuppressions(issues, options.cwd).suppressions['util.ts'];
   assert.deepEqual(Object.keys(entries.enumMembers ?? {}), ['Mode.Unused']);
   assert.deepEqual(Object.keys(entries.namespaceMembers ?? {}), ['Util.unused']);
 });
@@ -80,7 +80,7 @@ test('generateSuppressions creates correct structure', async () => {
   const options = await createOptions({ cwd, noSuppressions: true });
   const { issues } = await main(options);
 
-  const suppressions = generateSuppressions(issues);
+  const suppressions = generateSuppressions(issues, cwd);
 
   assert.equal(suppressions.version, 1);
   assert(suppressions.suppressions['unused.ts']);
@@ -109,7 +109,7 @@ test('generateSuppressions with --include only includes that type', async () => 
   for (const type of Object.keys(rules) as (keyof Rules)[]) {
     if (type !== 'exports') rules[type] = 'off';
   }
-  const suppressions = generateSuppressions(issues, rules);
+  const suppressions = generateSuppressions(issues, cwd, rules);
 
   assert.equal(suppressions.version, 1);
   assert(suppressions.suppressions['module.ts']);
@@ -134,7 +134,7 @@ test('--suppress-all with --include merges with existing', async () => {
   for (const type of Object.keys(rules) as (keyof Rules)[]) {
     if (type !== 'exports') rules[type] = 'off';
   }
-  const newSuppressions = generateSuppressions(issues, rules);
+  const newSuppressions = generateSuppressions(issues, cwd, rules);
   const merged = mergeSuppressions(existing, newSuppressions);
 
   assert(merged.suppressions['module.ts']?.exports);
@@ -158,7 +158,7 @@ test('applySuppressions filters matching issues', async () => {
     },
   };
 
-  const result = applySuppressions(issues, suppressions);
+  const result = applySuppressions(issues, suppressions, cwd);
 
   assert.equal(result.suppressedCount, 3);
   assert(!issues.exports['module.ts']);
@@ -204,7 +204,7 @@ test('generateSuppressions skips warn-level issue types', async () => {
   const { issues } = await main(options);
 
   const rules: Rules = { ...defaultRules, exports: 'warn' };
-  const suppressions = generateSuppressions(issues, rules);
+  const suppressions = generateSuppressions(issues, cwd, rules);
 
   assert(!suppressions.suppressions['module.ts']?.exports);
   assert(suppressions.suppressions['package.json']?.dependencies);
@@ -228,7 +228,7 @@ test('applySuppressions skips warn-level issue types', async () => {
   };
 
   const rules: Rules = { ...defaultRules, exports: 'warn' };
-  const result = applySuppressions(issues, suppressions, rules);
+  const result = applySuppressions(issues, suppressions, cwd, rules);
 
   assert.equal(result.suppressedCount, 1);
   assert(issues.exports['module.ts']['unusedExport']);

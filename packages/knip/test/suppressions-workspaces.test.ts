@@ -14,7 +14,7 @@ test('--suppress-all without workspace filter covers both workspaces', async () 
   const options = await createOptions({ cwd, noSuppressions: true });
   const { issues } = await main(options);
 
-  const suppressions = generateSuppressions(issues);
+  const suppressions = generateSuppressions(issues, cwd);
 
   assert(suppressions.suppressions['workspace-a/module.ts']?.exports?.['unusedA']);
   assert(suppressions.suppressions['workspace-b/module.ts']?.exports?.['unusedB']);
@@ -23,11 +23,11 @@ test('--suppress-all without workspace filter covers both workspaces', async () 
 test('--suppress-all -W accumulates across workspaces', async () => {
   const optionsA = await createOptions({ noSuppressions: true, cwd, workspace: 'workspace-a' });
   const { issues: issuesA } = await main(optionsA);
-  const first = generateSuppressions(issuesA);
+  const first = generateSuppressions(issuesA, cwd);
 
   const optionsB = await createOptions({ noSuppressions: true, cwd, workspace: 'workspace-b' });
   const { issues: issuesB } = await main(optionsB);
-  const second = generateSuppressions(issuesB);
+  const second = generateSuppressions(issuesB, cwd);
 
   const merged = mergeSuppressions(first, second);
 

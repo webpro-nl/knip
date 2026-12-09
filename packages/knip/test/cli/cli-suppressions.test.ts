@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { appendFile, readFile, writeFile } from 'node:fs/promises';
+import { appendFile, copyFile, readFile, writeFile } from 'node:fs/promises';
 import test from 'node:test';
 import { join } from '../../src/util/path.ts';
 import type { Suppressions } from '../../src/types/suppressions.ts';
@@ -68,6 +68,23 @@ test('An absolute suppressions location is used for reads and writes', async () 
   assert.equal(exec([...args, '--suppress-all'], { cwd }).status, 0);
   assert.match(await readFile(file, 'utf8'), /"2-second\.ts"/);
   assert.equal(exec([...args, '--check-suppressions'], { cwd }).status, 0);
+});
+
+test('Unresolved plugin files stay suppressed after moving the checkout', async () => {
+  const cwd = await copyFixture('fixtures/plugins/jest');
+  const moved = await copyFixture('fixtures/plugins/jest');
+  const file = 'node_modules/baseline.json';
+  const args = ['--include', 'unresolved', '--suppressions-location', file];
+  assert.equal(exec([...args, '--suppress-all'], { cwd }).status, 0);
+
+  const before = await read(cwd, file);
+  const entries = JSON.parse(before).suppressions['jest.config.js'].unresolved;
+  assert.deepEqual(entries['file:./__mocks__/fileMock.js'], {});
+  assert.deepEqual(entries['identity-obj-proxy'], {});
+  await copyFile(join(cwd, file), join(moved, file));
+  assert.equal(exec([...args, '--check-suppressions'], { cwd: moved }).status, 0);
+  assert.equal(exec([...args, '--suppress-all'], { cwd: moved }).status, 0);
+  assert.equal(await read(moved, file), before);
 });
 
 test('A config load error leaves the suppression file intact in write modes', async () => {

@@ -143,7 +143,7 @@ export const run = async (options: MainOptions) => {
             issues,
             counters,
             suppressionsState.suppressions,
-            options.rules
+            options
           );
           return { ...collected, issues, counters, suppressedIssues, suppressedCount };
         }

@@ -13,12 +13,17 @@ import type {
 import { LoaderError } from './errors.ts';
 import { initIssues } from './issue-initializers.ts';
 import { timerify } from './Performance.ts';
-import { join, toAbsolute } from './path.ts';
+import { isAbsolute, join, normalize, relative, toAbsolute, toPosix } from './path.ts';
 
 const getRecords = (issues: Issues, issueType: string) => issues[issueType as IssueType] as IssueRecords;
 
-const getSuppressionKey = (key: string, { type, symbol }: Issue) =>
-  type === 'exports' || type === 'types' || type === 'nsExports' || type === 'nsTypes' ? symbol : key;
+const getSuppressionKey = (key: string, { type, symbol }: Issue, cwd: string) => {
+  if (type === 'unresolved' && isAbsolute(symbol)) {
+    const path = normalize(relative(cwd, toPosix(symbol)));
+    if (!isAbsolute(path) && path !== '..' && !path.startsWith('../')) return `file:./${path}`;
+  }
+  return type === 'exports' || type === 'types' || type === 'nsExports' || type === 'nsTypes' ? symbol : key;
+};
 
 const loadSuppressions = async (filePath: string, location: string): Promise<Suppressions | undefined> => {
   if (!existsSync(filePath)) return undefined;
@@ -35,7 +40,7 @@ const saveSuppressions = async (filePath: string, suppressions: Suppressions) =>
 };
 
 /** @internal */
-export const generateSuppressions = (issues: Issues, rules?: Rules): Suppressions => {
+export const generateSuppressions = (issues: Issues, cwd: string, rules?: Rules): Suppressions => {
   const entries: Record<string, SuppressionsByType> = {};
 
   for (const issueType of ISSUE_TYPES) {
@@ -47,7 +52,7 @@ export const generateSuppressions = (issues: Issues, rules?: Rules): Suppression
 
       if (!entries[relPath]) entries[relPath] = {};
       const symbols: Record<string, SuppressionMeta> = Object.create(null);
-      for (const name of symbolNames) symbols[getSuppressionKey(name, symbolMap[name])] = {};
+      for (const name of symbolNames) symbols[getSuppressionKey(name, symbolMap[name], cwd)] = {};
       entries[relPath][issueType] = symbols;
     }
   }
@@ -56,7 +61,7 @@ export const generateSuppressions = (issues: Issues, rules?: Rules): Suppression
 };
 
 /** @internal */
-export const applySuppressions = (issues: Issues, bulk: Suppressions, rules?: Rules): ApplyResult => {
+export const applySuppressions = (issues: Issues, bulk: Suppressions, cwd: string, rules?: Rules): ApplyResult => {
   const suppressedIssues = initIssues();
   let suppressedCount = 0;
 
@@ -72,7 +77,7 @@ export const applySuppressions = (issues: Issues, bulk: Suppressions, rules?: Ru
       let matchedAny = false;
       for (const name in current) {
         const issue = current[name];
-        const symbol = getSuppressionKey(name, issue);
+        const symbol = getSuppressionKey(name, issue, cwd);
         if (Object.hasOwn(entry, symbol)) {
           const suppressed = getRecords(suppressedIssues, issueType);
           suppressed[key] ??= Object.create(null);
@@ -196,9 +201,9 @@ export const applySuppressionsToResults = (
   issues: Issues,
   counters: Counters,
   suppressions: Suppressions,
-  rules: Rules
+  options: Pick<SuppressionsOptions, 'cwd' | 'rules'>
 ): SuppressionsState => {
-  const { suppressedCount, suppressedIssues } = applySuppressions(issues, suppressions, rules);
+  const { suppressedCount, suppressedIssues } = applySuppressions(issues, suppressions, options.cwd, options.rules);
 
   for (const issueType of ISSUE_TYPES) {
     const records = getRecords(issues, issueType);
@@ -243,7 +248,7 @@ const readAndApplySuppressions = async (
   const suppressions = await loadSuppressions(getSuppressionsFilePath(options), options.suppressionsLocation);
   if (!suppressions) return undefined;
 
-  return applySuppressionsToResults(issues, counters, suppressions, options.rules);
+  return applySuppressionsToResults(issues, counters, suppressions, options);
 };
 
 export const _readAndApplySuppressions = timerify(readAndApplySuppressions);
@@ -263,7 +268,7 @@ export const writeSuppressions = async (
   const isInScope = createScope(options, scope);
 
   if (options.isSuppressAll) {
-    const newSuppressions = generateSuppressions(issues, options.rules);
+    const newSuppressions = generateSuppressions(issues, options.cwd, options.rules);
     const existing = await loadSuppressions(filePath, location);
     const merged = existing
       ? mergeSuppressions(

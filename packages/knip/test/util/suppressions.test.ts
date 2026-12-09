@@ -3,7 +3,13 @@ import test from 'node:test';
 import { ISSUE_TYPES } from '../../src/constants.ts';
 import type { Issues } from '../../src/types/issues.ts';
 import type { Suppressions, SuppressionScope } from '../../src/types/suppressions.ts';
-import { applySuppressions, mergeSuppressions, pruneSuppressions, stringify } from '../../src/util/suppressions.ts';
+import {
+  applySuppressions,
+  generateSuppressions,
+  mergeSuppressions,
+  pruneSuppressions,
+  stringify,
+} from '../../src/util/suppressions.ts';
 
 const createEmptyIssues = (): Issues => {
   const issues: any = {};
@@ -12,6 +18,27 @@ const createEmptyIssues = (): Issues => {
 };
 
 const allInScope: SuppressionScope = () => true;
+
+test('Keep project paths distinct from package and importer-relative specifiers', () => {
+  const issues = createEmptyIssues();
+  issues.unresolved['src/index.ts'] = {};
+  for (const symbol of ['/project/lib/setup', 'lib/setup', './lib/setup', '/project-tools/lib/setup']) {
+    issues.unresolved['src/index.ts'][symbol] = {
+      type: 'unresolved',
+      filePath: '/project/src/index.ts',
+      workspace: '.',
+      symbol,
+      fixes: [],
+    };
+  }
+  const result = generateSuppressions(issues, '/project');
+  assert.deepEqual(Object.keys(result.suppressions['src/index.ts'].unresolved ?? {}).sort(), [
+    './lib/setup',
+    '/project-tools/lib/setup',
+    'file:./lib/setup',
+    'lib/setup',
+  ]);
+});
 
 test('applySuppressions: suppresses matching issues', () => {
   const issues = createEmptyIssues();
@@ -26,7 +53,7 @@ test('applySuppressions: suppresses matching issues', () => {
     },
   };
 
-  const result = applySuppressions(issues, suppressions);
+  const result = applySuppressions(issues, suppressions, '/project');
 
   assert.equal(result.suppressedCount, 1);
   assert.equal(issues.exports['file.ts'], undefined);
@@ -44,7 +71,7 @@ test('applySuppressions: ignores unmatched suppressions', () => {
     },
   };
 
-  const result = applySuppressions(issues, suppressions);
+  const result = applySuppressions(issues, suppressions, '/project');
 
   assert.equal(result.suppressedCount, 0);
 });
