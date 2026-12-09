@@ -1,4 +1,5 @@
-import type { Plugin } from '../../types/config.ts';
+import type { Plugin, ResolveConfig } from '../../types/config.ts';
+import { toEntry } from '../../util/input.ts';
 
 // https://vercel.com/docs/project-configuration
 // https://vercel.com/docs/functions/runtimes/node-js
@@ -9,16 +10,24 @@ const title = 'Vercel';
 
 const enablers = ['@vercel/config', '@vercel/node', 'vercel'];
 
+const config = ['vercel.json'];
+
 const entry = ['vercel.{js,mjs,cjs,ts,mts}'];
 
 // Vercel deploys each file in `api` as a function, except declaration files and paths with a `_` or `.` segment
-const production = ['api/**/*.{js,mjs,ts,tsx}', '!api/**/_*', '!api/**/_*/**', '!api/**/*.d.ts'];
+const production = ['api/**/*.{js,mjs,ts,tsx}', '!api/**/{_,.}*', '!api/**/{_,.}*/**', '!api/**/*.d.ts'];
+
+// With `builds`, Vercel doesn't detect the functions in `api` and deploys only what `builds` lists
+const resolveConfig: ResolveConfig<{ builds?: unknown[] }> = localConfig =>
+  localConfig.builds ? [] : production.map(id => toEntry(id, { production: true }));
 
 const plugin: Plugin = {
   title,
   enablers,
+  config,
   entry,
   production,
+  resolveConfig,
 };
 
 export default plugin;

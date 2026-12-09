@@ -8,6 +8,7 @@ import { resolve } from '../helpers/resolve.ts';
 const cwd = resolve('fixtures/plugins/vercel');
 const workspacesCwd = resolve('fixtures/plugins/vercel-workspaces');
 const functionsCwd = resolve('fixtures/plugins/vercel-functions');
+const buildsCwd = resolve('fixtures/plugins/vercel-builds');
 
 test('Find dependencies with the vercel plugin', async () => {
   const options = await createOptions({ cwd });
@@ -39,13 +40,13 @@ test('Find Vercel Functions in the api directory', async () => {
   const options = await createOptions({ cwd: functionsCwd });
   const { issues, counters } = await main(options);
 
-  assert.deepEqual(Object.keys(issues.files), ['api/_unused.js']);
+  assert.deepEqual(Object.keys(issues.files), ['api/.well-known/config.js', 'api/_unused.js']);
 
   assert.deepEqual(counters, {
     ...baseCounters,
-    files: 1,
-    processed: 4,
-    total: 4,
+    files: 2,
+    processed: 5,
+    total: 5,
   });
 });
 
@@ -53,12 +54,26 @@ test('Find Vercel Functions in the api directory (production)', async () => {
   const options = await createOptions({ cwd: functionsCwd, isProduction: true });
   const { issues, counters } = await main(options);
 
-  assert.deepEqual(Object.keys(issues.files), ['api/_unused.js']);
+  assert.deepEqual(Object.keys(issues.files), ['api/.well-known/config.js', 'api/_unused.js']);
+
+  assert.deepEqual(counters, {
+    ...baseCounters,
+    files: 2,
+    processed: 5,
+    total: 5,
+  });
+});
+
+test('Find no Vercel Functions in the api directory with builds', async () => {
+  const options = await createOptions({ cwd: buildsCwd, isProduction: true });
+  const { issues, counters } = await main(options);
+
+  assert.deepEqual(Object.keys(issues.files), ['api/hello.js']);
 
   assert.deepEqual(counters, {
     ...baseCounters,
     files: 1,
-    processed: 4,
-    total: 4,
+    processed: 1,
+    total: 1,
   });
 });
