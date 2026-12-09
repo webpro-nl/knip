@@ -11,7 +11,7 @@ import type {
 } from '../../types/config.ts';
 import { type Input, toAlias, toModule, toEntryPath, toDependency } from '../../util/input.ts';
 import { extname, isInternal, join } from '../../util/path.ts';
-import { hasDependency } from '../../util/plugin.ts';
+import { getSpecifiers, hasDependency } from '../../util/plugin.ts';
 import { getDependenciesFromConfig } from '../babel/index.ts';
 import type { BabelConfigObj } from '../babel/types.ts';
 import type { SWCConfig } from '../swc/types.ts';
@@ -88,11 +88,7 @@ const isSwcLoader = (loader: string) =>
 export const getSwcPluginSpecifiers = (options: SWCConfig) => {
   const plugins = options.jsc?.experimental?.plugins;
   if (!Array.isArray(plugins)) return [];
-  return plugins.flatMap(plugin => {
-    if (typeof plugin === 'string') return [plugin];
-    if (Array.isArray(plugin) && typeof plugin[0] === 'string') return [plugin[0]];
-    return [];
-  });
+  return getSpecifiers(plugins);
 };
 
 const resolveSwcPluginDependencies = (use: RuleSetUseItem) => {

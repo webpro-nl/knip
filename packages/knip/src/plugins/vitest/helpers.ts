@@ -1,6 +1,7 @@
 import { arrayify } from '../../util/array.ts';
 import { type Input, toAlias, toDependency } from '../../util/input.ts';
 import { join } from '../../util/path.ts';
+import { getSpecifiers } from '../../util/plugin.ts';
 import type { AliasOptions, ViteConfig } from './types.ts';
 
 /**
@@ -74,9 +75,4 @@ export const getAliasInputs = (aliasOptions: AliasOptions, cwd: string): Input[]
 };
 
 export const getExternalReporters = (reporters?: ViteConfig['test']['reporters']) =>
-  reporters
-    ? [reporters]
-        .flat()
-        .map(reporter => (Array.isArray(reporter) ? reporter[0] : reporter))
-        .filter((reporter): reporter is string => typeof reporter === 'string' && !builtInReporters.includes(reporter))
-    : [];
+  reporters ? getSpecifiers([reporters].flat()).filter(reporter => !builtInReporters.includes(reporter)) : [];

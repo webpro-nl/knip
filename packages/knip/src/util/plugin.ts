@@ -20,6 +20,12 @@ export const hasDependency = (dependencies: Set<string>, values: (string | RegEx
     return false;
   });
 
+export const getSpecifiers = (values: readonly unknown[]) =>
+  values.flatMap(value => {
+    const specifier = Array.isArray(value) ? value[0] : value;
+    return typeof specifier === 'string' ? specifier : [];
+  });
+
 export const normalizePluginConfig = (pluginConfig: RawPluginConfiguration) => {
   if (typeof pluginConfig === 'boolean') return pluginConfig;
 
