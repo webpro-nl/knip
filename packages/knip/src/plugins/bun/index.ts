@@ -76,7 +76,7 @@ const resolve: Resolve = options => {
     const cwd = options.manifest.scripts?.[name] !== undefined ? options.cwd : options.rootCwd;
     const parsed = getBunTest(script, cwd, options.getScriptCommands);
     if (!parsed) continue;
-    const targets = parsed._.slice(1);
+    const targets = cwd === options.cwd ? parsed._.slice(1) : [];
     for (const pattern of targets.length === 0 ? patterns : targets.flatMap(toPatterns)) inputs.push(toEntry(pattern));
     for (const specifier of [parsed.preload ?? []].flat()) inputs.push(toModule(specifier));
   }

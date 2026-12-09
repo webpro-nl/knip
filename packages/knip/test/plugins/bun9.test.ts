@@ -15,12 +15,13 @@ test('Find dependencies with the Bun plugin (path filter arguments)', async () =
   assert(!('src/feature/flow.test.ts' in issues.files));
   assert(!('src/api.integration.test.ts' in issues.files));
   assert(!('src/queue.test.mjs' in issues.files));
+  assert(!('packages/lib/src/sum.spec.ts' in issues.files));
   assert('src/other.test.ts' in issues.files);
 
   assert.deepEqual(counters, {
     ...baseCounters,
     files: 1,
-    processed: 6,
-    total: 6,
+    processed: 7,
+    total: 7,
   });
 });
