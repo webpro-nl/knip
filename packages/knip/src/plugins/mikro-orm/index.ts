@@ -4,6 +4,7 @@ import { arrayify } from '../../util/array.ts';
 import { type Input, toConfig, toEntry } from '../../util/input.ts';
 import { join, toAbsolute } from '../../util/path.ts';
 import { hasDependency } from '../../util/plugin.ts';
+import { isObject } from '../../util/validation.ts';
 import type {
   MikroOrmConfig,
   MikroOrmConfigFactory,
@@ -37,13 +38,10 @@ const DEFAULT_MIGRATIONS_GLOB = '!(*.d).{js,ts,cjs}';
 const DEFAULT_SEEDER_GLOB = '!(*.d).{js,ts}';
 const ENTITY_EXTENSIONS = 'js,cjs,mjs,ts,cts,mts';
 
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === 'object' && value !== null && !Array.isArray(value);
-
-const isMikroOrmOptions = (value: unknown): value is MikroOrmOptions => isRecord(value);
+const isMikroOrmOptions = (value: unknown): value is MikroOrmOptions => isObject(value);
 
 const isMikroOrmPackageJson = (value: unknown): value is MikroOrmPackageJson =>
-  isRecord(value) &&
+  isObject(value) &&
   'configPaths' in value &&
   (typeof value.configPaths === 'string' || Array.isArray(value.configPaths));
 

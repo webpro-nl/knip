@@ -3,6 +3,7 @@ import { arrayify } from '../../util/array.ts';
 import { type Input, toConfig, toDependency, toEntryPath } from '../../util/input.ts';
 import { toAbsolute } from '../../util/path.ts';
 import { hasDependency } from '../../util/plugin.ts';
+import { isObject } from '../../util/validation.ts';
 import { findWebpackDependenciesFromConfig } from '../webpack/index.ts';
 
 // https://www.electronforge.io/config/configuration
@@ -20,13 +21,8 @@ const packageJsonPath = 'config.forge';
 
 const config = ['package.json', 'forge.config.{js,mjs,cjs,ts,mts,cts}'];
 
-type Value = Record<string, unknown>;
-
-const isObject = (value: unknown): value is Value =>
-  typeof value === 'object' && value !== null && !Array.isArray(value);
-
 // `new VitePlugin(…)`, `new MakerZIP(…)` etc. are class instances, while `{ name, config }` entries are plain objects
-const isPlainObject = (value: unknown): value is Value =>
+const isPlainObject = (value: unknown): value is Record<string, unknown> =>
   isObject(value) && Object.getPrototypeOf(value) === Object.prototype;
 
 const toArray = (value: unknown): unknown[] => (Array.isArray(value) ? value : value === undefined ? [] : [value]);

@@ -15,6 +15,7 @@ import { toConfig, toModule, toEntryPath, toEntry } from '../../util/input.ts';
 import { getPackageNameFromModuleSpecifier } from '../../util/modules.ts';
 import { isInNodeModules, join, toAbsolute } from '../../util/path.ts';
 import { hasDependency } from '../../util/plugin.ts';
+import { isObject } from '../../util/validation.ts';
 import type { NextConfigModule } from './types.ts';
 
 // https://nextjs.org/docs/getting-started/project-structure
@@ -83,8 +84,6 @@ const getInputs = (
   for (const file of files) inputs.push(toEntryPath(toAbsolute(file, configFileDir), { production: true }));
   return inputs;
 };
-
-const isObject = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null;
 
 // Absolute paths come from `require.resolve()` in the config, which core credits to the module that resolved them
 const addSpecifier = (specifiers: Set<string>, value: unknown) => {
