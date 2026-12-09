@@ -324,6 +324,25 @@ export const hasImportSpecifier = (program: Program, modulePath: string, specifi
   return false;
 };
 
+export const addNamedImportLocals = (
+  names: Set<string>,
+  program: Program,
+  modulePath: string,
+  importedNames: string[]
+) => {
+  for (const node of program.body) {
+    if (node.type !== 'ImportDeclaration' || getStringValue(node.source) !== modulePath) continue;
+    for (const spec of node.specifiers) {
+      if (
+        spec.type === 'ImportSpecifier' &&
+        spec.imported.type === 'Identifier' &&
+        importedNames.includes(spec.imported.name)
+      )
+        names.add(spec.local.name);
+    }
+  }
+};
+
 const collectJsonStringLiterals = (obj: unknown, literals: Set<string>) => {
   if (typeof obj === 'string') {
     literals.add(obj);

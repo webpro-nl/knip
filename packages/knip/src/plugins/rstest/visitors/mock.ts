@@ -1,9 +1,8 @@
 import { IMPORT_FLAGS } from '../../../constants.ts';
 import type { PluginVisitorContext, PluginVisitorObject } from '../../../types/config.ts';
+import { addNamedImportLocals } from '../../../typescript/ast-helpers.ts';
 import { getStringValue, isStringLiteral } from '../../../typescript/ast-nodes.ts';
 import { isShadowed } from '../../../typescript/visitors/walk.ts';
-
-const rstestApiNames = new Set(['rs', 'rstest']);
 
 const mockMethods = new Set(['mock', 'doMock']);
 
@@ -13,23 +12,7 @@ export function createRstestMockVisitor(ctx: PluginVisitorContext): PluginVisito
   return {
     Program(node) {
       rsNames.clear();
-      for (const statement of node.body) {
-        if (
-          statement.type !== 'ImportDeclaration' ||
-          !isStringLiteral(statement.source) ||
-          getStringValue(statement.source) !== '@rstest/core'
-        )
-          continue;
-        for (const specifier of statement.specifiers ?? []) {
-          if (
-            specifier.type === 'ImportSpecifier' &&
-            specifier.imported.type === 'Identifier' &&
-            rstestApiNames.has(specifier.imported.name)
-          ) {
-            rsNames.add(specifier.local.name);
-          }
-        }
-      }
+      addNamedImportLocals(rsNames, node, '@rstest/core', ['rs', 'rstest']);
     },
     CallExpression(node) {
       const argument = node.arguments[0];

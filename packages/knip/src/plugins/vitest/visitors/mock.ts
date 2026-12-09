@@ -1,5 +1,6 @@
 import { IMPORT_FLAGS } from '../../../constants.ts';
 import type { PluginVisitorContext, PluginVisitorObject } from '../../../types/config.ts';
+import { addNamedImportLocals } from '../../../typescript/ast-helpers.ts';
 import { getStringValue, isStringLiteral } from '../../../typescript/ast-nodes.ts';
 import { isShadowed } from '../../../typescript/visitors/walk.ts';
 
@@ -9,23 +10,7 @@ export function createVitestMockVisitor(ctx: PluginVisitorContext): PluginVisito
   return {
     Program(node) {
       viNames.clear();
-      for (const statement of node.body) {
-        if (
-          statement.type !== 'ImportDeclaration' ||
-          !isStringLiteral(statement.source) ||
-          getStringValue(statement.source) !== 'vitest'
-        )
-          continue;
-        for (const specifier of statement.specifiers ?? []) {
-          if (
-            specifier.type === 'ImportSpecifier' &&
-            specifier.imported.type === 'Identifier' &&
-            specifier.imported.name === 'vi'
-          ) {
-            viNames.add(specifier.local.name);
-          }
-        }
-      }
+      addNamedImportLocals(viNames, node, 'vitest', ['vi']);
     },
     CallExpression(node) {
       const argument = node.arguments[0];
