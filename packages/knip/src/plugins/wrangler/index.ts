@@ -1,8 +1,7 @@
 import type { Args } from '../../types/args.ts';
-import type { IsPluginEnabled, Plugin, ResolveConfig } from '../../types/config.ts';
+import type { Plugin, ResolveConfig } from '../../types/config.ts';
 import { toEntry, toEntryPath } from '../../util/input.ts';
 import { toAbsolute } from '../../util/path.ts';
-import { hasDependency } from '../../util/plugin.ts';
 import type { WranglerConfig } from './types.ts';
 
 // https://developers.cloudflare.com/workers/wrangler/configuration/
@@ -13,8 +12,6 @@ import type { WranglerConfig } from './types.ts';
 const title = 'Wrangler';
 
 const enablers = ['wrangler'];
-
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
 
 const config = ['wrangler.{json,jsonc,toml}'];
 
@@ -40,7 +37,6 @@ const args: Args = {
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   config,
   production,
   resolveConfig,

@@ -1,5 +1,7 @@
+import { arrayify } from '../../util/array.ts';
 import { type Input, toAlias, toDependency } from '../../util/input.ts';
 import { join } from '../../util/path.ts';
+import { getSpecifiers } from '../../util/plugin.ts';
 import type { AliasOptions, ViteConfig } from './types.ts';
 
 /**
@@ -65,7 +67,7 @@ export const getAliasInputs = (aliasOptions: AliasOptions, cwd: string): Input[]
   const inputs: Input[] = [];
   for (const [alias, value] of getAliasEntries(aliasOptions)) {
     if (!value) continue;
-    const prefixes = [value].flat().filter((value): value is string => typeof value === 'string');
+    const prefixes = arrayify(value);
     if (alias.length > 1) inputs.push(toAlias(alias, prefixes, { dir: cwd }));
     inputs.push(toAlias(addStar(alias), prefixes.map(addStar), { dir: cwd }));
   }
@@ -73,9 +75,4 @@ export const getAliasInputs = (aliasOptions: AliasOptions, cwd: string): Input[]
 };
 
 export const getExternalReporters = (reporters?: ViteConfig['test']['reporters']) =>
-  reporters
-    ? [reporters]
-        .flat()
-        .map(reporter => (Array.isArray(reporter) ? reporter[0] : reporter))
-        .filter((reporter): reporter is string => typeof reporter === 'string' && !builtInReporters.includes(reporter))
-    : [];
+  reporters ? getSpecifiers([reporters].flat()).filter(reporter => !builtInReporters.includes(reporter)) : [];

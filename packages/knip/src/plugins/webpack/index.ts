@@ -1,17 +1,11 @@
 import type { ParsedArgs } from '../../util/parse-args.ts';
 import type { ResolveOptions, RuleSetRule, RuleSetUseItem } from 'webpack';
-import compiler from '../../compilers/html.ts';
+import { registerHtmlEntryCompiler } from '../../compilers/html.ts';
 import type { Args } from '../../types/args.ts';
-import type {
-  IsPluginEnabled,
-  Plugin,
-  RegisterCompilers,
-  RegisterVisitors,
-  ResolveConfig,
-} from '../../types/config.ts';
+import type { Plugin, RegisterVisitors, ResolveConfig } from '../../types/config.ts';
 import { type Input, toAlias, toModule, toEntryPath, toDependency } from '../../util/input.ts';
 import { extname, isInternal, join } from '../../util/path.ts';
-import { hasDependency } from '../../util/plugin.ts';
+import { getSpecifiers } from '../../util/plugin.ts';
 import { getDependenciesFromConfig } from '../babel/index.ts';
 import type { BabelConfigObj } from '../babel/types.ts';
 import type { SWCConfig } from '../swc/types.ts';
@@ -22,8 +16,6 @@ import { createRequireContextVisitor } from './visitors/requireContext.ts';
 const title = 'webpack';
 
 const enablers = ['webpack', 'webpack-cli'];
-
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
 
 const config = ['webpack.config.{js,ts,mjs,cjs,mts,cts}'];
 
@@ -88,11 +80,7 @@ const isSwcLoader = (loader: string) =>
 export const getSwcPluginSpecifiers = (options: SWCConfig) => {
   const plugins = options.jsc?.experimental?.plugins;
   if (!Array.isArray(plugins)) return [];
-  return plugins.flatMap(plugin => {
-    if (typeof plugin === 'string') return [plugin];
-    if (Array.isArray(plugin) && typeof plugin[0] === 'string') return [plugin[0]];
-    return [];
-  });
+  return getSpecifiers(plugins);
 };
 
 const resolveSwcPluginDependencies = (use: RuleSetUseItem) => {
@@ -212,9 +200,6 @@ const registerVisitors: RegisterVisitors = ({ ctx, registerVisitor }) => {
   registerVisitor(createRequireContextVisitor(ctx));
 };
 
-const registerCompilers: RegisterCompilers = ({ registerEntryCompiler }) =>
-  registerEntryCompiler({ extension: '.html', compiler });
-
 const isFilterTransitiveDependencies = true;
 
 const args: Args = {
@@ -230,10 +215,9 @@ const args: Args = {
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   config,
   resolveConfig,
-  registerCompilers,
+  registerCompilers: registerHtmlEntryCompiler,
   registerVisitors,
   isFilterTransitiveDependencies,
   args,

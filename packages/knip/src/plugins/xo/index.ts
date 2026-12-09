@@ -1,12 +1,4 @@
-import type {
-  IsLoadConfig,
-  IsPluginEnabled,
-  Plugin,
-  PluginOptions,
-  ResolveConfig,
-  ResolveFromAST,
-} from '../../types/config.ts';
-import { hasDependency } from '../../util/plugin.ts';
+import type { IsLoadConfig, Plugin, PluginOptions, ResolveConfig, ResolveFromAST } from '../../types/config.ts';
 import { getInputs } from '../eslint/helpers.ts';
 import { getInputsFromFlatConfigAST } from '../eslint/resolveFromAST.ts';
 import type { XOConfig } from './types.ts';
@@ -18,8 +10,6 @@ import type { XOConfig } from './types.ts';
 const title = 'xo';
 
 const enablers = ['xo'];
-
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
 
 const config = ['package.json', '.xo-config', '.xo-config.{js,cjs,json}', 'xo.config.{js,cjs,mjs,ts,cts,mts}'];
 
@@ -37,7 +27,6 @@ const resolveFromAST: ResolveFromAST = (program, options) =>
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   entry,
   config,
   isLoadConfig,

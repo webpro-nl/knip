@@ -1,7 +1,6 @@
-import type { IsPluginEnabled, Plugin, ResolveConfig } from '../../types/config.ts';
+import type { Plugin, ResolveConfig } from '../../types/config.ts';
 import { toEntryPath, toEntry } from '../../util/input.ts';
 import { toAbsolute } from '../../util/path.ts';
-import { hasDependency } from '../../util/plugin.ts';
 import type { TanStackRouterConfig } from './types.ts';
 
 // https://tanstack.com/router/latest/docs/framework/react/routing/file-based-routing
@@ -18,8 +17,6 @@ const enablers = [
   '@tanstack/react-start',
   '@tanstack/solid-start',
 ];
-
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
 
 const config = ['tsr.config.json'];
 
@@ -42,7 +39,6 @@ const resolveConfig: ResolveConfig<TanStackRouterConfig> = async (localConfig, o
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   config,
   production,
   resolveConfig,

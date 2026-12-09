@@ -1,7 +1,6 @@
-import type { IsPluginEnabled, Plugin, ResolveConfig } from '../../types/config.ts';
+import type { Plugin, ResolveConfig } from '../../types/config.ts';
 import { toEntry } from '../../util/input.ts';
 import { join } from '../../util/path.ts';
-import { hasDependency } from '../../util/plugin.ts';
 import type { ConvexConfig } from './types.ts';
 
 // https://docs.convex.dev/home
@@ -9,8 +8,6 @@ import type { ConvexConfig } from './types.ts';
 const title = 'Convex';
 
 const enablers = ['convex'];
-
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
 
 const config = ['convex.json'];
 
@@ -24,7 +21,6 @@ const resolveConfig: ResolveConfig<ConvexConfig> = localConfig => {
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   config,
   production,
   resolveConfig,

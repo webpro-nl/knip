@@ -1,6 +1,5 @@
-import type { IsPluginEnabled, Plugin, ResolveConfig } from '../../types/config.ts';
+import type { Plugin, ResolveConfig } from '../../types/config.ts';
 import { type Input, toModule } from '../../util/input.ts';
-import { hasDependency } from '../../util/plugin.ts';
 import { isObject } from '../../util/validation.ts';
 
 // https://www.electron.build/configuration
@@ -11,8 +10,6 @@ import { isObject } from '../../util/validation.ts';
 const title = 'electron-builder';
 
 const enablers = ['electron-builder'];
-
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
 
 const packageJsonPath = 'build';
 
@@ -68,7 +65,6 @@ const args = {
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   packageJsonPath,
   config,
   resolveConfig,

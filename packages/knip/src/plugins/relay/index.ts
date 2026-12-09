@@ -1,8 +1,7 @@
 import parseArgs from '../../util/parse-args.ts';
-import type { IsPluginEnabled, Plugin, ResolveConfig } from '../../types/config.ts';
+import type { Plugin, ResolveConfig } from '../../types/config.ts';
 import { toEntry } from '../../util/input.ts';
 import { join } from '../../util/path.ts';
-import { hasDependency } from '../../util/plugin.ts';
 import type { RelayConfig } from './types.ts';
 
 // https://relay.dev/docs/next/guides/compiler/#configuration
@@ -11,8 +10,6 @@ import type { RelayConfig } from './types.ts';
 const title = 'Relay';
 
 const enablers = ['vite-plugin-relay', '@swc/plugin-relay', 'babel-plugin-relay'];
-
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
 
 const config: string[] = ['package.json', 'relay.config.json', 'relay.config.js'];
 
@@ -39,7 +36,6 @@ const args = {
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   config,
   resolveConfig,
   args,

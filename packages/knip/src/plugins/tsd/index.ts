@@ -1,8 +1,7 @@
-import type { IsPluginEnabled, Plugin, ResolveConfig } from '../../types/config.ts';
+import type { Plugin, ResolveConfig } from '../../types/config.ts';
 import type { Input } from '../../util/input.ts';
 import { toEntry } from '../../util/input.ts';
 import type { ParsedArgs } from '../../util/parse-args.ts';
-import { hasDependency } from '../../util/plugin.ts';
 import type { TsdConfig } from './types.ts';
 
 // https://github.com/tsdjs/tsd
@@ -10,8 +9,6 @@ import type { TsdConfig } from './types.ts';
 const title = 'tsd';
 
 const enablers = ['tsd'];
-
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
 
 const config = ['package.json'];
 
@@ -42,7 +39,6 @@ const args = {
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   config,
   entry,
   resolveConfig,

@@ -1,6 +1,5 @@
-import type { IsPluginEnabled, Plugin, Resolve } from '../../types/config.ts';
+import type { Plugin, Resolve } from '../../types/config.ts';
 import { toDependency } from '../../util/input.ts';
-import { hasDependency } from '../../util/plugin.ts';
 import { toLilconfig } from '../../util/plugin-config.ts';
 
 // https://github.com/ai/size-limit
@@ -10,8 +9,6 @@ import { toLilconfig } from '../../util/plugin-config.ts';
 const title = 'size-limit';
 
 const enablers = ['size-limit'];
-
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
 
 const entry = [...toLilconfig('size-limit', { configDir: false, additionalExtensions: ['mts', 'cts'], rcSuffix: '' })];
 
@@ -29,7 +26,6 @@ const resolve: Resolve = options => {
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   entry,
   resolve,
 };

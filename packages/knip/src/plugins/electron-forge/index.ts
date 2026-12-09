@@ -1,7 +1,8 @@
-import type { IsPluginEnabled, Plugin, PluginOptions, ResolveConfig } from '../../types/config.ts';
+import type { Plugin, PluginOptions, ResolveConfig } from '../../types/config.ts';
+import { arrayify } from '../../util/array.ts';
 import { type Input, toConfig, toDependency, toEntryPath } from '../../util/input.ts';
 import { toAbsolute } from '../../util/path.ts';
-import { hasDependency } from '../../util/plugin.ts';
+import { isObject } from '../../util/validation.ts';
 import { findWebpackDependenciesFromConfig } from '../webpack/index.ts';
 
 // https://www.electronforge.io/config/configuration
@@ -13,37 +14,23 @@ const title = 'Electron Forge';
 
 const enablers = ['@electron-forge/cli'];
 
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
-
 const packageJsonPath = 'config.forge';
 
 const config = ['package.json', 'forge.config.{js,mjs,cjs,ts,mts,cts}'];
 
-type Value = Record<string, unknown>;
-
-const isObject = (value: unknown): value is Value =>
-  typeof value === 'object' && value !== null && !Array.isArray(value);
-
 // `new VitePlugin(…)`, `new MakerZIP(…)` etc. are class instances, while `{ name, config }` entries are plain objects
-const isPlainObject = (value: unknown): value is Value =>
+const isPlainObject = (value: unknown): value is Record<string, unknown> =>
   isObject(value) && Object.getPrototypeOf(value) === Object.prototype;
 
 const toArray = (value: unknown): unknown[] => (Array.isArray(value) ? value : value === undefined ? [] : [value]);
-
-const toStrings = (value: unknown): string[] => {
-  const values: string[] = [];
-  for (const item of isObject(value) ? Object.values(value) : toArray(value)) {
-    if (typeof item === 'string') values.push(item);
-  }
-  return values;
-};
 
 const getPluginInputs = async (name: unknown, opts: unknown, options: PluginOptions): Promise<Input[]> => {
   if (!isObject(opts)) return [];
   const { cwd, configFilePath } = options;
   const inputs: Input[] = [];
   const addEntry = (value: unknown) => {
-    for (const id of toStrings(value)) inputs.push(toEntryPath(toAbsolute(id, cwd), { production: true }));
+    for (const id of arrayify(isObject(value) ? Object.values(value) : value))
+      inputs.push(toEntryPath(toAbsolute(id, cwd), { production: true }));
   };
   const addConfig = async (pluginName: 'vite' | 'webpack', value: unknown) => {
     if (typeof value === 'string') {
@@ -95,7 +82,6 @@ const resolveConfig: ResolveConfig<unknown> = async (localConfig, options) => {
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   packageJsonPath,
   config,
   resolveConfig,

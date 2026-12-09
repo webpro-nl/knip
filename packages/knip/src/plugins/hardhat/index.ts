@@ -1,18 +1,15 @@
 import { Visitor } from 'oxc-parser';
-import type { IsPluginEnabled, Plugin, Resolve, ResolveFromAST } from '../../types/config.ts';
+import type { Plugin, Resolve, ResolveFromAST } from '../../types/config.ts';
 import { findProperty } from '../../typescript/ast-helpers.ts';
 import { getStringValue } from '../../typescript/ast-nodes.ts';
 import { toDependency, toEntry } from '../../util/input.ts';
 import { join } from '../../util/path.ts';
-import { hasDependency } from '../../util/plugin.ts';
 
 // https://hardhat.org/docs
 
 const title = 'Hardhat';
 
 const enablers = ['hardhat'];
-
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
 
 const config = ['hardhat.config.{js,cjs,mjs,ts,cts,mts}'];
 
@@ -41,7 +38,6 @@ const resolveFromAST: ResolveFromAST = (program, options) => {
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   config,
   entry,
   resolve,

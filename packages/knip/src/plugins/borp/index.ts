@@ -1,8 +1,7 @@
-import type { IsPluginEnabled, Plugin, ResolveConfig } from '../../types/config.ts';
+import type { Plugin, ResolveConfig } from '../../types/config.ts';
 import type { Input } from '../../util/input.ts';
 import { toModule, toEntry } from '../../util/input.ts';
 import type { ParsedArgs } from '../../util/parse-args.ts';
-import { hasDependency } from '../../util/plugin.ts';
 import type { BorpConfig } from './types.ts';
 
 // https://github.com/mcollina/borp
@@ -10,8 +9,6 @@ import type { BorpConfig } from './types.ts';
 const title = 'Borp';
 
 const enablers = ['borp'];
-
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
 
 const config = ['.borp.yaml', '.borp.yml'];
 
@@ -63,7 +60,6 @@ const args = {
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   config,
   entry,
   resolveConfig,

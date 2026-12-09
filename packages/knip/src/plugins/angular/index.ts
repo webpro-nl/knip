@@ -1,6 +1,5 @@
-import type { IsPluginEnabled, Plugin, RegisterVisitors, ResolveConfig } from '../../types/config.ts';
+import type { Plugin, RegisterVisitors, ResolveConfig } from '../../types/config.ts';
 import { type Input, toConfig, toDependency, toEntry } from '../../util/input.ts';
-import { hasDependency } from '../../util/plugin.ts';
 import { createComponentStyleUrlsVisitor } from '../_component-style-urls/component-style-urls-visitor.ts';
 import * as karma from '../karma/helpers.ts';
 import { getBuilderEntries } from './helpers.ts';
@@ -11,8 +10,6 @@ import type { AngularCLIWorkspaceConfiguration, KarmaTarget } from './types.ts';
 const title = 'Angular';
 
 const enablers = ['@angular/cli'];
-
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
 
 const config = ['angular.json'];
 
@@ -88,7 +85,6 @@ const registerVisitors: RegisterVisitors = ({ ctx, registerVisitor }) => {
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   config,
   resolveConfig,
   registerVisitors,

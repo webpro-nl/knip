@@ -1,31 +1,26 @@
-import { IMPORT_FLAGS } from '../../../constants.ts';
-import type { PluginVisitorContext, PluginVisitorObject } from '../../../types/config.ts';
-import { getStringValue, isStringLiteral } from '../../../typescript/ast-nodes.ts';
-import { isShadowed } from '../../../typescript/visitors/walk.ts';
+import { IMPORT_FLAGS } from '../../constants.ts';
+import type { PluginVisitorContext, PluginVisitorObject } from '../../types/config.ts';
+import { addNamedImportLocals } from '../../typescript/ast-helpers.ts';
+import { getStringValue, isStringLiteral } from '../../typescript/ast-nodes.ts';
+import { isShadowed } from '../../typescript/visitors/walk.ts';
 
-export function createVitestMockVisitor(ctx: PluginVisitorContext): PluginVisitorObject {
-  const viNames = new Set<string>();
+interface MockVisitorOptions {
+  module: string;
+  objects: string[];
+  methods: string[];
+}
+
+export function createMockVisitor(
+  ctx: PluginVisitorContext,
+  { module, objects, methods }: MockVisitorOptions
+): PluginVisitorObject {
+  const objectNames = new Set<string>();
+  const methodNames = new Set(methods);
 
   return {
     Program(node) {
-      viNames.clear();
-      for (const statement of node.body) {
-        if (
-          statement.type !== 'ImportDeclaration' ||
-          !isStringLiteral(statement.source) ||
-          getStringValue(statement.source) !== 'vitest'
-        )
-          continue;
-        for (const specifier of statement.specifiers ?? []) {
-          if (
-            specifier.type === 'ImportSpecifier' &&
-            specifier.imported.type === 'Identifier' &&
-            specifier.imported.name === 'vi'
-          ) {
-            viNames.add(specifier.local.name);
-          }
-        }
-      }
+      objectNames.clear();
+      addNamedImportLocals(objectNames, node, module, objects);
     },
     CallExpression(node) {
       const argument = node.arguments[0];
@@ -47,10 +42,10 @@ export function createVitestMockVisitor(ctx: PluginVisitorContext): PluginVisito
         node.callee.type !== 'MemberExpression' ||
         node.callee.computed ||
         node.callee.object.type !== 'Identifier' ||
-        !viNames.has(node.callee.object.name) ||
+        !objectNames.has(node.callee.object.name) ||
         isShadowed(node.callee.object.name, node.callee.object.start) ||
         node.callee.property.type !== 'Identifier' ||
-        node.callee.property.name !== 'mock'
+        !methodNames.has(node.callee.property.name)
       )
         return;
 

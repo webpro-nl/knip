@@ -1,7 +1,6 @@
-import type { IsPluginEnabled, Plugin, ResolveConfig } from '../../types/config.ts';
+import type { Plugin, ResolveConfig } from '../../types/config.ts';
 import type { Input } from '../../util/input.ts';
 import { join } from '../../util/path.ts';
-import { hasDependency } from '../../util/plugin.ts';
 import type { TauriConfig } from './types.ts';
 
 // https://v2.tauri.app/reference/config/
@@ -9,8 +8,6 @@ import type { TauriConfig } from './types.ts';
 const title = 'Tauri';
 
 const enablers = ['@tauri-apps/cli'];
-
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
 
 const config = [
   'src-tauri/tauri.conf.{json,json5}',
@@ -46,7 +43,6 @@ const resolveConfig: ResolveConfig<TauriConfig> = async (localConfig, options) =
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   config,
   resolveConfig,
 };

@@ -1,7 +1,6 @@
-import type { IsPluginEnabled, Plugin, ResolveConfig } from '../../types/config.ts';
+import type { Plugin, ResolveConfig } from '../../types/config.ts';
 import { isFile, loadJSON } from '../../util/fs.ts';
 import { toDependency } from '../../util/input.ts';
-import { hasDependency } from '../../util/plugin.ts';
 import { resolvePackageManifestPath } from '../../util/resolve.ts';
 import type { CapacitorConfig, CapacitorPlatform, CapacitorPluginPackage } from './types.ts';
 
@@ -11,8 +10,6 @@ import type { CapacitorConfig, CapacitorPlatform, CapacitorPluginPackage } from 
 const title = 'Capacitor';
 
 const enablers = [/^@capacitor\//];
-
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
 
 const config = ['capacitor.config.{json,js,ts}'];
 
@@ -52,7 +49,6 @@ const resolveConfig: ResolveConfig<CapacitorConfig> = async (config, { configFil
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   config,
   resolveConfig,
 };

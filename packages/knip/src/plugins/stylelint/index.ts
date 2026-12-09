@@ -1,6 +1,5 @@
-import type { IsPluginEnabled, Plugin, ResolveConfig } from '../../types/config.ts';
+import type { Plugin, ResolveConfig } from '../../types/config.ts';
 import { type Input, toConfig, toModule } from '../../util/input.ts';
-import { hasDependency } from '../../util/plugin.ts';
 import { toCosmiconfig } from '../../util/plugin-config.ts';
 import type { StyleLintConfig } from './types.ts';
 
@@ -10,8 +9,6 @@ import type { StyleLintConfig } from './types.ts';
 const title = 'Stylelint';
 
 const enablers = ['stylelint'];
-
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
 
 const config = ['package.json', ...toCosmiconfig('stylelint')];
 
@@ -33,7 +30,6 @@ const resolveConfig: ResolveConfig<StyleLintConfig> = async (config, options) =>
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   config,
   resolveConfig,
 };

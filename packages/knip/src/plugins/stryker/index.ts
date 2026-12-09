@@ -1,7 +1,6 @@
 import type { Args } from '../../types/args.ts';
-import type { IsPluginEnabled, Plugin, ResolveConfig } from '../../types/config.ts';
+import type { Plugin, ResolveConfig } from '../../types/config.ts';
 import { toConfig, toModule, toDependency } from '../../util/input.ts';
-import { hasDependency } from '../../util/plugin.ts';
 import type { StrykerConfig } from './types.ts';
 
 // https://stryker-mutator.io/docs/stryker-js/config-file/
@@ -9,8 +8,6 @@ import type { StrykerConfig } from './types.ts';
 const title = 'Stryker';
 
 const enablers = ['@stryker-mutator/core'];
-
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
 
 const config = ['?(.)stryker.{conf,config}.{js,mjs,cjs,json}'];
 
@@ -35,7 +32,6 @@ const args: Args = {
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   config,
   resolveConfig,
   args,

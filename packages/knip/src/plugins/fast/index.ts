@@ -1,5 +1,4 @@
-import type { IsPluginEnabled, Plugin, RegisterVisitors } from '../../types/config.ts';
-import { hasDependency } from '../../util/plugin.ts';
+import type { Plugin, RegisterVisitors } from '../../types/config.ts';
 import { createCustomElementVisitor } from '../_custom-elements/custom-element-visitor.ts';
 
 // https://fast.design
@@ -7,8 +6,6 @@ import { createCustomElementVisitor } from '../_custom-elements/custom-element-v
 const title = 'FAST';
 
 const enablers = ['@microsoft/fast-element'];
-
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
 
 const isFastSpecifier = (specifier: string): boolean => specifier === '@microsoft/fast-element';
 
@@ -19,7 +16,6 @@ const registerVisitors: RegisterVisitors = ({ ctx, registerVisitor }) => {
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   registerVisitors,
 };
 

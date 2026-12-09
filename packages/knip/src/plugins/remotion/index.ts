@@ -1,9 +1,8 @@
 import { Visitor } from 'oxc-parser';
 import type { Args } from '../../types/args.ts';
-import type { IsPluginEnabled, Plugin, ResolveFromAST } from '../../types/config.ts';
+import type { Plugin, ResolveFromAST } from '../../types/config.ts';
 import { getStringValue } from '../../typescript/ast-nodes.ts';
 import { type Input, toDependency, toEntry, toEntryPath } from '../../util/input.ts';
-import { hasDependency } from '../../util/plugin.ts';
 
 // https://www.remotion.dev/docs/config
 // https://github.com/remotion-dev/remotion/blob/19e4da7c86fa1140eabb452fefe37cd0d803ad86/packages/cli/src/get-config-file-name.ts#L16-L116
@@ -13,8 +12,6 @@ import { hasDependency } from '../../util/plugin.ts';
 const title = 'Remotion';
 
 const enablers = ['remotion', '@remotion/cli'];
-
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
 
 const config = ['remotion.config.{ts,js}'];
 
@@ -66,7 +63,6 @@ const resolveFromAST: ResolveFromAST = (program, { cwd }) => {
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   config,
   production,
   args,

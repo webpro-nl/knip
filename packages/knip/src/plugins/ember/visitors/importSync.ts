@@ -1,5 +1,6 @@
 import { IMPORT_FLAGS } from '../../../constants.ts';
 import type { PluginVisitorContext, PluginVisitorObject } from '../../../types/config.ts';
+import { addNamedImportLocals } from '../../../typescript/ast-helpers.ts';
 import { getStringValue, isStringLiteral } from '../../../typescript/ast-nodes.ts';
 import { isShadowed } from '../../../typescript/visitors/walk.ts';
 
@@ -9,19 +10,7 @@ export function createImportSyncVisitor(ctx: PluginVisitorContext): PluginVisito
   return {
     Program(node) {
       names.clear();
-      for (const statement of node.body) {
-        if (statement.type !== 'ImportDeclaration' || getStringValue(statement.source) !== '@embroider/macros')
-          continue;
-        for (const specifier of statement.specifiers ?? []) {
-          if (
-            specifier.type === 'ImportSpecifier' &&
-            specifier.imported.type === 'Identifier' &&
-            specifier.imported.name === 'importSync'
-          ) {
-            names.add(specifier.local.name);
-          }
-        }
-      }
+      addNamedImportLocals(names, node, '@embroider/macros', ['importSync']);
     },
     CallExpression(node) {
       const argument = node.arguments[0];

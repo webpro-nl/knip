@@ -1,13 +1,10 @@
-import type { IsPluginEnabled, Plugin } from '../../types/config.ts';
-import { hasDependency } from '../../util/plugin.ts';
+import type { Plugin } from '../../types/config.ts';
 
 // https://github.com/plopjs/plop/blob/main/README.md
 
 const title = 'Plop';
 
 const enablers = ['plop'];
-
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
 
 const entry = ['plopfile.{cjs,mjs,js,ts}'];
 
@@ -18,7 +15,6 @@ const args = {
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   entry,
   args,
 };

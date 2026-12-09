@@ -1,7 +1,6 @@
-import type { IsPluginEnabled, Plugin, ResolveConfig, ResolveFromAST } from '../../types/config.ts';
+import type { Plugin, ResolveConfig, ResolveFromAST } from '../../types/config.ts';
 import { getStaticConfig, type StaticShape } from '../../typescript/ast-helpers.ts';
 import { toModule, toEntryPath, toEntry } from '../../util/input.ts';
-import { hasDependency } from '../../util/plugin.ts';
 import { getReporters, MULTI_REPORTERS, resolveDependencies } from './helpers.ts';
 import type { CypressConfig } from './types.ts';
 
@@ -10,8 +9,6 @@ import type { CypressConfig } from './types.ts';
 const title = 'Cypress';
 
 const enablers = ['cypress'];
-
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
 
 const config = ['cypress.config.{js,ts,mjs,cjs}'];
 
@@ -69,7 +66,6 @@ const args = {
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   config,
   entry,
   resolveConfig,

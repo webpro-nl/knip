@@ -34,9 +34,10 @@ Read the writing-a-plugin docs first:
 - For a package, `production: true` means the shipped app or library loads it at
   runtime or bundles it. A package that only runs at build time stays a
   development input, even where its ecosystem lists it in `dependencies`.
-- Enable a plugin on the tool's package with `hasDependency`. File or manifest
-  checks in `isEnabled` add I/O per workspace; reserve them for tools without a
-  package, such as package managers, mise, Task or CI configs.
+- List the tool's package in `enablers` and leave out `isEnabled`: core enables
+  the plugin when the workspace lists the package. File or manifest checks in
+  `isEnabled` add I/O per workspace; reserve them for tools without a package,
+  such as package managers, mise, Task or CI configs.
 - Plugins add no dependencies to Knip, including a tool's own config parser. Say
   so early when a contribution needs one.
 - When another plugin already loads the config file, read this tool's section

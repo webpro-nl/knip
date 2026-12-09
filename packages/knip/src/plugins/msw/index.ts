@@ -1,7 +1,6 @@
-import type { IsPluginEnabled, Plugin, ResolveConfig } from '../../types/config.ts';
+import type { Plugin, ResolveConfig } from '../../types/config.ts';
 import { toEntry } from '../../util/input.ts';
 import { join } from '../../util/path.ts';
-import { hasDependency } from '../../util/plugin.ts';
 import type { MSWConfig } from './types.ts';
 
 // https://mswjs.io/docs/integrations/browser
@@ -9,8 +8,6 @@ import type { MSWConfig } from './types.ts';
 const title = 'Mock Service Worker';
 
 const enablers = ['msw'];
-
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
 
 const config = ['package.json'];
 
@@ -26,7 +23,6 @@ const resolveConfig: ResolveConfig<MSWConfig> = async localConfig => {
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   config,
   entry,
   resolveConfig,

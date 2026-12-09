@@ -1,6 +1,5 @@
-import type { IsPluginEnabled, Plugin, ResolveConfig } from '../../types/config.ts';
+import type { Plugin, ResolveConfig } from '../../types/config.ts';
 import { toDependency, toEntry } from '../../util/input.ts';
-import { hasDependency } from '../../util/plugin.ts';
 import type { AvaConfig } from './types.ts';
 
 // https://github.com/avajs/ava/blob/main/docs/06-configuration.md
@@ -8,8 +7,6 @@ import type { AvaConfig } from './types.ts';
 const title = 'Ava';
 
 const enablers = ['ava'];
-
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
 
 const config = ['ava.config.{js,cjs,mjs}', 'package.json'];
 
@@ -42,7 +39,6 @@ const resolveConfig: ResolveConfig<AvaConfig> = async (localConfig, options) => 
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   config,
   entry,
   resolveConfig,

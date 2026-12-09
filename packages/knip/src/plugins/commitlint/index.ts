@@ -1,7 +1,6 @@
-import type { IsPluginEnabled, Plugin, ResolveConfig } from '../../types/config.ts';
+import type { Plugin, ResolveConfig } from '../../types/config.ts';
 import { type Input, toConfig, toModule, toDependency } from '../../util/input.ts';
 import { isInternal } from '../../util/path.ts';
-import { hasDependency } from '../../util/plugin.ts';
 import { toCosmiconfig } from '../../util/plugin-config.ts';
 import type { CommitLintConfig } from './types.ts';
 
@@ -12,8 +11,6 @@ import type { CommitLintConfig } from './types.ts';
 const title = 'commitlint';
 
 const enablers = ['@commitlint/cli'];
-
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
 
 const config = [
   'package.json',
@@ -57,7 +54,6 @@ const resolveConfig: ResolveConfig<CommitLintConfig> = async config => {
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   config,
   resolveConfig,
 };

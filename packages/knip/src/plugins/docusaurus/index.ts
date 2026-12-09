@@ -1,7 +1,6 @@
-import type { IsPluginEnabled, Plugin, Resolve, ResolveConfig } from '../../types/config.ts';
+import type { Plugin, Resolve, ResolveConfig } from '../../types/config.ts';
 import { type Input, toAlias, toConfig, toEntryPath, toDependency, toIgnore, toEntry } from '../../util/input.ts';
 import { join, toAbsolute } from '../../util/path.ts';
-import { hasDependency } from '../../util/plugin.ts';
 import { CORE_CLIENT_API, resolveConfigItems } from './helpers.ts';
 import type { DocusaurusConfig } from './types.ts';
 
@@ -10,8 +9,6 @@ import type { DocusaurusConfig } from './types.ts';
 const title = 'Docusaurus';
 
 const enablers = ['@docusaurus/core'];
-
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
 
 const config = ['docusaurus.config.{js,cjs,mjs,ts,cts,mts}'];
 
@@ -74,7 +71,6 @@ const resolveConfig: ResolveConfig<DocusaurusConfig> = async (config, options) =
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   config,
   production,
   resolve,

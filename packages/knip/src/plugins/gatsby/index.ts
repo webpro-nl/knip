@@ -1,6 +1,5 @@
-import type { IsPluginEnabled, Plugin, ResolveConfig } from '../../types/config.ts';
+import type { Plugin, ResolveConfig } from '../../types/config.ts';
 import { toModule, toDependency, toEntry } from '../../util/input.ts';
-import { hasDependency } from '../../util/plugin.ts';
 import type { GatsbyActions, GatsbyConfig, GatsbyNode, GatsbyPlugin } from './types.ts';
 
 // https://github.com/gatsbyjs/gatsby/blob/master/docs/docs/reference/gatsby-project-structure.md
@@ -9,8 +8,6 @@ import type { GatsbyActions, GatsbyConfig, GatsbyNode, GatsbyPlugin } from './ty
 const title = 'Gatsby';
 
 const enablers = ['gatsby', 'gatsby-cli'];
-
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
 
 const config = ['gatsby-{config,node}.{js,mjs,jsx,ts,tsx}', 'plugins/**/gatsby-node.{js,mjs,jsx,ts,tsx}'];
 
@@ -57,7 +54,6 @@ const resolveConfig: ResolveConfig<GatsbyConfig | GatsbyNode> = async (localConf
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   config,
   production,
   resolveConfig,

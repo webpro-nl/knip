@@ -1,17 +1,14 @@
-import type { IsPluginEnabled, Plugin, Resolve, ResolveConfig } from '../../types/config.ts';
+import type { Plugin, Resolve, ResolveConfig } from '../../types/config.ts';
 import { arrayify } from '../../util/array.ts';
 import type { Input } from '../../util/input.ts';
 import { toModule, toDependency, toIgnore, toEntry, toEntryPath } from '../../util/input.ts';
 import { isInternal, join, toAbsolute } from '../../util/path.ts';
-import { hasDependency } from '../../util/plugin.ts';
 import { resolveAlias } from '../nuxt/index.ts';
 import type { NitroConfig } from './types.ts';
 
 const title = 'Nitro';
 
 const enablers = ['nitropack', 'nitro'];
-
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
 
 const config = ['nitro.config.{js,cjs,mjs,ts,cts,mts}'];
 
@@ -80,7 +77,6 @@ export const docs = { note };
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   config,
   production,
   setup,

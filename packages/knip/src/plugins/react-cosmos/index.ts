@@ -1,7 +1,6 @@
-import type { IsPluginEnabled, Plugin, ResolveConfig } from '../../types/config.ts';
+import type { Plugin, ResolveConfig } from '../../types/config.ts';
 import { toModule, toEntry } from '../../util/input.ts';
 import { join } from '../../util/path.ts';
-import { hasDependency } from '../../util/plugin.ts';
 import type { ReactCosmosConfig } from './types.ts';
 
 // https://reactcosmos.org/docs
@@ -9,8 +8,6 @@ import type { ReactCosmosConfig } from './types.ts';
 const title = 'React Cosmos';
 
 const enablers = ['react-cosmos'];
-
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
 
 const config = ['cosmos.config.json'];
 
@@ -37,7 +34,6 @@ const resolveConfig: ResolveConfig<ReactCosmosConfig> = async localConfig => {
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   config,
   entry,
   resolveConfig,

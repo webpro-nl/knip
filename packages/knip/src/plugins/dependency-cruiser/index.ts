@@ -1,13 +1,10 @@
-import type { IsPluginEnabled, Plugin } from '../../types/config.ts';
-import { hasDependency } from '../../util/plugin.ts';
+import type { Plugin } from '../../types/config.ts';
 
 // https://github.com/sverweij/dependency-cruiser
 
 const title = 'dependency-cruiser';
 
 const enablers = ['dependency-cruiser'];
-
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
 
 const entry = ['.dependency-cruiser.{js,cjs,mjs,json}'];
 
@@ -19,7 +16,6 @@ const args = {
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   entry,
   args,
 };

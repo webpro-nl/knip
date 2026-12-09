@@ -1,5 +1,4 @@
-import type { IsPluginEnabled, Plugin } from '../../types/config.ts';
-import { hasDependency } from '../../util/plugin.ts';
+import type { Plugin } from '../../types/config.ts';
 
 // https://expressive-code.com/reference/configuration/
 
@@ -11,13 +10,10 @@ const enablers = [
   '@astrojs/starlight', // Starlight (has expressive-code built-in)
 ];
 
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
-
 const entry = ['ec.config.{js,mjs,cjs,ts}'];
 
 export default {
   title,
   enablers,
-  isEnabled,
   entry,
 } satisfies Plugin;

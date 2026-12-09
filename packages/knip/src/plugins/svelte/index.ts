@@ -1,5 +1,4 @@
-import type { IsPluginEnabled, Plugin, RegisterCompilers } from '../../types/config.ts';
-import { hasDependency } from '../../util/plugin.ts';
+import type { Plugin, RegisterCompilers } from '../../types/config.ts';
 import { config as viteConfig } from '../vite/index.ts';
 import compiler from './compiler.ts';
 
@@ -8,8 +7,6 @@ import compiler from './compiler.ts';
 const title = 'Svelte';
 
 const enablers = ['svelte'];
-
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
 
 const entry = ['svelte.config.js', ...viteConfig];
 
@@ -20,7 +17,6 @@ const registerCompilers: RegisterCompilers = ({ registerCompiler, hasDependency 
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   entry,
   registerCompilers,
 };

@@ -1,7 +1,6 @@
-import type { IsPluginEnabled, Plugin, ResolveFromAST } from '../../types/config.ts';
+import type { Plugin, ResolveFromAST } from '../../types/config.ts';
 import { getStaticConfig } from '../../typescript/ast-helpers.ts';
 import { toEntry } from '../../util/input.ts';
-import { hasDependency } from '../../util/plugin.ts';
 import type { UnbuildConfig } from './types.ts';
 
 // https://github.com/unjs/unbuild#unbuild
@@ -9,8 +8,6 @@ import type { UnbuildConfig } from './types.ts';
 const title = 'unbuild';
 
 const enablers = ['unbuild'];
-
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
 
 const config = ['build.config.{js,cjs,mjs,ts,mts,cts,json}'];
 
@@ -36,7 +33,6 @@ const resolveFromAST: ResolveFromAST = program => {
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   config,
   resolveConfig,
   resolveFromAST,

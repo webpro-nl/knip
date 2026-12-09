@@ -1,8 +1,7 @@
 import type { Args } from '../../types/args.ts';
-import type { IsPluginEnabled, Plugin, ResolveConfig } from '../../types/config.ts';
+import type { Plugin, ResolveConfig } from '../../types/config.ts';
 import { type Input, toConfig, toEntry } from '../../util/input.ts';
 import { toAbsolute } from '../../util/path.ts';
-import { hasDependency } from '../../util/plugin.ts';
 import { type ConfigFile, configFiles, inputsFromFrameworks, inputsFromPlugins, loadConfig } from './helpers.ts';
 
 // https://karma-runner.github.io/latest/config/configuration-file.html
@@ -10,8 +9,6 @@ import { type ConfigFile, configFiles, inputsFromFrameworks, inputsFromPlugins, 
 const title = 'Karma';
 
 const enablers = ['karma'];
-
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
 
 const config = configFiles;
 
@@ -52,7 +49,6 @@ const args: Args = {
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   config,
   resolveConfig,
   args,

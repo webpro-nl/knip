@@ -1,15 +1,12 @@
-import type { IsPluginEnabled, Plugin, ResolveConfig } from '../../types/config.ts';
+import type { Plugin, ResolveConfig } from '../../types/config.ts';
 import { getGitHookPaths } from '../../util/git.ts';
 import { toDependency } from '../../util/input.ts';
-import { hasDependency } from '../../util/plugin.ts';
 
 // https://typicode.github.io/husky
 
 const title = 'husky';
 
 const enablers = ['husky'];
-
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
 
 const isRootOnly = true;
 
@@ -38,7 +35,6 @@ const resolveConfig: ResolveConfig = (script, options) => {
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   isRootOnly,
   config,
   resolveConfig,

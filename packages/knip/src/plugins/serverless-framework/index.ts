@@ -1,10 +1,9 @@
-import type { IsPluginEnabled, Plugin, ResolveConfig } from '../../types/config.ts';
+import type { Plugin, ResolveConfig } from '../../types/config.ts';
 import { arrayify } from '../../util/array.ts';
 import { toEntryPath, toDependency } from '../../util/input.ts';
 import { _load } from '../../util/loader.ts';
 import { get } from '../../util/object.ts';
 import { isInternal, join, toAbsolute } from '../../util/path.ts';
-import { hasDependency } from '../../util/plugin.ts';
 import type { EsbuildConfig, PluginConfig } from './types.ts';
 
 // https://www.serverless.com/framework/docs
@@ -12,8 +11,6 @@ import type { EsbuildConfig, PluginConfig } from './types.ts';
 const title = 'Serverless Framework';
 
 const enablers = ['serverless'];
-
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
 
 export const config = ['serverless.{js,cjs,mjs,ts,cts,mts,yml,yaml}'];
 
@@ -92,7 +89,6 @@ export const resolveConfig: ResolveConfig<PluginConfig> = async (config, options
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   config,
   resolveConfig,
 };

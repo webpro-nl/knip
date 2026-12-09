@@ -1,6 +1,5 @@
-import type { IsPluginEnabled, Plugin, Resolve } from '../../types/config.ts';
+import type { Plugin, Resolve } from '../../types/config.ts';
 import { toDependency } from '../../util/input.ts';
-import { hasDependency } from '../../util/plugin.ts';
 
 // https://github.com/fastify/pre-commit
 
@@ -9,8 +8,6 @@ const title = 'pre-commit';
 const packages = ['pre-commit', '@fastify/pre-commit'];
 
 const enablers = packages;
-
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
 
 const isRootOnly = true;
 
@@ -24,7 +21,6 @@ const resolve: Resolve = options => {
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   isRootOnly,
   resolve,
 };

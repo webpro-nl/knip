@@ -1,7 +1,6 @@
 import type { Args } from '../../types/args.ts';
-import type { IsPluginEnabled, Plugin, RegisterVisitors } from '../../types/config.ts';
+import type { Plugin, RegisterVisitors } from '../../types/config.ts';
 import { toModule } from '../../util/input.ts';
-import { hasDependency } from '../../util/plugin.ts';
 import { createZxVisitor } from './visitors/zx.ts';
 
 // https://google.github.io/zx/
@@ -9,8 +8,6 @@ import { createZxVisitor } from './visitors/zx.ts';
 const title = 'zx';
 
 const enablers = ['zx'];
-
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
 
 const registerVisitors: RegisterVisitors = ({ ctx, registerVisitor }) => {
   registerVisitor(createZxVisitor(ctx));
@@ -29,7 +26,6 @@ const args = {
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   registerVisitors,
   args,
 };

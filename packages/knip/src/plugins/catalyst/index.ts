@@ -1,5 +1,4 @@
-import type { IsPluginEnabled, Plugin, RegisterVisitors } from '../../types/config.ts';
-import { hasDependency } from '../../util/plugin.ts';
+import type { Plugin, RegisterVisitors } from '../../types/config.ts';
 import { createCustomElementVisitor } from '../_custom-elements/custom-element-visitor.ts';
 
 // https://catalyst.rocks
@@ -7,8 +6,6 @@ import { createCustomElementVisitor } from '../_custom-elements/custom-element-v
 const title = 'Catalyst';
 
 const enablers = ['@github/catalyst'];
-
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
 
 const isCatalystSpecifier = (specifier: string): boolean => specifier === '@github/catalyst';
 
@@ -19,7 +16,6 @@ const registerVisitors: RegisterVisitors = ({ ctx, registerVisitor }) => {
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   registerVisitors,
 };
 

@@ -1,8 +1,7 @@
 import type { Args } from '../../types/args.ts';
-import type { IsPluginEnabled, Plugin, ResolveConfig } from '../../types/config.ts';
+import type { Plugin, ResolveConfig } from '../../types/config.ts';
 import { toConfig, toModule, toDependency, type Input } from '../../util/input.ts';
 import { isInternal } from '../../util/path.ts';
-import { hasDependency } from '../../util/plugin.ts';
 import type { PrettierConfig, PrettierOptions } from './types.ts';
 
 // https://prettier.io/docs/en/configuration.html
@@ -11,8 +10,6 @@ import type { PrettierConfig, PrettierOptions } from './types.ts';
 const title = 'Prettier';
 
 const enablers = ['prettier'];
-
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
 
 const config = [
   '.prettierrc',
@@ -58,7 +55,6 @@ const isFilterTransitiveDependencies = true;
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   config,
   args,
   resolveConfig,

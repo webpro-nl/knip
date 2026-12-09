@@ -1,7 +1,7 @@
-import type { IsPluginEnabled, Plugin, ResolveConfig } from '../../types/config.ts';
+import type { Plugin, ResolveConfig } from '../../types/config.ts';
 import { toEntry } from '../../util/input.ts';
 import { toAbsolute } from '../../util/path.ts';
-import { hasDependency, load } from '../../util/plugin.ts';
+import { load } from '../../util/plugin.ts';
 import { resolveConfig as resolveVitestConfig } from '../vitest/index.ts';
 import type { LadleConfig } from './types.ts';
 
@@ -10,8 +10,6 @@ import type { LadleConfig } from './types.ts';
 const title = 'Ladle';
 
 const enablers = ['@ladle/react'];
-
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
 
 const config = ['.ladle/config.{mjs,js,ts}'];
 
@@ -39,7 +37,6 @@ const resolveConfig: ResolveConfig<LadleConfig> = async (localConfig, options) =
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   config,
   entry,
   project,

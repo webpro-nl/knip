@@ -1,9 +1,9 @@
-import type { IsPluginEnabled, Plugin, ResolveConfig } from '../../types/config.ts';
+import type { Plugin, ResolveConfig } from '../../types/config.ts';
 import { compact } from '../../util/array.ts';
 import { type Input, toConfig, toModule, toDependency } from '../../util/input.ts';
 import { getPackageNameFromSpecifier } from '../../util/modules.ts';
 import { isInNodeModules } from '../../util/path.ts';
-import { hasDependency } from '../../util/plugin.ts';
+import { getSpecifiers } from '../../util/plugin.ts';
 import { api, resolveName } from './helpers.ts';
 import type { BabelConfig, BabelConfigObj } from './types.ts';
 
@@ -16,17 +16,12 @@ const title = 'Babel';
 
 const enablers = [/^@babel\//];
 
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
-
 const config = [
   'babel.config.{json,js,cjs,mjs,cts,ts,mts}',
   '.babelrc.{json,js,cjs,mjs,cts}',
   '.babelrc',
   'package.json',
 ];
-
-const getName = (value: string | [string, unknown]) =>
-  [Array.isArray(value) ? value[0] : value].filter(name => typeof name === 'string');
 
 const DECORATOR_TRANSFORMS = 'decorator-transforms';
 
@@ -40,8 +35,8 @@ const isRuntimeImportPlugin = (value: unknown) => {
 const toPluginModule = (id: string) => toModule(id, isInNodeModules(id) ? { optional: true } : undefined);
 
 export const getDependenciesFromConfig = (config: BabelConfigObj, isProduction = true): Input[] => {
-  const presets = config.presets?.flatMap(getName).map(name => resolveName(name, 'preset')) ?? [];
-  const plugins = config.plugins?.flatMap(getName).map(name => resolveName(name, 'plugin')) ?? [];
+  const presets = getSpecifiers(config.presets ?? []).map(name => resolveName(name, 'preset'));
+  const plugins = getSpecifiers(config.plugins ?? []).map(name => resolveName(name, 'plugin'));
   const toInputs = (config: BabelConfigObj) => getDependenciesFromConfig(config, isProduction);
   const nested = config.env ? Object.values(config.env).flatMap(toInputs) : [];
   const overrides = config.overrides ? [config.overrides].flat().flatMap(toInputs) : [];
@@ -76,7 +71,6 @@ const resolveConfig: ResolveConfig<BabelConfig> = async config => {
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   config,
   resolveConfig,
 };

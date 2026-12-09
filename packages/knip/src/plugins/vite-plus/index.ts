@@ -1,6 +1,5 @@
-import type { IsPluginEnabled, Plugin, PluginOptions } from '../../types/config.ts';
+import type { Plugin, PluginOptions } from '../../types/config.ts';
 import type { Input } from '../../util/input.ts';
-import { hasDependency } from '../../util/plugin.ts';
 import { resolveOptions as resolveTsdownOptions } from '../tsdown/index.ts';
 import type { VitePlusConfig } from './types.ts';
 
@@ -9,8 +8,6 @@ import type { VitePlusConfig } from './types.ts';
 const title = 'vite-plus';
 
 const enablers = ['vite-plus'];
-
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
 
 const entry = ['vite.config.{js,mjs,ts,cjs,mts,cts}'];
 
@@ -41,7 +38,6 @@ export const getPackInputs = (configs: VitePlusConfig[]): Input[] => {
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   entry,
 };
 

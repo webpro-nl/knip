@@ -1,6 +1,5 @@
-import type { IsPluginEnabled, Plugin, Resolve, ResolveConfig } from '../../types/config.ts';
+import type { Plugin, Resolve, ResolveConfig } from '../../types/config.ts';
 import { type Input, toDependency } from '../../util/input.ts';
-import { hasDependency } from '../../util/plugin.ts';
 import type { ReactNativeConfig } from './types.ts';
 
 // https://github.com/react-native-community/cli/blob/main/docs/configuration.md
@@ -8,8 +7,6 @@ import type { ReactNativeConfig } from './types.ts';
 const title = 'React Native';
 
 const enablers = ['react-native'];
-
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
 
 const config = ['react-native.config.{js,cjs,mjs,ts}'];
 
@@ -44,7 +41,6 @@ const resolve: Resolve = () => {
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   config,
   resolveConfig,
   resolve,

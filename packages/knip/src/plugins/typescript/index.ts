@@ -1,11 +1,10 @@
 import type { ConfigArg } from '../../types/args.ts';
-import type { IsPluginEnabled, Plugin, ResolveConfig } from '../../types/config.ts';
+import type { Plugin, ResolveConfig } from '../../types/config.ts';
 import type { TsConfigJson } from '../../types/tsconfig-json.ts';
 import { compact } from '../../util/array.ts';
 import { type Input, toConfig, toModule, toDependency } from '../../util/input.ts';
 import type { ParsedArgs } from '../../util/parse-args.ts';
 import { join, toAbsolute } from '../../util/path.ts';
-import { hasDependency } from '../../util/plugin.ts';
 import { resolveTsNodeConfig } from '../ts-node/index.ts';
 import { contentMapperResolvers } from './content-mappers.ts';
 
@@ -14,8 +13,6 @@ import { contentMapperResolvers } from './content-mappers.ts';
 const title = 'TypeScript';
 
 const enablers = ['typescript', '@typescript/native', '@typescript/native-preview'];
-
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
 
 export const config = ['tsconfig.json'];
 
@@ -95,7 +92,6 @@ export const docs = { note };
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   config,
   resolveConfig,
   args,

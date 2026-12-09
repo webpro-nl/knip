@@ -1,8 +1,7 @@
 import type { Args } from '../../types/args.ts';
-import type { IsPluginEnabled, Plugin } from '../../types/config.ts';
+import type { Plugin } from '../../types/config.ts';
 import { toEntry } from '../../util/input.ts';
 import { join } from '../../util/path.ts';
-import { hasDependency } from '../../util/plugin.ts';
 
 // https://vitepress.dev/
 // https://vitepress.dev/reference/cli
@@ -10,8 +9,6 @@ import { hasDependency } from '../../util/plugin.ts';
 const title = 'VitePress';
 
 const enablers = ['vitepress'];
-
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
 
 const entry = [
   '.vitepress/config.{js,ts,mjs,mts,cjs,cts}',
@@ -33,7 +30,6 @@ const args: Args = {
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   entry,
   args,
 };

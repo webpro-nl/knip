@@ -1,8 +1,7 @@
 import type { Args } from '../../types/args.ts';
-import type { IsPluginEnabled, Plugin, ResolveConfig } from '../../types/config.ts';
+import type { Plugin, ResolveConfig } from '../../types/config.ts';
 import { type Input, toConfig, toModule, toDependency } from '../../util/input.ts';
 import { isInternal, toAbsolute } from '../../util/path.ts';
-import { hasDependency } from '../../util/plugin.ts';
 import { toCosmiconfig } from '../../util/plugin-config.ts';
 import type { PluginOptions, SemanticReleaseConfig } from './types.ts';
 
@@ -18,8 +17,6 @@ import type { PluginOptions, SemanticReleaseConfig } from './types.ts';
 const title = 'Semantic Release';
 
 const enablers = ['semantic-release'];
-
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
 
 const isRootOnly = true;
 
@@ -113,7 +110,6 @@ const args: Args = {
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   isRootOnly,
   packageJsonPath,
   config,
