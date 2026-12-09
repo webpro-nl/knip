@@ -1,5 +1,6 @@
 import type { Configuration } from 'webpack';
 import type { IsPluginEnabled, Plugin, ResolveConfig } from '../../types/config.ts';
+import { arrayify } from '../../util/array.ts';
 import { type Input, toModule, toEntry } from '../../util/input.ts';
 import { hasDependency } from '../../util/plugin.ts';
 import { resolveConfig as resolveRspackConfig } from '../rspack/index.ts';
@@ -34,8 +35,7 @@ const getAliases = (chain: AliasChain) => {
   for (const item of [chain].flat()) {
     if (typeof item === 'function') continue;
     for (const key in item) {
-      const targets: string[] = [];
-      for (const target of [item[key]].flat()) if (typeof target === 'string') targets.push(target);
+      const targets = arrayify(item[key]);
       if (targets.length > 0) aliases[key] = targets;
     }
   }

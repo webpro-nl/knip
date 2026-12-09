@@ -1,4 +1,5 @@
 import type { IsPluginEnabled, Plugin, ResolveConfig } from '../../types/config.ts';
+import { arrayify } from '../../util/array.ts';
 import type { Input } from '../../util/input.ts';
 import { hasDependency } from '../../util/plugin.ts';
 import type { Entry, LintStagedConfig } from './types.ts';
@@ -20,7 +21,7 @@ const config = [
 
 const resolveEntry = async (value: Entry): Promise<string[]> => {
   if (Array.isArray(value)) return (await Promise.all(value.map(resolveEntry))).flat();
-  if (typeof value === 'function') return [await value([])].flat().filter(item => typeof item === 'string');
+  if (typeof value === 'function') return arrayify(await value([]));
   return typeof value === 'string' ? [value] : [];
 };
 
