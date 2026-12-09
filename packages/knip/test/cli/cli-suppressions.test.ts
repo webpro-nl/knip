@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readFile, writeFile } from 'node:fs/promises';
+import { appendFile, readFile, writeFile } from 'node:fs/promises';
 import test from 'node:test';
 import { join } from '../../src/util/path.ts';
 import type { Suppressions } from '../../src/types/suppressions.ts';
@@ -334,6 +334,35 @@ test('--suppress-all preserves arbitrary metadata on entries it keeps', async ()
   assert.equal(after.suppressions['module.ts']?.exports?.['unusedExport']?.until, '2099-12-31');
   assert(after.suppressions['module.ts']?.exports?.['anotherUnused']);
 });
+
+test('--suppress-all keeps exports named __proto__ and constructor', async () => {
+  const cwd = await copyFixture('fixtures/re-exports/aliased-ns');
+  assert.equal(exec('knip --suppress-all', { cwd }).status, 0);
+  await appendFile(join(cwd, '2-second.ts'), 'export const __proto__ = 3;\nexport const constructor = 4;\n');
+
+  assert.equal(exec('knip --suppress-all', { cwd }).status, 0);
+  const entries = JSON.parse(await read(cwd)).suppressions['2-second.ts'].exports;
+  assert.deepEqual(entries, { ['__proto__']: {}, constructor: {}, second: {} });
+  assert.equal(exec('knip --check-suppressions', { cwd }).status, 0);
+});
+
+for (const [type, fixture, addition, first, second] of [
+  ['catalog', 'catalog-pnpm', '\ncatalogs:\n  legacy:\n    lodash: ^3.10.1\n', 'default.lodash', 'legacy.lodash'],
+  ['catalogReferences', 'catalog-references', "  missing@^2: 'catalog:next'\n", 'default.missing', 'next.missing'],
+] as const) {
+  test(`A suppression for ${type} only applies to its own catalog`, async () => {
+    const cwd = await copyFixture(`fixtures/dependencies/${fixture}`);
+    const args = ['--include', type];
+    assert.equal(exec([...args, '--suppress-all'], { cwd }).status, 0);
+    await appendFile(join(cwd, 'pnpm-workspace.yaml'), addition);
+
+    assert.equal(exec([...args, '--check-suppressions'], { cwd }).status, 1);
+    assert.equal(exec([...args, '--suppress-all'], { cwd }).status, 0);
+    const after: Suppressions = JSON.parse(await read(cwd));
+    assert.deepEqual(after.suppressions['pnpm-workspace.yaml'][type], { [first]: {}, [second]: {} });
+    assert.equal(exec([...args, '--check-suppressions'], { cwd }).status, 0);
+  });
+}
 
 test('Scope flags filter what --suppress-all writes', async () => {
   const cwd = await copyFixture('fixtures/suppressions');

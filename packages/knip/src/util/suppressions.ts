@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs';
 import { readFile, writeFile } from 'node:fs/promises';
 import { ISSUE_TYPES } from '../constants.ts';
-import type { Counters, IssueRecords, Issues, IssueType, Rules } from '../types/issues.ts';
+import type { Counters, Issue, IssueRecords, Issues, IssueType, Rules } from '../types/issues.ts';
 import type {
   AnalysisScope,
   ApplyResult,
@@ -16,6 +16,9 @@ import { timerify } from './Performance.ts';
 import { join, toAbsolute } from './path.ts';
 
 const getRecords = (issues: Issues, issueType: string) => issues[issueType as IssueType] as IssueRecords;
+
+const getSuppressionKey = (key: string, { type, symbol }: Issue) =>
+  type === 'exports' || type === 'types' || type === 'nsExports' || type === 'nsTypes' ? symbol : key;
 
 const loadSuppressions = async (filePath: string, location: string): Promise<Suppressions | undefined> => {
   if (!existsSync(filePath)) return undefined;
@@ -43,8 +46,8 @@ export const generateSuppressions = (issues: Issues, rules?: Rules): Suppression
       if (symbolNames.length === 0) continue;
 
       if (!entries[relPath]) entries[relPath] = {};
-      const symbols: Record<string, SuppressionMeta> = {};
-      for (const name of symbolNames) symbols[name] = {};
+      const symbols: Record<string, SuppressionMeta> = Object.create(null);
+      for (const name of symbolNames) symbols[getSuppressionKey(name, symbolMap[name])] = {};
       entries[relPath][issueType] = symbols;
     }
   }
@@ -64,36 +67,34 @@ export const applySuppressions = (issues: Issues, bulk: Suppressions, rules?: Ru
       if (rules && rules[issueType] !== 'error') continue;
 
       const records = getRecords(issues, issueType);
+      const current = records[key];
+      if (!current) continue;
       let matchedAny = false;
-      for (const symbol of Object.keys(entry)) {
-        const issue = records[key]?.[symbol];
-        if (issue) {
+      for (const name in current) {
+        const issue = current[name];
+        const symbol = getSuppressionKey(name, issue);
+        if (Object.hasOwn(entry, symbol)) {
           const suppressed = getRecords(suppressedIssues, issueType);
-          suppressed[key] = suppressed[key] ?? {};
+          suppressed[key] ??= Object.create(null);
           suppressed[key][symbol] = issue;
-          delete records[key][symbol];
+          delete current[name];
           suppressedCount++;
           matchedAny = true;
         }
       }
 
-      if (matchedAny && records[key] && Object.keys(records[key]).length === 0) delete records[key];
+      if (matchedAny && Object.keys(current).length === 0) delete records[key];
     }
   }
 
   return { suppressedCount, suppressedIssues };
 };
 
-/**
- * An entry survives if its issue is still current, which means either still reported or currently
- * held back by this same file — `applySuppressions` has already moved the latter out of `issues`.
- * @internal
- */
+/** @internal */
 export const pruneSuppressions = (
-  issues: Issues,
-  suppressedIssues: Issues,
   bulk: Suppressions,
-  isInScope: SuppressionScope
+  isInScope: SuppressionScope,
+  getCurrent: (file: string, issueType: IssueType) => Record<string, unknown> | undefined
 ): Suppressions => {
   const pruned: Record<string, SuppressionsByType> = {};
 
@@ -109,11 +110,11 @@ export const pruneSuppressions = (
         continue;
       }
 
-      const records = getRecords(issues, issueType);
-      const suppressedRecords = getRecords(suppressedIssues, issueType);
-      const remaining: Record<string, SuppressionMeta> = {};
+      const current = getCurrent(key, issueType);
+      if (!current) continue;
+      const remaining: Record<string, SuppressionMeta> = Object.create(null);
       for (const [s, meta] of Object.entries(entry)) {
-        if (records[key]?.[s] || suppressedRecords[key]?.[s]) remaining[s] = meta;
+        if (Object.hasOwn(current, s)) remaining[s] = meta;
       }
       if (Object.keys(remaining).length > 0) {
         prunedByType[issueType] = remaining;
@@ -151,7 +152,7 @@ export const mergeSuppressions = (existing: Suppressions, incoming: Suppressions
         continue;
       }
 
-      const symbols: Record<string, SuppressionMeta> = {};
+      const symbols: Record<string, SuppressionMeta> = Object.create(null);
       for (const [s, meta] of Object.entries(existingEntry)) symbols[s] = meta;
       for (const [s, meta] of Object.entries(incomingEntry)) {
         if (!symbols[s]) symbols[s] = meta;
@@ -265,7 +266,10 @@ export const writeSuppressions = async (
     const newSuppressions = generateSuppressions(issues, options.rules);
     const existing = await loadSuppressions(filePath, location);
     const merged = existing
-      ? mergeSuppressions(pruneSuppressions(issues, initIssues(), existing, isInScope), newSuppressions)
+      ? mergeSuppressions(
+          pruneSuppressions(existing, isInScope, (key, type) => newSuppressions.suppressions[key]?.[type]),
+          newSuppressions
+        )
       : newSuppressions;
     await saveSuppressions(filePath, merged);
     return { message: `Suppressions written to ${location}` };
@@ -273,7 +277,7 @@ export const writeSuppressions = async (
 
   if (!state) return { staleCount: 0 };
 
-  const updated = pruneSuppressions(issues, state.suppressedIssues, state.suppressions, isInScope);
+  const updated = pruneSuppressions(state.suppressions, isInScope, (key, type) => state.suppressedIssues[type][key]);
   const staleCount = countEntries(state.suppressions) - countEntries(updated);
 
   if (options.isPruneSuppressions) {

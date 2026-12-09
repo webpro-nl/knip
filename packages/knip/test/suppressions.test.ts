@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict';
+import { readFile, writeFile } from 'node:fs/promises';
 import test from 'node:test';
 import { main } from '../src/index.ts';
 import type { Rules } from '../src/types/issues.ts';
 import type { Suppressions, SuppressionScope } from '../src/types/suppressions.ts';
-import { defaultRules, initIssues } from '../src/util/issue-initializers.ts';
+import { defaultRules } from '../src/util/issue-initializers.ts';
+import { join } from '../src/util/path.ts';
 import {
   applySuppressions,
   generateSuppressions,
@@ -11,12 +13,48 @@ import {
   pruneSuppressions,
 } from '../src/util/suppressions.ts';
 import baseCounters from './helpers/baseCounters.ts';
+import { copyFixture } from './helpers/copy-fixture.ts';
 import { createOptions } from './helpers/create-options.ts';
+import { exec } from './helpers/exec.ts';
 import { resolve } from './helpers/resolve.ts';
 
 const cwd = resolve('fixtures/suppressions');
 
 const allInScope: SuppressionScope = () => true;
+
+test('A consumer can rename its namespace alias without invalidating a suppression', async () => {
+  const project = await copyFixture('fixtures/re-exports/aliased-ns');
+  const file = join(project, '.knip-suppressions.json');
+  assert.equal(exec('knip --suppress-all', { cwd: project }).status, 0);
+  const saved = JSON.parse(await readFile(file, 'utf8'));
+  assert.deepEqual(saved.suppressions['2-second.ts'].exports, { second: {} });
+  saved.suppressions['2-second.ts'].exports.second.ticket = 'KNIP-1';
+  await writeFile(file, JSON.stringify(saved));
+
+  const consumer = join(project, '4-collect.ts');
+  await writeFile(consumer, (await readFile(consumer, 'utf8')).replaceAll('NS', 'renamed'));
+
+  assert.equal(exec('knip --check-suppressions', { cwd: project }).status, 0);
+  const { suppressedIssues } = await main(await createOptions({ cwd: project }));
+  assert.equal(suppressedIssues.exports['2-second.ts'].second.parentSymbol, 'renamed');
+  assert.equal(exec('knip --suppress-all', { cwd: project }).status, 0);
+  assert.deepEqual(JSON.parse(await readFile(file, 'utf8')), saved);
+});
+
+test('Suppress type exports by their own names', async () => {
+  const options = await createOptions({ cwd: resolve('fixtures/exports/basic') });
+  const { issues } = await main(options);
+  const entries = generateSuppressions(issues).suppressions['my-namespace.ts'];
+  assert.deepEqual(Object.keys(entries.types ?? {}), ['MyNamespace']);
+});
+
+test('Keep the declaring enum and namespace in member suppressions', async () => {
+  const options = await createOptions({ cwd: resolve('fixtures/namespaces/ts-namespace-dynamic-import') });
+  const { issues } = await main(options);
+  const entries = generateSuppressions(issues).suppressions['util.ts'];
+  assert.deepEqual(Object.keys(entries.enumMembers ?? {}), ['Mode.Unused']);
+  assert.deepEqual(Object.keys(entries.namespaceMembers ?? {}), ['Util.unused']);
+});
 
 test('Baseline: fixture produces expected issues without suppressions', async () => {
   const options = await createOptions({ cwd, noSuppressions: true });
@@ -268,7 +306,7 @@ test('Regular run auto-prunes stale suppressions', async () => {
     },
   };
 
-  const updated = pruneSuppressions(issues, initIssues(), existing, allInScope);
+  const updated = pruneSuppressions(existing, allInScope, (key, type) => issues[type][key]);
   const isChanged = JSON.stringify(existing) !== JSON.stringify(updated);
 
   assert(isChanged);
@@ -291,7 +329,7 @@ test('Regular run detects no change when suppressions match', async () => {
     },
   };
 
-  const updated = pruneSuppressions(issues, initIssues(), existing, allInScope);
+  const updated = pruneSuppressions(existing, allInScope, (key, type) => issues[type][key]);
   const isChanged = JSON.stringify(existing) !== JSON.stringify(updated);
 
   assert(!isChanged);

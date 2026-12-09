@@ -3,7 +3,6 @@ import test from 'node:test';
 import { main } from '../src/index.ts';
 import type { Suppressions, SuppressionScope } from '../src/types/suppressions.ts';
 import { generateSuppressions, mergeSuppressions, pruneSuppressions } from '../src/util/suppressions.ts';
-import { initIssues } from '../src/util/issue-initializers.ts';
 import { createOptions } from './helpers/create-options.ts';
 import { resolve } from './helpers/resolve.ts';
 
@@ -52,7 +51,7 @@ test('Pruning after fix in one workspace preserves the other', async () => {
   const options = await createOptions({ cwd, noSuppressions: true });
   const { issues } = await main(options);
 
-  const pruned = pruneSuppressions(issues, initIssues(), createSuppressions(), allInScope);
+  const pruned = pruneSuppressions(createSuppressions(), allInScope, (key, type) => issues[type][key]);
 
   assert(pruned.suppressions['workspace-a/module.ts']?.exports?.['unusedA']);
   assert(!pruned.suppressions['workspace-a/module.ts']?.exports?.['alreadyFixed']);
@@ -65,7 +64,7 @@ test('Pruning in a workspace-scoped run leaves other workspaces untouched', asyn
   const { issues } = await main(options);
 
   const isInScope: SuppressionScope = filePath => filePath.startsWith('workspace-a/');
-  const pruned = pruneSuppressions(issues, initIssues(), createSuppressions(), isInScope);
+  const pruned = pruneSuppressions(createSuppressions(), isInScope, (key, type) => issues[type][key]);
 
   assert(pruned.suppressions['workspace-a/module.ts']?.exports?.['unusedA']);
   assert(!pruned.suppressions['workspace-a/module.ts']?.exports?.['alreadyFixed']);
