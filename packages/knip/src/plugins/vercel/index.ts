@@ -1,6 +1,4 @@
-import type { IsPluginEnabled, Plugin } from '../../types/config.ts';
-import { isFile } from '../../util/fs.ts';
-import { hasDependency } from '../../util/plugin.ts';
+import type { Plugin } from '../../types/config.ts';
 
 // https://vercel.com/docs/project-configuration
 // https://vercel.com/docs/functions/runtimes/node-js
@@ -11,9 +9,6 @@ const title = 'Vercel';
 
 const enablers = ['@vercel/config', '@vercel/node', 'vercel'];
 
-const isEnabled: IsPluginEnabled = ({ cwd, dependencies }) =>
-  hasDependency(dependencies, enablers) || isFile(cwd, 'vercel.json');
-
 const entry = ['vercel.{js,mjs,cjs,ts,mts}'];
 
 // Vercel deploys each file in `api` as a function, except declaration files and paths with a `_` or `.` segment
@@ -22,7 +17,6 @@ const production = ['api/**/*.{js,mjs,ts,tsx}', '!api/**/_*', '!api/**/_*/**', '
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   entry,
   production,
 };

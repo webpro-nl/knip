@@ -1,3 +1,6 @@
 {
-  "name": "@plugins/vercel-functions"
+  "name": "@plugins/vercel-functions",
+  "devDependencies": {
+    "@vercel/node": "*"
+  }
 }
