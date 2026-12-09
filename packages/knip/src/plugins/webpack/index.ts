@@ -1,14 +1,8 @@
 import type { ParsedArgs } from '../../util/parse-args.ts';
 import type { ResolveOptions, RuleSetRule, RuleSetUseItem } from 'webpack';
-import compiler from '../../compilers/html.ts';
+import { registerHtmlEntryCompiler } from '../../compilers/html.ts';
 import type { Args } from '../../types/args.ts';
-import type {
-  IsPluginEnabled,
-  Plugin,
-  RegisterCompilers,
-  RegisterVisitors,
-  ResolveConfig,
-} from '../../types/config.ts';
+import type { IsPluginEnabled, Plugin, RegisterVisitors, ResolveConfig } from '../../types/config.ts';
 import { type Input, toAlias, toModule, toEntryPath, toDependency } from '../../util/input.ts';
 import { extname, isInternal, join } from '../../util/path.ts';
 import { getSpecifiers, hasDependency } from '../../util/plugin.ts';
@@ -208,9 +202,6 @@ const registerVisitors: RegisterVisitors = ({ ctx, registerVisitor }) => {
   registerVisitor(createRequireContextVisitor(ctx));
 };
 
-const registerCompilers: RegisterCompilers = ({ registerEntryCompiler }) =>
-  registerEntryCompiler({ extension: '.html', compiler });
-
 const isFilterTransitiveDependencies = true;
 
 const args: Args = {
@@ -229,7 +220,7 @@ const plugin: Plugin = {
   isEnabled,
   config,
   resolveConfig,
-  registerCompilers,
+  registerCompilers: registerHtmlEntryCompiler,
   registerVisitors,
   isFilterTransitiveDependencies,
   args,

@@ -1,4 +1,4 @@
-import compiler from '../../compilers/html.ts';
+import { registerHtmlEntryCompiler } from '../../compilers/html.ts';
 import type { IsPluginEnabled, Plugin, ResolveConfig } from '../../types/config.ts';
 import type { Input } from '../../util/input.ts';
 import { toDependency, toEntry } from '../../util/input.ts';
@@ -46,7 +46,7 @@ const plugin: Plugin = {
   config,
   production,
   resolveConfig,
-  registerCompilers: ({ registerEntryCompiler }) => registerEntryCompiler({ extension: '.html', compiler }),
+  registerCompilers: registerHtmlEntryCompiler,
 };
 
 export default plugin;

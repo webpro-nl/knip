@@ -1,5 +1,5 @@
-import compiler from '../../compilers/html.ts';
-import type { IsPluginEnabled, Plugin, RegisterCompilers, ResolveConfig } from '../../types/config.ts';
+import { registerHtmlEntryCompiler } from '../../compilers/html.ts';
+import type { IsPluginEnabled, Plugin, ResolveConfig } from '../../types/config.ts';
 import { type Input, toEntryPath, toEntry } from '../../util/input.ts';
 import { dirname, toAbsolute } from '../../util/path.ts';
 import { hasDependency } from '../../util/plugin.ts';
@@ -56,9 +56,6 @@ const resolveConfig: ResolveConfig<ElectronViteConfig> = async (localConfig, opt
   return inputs;
 };
 
-const registerCompilers: RegisterCompilers = ({ registerEntryCompiler }) =>
-  registerEntryCompiler({ extension: '.html', compiler });
-
 const plugin: Plugin = {
   title,
   enablers,
@@ -66,7 +63,7 @@ const plugin: Plugin = {
   config,
   production,
   resolveConfig,
-  registerCompilers,
+  registerCompilers: registerHtmlEntryCompiler,
 };
 
 export default plugin;

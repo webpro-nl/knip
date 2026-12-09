@@ -1,6 +1,6 @@
-import compiler from '../../compilers/html.ts';
+import { registerHtmlEntryCompiler } from '../../compilers/html.ts';
 import type { Args } from '../../types/args.ts';
-import type { IsPluginEnabled, Plugin, RegisterCompilers, ResolveConfig } from '../../types/config.ts';
+import type { IsPluginEnabled, Plugin, ResolveConfig } from '../../types/config.ts';
 import type { PackageJson } from '../../types/package-json.ts';
 import { type Input, toAlias, toEntry, toModule } from '../../util/input.ts';
 import { hasDependency } from '../../util/plugin.ts';
@@ -66,9 +66,6 @@ const resolveConfig: ResolveConfig<ParcelConfig & ParcelManifest> = async (confi
   return dependencies.map(id => toModule(id));
 };
 
-const registerCompilers: RegisterCompilers = ({ registerEntryCompiler }) =>
-  registerEntryCompiler({ extension: '.html', compiler });
-
 const plugin: Plugin = {
   title,
   enablers,
@@ -77,7 +74,7 @@ const plugin: Plugin = {
   packageJsonPath,
   args,
   resolveConfig,
-  registerCompilers,
+  registerCompilers: registerHtmlEntryCompiler,
 };
 
 export default plugin;

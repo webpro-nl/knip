@@ -1,13 +1,6 @@
-import compiler from '../../compilers/html.ts';
+import { registerHtmlEntryCompiler } from '../../compilers/html.ts';
 import type { Args } from '../../types/args.ts';
-import type {
-  IsPluginEnabled,
-  Plugin,
-  RegisterCompilers,
-  RegisterVisitors,
-  Resolve,
-  ResolveFromAST,
-} from '../../types/config.ts';
+import type { IsPluginEnabled, Plugin, RegisterVisitors, Resolve, ResolveFromAST } from '../../types/config.ts';
 import { toEntryPath } from '../../util/input.ts';
 import { hasDependency } from '../../util/plugin.ts';
 import { resolveConfig } from '../vitest/index.ts';
@@ -34,9 +27,6 @@ const registerVisitors: RegisterVisitors = ({ ctx, registerVisitor }) => {
   registerVisitor(createImportMetaGlobVisitor(ctx));
 };
 
-const registerCompilers: RegisterCompilers = ({ registerEntryCompiler }) =>
-  registerEntryCompiler({ extension: '.html', compiler });
-
 const resolve: Resolve = options => getIndexHtmlInputs(options.cwd);
 
 const args: Args = {
@@ -56,7 +46,7 @@ const plugin: Plugin = {
   resolveConfig,
   resolveFromAST,
   resolve,
-  registerCompilers,
+  registerCompilers: registerHtmlEntryCompiler,
   registerVisitors,
   args,
 };
