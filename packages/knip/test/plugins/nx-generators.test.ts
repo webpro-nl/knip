@@ -17,7 +17,18 @@ test('Find local Nx generator factories and executor implementations', async () 
     ...baseCounters,
     devDependencies: 1,
     files: 1,
-    processed: 8,
-    total: 8,
+    processed: 9,
+    total: 9,
   });
+});
+
+test('Traverse imports of Nx generators and executors in production mode', async () => {
+  const options = await createOptions({ cwd, isProduction: true });
+  const { issues } = await main(options);
+
+  // The script of the `bundle` target is not production code
+  assert.deepEqual(Object.keys(issues.files).sort(), [
+    'tools/my-plugin/scripts/bundle.mjs',
+    'tools/my-plugin/src/foo/factory.ts',
+  ]);
 });
