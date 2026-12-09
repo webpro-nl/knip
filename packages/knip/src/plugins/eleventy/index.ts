@@ -23,11 +23,18 @@ const resolveConfig: ResolveConfig<EleventyConfigOrFn> = async (localConfig, opt
 
   const dummyUserConfig = new DummyEleventyConfig();
 
+  // Eleventy v3 also reads a named `config` export
+  const exportedConfig = localConfig?.config;
+
   if (typeof localConfig === 'function') localConfig = (await localConfig(dummyUserConfig)) as EleventyConfig;
 
-  const inputDir = localConfig?.dir?.input || defaultEleventyConfig.dir.input;
-  const dataDir = localConfig?.dir?.data || defaultEleventyConfig.dir.data;
-  const templateFormats = localConfig?.templateFormats || defaultEleventyConfig.templateFormats;
+  // Same precedence as Eleventy: `config` export, then `set*Directory` calls, then the returned `dir`
+  const dir = { ...exportedConfig?.dir, ...dummyUserConfig.directoryAssignments, ...localConfig?.dir };
+
+  const inputDir = dir.input || defaultEleventyConfig.dir.input;
+  const dataDir = dir.data || defaultEleventyConfig.dir.data;
+  const templateFormats =
+    localConfig?.templateFormats || exportedConfig?.templateFormats || defaultEleventyConfig.templateFormats;
 
   const exts = Array.from(DEFAULT_EXTENSIONS, extname => extname.slice(1)).join(',');
   const copiedEntries = new Set<string>();

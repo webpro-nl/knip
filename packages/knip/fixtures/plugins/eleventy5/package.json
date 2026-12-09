@@ -1,0 +1,10 @@
+{
+  "name": "@plugins/eleventy5",
+  "type": "module",
+  "scripts": {
+    "build": "eleventy"
+  },
+  "devDependencies": {
+    "@11ty/eleventy": "*"
+  }
+}
