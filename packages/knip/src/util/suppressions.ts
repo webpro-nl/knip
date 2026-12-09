@@ -34,10 +34,10 @@ export const generateSuppressions = (issues: Issues, rules?: Rules): Suppression
     if (rules && rules[issueType] !== 'error') continue;
     const records = getRecords(issues, issueType);
     for (const [relPath, symbolMap] of Object.entries(records)) {
-      if (!entries[relPath]) entries[relPath] = {};
       const symbolNames = Object.keys(symbolMap);
       if (symbolNames.length === 0) continue;
 
+      if (!entries[relPath]) entries[relPath] = {};
       const symbols: Record<string, SuppressionMeta> = {};
       for (const name of symbolNames) symbols[name] = {};
       entries[relPath][issueType] = symbols;
@@ -272,7 +272,12 @@ export const writeSuppressions = async (
   const staleCount = countEntries(state.suppressions) - countEntries(updated);
 
   if (options.isPruneSuppressions) {
-    if (staleCount > 0) await saveSuppressions(filePath, updated);
+    if (
+      staleCount > 0 ||
+      Object.keys(state.suppressions.suppressions).length !== Object.keys(updated.suppressions).length
+    ) {
+      await saveSuppressions(filePath, updated);
+    }
     return { message: `Pruned ${staleCount} ${staleCount === 1 ? 'suppression' : 'suppressions'} from ${location}` };
   }
 

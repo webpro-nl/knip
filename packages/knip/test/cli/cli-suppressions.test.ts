@@ -150,6 +150,26 @@ test('--prune-suppressions leaves an up-to-date file byte-identical', async () =
   assert.equal(await read(cwd), before);
 });
 
+test('--prune-suppressions drops an existing empty file entry', async () => {
+  const cwd = await copyFixture('fixtures/suppressions');
+  await write(cwd, { 'package.json': {} });
+
+  assert.equal(exec('knip --prune-suppressions', { cwd }).status, 0);
+  assert.deepEqual(JSON.parse(await read(cwd)).suppressions, {});
+});
+
+for (const fixture of ['ignore/patterns-monorepo', 'ignore/dependencies-binaries']) {
+  test(`Repeated --suppress-all omits empty file entries in ${fixture}`, async () => {
+    const cwd = await copyFixture(`fixtures/${fixture}`);
+    const args = ['--suppress-all', '--include', 'dependencies,unlisted'];
+    assert.equal(exec(args, { cwd }).status, 0);
+    const first = await read(cwd);
+    assert.deepEqual(JSON.parse(first).suppressions, {});
+    assert.equal(exec(args, { cwd }).status, 0);
+    assert.equal(await read(cwd), first);
+  });
+}
+
 test('Workspace-scoped run leaves other workspaces suppressions intact', async () => {
   const cwd = await copyFixture('fixtures/suppressions-workspaces');
   await write(cwd, {
