@@ -6,8 +6,8 @@ import { _dirGlob, _glob, negate } from '../../util/glob.ts';
 import { type Input, toAlias, toConfig, toModule, toEntryPath, toDependency, toEntry } from '../../util/input.ts';
 import { dirname, join, toAbsolute } from '../../util/path.ts';
 import { hasDependency, load } from '../../util/plugin.ts';
+import { createMockVisitor } from '../_test-runner/mock-visitor.ts';
 import type { RstestConfigOrFn, RstestProjectConfig } from './types.ts';
-import { createRstestMockVisitor } from './visitors/mock.ts';
 
 // https://rstest.rs/
 
@@ -149,7 +149,9 @@ const args: Args = {
 };
 
 const registerVisitors: Plugin['registerVisitors'] = ({ ctx, registerVisitor }) => {
-  registerVisitor(createRstestMockVisitor(ctx));
+  registerVisitor(
+    createMockVisitor(ctx, { module: '@rstest/core', objects: ['rs', 'rstest'], methods: ['mock', 'doMock'] })
+  );
 };
 
 const plugin: Plugin = {

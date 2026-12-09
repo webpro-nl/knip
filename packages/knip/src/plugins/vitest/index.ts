@@ -9,12 +9,12 @@ import { type Input, toBinary, toConfig, toModule, toEntryPath, toDependency, to
 import { extractBinary, getPackageNameFromModuleSpecifier, isInNodeModulesBin } from '../../util/modules.ts';
 import { basename, isAbsolute, isInternal, join, toAbsolute, toPosix } from '../../util/path.ts';
 import { hasDependency } from '../../util/plugin.ts';
+import { createMockVisitor } from '../_test-runner/mock-visitor.ts';
 import { resolveExtendedConfig } from '../oxlint/index.ts';
 import { getPackInputs, getTaskInputs } from '../vite-plus/index.ts';
 import { getConfigEnvs } from '../vite/config-env.ts';
 import { getIndexHtmlInputs, toRootAlias } from '../vite/helpers.ts';
 import { getAliasInputs, getExternalReporters, toEnvDependency } from './helpers.ts';
-import { createVitestMockVisitor } from './visitors/mock.ts';
 import type {
   AliasOptions,
   ConfigEnv,
@@ -340,7 +340,7 @@ const args: Args = {
 };
 
 const registerVisitors: Plugin['registerVisitors'] = ({ ctx, registerVisitor }) => {
-  registerVisitor(createVitestMockVisitor(ctx));
+  registerVisitor(createMockVisitor(ctx, { module: 'vitest', objects: ['vi'], methods: ['mock'] }));
 };
 
 const plugin: Plugin = {
