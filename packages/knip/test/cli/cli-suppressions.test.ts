@@ -143,6 +143,44 @@ for (const [label, contents, flag] of [
   });
 }
 
+for (const [contents, flag] of [
+  ['{}', '--check-suppressions'],
+  ['{"lib.js":{"no-unused":{"count":2}}}', '--suppress-all'],
+  ['null', '--prune-suppressions'],
+  ['[]', '--check-suppressions'],
+  ['{"version":1}', '--check-suppressions'],
+  ['{"version":1,"suppressions":null}', '--prune-suppressions'],
+  ['{"version":1,"suppressions":[]}', '--suppress-all'],
+  ['{"version":"1","suppressions":{}}', '--check-suppressions'],
+]) {
+  test(`Reject the invalid suppressions file ${contents}`, async () => {
+    const cwd = await copyFixture('fixtures/suppressions');
+    await writeFile(join(cwd, 'custom.json'), contents);
+
+    const { status, stderr } = exec([flag, '--suppressions-location', './custom.json'], { cwd });
+    assert.equal(status, 2);
+    assert.equal(
+      stderr,
+      'ERROR: Invalid suppressions file ./custom.json. Expected an object with version 1 and a suppressions object.'
+    );
+    assert.equal(await read(cwd, 'custom.json'), contents);
+  });
+}
+
+test('Report the unsupported suppressions version before writing', async () => {
+  const cwd = await copyFixture('fixtures/suppressions');
+  const contents = '{"version":2,"suppressions":{}}';
+  await writeFile(join(cwd, FILE), contents);
+
+  const { status, stderr } = exec('knip --suppress-all', { cwd });
+  assert.equal(status, 2);
+  assert.equal(
+    stderr,
+    'ERROR: Invalid suppressions file .knip-suppressions.json. Unsupported version 2. Expected version 1.'
+  );
+  assert.equal(await read(cwd), contents);
+});
+
 test('--check-suppressions does not write, and reports issues before failing', async () => {
   const cwd = await copyFixture('fixtures/suppressions');
   await write(cwd, {

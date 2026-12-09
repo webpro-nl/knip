@@ -14,6 +14,7 @@ import { LoaderError } from './errors.ts';
 import { initIssues } from './issue-initializers.ts';
 import { timerify } from './Performance.ts';
 import { isAbsolute, join, normalize, relative, toAbsolute, toPosix } from './path.ts';
+import { isObject } from './validation.ts';
 
 const getRecords = (issues: Issues, issueType: string) => issues[issueType as IssueType] as IssueRecords;
 
@@ -25,14 +26,24 @@ const getSuppressionKey = (key: string, { type, symbol }: Issue, cwd: string) =>
   return type === 'exports' || type === 'types' || type === 'nsExports' || type === 'nsTypes' ? symbol : key;
 };
 
+const isSuppressionsFile = (data: unknown): data is Suppressions =>
+  isObject(data) && data.version === 1 && isObject(data.suppressions);
+
 const loadSuppressions = async (filePath: string, location: string): Promise<Suppressions | undefined> => {
   if (!existsSync(filePath)) return undefined;
   const contents = await readFile(filePath, 'utf8');
+  let data: unknown;
   try {
-    return JSON.parse(contents);
+    data = JSON.parse(contents);
   } catch (cause) {
     throw new LoaderError(`Error parsing suppressions file ${location}`, { cause });
   }
+  if (isSuppressionsFile(data)) return data;
+  const reason =
+    isObject(data) && typeof data.version === 'number' && data.version !== 1
+      ? `Unsupported version ${data.version}. Expected version 1.`
+      : 'Expected an object with version 1 and a suppressions object.';
+  throw new LoaderError(`Invalid suppressions file ${location}. ${reason}`);
 };
 
 const saveSuppressions = async (filePath: string, suppressions: Suppressions) => {
