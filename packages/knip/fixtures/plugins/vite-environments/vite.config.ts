@@ -2,6 +2,7 @@ import { defineConfig } from 'vite';
 
 export default defineConfig({
   root: 'app',
+  input: './src/entry.browser.ts',
   environments: {
     rsc: {
       build: {
@@ -16,6 +17,9 @@ export default defineConfig({
           input: './server/app.ts',
         },
       },
+    },
+    edge: {
+      input: { handler: './edge/handler.ts' },
     },
   },
 });

@@ -281,15 +281,14 @@ export const resolveConfig: ResolveConfig<ViteConfigOrFn | VitestWorkspaceConfig
     }
     for (const dependency of findConfigDependencies(cfg, options, vitestRoot)) inputs.add(dependency);
 
-    const builds = [cfg.build];
-    for (const environment of Object.values(cfg.environments ?? {})) builds.push(environment.build);
-    for (const build of builds) {
-      const _input = build?.rolldownOptions?.input ?? build?.rollupOptions?.input ?? [];
-      const inputSpecifiers =
-        typeof _input === 'string' ? [_input] : Array.isArray(_input) ? _input : Object.values(_input).flat();
-      for (const specifier of inputSpecifiers) {
-        const resolved = toAbsolute(toPosix(specifier), viteRoot);
-        inputs.add(toEntryPath(resolved, { production: true }));
+    for (const { input, build } of [cfg, ...Object.values(cfg.environments ?? {})]) {
+      for (const _input of [input ?? [], build?.rolldownOptions?.input ?? build?.rollupOptions?.input ?? []]) {
+        const inputSpecifiers =
+          typeof _input === 'string' ? [_input] : Array.isArray(_input) ? _input : Object.values(_input).flat();
+        for (const specifier of inputSpecifiers) {
+          const resolved = toAbsolute(toPosix(specifier), viteRoot);
+          inputs.add(toEntryPath(resolved, { production: true }));
+        }
       }
 
       const _entry = build?.lib?.entry ?? [];

@@ -43,27 +43,33 @@ interface VitestConfig {
   };
 }
 
+type InputOption = string | string[] | { [entryAlias: string]: string | string[] };
+
 interface BuildOptions {
   rolldownOptions?: {
-    input?: string | string[] | { [entryAlias: string]: string | string[] };
+    input?: InputOption;
   };
   rollupOptions?: {
-    input?: string | string[] | { [entryAlias: string]: string | string[] };
+    input?: InputOption;
   };
   lib?: {
-    entry: string | string[] | { [entryAlias: string]: string | string[] };
+    entry: InputOption;
   };
   ssr?: boolean | string;
 }
 
-export interface ViteConfig extends VitestConfig, VitePlusConfig {
+interface EnvironmentOptions {
+  input?: InputOption;
+  build?: BuildOptions;
+}
+
+export interface ViteConfig extends VitestConfig, VitePlusConfig, EnvironmentOptions {
   lint?: OxlintConfig;
   extends?: string | true;
   root?: string;
   publicDir?: string | false;
   plugins?: unknown[];
-  build?: BuildOptions;
-  environments?: Record<string, { build?: BuildOptions }>;
+  environments?: Record<string, EnvironmentOptions>;
   optimizeDeps?: {
     include?: string[];
   };
