@@ -10,7 +10,7 @@ const title = 'Vercel';
 
 const enablers = ['@vercel/config', '@vercel/node', 'vercel'];
 
-const config = ['vercel.json'];
+const config = ['vercel.json', 'vercel.toml'];
 
 const entry = ['vercel.{js,mjs,cjs,ts,mts}'];
 
