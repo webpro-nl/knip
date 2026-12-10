@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { run } from '../../src/run.ts';
 import { join } from '../../src/util/path.ts';
+import { createOptions } from '../helpers/create-options.ts';
 import { resolve } from '../helpers/resolve.ts';
 import { describeFile } from './util.ts';
 
@@ -64,3 +66,17 @@ test('summarizes diamond-shaped branching contention', async () => {
   assert.deepEqual(new Set(diamond.branching), new Set(expected));
   assert.deepEqual(diamond.conflict, []);
 });
+
+for (const isWatch of [false, true]) {
+  test(`Keeps forward import data in ${isWatch ? 'watch' : 'session'} mode`, async () => {
+    const options = await createOptions({ cwd, isSession: isWatch ? undefined : true, isWatch });
+    const { session } = await run(options);
+    assert.ok(session);
+    const node = session.getGraph().get(join(cwd, 'a.ts'));
+    assert.ok(node);
+    const importedPath = join(cwd, 'b.ts');
+    assert.ok(node.imports.internal.has(importedPath));
+    assert.ok(node.internalImportCache?.has(importedPath));
+    assert.ok([...node.imports.imports].some(record => record.filePath === importedPath && record.line > 0));
+  });
+}
