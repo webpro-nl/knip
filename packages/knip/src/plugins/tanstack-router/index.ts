@@ -30,10 +30,16 @@ const resolveConfig: ResolveConfig<TanStackRouterConfig> = async (localConfig, o
   const generatedRouteTree = localConfig.generatedRouteTree ?? './src/routeTree.gen.ts';
   const routeTreePath = toAbsolute(generatedRouteTree, configFileDir);
 
-  return [
+  const inputs = [
     toEntryPath(routeTreePath, { production: true }),
     ...routerEntries.map(id => toEntry(id, { production: true })),
   ];
+
+  if (typeof localConfig.virtualRouteConfig === 'string') {
+    inputs.push(toEntryPath(toAbsolute(localConfig.virtualRouteConfig, configFileDir)));
+  }
+
+  return inputs;
 };
 
 const plugin: Plugin = {
