@@ -1,5 +1,7 @@
-import type { Plugin, ResolveConfig } from '../../types/config.ts';
+import type { IsPluginEnabled, Plugin, ResolveConfig } from '../../types/config.ts';
+import { isFile } from '../../util/fs.ts';
 import { toEntry } from '../../util/input.ts';
+import { hasDependency } from '../../util/plugin.ts';
 
 // https://vercel.com/docs/project-configuration
 // https://vercel.com/docs/functions/runtimes/node-js
@@ -13,6 +15,9 @@ const title = 'Vercel';
 const enablers = ['@vercel/config', '@vercel/node', 'vercel'];
 
 const config = ['vercel.json', 'vercel.toml'];
+
+const isEnabled: IsPluginEnabled = ({ cwd, dependencies }) =>
+  hasDependency(dependencies, enablers) || config.some(file => isFile(cwd, file));
 
 const entry = ['vercel.{js,mjs,cjs,ts,mts}'];
 
@@ -28,9 +33,15 @@ const resolveConfig: ResolveConfig<{ builds?: unknown[]; framework?: string | nu
     ? []
     : production.map(id => toEntry(id, { production: true }));
 
+const note = 'This plugin is also enabled when a `vercel.json` or `vercel.toml` file is found.';
+
+/** @public */
+export const docs = { note };
+
 const plugin: Plugin = {
   title,
   enablers,
+  isEnabled,
   config,
   entry,
   production,
