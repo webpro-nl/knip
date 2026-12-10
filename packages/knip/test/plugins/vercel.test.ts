@@ -11,6 +11,7 @@ const functionsCwd = resolve('fixtures/plugins/vercel-functions');
 const buildsCwd = resolve('fixtures/plugins/vercel-builds');
 const buildsEmptyCwd = resolve('fixtures/plugins/vercel-builds-empty');
 const buildsTomlCwd = resolve('fixtures/plugins/vercel-builds-toml');
+const frameworkCwd = resolve('fixtures/plugins/vercel-framework');
 const functionsJsonCwd = resolve('fixtures/plugins/vercel-functions-json');
 
 test('Find dependencies with the vercel plugin', async () => {
@@ -105,6 +106,20 @@ test('Find Vercel Functions in the api directory with an empty builds array', as
 
 test('Find no Vercel Functions in the api directory with builds in vercel.toml', async () => {
   const options = await createOptions({ cwd: buildsTomlCwd, isProduction: true });
+  const { issues, counters } = await main(options);
+
+  assert.deepEqual(Object.keys(issues.files), ['api/hello.js']);
+
+  assert.deepEqual(counters, {
+    ...baseCounters,
+    files: 1,
+    processed: 1,
+    total: 1,
+  });
+});
+
+test('Find no Vercel Functions in the api directory with a framework that ignores them', async () => {
+  const options = await createOptions({ cwd: frameworkCwd, isProduction: true });
   const { issues, counters } = await main(options);
 
   assert.deepEqual(Object.keys(issues.files), ['api/hello.js']);
