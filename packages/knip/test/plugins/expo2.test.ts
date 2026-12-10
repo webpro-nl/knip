@@ -13,11 +13,12 @@ test('Find dependencies with the Expo plugin (2)', async () => {
 
   assert(issues.unlisted['app.config.js']['expo-camera']);
   assert(issues.unlisted['app.config.js']['expo-system-ui']);
+  assert(issues.unlisted['app.config.js']['expo-updates']);
 
   assert.deepEqual(counters, {
     ...baseCounters,
     processed: 2,
     total: 2,
-    unlisted: 2,
+    unlisted: 3,
   });
 });
