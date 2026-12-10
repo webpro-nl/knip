@@ -5,6 +5,7 @@ import { join } from '../../util/path.ts';
 
 // https://vitepress.dev/
 // https://vitepress.dev/reference/cli
+// https://vitepress.dev/guide/routing#dynamic-routes
 
 const title = 'VitePress';
 
@@ -14,6 +15,7 @@ const entry = [
   '.vitepress/config.{js,ts,mjs,mts,cjs,cts}',
   '.vitepress/config/index.{js,ts,mjs,mts,cjs,cts}',
   '.vitepress/theme/index.{js,ts,mjs,mts}',
+  '**/*.paths.{js,ts,mjs,mts}',
 ];
 
 const commands = new Set(['dev', 'build', 'preview', 'serve']);
