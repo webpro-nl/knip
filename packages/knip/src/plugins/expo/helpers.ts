@@ -56,8 +56,10 @@ export const getDependencies: ResolveConfig<ExpoConfig> = async (localConfig, op
     }
   }
 
-  if (config.updates?.enabled !== false) {
-    inputs.add(toDependency('expo-updates', { production: true }));
+  const updates = config.updates;
+  if (updates?.enabled !== false) {
+    const optional = !(updates?.enabled ?? updates?.url);
+    inputs.add(toDependency('expo-updates', { production: true, optional }));
   }
 
   if (config.notification) {

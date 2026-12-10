@@ -3,9 +3,6 @@ import withFunction from './plugins/withFunction';
 
 const config = {
   name: 'Knip',
-  updates: {
-    enabled: true,
-  },
   notification: {
     color: '#ffffff',
   },
