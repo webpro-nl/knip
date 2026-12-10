@@ -2,6 +2,7 @@
   "customSyntax": "postcss-less",
   "extends": ["stylelint-config-standard", "./myExtendableConfig"],
   "plugins": ["stylelint-order"],
+  "processors": [["@mapbox/stylelint-processor-arbitrary-tags", { "fileFilterRegex": ["\\.vue$"] }]],
   "rules": {
     "alpha-value-notation": "number"
   },
