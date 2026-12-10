@@ -17,9 +17,9 @@ const entry = ['vercel.{js,mjs,cjs,ts,mts}'];
 // Vercel deploys each file in `api` as a function, except declaration files and paths with a `_` or `.` segment
 const production = ['api/**/*.{js,mjs,ts,tsx}', '!api/**/{_,.}*', '!api/**/{_,.}*/**', '!api/**/*.d.ts'];
 
-// With `builds`, Vercel doesn't detect the functions in `api` and deploys only what `builds` lists
+// With a non-empty `builds`, Vercel doesn't detect the functions in `api` and deploys only what `builds` lists
 const resolveConfig: ResolveConfig<{ builds?: unknown[] }> = localConfig =>
-  localConfig.builds ? [] : production.map(id => toEntry(id, { production: true }));
+  localConfig.builds?.length ? [] : production.map(id => toEntry(id, { production: true }));
 
 const plugin: Plugin = {
   title,
