@@ -161,7 +161,7 @@ const resolve: Resolve = async options => {
         if (!entry || typeof entry !== 'object') continue;
         for (const id of [entry.implementation || entry.factory, entry.batchImplementation]) {
           if (typeof id === 'string' && id.length > 0) {
-            inputs.push(toEntryPath(substringBefore(id, '#'), { dir: dirname(filePath) }));
+            inputs.push(toEntryPath(substringBefore(id, '#'), { dir: dirname(filePath), production: true }));
           }
         }
       }
