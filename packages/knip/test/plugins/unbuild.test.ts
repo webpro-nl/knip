@@ -11,13 +11,15 @@ const cwd = resolve('fixtures/plugins/unbuild');
 
 test('Find dependencies with the unbuild plugin', async () => {
   const options = await createOptions({ cwd });
-  const { counters, hasConfigLoadErrors } = await main(options);
+  const { counters, hasConfigLoadErrors, issues } = await main(options);
 
   assert.equal(hasConfigLoadErrors, false);
+  assert.deepEqual(Object.keys(issues.files), ['src/theme/colors.stories.ts']);
   assert.deepEqual(counters, {
     ...baseCounters,
-    processed: 4,
-    total: 4,
+    files: 1,
+    processed: 8,
+    total: 8,
   });
 });
 
@@ -31,7 +33,14 @@ test('Read the same unbuild entries from literals as from the loaded config', as
 
   assert.deepEqual(
     fromLoad?.map(input => input.specifier),
-    ['./src/index', 'src/cli.ts', './src/package/components/']
+    [
+      './src/index',
+      'src/cli.ts',
+      'src/package/components/**',
+      'src/theme/**/*.ts',
+      '!src/theme/**/*.stories.ts',
+      'src/runtime/**',
+    ]
   );
   assert.deepEqual(fromAST, { inputs: fromLoad, isLoadConfig: false });
 });

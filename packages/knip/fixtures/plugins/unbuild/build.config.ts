@@ -11,6 +11,13 @@ export default defineBuildConfig({
       input: './src/package/components/',
       outDir: './build/components',
     },
+    {
+      builder: 'mkdist',
+      input: './src/theme',
+      pattern: ['**/*.ts', '!**/*.stories.ts'],
+      outDir: './build/theme',
+    },
+    './src/runtime/',
   ],
   replace: {
     __VERSION__: process.env.KNIP_TEST_UNBUILD_VERSION,
