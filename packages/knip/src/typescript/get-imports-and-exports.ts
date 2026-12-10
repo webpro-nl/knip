@@ -56,6 +56,7 @@ const getImportsAndExports = (
   const skipExports = skipExportsForFile || !options.isReportExports;
   const isDts = filePath.endsWith('.d.ts') || filePath.endsWith('.d.cts') || filePath.endsWith('.d.mts');
   const internal: ImportMap = new Map();
+  const importerPaths = new Set([filePath]);
   const external: Imports = new Set();
   const unresolved: Imports = new Set();
   const programFiles = new Set<string>();
@@ -123,21 +124,21 @@ const getImportsAndExports = (
 
     if (modifiers & IMPORT_FLAGS.RE_EXPORT) {
       if (isStar && namespace) {
-        addValue(importMaps.reExportNs, namespace, filePath);
+        addValue(importMaps.reExportNs, namespace, importerPaths);
       } else if (nsOrAlias) {
-        addNsValue(importMaps.reExportAs, identifier, nsOrAlias, filePath);
+        addNsValue(importMaps.reExportAs, identifier, nsOrAlias, importerPaths);
       } else {
-        addValue(importMaps.reExport, identifier, filePath);
+        addValue(importMaps.reExport, identifier, importerPaths);
       }
     } else {
       if (nsOrAlias && nsOrAlias !== identifier) {
         if (isStar) {
-          addValue(importMaps.importNs, nsOrAlias, filePath);
+          addValue(importMaps.importNs, nsOrAlias, importerPaths);
         } else {
-          addNsValue(importMaps.importAs, identifier, nsOrAlias, filePath);
+          addNsValue(importMaps.importAs, identifier, nsOrAlias, importerPaths);
         }
       } else if (identifier !== IMPORT_STAR) {
-        addValue(importMaps.import, identifier, filePath);
+        addValue(importMaps.import, identifier, importerPaths);
       }
     }
   };
@@ -428,6 +429,7 @@ const getImportsAndExports = (
 
   const localRefs = _walkAST(result.program, sourceText, filePath, result.module.hasModuleSyntax, {
     lineStarts,
+    importerPaths,
     skipExports,
     options,
     exports,

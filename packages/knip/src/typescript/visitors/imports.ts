@@ -20,7 +20,7 @@ export function markNamespaceRef(name: string, pos: number, s: WalkState, isStat
   if (isShadowedIn(s, name, pos)) return;
   const internalImport = s.internal.get(_import.filePath);
   if (!internalImport) return;
-  if (_import.isDynamicImport) addValue(internalImport.import, OPAQUE, s.filePath);
+  if (_import.isDynamicImport) addValue(internalImport.import, OPAQUE, s.importerPaths);
   else internalImport.refs.add(name);
 }
 
@@ -195,7 +195,7 @@ export function handleVariableDeclarator(node: VariableDeclarator, isVar: boolea
           if (_import.isNamespace) {
             const internalImport = s.internal.get(_import.filePath);
             if (internalImport) {
-              if (_import.isDynamicImport) addValue(internalImport.import, OPAQUE, s.filePath);
+              if (_import.isDynamicImport) addValue(internalImport.import, OPAQUE, s.importerPaths);
               else internalImport.refs.add(expr.name);
             }
           }
@@ -269,9 +269,9 @@ export function handleVariableDeclarator(node: VariableDeclarator, isVar: boolea
           if (_import.isDynamicImport && memberPath.length === 0) {
             for (const prop of node.id.properties) {
               if (prop.type === 'Property' && prop.key?.type === 'Identifier') {
-                addValue(internalImport.import, prop.key.name, s.filePath);
+                addValue(internalImport.import, prop.key.name, s.importerPaths);
               } else if (prop.type === 'RestElement') {
-                addValue(internalImport.import, OPAQUE, s.filePath);
+                addValue(internalImport.import, OPAQUE, s.importerPaths);
               }
             }
           } else if (!_import.isDynamicImport) {
@@ -282,7 +282,7 @@ export function handleVariableDeclarator(node: VariableDeclarator, isVar: boolea
               if (prop.type === 'Property' && prop.key?.type === 'Identifier') {
                 internalImport.refs.add(`${prefix}.${prop.key.name}`);
               } else if (prop.type === 'RestElement' && isNsRoot) {
-                addValue(internalImport.import, OPAQUE, s.filePath);
+                addValue(internalImport.import, OPAQUE, s.importerPaths);
               }
             }
           }
@@ -298,7 +298,7 @@ export function handleVariableDeclarator(node: VariableDeclarator, isVar: boolea
           if (_import) {
             const internalImport = s.internal.get(_import.filePath);
             if (internalImport) {
-              if (_import.isNamespace) addValue(internalImport.import, OPAQUE, s.filePath);
+              if (_import.isNamespace) addValue(internalImport.import, OPAQUE, s.importerPaths);
               else internalImport.refs.add(defaultValue.name);
             }
             if (prop.value.left?.type === 'Identifier') {
