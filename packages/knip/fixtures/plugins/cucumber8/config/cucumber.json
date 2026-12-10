@@ -1,0 +1,5 @@
+{
+  "default": {
+    "loader": ["./loaders/aliases.mjs"]
+  }
+}

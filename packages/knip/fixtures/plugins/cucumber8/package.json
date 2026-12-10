@@ -1,0 +1,11 @@
+{
+  "name": "@plugins/cucumber8",
+  "scripts": {
+    "test": "cucumber-js --loader ts-node/esm --import 'features/step_definitions/**/*.ts'",
+    "test:ci": "cucumber-js -c config/cucumber.json"
+  },
+  "devDependencies": {
+    "@cucumber/cucumber": "*",
+    "ts-node": "*"
+  }
+}

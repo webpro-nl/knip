@@ -44,11 +44,12 @@ const resolveProfile = (cwd: string, config?: CucumberConfig) => {
   const imports = (config?.import ? config.import : entry).map(id => toSupportEntry(id, cwd, '.@(js|cjs|mjs)'));
   const requires = (config?.require ? config.require : []).map(id => toSupportEntry(id, cwd, '.js'));
   const modules = (config?.requireModule ? config.requireModule : []).map(id => toModule(id));
+  const loaders = (config?.loader ? config.loader : []).map(id => toModule(id, { dir: cwd }));
   const formatters = (config?.format ? config.format : [])
     .map(toFormatterName)
     .filter(name => !builtinFormatters.has(name))
     .map(id => toModule(id));
-  return [...imports, ...requires, ...modules, ...formatters];
+  return [...imports, ...requires, ...modules, ...loaders, ...formatters];
 };
 
 const resolveConfig: ResolveConfig<CucumberConfig | Record<string, CucumberConfig> | string> = (config, options) => {
@@ -62,11 +63,13 @@ const resolveConfig: ResolveConfig<CucumberConfig | Record<string, CucumberConfi
 const args = {
   binaries: ['cucumber-js'],
   config: true,
-  resolve: ['require-module'],
-  string: ['require'],
-  alias: { require: ['r'] },
-  resolveInputs: (parsed: ParsedArgs, { cwd }: { cwd: string }) =>
-    [parsed.require ?? []].flat().map(id => toSupportEntry(id, cwd, '.js')),
+  resolve: ['require-module', 'loader'],
+  string: ['import', 'require'],
+  alias: { import: ['i'], loader: ['l'], require: ['r'] },
+  resolveInputs: (parsed: ParsedArgs, { cwd }: { cwd: string }) => [
+    ...[parsed.import ?? []].flat().map(id => toSupportEntry(id, cwd, '.@(js|cjs|mjs)')),
+    ...[parsed.require ?? []].flat().map(id => toSupportEntry(id, cwd, '.js')),
+  ],
 };
 
 const plugin: Plugin = {
