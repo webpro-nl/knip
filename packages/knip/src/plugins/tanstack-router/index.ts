@@ -1,6 +1,9 @@
-import type { Plugin, ResolveConfig } from '../../types/config.ts';
-import { toEntryPath, toEntry } from '../../util/input.ts';
+import type { IsLoadConfig, Plugin, ResolveConfig, ResolveFromAST } from '../../types/config.ts';
+import { findImportedCallArg, findProperty } from '../../typescript/ast-helpers.ts';
+import { getStringValue } from '../../typescript/ast-nodes.ts';
+import { type Input, toEntryPath, toEntry } from '../../util/input.ts';
 import { toAbsolute } from '../../util/path.ts';
+import { getViteRoot } from '../vite/helpers.ts';
 import type { TanStackRouterConfig } from './types.ts';
 
 // https://tanstack.com/router/latest/docs/framework/react/routing/file-based-routing
@@ -18,22 +21,33 @@ const enablers = [
   '@tanstack/solid-start',
 ];
 
-const config = ['tsr.config.json'];
+const config = ['tsr.config.json', 'vite.config.{js,mjs,ts,cjs,mts,cts}'];
+
+const defaultRouteTree = 'src/routeTree.gen.{ts,js}';
 
 const routerEntries = ['src/{router,start,client,server}.{js,jsx,ts,tsx}'];
 
-const production = ['src/routeTree.gen.{ts,js}', ...routerEntries];
+const production = [defaultRouteTree, ...routerEntries];
 
-const resolveConfig: ResolveConfig<TanStackRouterConfig> = async (localConfig, options) => {
-  const { configFileDir } = options;
+const toInputs = (config: TanStackRouterConfig, dir: string): Input[] => [
+  config.generatedRouteTree
+    ? toEntryPath(toAbsolute(config.generatedRouteTree, dir), { production: true })
+    : toEntry(defaultRouteTree, { production: true, dir }),
+  ...routerEntries.map(id => toEntry(id, { production: true })),
+];
 
-  const generatedRouteTree = localConfig.generatedRouteTree ?? './src/routeTree.gen.ts';
-  const routeTreePath = toAbsolute(generatedRouteTree, configFileDir);
+const resolveConfig: ResolveConfig<TanStackRouterConfig> = async (localConfig, options) =>
+  toInputs(localConfig, options.configFileDir);
 
-  return [
-    toEntryPath(routeTreePath, { production: true }),
-    ...routerEntries.map(id => toEntry(id, { production: true })),
-  ];
+const isViteConfig = (configFileName: string) => configFileName.startsWith('vite.config.');
+
+const isLoadConfig: IsLoadConfig = ({ configFileName }) => !isViteConfig(configFileName);
+
+const resolveFromAST: ResolveFromAST = (program, options) => {
+  if (!isViteConfig(options.configFileName)) return [];
+  const pluginOptions = findImportedCallArg(program, '@tanstack/router-plugin/vite');
+  const generatedRouteTree = getStringValue(findProperty(pluginOptions, 'generatedRouteTree'));
+  return toInputs({ generatedRouteTree }, getViteRoot(program, options.configFileDir));
 };
 
 const plugin: Plugin = {
@@ -41,7 +55,9 @@ const plugin: Plugin = {
   enablers,
   config,
   production,
+  isLoadConfig,
   resolveConfig,
+  resolveFromAST,
 };
 
 export default plugin;
