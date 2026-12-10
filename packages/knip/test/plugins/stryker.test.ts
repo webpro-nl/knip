@@ -28,14 +28,15 @@ test('Find dependencies with the Stryker plugin', async () => {
   assert(issues.unlisted['stryker.conf.mjs']['@stryker-mutator/karma-runner']);
   assert(issues.unlisted['stryker.custom.conf.ts']['@stryker-mutator/tap-runner']);
   assert(issues.unlisted['stryker.custom.conf.ts']['@stryker-mutator/typescript-checker']);
+  assert(issues.unlisted['config/stryker.config.mjs']['@stryker-mutator/vitest-runner']);
   assert(issues.binaries['package.json']['stryker']);
 
   assert.deepEqual(counters, {
     ...baseCounters,
     binaries: 1,
     dependencies: 1,
-    unlisted: 16,
-    processed: 4,
-    total: 4,
+    unlisted: 17,
+    processed: 6,
+    total: 6,
   });
 });

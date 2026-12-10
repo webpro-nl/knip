@@ -2,10 +2,14 @@
   "name": "@plugins/stryker",
   "scripts": {
     "stryker": "stryker",
-    "stryker:custom": "stryker run --incremental stryker.custom.conf.ts"
+    "stryker:custom": "stryker run --incremental stryker.custom.conf.ts",
+    "stryker:vitest": "stryker run config/stryker.config.mjs"
   },
   "type": "module",
   "dependencies": {
     "@stryker-mutator/core": "*"
+  },
+  "devDependencies": {
+    "happy-dom": "*"
   }
 }
