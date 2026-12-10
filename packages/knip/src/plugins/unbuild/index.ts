@@ -16,7 +16,7 @@ const config = ['build.config.{js,cjs,mjs,ts,mts,cts,json}'];
 // The mkdist builder takes a directory, and is the default for an input with a trailing slash
 // https://github.com/unjs/unbuild/blob/v3.6.1/src/build.ts
 const getEntryPatterns = (entry: string | UnbuildEntry) => {
-  const { input, builder, pattern } = typeof entry === 'string' ? { input: entry } : entry;
+  const { input, builder, pattern }: UnbuildEntry = typeof entry === 'string' ? { input: entry } : entry;
   const isMkdist = builder ? builder === 'mkdist' : input.endsWith('/');
   return isMkdist ? arrayify(pattern ?? '**').map(pattern => prependDirToPattern(input, pattern)) : [input];
 };
