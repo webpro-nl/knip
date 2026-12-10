@@ -11,8 +11,13 @@ const enablers = ['unocss'];
 
 const entry = [...toUnconfig('uno.config'), ...toUnconfig('unocss.config')];
 
-// `uno.css` is the unprefixed name of the `virtual:uno.css` module https://unocss.dev/integrations/vite
-const resolve: Resolve = () => [toIgnore('uno.css', 'dependencies')];
+const resolve: Resolve = () => [
+  // `uno.css` is the unprefixed name of the `virtual:uno.css` module https://unocss.dev/integrations/vite
+  toIgnore('uno.css', 'dependencies'),
+  // Icon sets are referenced only by class names like `i-carbon-sun` https://unocss.dev/presets/icons
+  toIgnore('@iconify-json/.*', 'dependencies'),
+  toIgnore('@iconify/json', 'dependencies'),
+];
 
 const plugin: Plugin = {
   title,
