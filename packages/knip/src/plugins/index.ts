@@ -1,5 +1,6 @@
 // This file is generated (no need to edit)
 import { default as angular } from './angular/index.ts';
+import { default as artillery } from './artillery/index.ts';
 import { default as astro } from './astro/index.ts';
 import { default as astroDb } from './astro-db/index.ts';
 import { default as astroMarkdoc } from './astro-markdoc/index.ts';
@@ -226,6 +227,7 @@ import { default as zx } from './zx/index.ts';
 
 export const Plugins = {
   angular,
+  artillery,
   astro,
   'astro-db': astroDb,
   'astro-markdoc': astroMarkdoc,
