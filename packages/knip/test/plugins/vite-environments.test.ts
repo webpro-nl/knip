@@ -7,7 +7,7 @@ import { resolve } from '../helpers/resolve.ts';
 
 const cwd = resolve('fixtures/plugins/vite-environments');
 
-test('Find entries in Vite input and environments build options', async () => {
+test('Find entries and dependencies in Vite input and environments options', async () => {
   const options = await createOptions({ cwd });
   const { issues, counters } = await main(options);
 
@@ -21,7 +21,7 @@ test('Find entries in Vite input and environments build options', async () => {
   });
 });
 
-test('Find entries in Vite input and environments build options (production)', async () => {
+test('Find entries and dependencies in Vite input and environments options (production)', async () => {
   const options = await createOptions({ cwd, isProduction: true });
   const { issues, counters } = await main(options);
 

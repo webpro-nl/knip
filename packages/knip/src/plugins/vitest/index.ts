@@ -258,11 +258,6 @@ export const resolveConfig: ResolveConfig<ViteConfigOrFn | VitestWorkspaceConfig
     }
 
     if (cfg.resolve?.alias) addAliases(cfg.resolve.alias);
-    for (const dependency of cfg.resolve?.dedupe ?? []) inputs.add(toDependency(dependency, { optional: true }));
-    for (const dependency of cfg.optimizeDeps?.include ?? []) {
-      const packageName = getOptimizeDepsIncludePackageName(dependency);
-      if (packageName) inputs.add(toDependency(packageName, { optional: true }));
-    }
     const ssrExternal = cfg.ssr?.external;
     if (Array.isArray(ssrExternal)) {
       for (const dependency of ssrExternal) {
@@ -281,7 +276,17 @@ export const resolveConfig: ResolveConfig<ViteConfigOrFn | VitestWorkspaceConfig
     }
     for (const dependency of findConfigDependencies(cfg, options, vitestRoot)) inputs.add(dependency);
 
-    for (const { input, build } of [cfg, ...Object.values(cfg.environments ?? {})]) {
+    for (const { input, build, resolve, optimizeDeps } of [cfg, ...Object.values(cfg.environments ?? {})]) {
+      for (const dependency of resolve?.dedupe ?? []) inputs.add(toDependency(dependency, { optional: true }));
+      const external = resolve?.external;
+      if (Array.isArray(external)) {
+        for (const dependency of external) inputs.add(toDependency(dependency, { optional: true }));
+      }
+      for (const dependency of optimizeDeps?.include ?? []) {
+        const packageName = getOptimizeDepsIncludePackageName(dependency);
+        if (packageName) inputs.add(toDependency(packageName, { optional: true }));
+      }
+
       for (const _input of [input ?? [], (build?.rolldownOptions ?? build?.rollupOptions)?.input ?? []]) {
         const inputSpecifiers =
           typeof _input === 'string' ? [_input] : Array.isArray(_input) ? _input : Object.values(_input).flat();

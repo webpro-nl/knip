@@ -58,8 +58,18 @@ interface BuildOptions {
   ssr?: boolean | string;
 }
 
+interface EnvironmentResolveOptions {
+  dedupe?: string[];
+  external?: string[] | true;
+  extensions?: string[];
+}
+
 interface EnvironmentOptions {
   input?: InputOption;
+  resolve?: EnvironmentResolveOptions;
+  optimizeDeps?: {
+    include?: string[];
+  };
   build?: BuildOptions;
 }
 
@@ -70,16 +80,11 @@ export interface ViteConfig extends VitestConfig, VitePlusConfig, EnvironmentOpt
   publicDir?: string | false;
   plugins?: unknown[];
   environments?: Record<string, EnvironmentOptions>;
-  optimizeDeps?: {
-    include?: string[];
-  };
   ssr?: {
     external?: (string | RegExp)[] | true;
   };
-  resolve?: {
+  resolve?: EnvironmentResolveOptions & {
     alias?: AliasOptions;
-    dedupe?: string[];
-    extensions?: string[];
   };
 }
 
