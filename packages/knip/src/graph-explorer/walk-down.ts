@@ -34,7 +34,7 @@ export const walkDown = (
 
   const imported = file.importedBy;
 
-  const importedByFiles = imported.import.get(id);
+  const importedByFiles = imported.import?.get(id);
   if (importedByFiles) {
     for (const importingFile of importedByFiles) {
       const isEntry = entryPaths.has(importingFile);
@@ -42,7 +42,7 @@ export const walkDown = (
     }
   }
 
-  const importAsAliases = imported.importAs.get(id);
+  const importAsAliases = imported.importAs?.get(id);
   if (importAsAliases) {
     for (const [alias, byFilePaths] of importAsAliases) {
       for (const importingFile of byFilePaths) {
@@ -52,7 +52,7 @@ export const walkDown = (
     }
   }
 
-  for (const [namespace, byFilePaths] of imported.importNs) {
+  for (const [namespace, byFilePaths] of imported.importNs ?? []) {
     for (const importingFile of byFilePaths) {
       const isEntry = entryPaths.has(importingFile);
       if (visitor(filePath, identifier, importingFile, `${namespace}.${identifier}`, isEntry, 'importNS') === STOP) {
@@ -101,7 +101,7 @@ export const walkDown = (
   }
 
   if (!done) {
-    for (const [namespace, sources] of imported.reExportNs) {
+    for (const [namespace, sources] of imported.reExportNs ?? []) {
       for (const reExportingFile of sources) {
         const isEntry = entryPaths.has(reExportingFile);
         if (

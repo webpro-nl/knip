@@ -99,12 +99,12 @@ export const getRuntimeSuccessors = (node: FileNode, ignoredFlags = IGNORED_CYCL
 
 const getImportKind = (importMaps: ImportMaps, identifier: string | undefined, modifiers: number) => {
   if (modifiers & IMPORT_FLAGS.DYNAMIC) return 'dynamicImport';
-  if (identifier === IMPORT_STAR && importMaps.reExport.has(IMPORT_STAR)) return 'reExportStar';
-  if (identifier && importMaps.reExportNs.has(identifier)) return 'reExportNS';
-  if (identifier && importMaps.reExportAs.has(identifier)) return 'reExportAs';
-  if (identifier && importMaps.reExport.has(identifier)) return 'reExport';
-  if (identifier === IMPORT_STAR && importMaps.importNs.size > 0) return 'importNS';
-  if (identifier && importMaps.importAs.has(identifier)) return 'importAs';
+  if (identifier === IMPORT_STAR && importMaps.reExport?.has(IMPORT_STAR)) return 'reExportStar';
+  if (identifier && importMaps.reExportNs?.has(identifier)) return 'reExportNS';
+  if (identifier && importMaps.reExportAs?.has(identifier)) return 'reExportAs';
+  if (identifier && importMaps.reExport?.has(identifier)) return 'reExport';
+  if (identifier === IMPORT_STAR && importMaps.importNs?.size) return 'importNS';
+  if (identifier && importMaps.importAs?.has(identifier)) return 'importAs';
   if (identifier === OPAQUE || identifier === LOADER_DEFAULT) return 'dynamicImport';
   if (identifier === SIDE_EFFECTS) return 'sideEffectImport';
   return 'import';
@@ -128,8 +128,8 @@ export const getRuntimeImport = (node: FileNode, filePath: string, ignoredFlags 
 };
 
 export const hasStrictlyEnumReferences = (importsForExport: ImportMaps | undefined, identifier: string): boolean => {
-  if (!importsForExport || !importsForExport.refs.has(identifier)) return false;
-  for (const ref of importsForExport.refs) {
+  if (!importsForExport || !importsForExport.refs?.has(identifier)) return false;
+  for (const ref of importsForExport.refs ?? []) {
     if (ref.startsWith(`${identifier}.`)) return false;
   }
   return true;
