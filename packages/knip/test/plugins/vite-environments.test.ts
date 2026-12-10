@@ -9,22 +9,28 @@ const cwd = resolve('fixtures/plugins/vite-environments');
 
 test('Find entries in Vite input and environments build options', async () => {
   const options = await createOptions({ cwd });
-  const { counters } = await main(options);
+  const { issues, counters } = await main(options);
+
+  assert.deepEqual(Object.keys(issues.files), ['app/edge/legacy.ts']);
 
   assert.deepEqual(counters, {
     ...baseCounters,
-    processed: 5,
-    total: 5,
+    files: 1,
+    processed: 6,
+    total: 6,
   });
 });
 
 test('Find entries in Vite input and environments build options (production)', async () => {
   const options = await createOptions({ cwd, isProduction: true });
-  const { counters } = await main(options);
+  const { issues, counters } = await main(options);
+
+  assert.deepEqual(Object.keys(issues.files), ['app/edge/legacy.ts']);
 
   assert.deepEqual(counters, {
     ...baseCounters,
-    processed: 4,
-    total: 4,
+    files: 1,
+    processed: 5,
+    total: 5,
   });
 });

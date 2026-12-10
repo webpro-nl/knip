@@ -20,6 +20,14 @@ export default defineConfig({
     },
     edge: {
       input: { handler: './edge/handler.ts' },
+      build: {
+        rolldownOptions: {
+          output: { entryFileNames: '[name].js' },
+        },
+        rollupOptions: {
+          input: './edge/legacy.ts',
+        },
+      },
     },
   },
 });

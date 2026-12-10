@@ -282,7 +282,7 @@ export const resolveConfig: ResolveConfig<ViteConfigOrFn | VitestWorkspaceConfig
     for (const dependency of findConfigDependencies(cfg, options, vitestRoot)) inputs.add(dependency);
 
     for (const { input, build } of [cfg, ...Object.values(cfg.environments ?? {})]) {
-      for (const _input of [input ?? [], build?.rolldownOptions?.input ?? build?.rollupOptions?.input ?? []]) {
+      for (const _input of [input ?? [], (build?.rolldownOptions ?? build?.rollupOptions)?.input ?? []]) {
         const inputSpecifiers =
           typeof _input === 'string' ? [_input] : Array.isArray(_input) ? _input : Object.values(_input).flat();
         for (const specifier of inputSpecifiers) {
