@@ -1,5 +1,13 @@
+import type { Program } from 'oxc-parser';
 import type { Plugin, ResolveFromAST } from '../../types/config.ts';
-import { getStaticConfig } from '../../typescript/ast-helpers.ts';
+import {
+  addNamedImportLocals,
+  findImportedCalls,
+  findProperty,
+  getStaticConfig,
+  resolveObjectArg,
+} from '../../typescript/ast-helpers.ts';
+import { getStringValue } from '../../typescript/ast-nodes.ts';
 import { type Input, toEntry, toEntryPath } from '../../util/input.ts';
 import type { SanityCliConfig } from './types.ts';
 
@@ -16,11 +24,24 @@ const entry = ['sanity.config.{js,jsx,ts,tsx}', 'sanity.blueprint.{ts,js,json}']
 
 const defineCliConfig = { module: 'sanity/cli', name: 'defineCliConfig' };
 
+const getDefineApplicationEntry = (program: Program) => {
+  const names = new Set<string>();
+  addNamedImportLocals(names, program, 'sanity/cli', ['defineApplication']);
+  for (const call of findImportedCalls(program, 'sanity/cli')) {
+    if (call.callee.type === 'Identifier' && names.has(call.callee.name))
+      return getStringValue(findProperty(resolveObjectArg(call.arguments[0]), 'entry'));
+  }
+};
+
 const resolveFromAST: ResolveFromAST = (program, options) => {
   const inputs: Input[] = [];
   if (!options.config.entry) for (const id of entry) inputs.push(toEntry(id));
   const config: SanityCliConfig | undefined = getStaticConfig(program, { app: { entry: true } }, defineCliConfig);
   if (config?.app?.entry) inputs.push(toEntryPath(config.app.entry, { production: true }));
+  else if (!config) {
+    const appEntry = getDefineApplicationEntry(program);
+    if (appEntry) inputs.push(toEntryPath(appEntry, { production: true }));
+  }
   return inputs;
 };
 
