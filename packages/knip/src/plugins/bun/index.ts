@@ -17,6 +17,7 @@ const enablers =
 const patterns = ['**/*.{test,spec}.{js,jsx,ts,tsx}', '**/*_{test,spec}.{js,jsx,ts,tsx}'];
 
 const getBunTest = (script: string, cwd: string, getScriptCommands: GetScriptCommands) => {
+  if (!script.includes('bun')) return;
   for (const { binary, args } of getScriptCommands(script, cwd)) {
     if (binary !== 'bun') continue;
     const parsed = parseArgs(args, { string: ['timeout', 'rerun-each', 'preload'] });
@@ -24,12 +25,16 @@ const getBunTest = (script: string, cwd: string, getScriptCommands: GetScriptCom
   }
 };
 
-const hasBunTest = (scripts: Record<string, string> | undefined, cwd: string, getScriptCommands: GetScriptCommands) =>
-  scripts &&
-  Object.values(scripts).some(script => typeof script === 'string' && getBunTest(script, cwd, getScriptCommands));
+const hasBunTest = (scripts: Record<string, string> | undefined, cwd: string, getScriptCommands: GetScriptCommands) => {
+  for (const name in scripts) {
+    const script = scripts[name];
+    if (typeof script === 'string' && getBunTest(script, cwd, getScriptCommands)) return true;
+  }
+  return false;
+};
 
 const isEnabled: IsPluginEnabled = ({ cwd, manifest, getScriptCommands }) =>
-  isFile(cwd, 'bun.lock') || isFile(cwd, 'bun.lockb') || !!hasBunTest(manifest.scripts, cwd, getScriptCommands);
+  isFile(cwd, 'bun.lock') || isFile(cwd, 'bun.lockb') || hasBunTest(manifest.scripts, cwd, getScriptCommands);
 
 const config = ['bunfig.toml'];
 
