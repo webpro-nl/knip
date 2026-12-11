@@ -1,6 +1,7 @@
 import MDX from '../../compilers/mdx.ts';
 import type { Args } from '../../types/args.ts';
 import type { IsPluginEnabled, Plugin, RegisterCompilers, ResolveConfig, ResolveFromAST } from '../../types/config.ts';
+import { arrayify } from '../../util/array.ts';
 import { findFileWithExtensions } from '../../util/fs.ts';
 import { type Input, toConfig, toModule, toDependency, toEntry } from '../../util/input.ts';
 import { join, toAbsolute } from '../../util/path.ts';
@@ -24,9 +25,12 @@ const config = [
 
 const stories = ['**/*.@(mdx|stories.@(mdx|js|jsx|mjs|ts|tsx))'];
 
-const configDirEntry = ['{manager,preview}.{js,jsx,ts,tsx,mjs,mts,cjs,cts}', '{index,vitest.setup}.{js,jsx,ts,tsx}'];
+const configDirEntry = '{manager,preview}.{js,jsx,ts,tsx,mjs,mts,cjs,cts}';
 
-const restEntry = configDirEntry.map(id => `.{storybook,rnstorybook}/${id}`);
+const restEntry = [
+  `.{storybook,rnstorybook}/${configDirEntry}`,
+  '.{storybook,rnstorybook}/{index,vitest.setup}.{js,jsx,ts,tsx}',
+];
 
 const entry = [...restEntry, ...stories];
 
@@ -40,7 +44,7 @@ const resolveConfig: ResolveConfig<StorybookConfig> = async (localConfig, option
     return join(toAbsolute(pattern.directory, configFileDir), pattern.files ?? stories[0]);
   });
   const patterns = [
-    ...(options.config.entry ?? configDirEntry.map(id => join(configFileDir, id))),
+    ...(options.config.entry ?? [...restEntry, join(configFileDir, configDirEntry)]),
     ...(storyPatterns && storyPatterns.length > 0 ? storyPatterns : stories),
   ];
 
@@ -89,7 +93,7 @@ const args: Args = {
   string: ['config-dir'],
   alias: { 'config-dir': ['c'] },
   resolveInputs: (parsed, { cwd }) => {
-    const configDir = parsed['config-dir'];
+    const configDir = arrayify(parsed['config-dir']).at(-1);
     const configFile = configDir && findFileWithExtensions(join(toAbsolute(configDir, cwd), 'main'), configExtensions);
     return configFile ? [toConfig('storybook', configFile)] : [];
   },

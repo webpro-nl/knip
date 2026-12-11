@@ -1,7 +1,7 @@
 {
   "name": "@plugins/storybook-config-dir",
   "scripts": {
-    "storybook": "storybook dev -c client/storybook -p 6006"
+    "storybook": "storybook dev -c old --config-dir client/storybook -p 6006"
   },
   "devDependencies": {
     "@storybook/react-vite": "*",

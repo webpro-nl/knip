@@ -9,11 +9,15 @@ const cwd = resolve('fixtures/plugins/storybook-config-dir');
 
 test('Find Storybook config in --config-dir', async () => {
   const options = await createOptions({ cwd });
-  const { counters } = await main(options);
+  const { issues, counters } = await main(options);
+
+  assert('client/storybook/index.ts' in issues.files);
+  assert('client/storybook/vitest.setup.ts' in issues.files);
 
   assert.deepEqual(counters, {
     ...baseCounters,
-    processed: 4,
-    total: 4,
+    files: 2,
+    processed: 6,
+    total: 6,
   });
 });
