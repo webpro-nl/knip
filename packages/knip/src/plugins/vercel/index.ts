@@ -11,17 +11,17 @@ import { hasDependency } from '../../util/plugin.ts';
 // https://github.com/vercel/vercel/blob/155eacfa16840e68ae54bc50ee72fc8e16733857/internals/cli-builder-integration/src/do-build.ts#L663-L670
 // https://github.com/vercel/vercel/blob/155eacfa16840e68ae54bc50ee72fc8e16733857/packages/static-build/src/index.ts#L575-L581
 // https://github.com/vercel/vercel/blob/155eacfa16840e68ae54bc50ee72fc8e16733857/packages/static-build/src/index.ts#L643-L648
+// https://github.com/vercel/vercel/blob/155eacfa16840e68ae54bc50ee72fc8e16733857/packages/cli/src/util/config/constants.ts#L1-L7
+// https://github.com/vercel/vercel/blob/155eacfa16840e68ae54bc50ee72fc8e16733857/packages/cli/src/util/compile-vercel-config.ts#L330
 
 const title = 'Vercel';
 
 const enablers = ['@vercel/config', '@vercel/node', 'vercel'];
 
-const config = ['vercel.json', 'vercel.toml'];
+const config = ['vercel.json', 'vercel.toml', 'vercel.{js,mjs,cjs,ts,mts}'];
 
 const isEnabled: IsPluginEnabled = ({ cwd, dependencies }) =>
-  hasDependency(dependencies, enablers) || config.some(file => isFile(cwd, file));
-
-const entry = ['vercel.{js,mjs,cjs,ts,mts}'];
+  hasDependency(dependencies, enablers) || isFile(cwd, 'vercel.json') || isFile(cwd, 'vercel.toml');
 
 // Vercel deploys each file in `api` as a function, except declaration files and paths with a `_` or `.` segment
 const functions = ['api/**/*.{js,mjs,ts,tsx}', '!api/**/{_,.}*', '!api/**/{_,.}*/**', '!api/**/*.d.ts'];
@@ -46,7 +46,8 @@ type VercelConfig = {
 };
 
 // With a non-empty `builds`, Vercel doesn't detect the functions in `api` and deploys only what `builds` lists
-const resolveConfig: ResolveConfig<VercelConfig> = (localConfig, options) => {
+const resolveConfig: ResolveConfig<VercelConfig | { config: VercelConfig }> = (exported, options) => {
+  const localConfig = 'config' in exported ? exported.config : exported;
   const inputs: Input[] = [];
   const toScriptInputs = (script: string | null | undefined, optionalBinaries = false) =>
     script ? options.getInputsFromScripts(script, { optionalBinaries }) : [];
@@ -83,7 +84,6 @@ const plugin: Plugin = {
   enablers,
   isEnabled,
   config,
-  entry,
   production,
   resolveConfig,
 };
