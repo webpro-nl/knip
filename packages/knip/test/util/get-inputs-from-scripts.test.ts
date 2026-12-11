@@ -24,7 +24,8 @@ const js = toEntryPath('./script.js', opt);
 const ts = toEntryPath('./main.ts', opt);
 const req = toModule('./require.js');
 
-type T = (script: string | string[], dependencies: Input[], options?: { cwd?: string; manifest?: ReturnType<typeof toManifest> }) => void;
+type Manifest = ReturnType<typeof toManifest>;
+type T = (script: string | string[], dependencies: Input[], options?: { cwd?: string; manifest?: Manifest; getManifest?: (dir: string) => Manifest | undefined }) => void;
 const t: T = (script, dependencies = [], options = { cwd }) =>
   assert.deepEqual(
     _getInputsFromScripts(script, {
@@ -594,7 +595,10 @@ test('getInputsFromScripts (yarn)', () => {
   t('yarn run -T -B tsc --noEmit', [toBinary('tsc', root)], app);
   t('yarn run ts-node -T index.ts', [toBinary('ts-node', opt)], app);
   t('yarn ts-node -T index.ts', [toBinary('ts-node', { dir: app.cwd }), toEntryPath('index.ts', opt)], app);
-  t('yarn run -T program', [], pkgScripts);
+  const programIn = (bin: string) => createManifest({ scripts: { program: bin } });
+  const child = { ...app, manifest: programIn('child-bin'), getManifest: (dir: string) => (dir === cwd ? programIn('root-bin') : undefined) };
+  t('yarn run -T program --flag', [toBinary('root-bin')], child);
+  t('yarn run program --flag', [toBinary('child-bin')], child);
   t('yarn run -B program', [toBinary('program', opt)], pkgScripts);
   t('yarn run --binaries-only program', [toBinary('program', opt)], pkgScripts);
   t('yarn run program -B', [], pkgScripts);
