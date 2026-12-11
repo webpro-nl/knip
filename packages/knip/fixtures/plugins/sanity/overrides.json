@@ -1,0 +1,5 @@
+{
+  "sanity": {
+    "entry": ["sanity.config.ts"]
+  }
+}

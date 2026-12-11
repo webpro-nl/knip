@@ -1,6 +1,6 @@
 import type { Plugin, ResolveFromAST } from '../../types/config.ts';
 import { getStaticConfig } from '../../typescript/ast-helpers.ts';
-import { toEntry, toEntryPath } from '../../util/input.ts';
+import { type Input, toEntry, toEntryPath } from '../../util/input.ts';
 import type { SanityCliConfig } from './types.ts';
 
 // https://www.sanity.io/docs/configuration
@@ -16,8 +16,9 @@ const entry = ['sanity.config.{js,jsx,ts,tsx}', 'sanity.blueprint.{ts,js,json}']
 
 const defineCliConfig = { module: 'sanity/cli', name: 'defineCliConfig' };
 
-const resolveFromAST: ResolveFromAST = program => {
-  const inputs = entry.map(id => toEntry(id));
+const resolveFromAST: ResolveFromAST = (program, options) => {
+  const inputs: Input[] = [];
+  if (!options.config.entry) for (const id of entry) inputs.push(toEntry(id));
   const config: SanityCliConfig | undefined = getStaticConfig(program, { app: { entry: true } }, defineCliConfig);
   if (config?.app?.entry) inputs.push(toEntryPath(config.app.entry, { production: true }));
   return inputs;
