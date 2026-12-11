@@ -2,7 +2,6 @@
   "name": "@plugins/sanity",
   "dependencies": {
     "@sanity/blueprints": "*",
-    "@sanity/sdk-react": "*",
     "@sanity/vision": "*",
     "sanity": "*"
   }

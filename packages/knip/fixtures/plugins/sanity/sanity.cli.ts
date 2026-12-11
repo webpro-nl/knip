@@ -5,8 +5,4 @@ export default defineCliConfig({
     projectId: 'project-id',
     dataset: 'production',
   },
-  app: {
-    organizationId: 'organization-id',
-    entry: './src/Dashboard.tsx',
-  },
 });
