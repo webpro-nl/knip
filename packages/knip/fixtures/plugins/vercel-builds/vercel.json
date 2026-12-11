@@ -1,3 +1,6 @@
 {
-  "builds": [{ "src": "index.html", "use": "@vercel/static" }]
+  "builds": [
+    { "src": "index.html", "use": "@vercel/static" },
+    { "src": "handler.js", "use": "@vercel/node" }
+  ]
 }

@@ -77,8 +77,8 @@ test('Find no Vercel Functions in the api directory with builds', async () => {
   assert.deepEqual(counters, {
     ...baseCounters,
     files: 1,
-    processed: 1,
-    total: 1,
+    processed: 2,
+    total: 2,
   });
 });
 

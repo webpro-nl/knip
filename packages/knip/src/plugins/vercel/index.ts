@@ -27,11 +27,20 @@ const production = ['api/**/*.{js,mjs,ts,tsx}', '!api/**/{_,.}*', '!api/**/{_,.}
 // The framework presets with `ignoreRuntimes: ['@vercel/node']` in @vercel/frameworks@3.35.1
 const frameworksWithoutApi = new Set(['bun', 'node', 'react-router', 'redwoodjs', 'remix', 'storybook']);
 
+type VercelConfig = { builds?: { src?: string; use: string }[]; framework?: string | null };
+
 // With a non-empty `builds`, Vercel doesn't detect the functions in `api` and deploys only what `builds` lists
-const resolveConfig: ResolveConfig<{ builds?: unknown[]; framework?: string | null }> = localConfig =>
-  localConfig.builds?.length || frameworksWithoutApi.has(localConfig.framework ?? '')
-    ? []
-    : production.map(id => toEntry(id, { production: true }));
+const resolveConfig: ResolveConfig<VercelConfig> = localConfig => {
+  if (localConfig.builds?.length) {
+    const inputs = [];
+    for (const build of localConfig.builds) {
+      if (build.src && !build.use.startsWith('@vercel/static')) inputs.push(toEntry(build.src, { production: true }));
+    }
+    return inputs;
+  }
+  if (frameworksWithoutApi.has(localConfig.framework ?? '')) return [];
+  return production.map(id => toEntry(id, { production: true }));
+};
 
 const note = 'This plugin is also enabled when a `vercel.json` or `vercel.toml` file is found.';
 
