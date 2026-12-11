@@ -6,6 +6,6 @@ export default defineCliConfig({
     name: 'dashboard',
     slug: 'dashboard',
     organizationId: 'organization-id',
-    entry: './src/Dashboard.tsx',
+    entry: './src/Dashboard',
   }),
 });
