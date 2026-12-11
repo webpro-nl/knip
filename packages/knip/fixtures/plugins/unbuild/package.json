@@ -1,5 +1,8 @@
 {
   "name": "@plugins/unbuild",
+  "dependencies": {
+    "defu": "*"
+  },
   "devDependencies": {
     "unbuild": "^2.0.0"
   }
