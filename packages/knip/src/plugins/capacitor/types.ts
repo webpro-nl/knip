@@ -2,8 +2,8 @@ export type CapacitorPlatform = 'android' | 'ios';
 
 export type CapacitorConfig = {
   includePlugins?: string[];
-  android?: { includePlugins?: string[] };
-  ios?: { includePlugins?: string[] };
+  android?: { path?: string; includePlugins?: string[] };
+  ios?: { path?: string; includePlugins?: string[] };
 };
 
 export type CapacitorPluginPackage = {
