@@ -12,6 +12,7 @@ test('Find dependencies with the Stryker plugin', async () => {
   const { issues, counters } = await main(options);
 
   assert(issues.dependencies['package.json']['@stryker-mutator/core']);
+  assert(issues.devDependencies['package.json']['vitest']);
   assert(issues.unlisted['.stryker.conf.js']['@stryker-mutator/mocha-runner']);
   assert(issues.unlisted['.stryker.conf.js']['@stryker-mutator/typescript-checker']);
   assert(issues.unlisted['.stryker.conf.js']['@stryker-mutator/jasmine-framework']);
@@ -35,8 +36,9 @@ test('Find dependencies with the Stryker plugin', async () => {
     ...baseCounters,
     binaries: 1,
     dependencies: 1,
+    devDependencies: 1,
     unlisted: 17,
-    processed: 6,
-    total: 6,
+    processed: 7,
+    total: 7,
   });
 });

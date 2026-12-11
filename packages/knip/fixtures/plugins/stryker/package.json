@@ -10,6 +10,7 @@
     "@stryker-mutator/core": "*"
   },
   "devDependencies": {
-    "happy-dom": "*"
+    "happy-dom": "*",
+    "vitest": "*"
   }
 }
