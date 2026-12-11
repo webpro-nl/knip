@@ -32,20 +32,27 @@ const production = [...functions, middleware];
 // The framework presets with `ignoreRuntimes: ['@vercel/node']` in @vercel/frameworks@3.35.1
 const frameworksWithoutApi = new Set(['bun', 'node', 'react-router', 'redwoodjs', 'remix', 'storybook']);
 
-type VercelConfig = { builds?: { src?: string; use: string }[]; framework?: string | null };
+type VercelConfig = {
+  builds?: { src?: string; use: string }[];
+  framework?: string | null;
+  proxy?: { entrypoint?: string };
+};
 
 // With a non-empty `builds`, Vercel doesn't detect the functions in `api` and deploys only what `builds` lists
 const resolveConfig: ResolveConfig<VercelConfig> = localConfig => {
+  const inputs = [];
   if (localConfig.builds?.length) {
-    const inputs = [];
     for (const build of localConfig.builds) {
       if (build.src && !build.use.startsWith('@vercel/static')) inputs.push(toEntry(build.src, { production: true }));
     }
     return inputs;
   }
-  if (localConfig.framework === 'storybook') return [];
-  if (frameworksWithoutApi.has(localConfig.framework ?? '')) return [toEntry(middleware, { production: true })];
-  return production.map(id => toEntry(id, { production: true }));
+  const framework = localConfig.framework ?? '';
+  if (!frameworksWithoutApi.has(framework)) for (const id of functions) inputs.push(toEntry(id, { production: true }));
+  const proxy = localConfig.proxy?.entrypoint;
+  if (proxy) inputs.push(toEntry(proxy, { production: true }));
+  else if (framework !== 'storybook') inputs.push(toEntry(middleware, { production: true }));
+  return inputs;
 };
 
 const note = 'This plugin is also enabled when a `vercel.json` or `vercel.toml` file is found.';

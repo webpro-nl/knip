@@ -13,6 +13,7 @@ const buildsEmptyCwd = resolve('fixtures/plugins/vercel-builds-empty');
 const buildsTomlCwd = resolve('fixtures/plugins/vercel-builds-toml');
 const frameworkCwd = resolve('fixtures/plugins/vercel-framework');
 const functionsJsonCwd = resolve('fixtures/plugins/vercel-functions-json');
+const proxyCwd = resolve('fixtures/plugins/vercel-proxy');
 
 test('Find dependencies with the vercel plugin', async () => {
   const options = await createOptions({ cwd });
@@ -127,6 +128,17 @@ test('Find no Vercel Functions in the api directory with a framework that ignore
   assert.deepEqual(counters, {
     ...baseCounters,
     files: 1,
+    processed: 1,
+    total: 1,
+  });
+});
+
+test('Find the Vercel proxy entrypoint', async () => {
+  const options = await createOptions({ cwd: proxyCwd, isProduction: true });
+  const { counters } = await main(options);
+
+  assert.deepEqual(counters, {
+    ...baseCounters,
     processed: 1,
     total: 1,
   });
