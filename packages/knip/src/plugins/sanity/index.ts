@@ -37,7 +37,7 @@ const resolveFromAST: ResolveFromAST = (program, options) => {
   const inputs: Input[] = [];
   if (!options.config.entry) for (const id of entry) inputs.push(toEntry(id));
   const config: SanityCliConfig | undefined = getStaticConfig(program, { app: { entry: true } }, defineCliConfig);
-  if (config?.app?.entry) inputs.push(toEntryPath(config.app.entry, { production: true }));
+  if (config?.app) inputs.push(toEntryPath(config.app.entry ?? './src/App', { production: true }));
   else if (!config) {
     const appEntry = getDefineApplicationEntry(program);
     if (appEntry) inputs.push(toEntryPath(appEntry, { production: true }));
