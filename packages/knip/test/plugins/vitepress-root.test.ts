@@ -16,7 +16,7 @@ test('Find the vitepress config and route paths loaders in the root directory pa
   assert.deepEqual(counters, {
     ...baseCounters,
     files: 1,
-    processed: 4,
-    total: 4,
+    processed: 5,
+    total: 5,
   });
 });
