@@ -42,6 +42,7 @@ type VercelConfig = {
   devCommand?: string | null;
   installCommand?: string | null;
   ignoreCommand?: string | null;
+  functions?: Record<string, { includeFiles?: string }>;
 };
 
 // With a non-empty `builds`, Vercel doesn't detect the functions in `api` and deploys only what `builds` lists
@@ -64,6 +65,11 @@ const resolveConfig: ResolveConfig<VercelConfig> = (localConfig, options) => {
   const proxy = localConfig.proxy?.entrypoint;
   if (proxy) inputs.push(toEntry(proxy, { production: true }));
   else if (framework !== 'storybook') inputs.push(toEntry(middleware, { production: true }));
+  const functionsConfig = localConfig.functions ?? {};
+  for (const pattern in functionsConfig) {
+    const includeFiles = functionsConfig[pattern].includeFiles;
+    if (includeFiles) inputs.push(toEntry(includeFiles, { production: true }));
+  }
   return inputs;
 };
 

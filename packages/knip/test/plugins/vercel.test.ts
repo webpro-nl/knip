@@ -90,8 +90,8 @@ test('Find Vercel Functions in the api directory with vercel.json', async () => 
 
   assert.deepEqual(counters, {
     ...baseCounters,
-    processed: 2,
-    total: 2,
+    processed: 3,
+    total: 3,
   });
 });
 
