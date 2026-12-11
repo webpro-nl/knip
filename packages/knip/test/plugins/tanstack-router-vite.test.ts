@@ -9,11 +9,12 @@ const cwd = resolve('fixtures/plugins/tanstack-router-vite');
 
 test('Find the generated route tree from the tanstack-router Vite plugin options', async () => {
   const options = await createOptions({ cwd });
-  const { counters } = await main(options);
+  const { counters, hasConfigLoadErrors } = await main(options);
 
+  assert.equal(hasConfigLoadErrors, false);
   assert.deepEqual(counters, {
     ...baseCounters,
-    processed: 4,
-    total: 4,
+    processed: 5,
+    total: 5,
   });
 });
