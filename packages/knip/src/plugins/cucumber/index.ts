@@ -1,4 +1,5 @@
 import type { Plugin, ResolveConfig } from '../../types/config.ts';
+import { compact } from '../../util/array.ts';
 import { toModule, toEntry } from '../../util/input.ts';
 import type { ParsedArgs } from '../../util/parse-args.ts';
 import { isDirectory } from '../../util/fs.ts';
@@ -67,8 +68,8 @@ const args = {
   string: ['import', 'require'],
   alias: { import: ['i'], loader: ['l'], require: ['r'] },
   resolveInputs: (parsed: ParsedArgs, { cwd }: { cwd: string }) => [
-    ...[parsed.import ?? []].flat().map(id => toSupportEntry(id, cwd, '.@(js|cjs|mjs)')),
-    ...[parsed.require ?? []].flat().map(id => toSupportEntry(id, cwd, '.js')),
+    ...compact<string>([parsed.import].flat()).map(id => toSupportEntry(id, cwd, '.@(js|cjs|mjs)')),
+    ...compact<string>([parsed.require].flat()).map(id => toSupportEntry(id, cwd, '.js')),
   ],
 };
 

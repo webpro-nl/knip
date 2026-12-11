@@ -924,6 +924,7 @@ test('getInputsFromScripts (cucumber)', () => {
   t('cucumber-js --config config/cucumber.json', [toBinary('cucumber-js'), toConfig('cucumber', 'config/cucumber.json')]);
   t('cucumber-js --config=config/cucumber.json', [toBinary('cucumber-js'), toConfig('cucumber', 'config/cucumber.json')]);
   t('cucumber-js -c config/cucumber.json -p default', [toBinary('cucumber-js'), toConfig('cucumber', 'config/cucumber.json')]);
+  t('cucumber-js -pci -fprogress', [toBinary('cucumber-js')]);
 });
 
 test('getInputsFromScripts (plugins → config)', () => {
