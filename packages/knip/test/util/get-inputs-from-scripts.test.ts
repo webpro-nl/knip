@@ -602,6 +602,8 @@ test('getInputsFromScripts (yarn)', () => {
   t('yarn run -B program', [toBinary('program', opt)], pkgScripts);
   t('yarn run --binaries-only program', [toBinary('program', opt)], pkgScripts);
   t('yarn run program -B', [], pkgScripts);
+  t('yarn run --inspect-brk vitest --runInBand', [toBinary('vitest', opt)]);
+  t('yarn run --inspect webpack', [toBinary('webpack', opt)]);
   const dir = join(cwd, 'components');
   t('yarn --cwd components vitest -c vitest.components.config.ts', [toBinary('vitest', { dir }), toConfig('vitest', 'vitest.components.config.ts', { dir })]);
   t('yarn program -- node script.js', [toBinary('node'), toEntryPath('script.js', opt)], pkgScripts);

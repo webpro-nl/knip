@@ -59,7 +59,7 @@ const resolveDlx = (words: Word[], options: BinaryResolverOptions) => {
 
 const parseOptions = {
   isStorePositions: true,
-  boolean: ['binaries-only', 'silent', 'top-level'],
+  boolean: ['binaries-only', 'inspect', 'inspect-brk', 'silent', 'top-level'],
   string: ['cwd'],
   alias: { 'binaries-only': 'B', silent: 's', 'top-level': 'T' },
   '--': true,
