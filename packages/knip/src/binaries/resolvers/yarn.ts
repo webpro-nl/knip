@@ -1,7 +1,7 @@
 import type { Word } from 'unbash';
 import parseArgs from '../../util/parse-args.ts';
 import type { BinaryResolver, BinaryResolverOptions } from '../../types/config.ts';
-import { isBinary, isDependency, toBinary, toDependency } from '../../util/input.ts';
+import { isBinary, isDependency, toDependency } from '../../util/input.ts';
 import { stripVersionFromSpecifier } from '../../util/modules.ts';
 import { join } from '../../util/path.ts';
 import { argsAfter, argsFrom, expandScript, toWordArgs } from '../util.ts';
@@ -84,9 +84,13 @@ export const resolve: BinaryResolver = (_binary, words, options) => {
       const opts = dir ? { cwd: dir, manifest: dirManifest } : {};
       return expandScript(binary, argsAfter(words, binary), dirManifest.scripts, options, opts) ?? _childArgs;
     }
-    const bin = toBinary(binary, { optional: true });
-    if (dir) Object.assign(bin, { dir });
-    return [bin, ..._childArgs];
+    const inputs = fromArgs(argsFrom(words, binary), flags.cwd ? { cwd: join(cwd, flags.cwd) } : {});
+    for (const input of inputs) {
+      if (!isBinary(input) || input.specifier !== binary) continue;
+      input.optional = true;
+      if (dir) input.dir = dir;
+    }
+    return inputs;
   }
 
   if (command === 'node') return fromArgs(toWordArgs(parsed._, words));

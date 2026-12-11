@@ -593,8 +593,9 @@ test('getInputsFromScripts (yarn)', () => {
   t('yarn run --top-level oxlint --type-aware src', [toBinary('oxlint', root)], app);
   t('yarn run -T oxfmt --check', [toBinary('oxfmt', root)], app);
   t('yarn run -T -B tsc --noEmit', [toBinary('tsc', root)], app);
-  t('yarn run ts-node -T index.ts', [toBinary('ts-node', opt)], app);
+  t('yarn run ts-node -T index.ts', [toBinary('ts-node', { optional: true, dir: app.cwd }), toEntryPath('index.ts', opt)], app);
   t('yarn ts-node -T index.ts', [toBinary('ts-node', { dir: app.cwd }), toEntryPath('index.ts', opt)], app);
+  t('yarn run -T tsc -p tsconfig.build.json', [toBinary('tsc', root), toConfig('typescript', 'tsconfig.build.json', { dir: app.cwd })], app);
   const programIn = (bin: string) => createManifest({ scripts: { program: bin } });
   const child = { ...app, manifest: programIn('child-bin'), getManifest: (dir: string) => (dir === cwd ? programIn('root-bin') : undefined) };
   t('yarn run -T program --flag', [toBinary('root-bin')], child);
@@ -603,9 +604,10 @@ test('getInputsFromScripts (yarn)', () => {
   t('yarn run --binaries-only program', [toBinary('program', opt)], pkgScripts);
   t('yarn run program -B', [], pkgScripts);
   t('yarn run --inspect-brk vitest --runInBand', [toBinary('vitest', opt)]);
-  t('yarn run --inspect webpack', [toBinary('webpack', opt)]);
+  t('yarn run --inspect webpack', [toBinary('webpack', opt), toDependency('webpack-cli')]);
   const dir = join(cwd, 'components');
   t('yarn --cwd components vitest -c vitest.components.config.ts', [toBinary('vitest', { dir }), toConfig('vitest', 'vitest.components.config.ts', { dir })]);
+  t('yarn --cwd components run vitest -c vitest.components.config.ts', [toBinary('vitest', { optional: true, dir }), toConfig('vitest', 'vitest.components.config.ts', { dir })]);
   t('yarn program -- node script.js', [toBinary('node'), toEntryPath('script.js', opt)], pkgScripts);
   t('yarn with-env src/main.ts', [toBinary('node'), toEntryPath('src/main.ts', opt), toModule('tsx')], withEnv);
   t('yarn run with-env src/main.ts', [toBinary('node'), toEntryPath('src/main.ts', opt), toModule('tsx')], withEnv);
