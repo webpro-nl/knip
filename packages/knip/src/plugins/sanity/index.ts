@@ -12,6 +12,8 @@ import { type Input, toEntry, toEntryPath } from '../../util/input.ts';
 import type { SanityCliConfig } from './types.ts';
 
 // https://www.sanity.io/docs/configuration
+// https://www.sanity.io/docs/cli-reference/cli-config
+// https://github.com/sanity-io/cli/blob/dfcaef09637bb5e926b1bd271856e4bc2a2a1d92/packages/@sanity/cli-core/src/config/cli/getCliConfig.ts#L64-L78
 // https://github.com/sanity-io/cli/blob/dfcaef09637bb5e926b1bd271856e4bc2a2a1d92/packages/@sanity/cli-build/src/actions/build/writeSanityRuntime.ts#L173-L176
 
 const title = 'Sanity';
