@@ -57,25 +57,30 @@ const resolveDlx = (words: Word[], options: BinaryResolverOptions) => {
   );
 };
 
+const parseOptions = {
+  isStorePositions: true,
+  boolean: ['binaries-only', 'silent', 'top-level'],
+  string: ['cwd'],
+  alias: { 'binaries-only': 'B', silent: 's', 'top-level': 'T' },
+  '--': true,
+};
+
 export const resolve: BinaryResolver = (_binary, words, options) => {
   const { manifest, fromArgs, cwd, rootCwd, getManifest } = options;
-  const parsed = parseArgs(words, {
-    boolean: ['binaries-only', 'silent', 'top-level'],
-    string: ['cwd'],
-    alias: { 'binaries-only': 'B', silent: 's', 'top-level': 'T' },
-    '--': true,
-  });
-  const dir = parsed['top-level'] ? rootCwd : parsed.cwd ? join(cwd, parsed.cwd) : undefined;
+  const parsed = parseArgs(words, parseOptions);
   const [command, binary] = parsed._;
 
   if (!command && !binary) return [];
 
+  const [commandIndex, binaryIndex] = parsed.positionalIndices!;
+  const flags = parseArgs(words.slice(0, command === 'run' ? binaryIndex : commandIndex), parseOptions);
+  const dir = flags['top-level'] ? rootCwd : flags.cwd ? join(cwd, flags.cwd) : undefined;
   const dirManifest = (dir && getManifest(dir)) || manifest;
   const _childArgs =
     parsed['--'] && parsed['--'].length > 0 ? fromArgs(argsAfter(words, '--'), { isForwardedArgs: true }) : [];
 
   if (command === 'run') {
-    if (dirManifest.scriptNames.has(binary)) {
+    if (!flags['binaries-only'] && dirManifest.scriptNames.has(binary)) {
       const opts = dir ? { cwd: dir, manifest: dirManifest } : {};
       return expandScript(binary, argsAfter(words, binary), dirManifest.scripts, options, opts) ?? _childArgs;
     }
