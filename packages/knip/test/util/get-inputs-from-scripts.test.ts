@@ -938,9 +938,12 @@ test('getInputsFromScripts (cucumber)', () => {
     toEntry('test/integration/**/*.ts'),
   ]);
   t('cucumber-js --require-module=ts-node/register -r src/test.ts', [toBinary('cucumber-js'), toModule('ts-node/register'), toEntry('src/test.ts')]);
+  t("cucumber-js --loader ts-node/esm --import './features/**/*.ts'", [toBinary('cucumber-js'), toModule('ts-node/esm'), toEntry('./features/**/*.ts')]);
+  t('cucumber-js -l ts-node/esm -i src/steps.ts', [toBinary('cucumber-js'), toModule('ts-node/esm'), toEntry('src/steps.ts')]);
   t('cucumber-js --config config/cucumber.json', [toBinary('cucumber-js'), toConfig('cucumber', 'config/cucumber.json')]);
   t('cucumber-js --config=config/cucumber.json', [toBinary('cucumber-js'), toConfig('cucumber', 'config/cucumber.json')]);
   t('cucumber-js -c config/cucumber.json -p default', [toBinary('cucumber-js'), toConfig('cucumber', 'config/cucumber.json')]);
+  t('cucumber-js -pci -fprogress', [toBinary('cucumber-js')]);
 });
 
 test('getInputsFromScripts (plugins → config)', () => {
