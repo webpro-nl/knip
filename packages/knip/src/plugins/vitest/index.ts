@@ -241,11 +241,11 @@ export const resolveConfig: ResolveConfig<ViteConfigOrFn | VitestWorkspaceConfig
         for (const dependency of cfg.test.include) dependency[0] !== '!' && inputs.add(toEntry(join(dir, dependency)));
         const benchmarkInclude = cfg.test.benchmark?.include ?? benchmark;
         for (const dependency of benchmarkInclude) dependency[0] !== '!' && inputs.add(toEntry(join(dir, dependency)));
-        const typecheckInclude = cfg.test.typecheck?.include ?? typecheck;
-        for (const dependency of typecheckInclude) dependency[0] !== '!' && inputs.add(toEntry(join(dir, dependency)));
       } else {
         for (const dependency of options.config.entry ?? testEntry) inputs.add(toEntry(join(dir, dependency)));
       }
+      const typecheckInclude = cfg.test?.typecheck?.include ?? (cfg.test?.include ? typecheck : []);
+      for (const dependency of typecheckInclude) dependency[0] !== '!' && inputs.add(toEntry(join(dir, dependency)));
       if (!options.config.entry) for (const dependency of mocks) inputs.add(toEntry(join(vitestRoot, dependency)));
 
       if (cfg.test?.alias) addAliases(cfg.test.alias);
