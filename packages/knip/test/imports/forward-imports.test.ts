@@ -8,7 +8,7 @@ import baseCounters from '../helpers/baseCounters.ts';
 import { createOptions } from '../helpers/create-options.ts';
 import { resolve } from '../helpers/resolve.ts';
 
-const cwd = resolve('fixtures/ignore-exports-used-in-file/false');
+const cwd = resolve('fixtures/imports/forward-imports');
 
 const runWithEntryNode = async (t: TestContext, options: MainOptions) => {
   const analyzeSourceFile = t.mock.method(ProjectPrincipal.prototype, 'analyzeSourceFile');
@@ -32,8 +32,8 @@ test('Clears forward imports in a plain run after following them', async t => {
   const options = await createOptions({ cwd });
   const { results, node } = await runWithEntryNode(t, options);
 
-  assert.deepEqual(results.counters, { ...baseCounters, exports: 2, processed: 2, total: 2 });
-  assert.equal(results.issues.exports['imported.ts']?.usedFunction, undefined);
+  assert.deepEqual(results.counters, { ...baseCounters, exports: 1, processed: 2, total: 2 });
+  assert.deepEqual(Object.keys(results.issues.exports['target.ts'] ?? {}), ['unused']);
   assert.deepEqual(
     {
       internal: node.imports.internal.size,
@@ -47,7 +47,7 @@ test('Clears forward imports in a plain run after following them', async t => {
 test('Keeps forward import data in watch mode with session disabled', async t => {
   const options = await createOptions({ cwd, isWatch: true, isSession: false });
   const { node } = await runWithEntryNode(t, options);
-  const importedPath = join(cwd, 'imported.ts');
+  const importedPath = join(cwd, 'target.ts');
 
   assert.ok(node.imports.internal.has(importedPath));
   assert.ok(node.internalImportCache?.has(importedPath));
