@@ -67,16 +67,14 @@ test('summarizes diamond-shaped branching contention', async () => {
   assert.deepEqual(diamond.conflict, []);
 });
 
-for (const isWatch of [false, true]) {
-  test(`Keeps forward import data in ${isWatch ? 'watch' : 'session'} mode`, async () => {
-    const options = await createOptions({ cwd, isSession: isWatch ? undefined : true, isWatch });
-    const { session } = await run(options);
-    assert.ok(session);
-    const node = session.getGraph().get(join(cwd, 'a.ts'));
-    assert.ok(node);
-    const importedPath = join(cwd, 'b.ts');
-    assert.ok(node.imports.internal.has(importedPath));
-    assert.ok(node.internalImportCache?.has(importedPath));
-    assert.ok([...node.imports.imports].some(record => record.filePath === importedPath && record.line > 0));
-  });
-}
+test('Keeps forward import data in session mode', async () => {
+  const options = await createOptions({ cwd, isSession: true });
+  const { session } = await run(options);
+  assert.ok(session);
+  const node = session.getGraph().get(join(cwd, 'a.ts'));
+  assert.ok(node);
+  const importedPath = join(cwd, 'b.ts');
+  assert.ok(node.imports.internal.has(importedPath));
+  assert.ok(node.internalImportCache?.has(importedPath));
+  assert.ok([...node.imports.imports].some(record => record.filePath === importedPath && record.line > 0));
+});

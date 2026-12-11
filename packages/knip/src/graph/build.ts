@@ -551,7 +551,8 @@ export const build = timerify(async function build({
   debugLog('*', `Created 1 principal for ${workspaces.length} workspaces`);
 
   const graph: ModuleGraph = new Map();
-  const keepForwardImports = options.isSession || options.isWatch || options.isTrace || options.isReportCycles;
+  const keepForwardImports =
+    options.isCache || options.isSession || options.isWatch || options.isTrace || options.isReportCycles;
   const analyzedFiles = new Set<string>();
   const unreferencedFiles = new Set<string>();
 
@@ -723,7 +724,8 @@ export const build = timerify(async function build({
         if (!isInNodeModules(importPath)) paths.push(importPath);
       }
       if (!keepForwardImports) {
-        node.imports = { ...node.imports, internal: new Map(), imports: new Set() };
+        node.imports.internal.clear();
+        node.imports.imports.clear();
       }
       return paths;
     },
