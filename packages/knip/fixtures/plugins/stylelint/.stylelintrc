@@ -12,7 +12,8 @@
         "**/*.html"
       ],
       "extends": ["stylelint-config-html/html", "stylelint-config-standard"],
-      "plugins": ["stylelint-order"]
+      "plugins": ["stylelint-order"],
+      "processors": "stylelint-processor-html"
     }
   ]
 }
