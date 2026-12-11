@@ -10,6 +10,7 @@ export default defineBuildConfig({
       builder: 'mkdist',
       input: './src/package/components/',
       outDir: './build/components',
+      globOptions: { ignore: ['**/*.demo.ts'] },
     },
     {
       builder: 'mkdist',
@@ -18,6 +19,11 @@ export default defineBuildConfig({
       outDir: './build/theme',
     },
     './src/runtime/',
+    {
+      builder: 'copy',
+      input: './src/assets/',
+      outDir: './build/assets',
+    },
   ],
   replace: {
     __VERSION__: process.env.KNIP_TEST_UNBUILD_VERSION,

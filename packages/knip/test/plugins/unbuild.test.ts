@@ -14,12 +14,27 @@ test('Find dependencies with the unbuild plugin', async () => {
   const { counters, hasConfigLoadErrors, issues } = await main(options);
 
   assert.equal(hasConfigLoadErrors, false);
-  assert.deepEqual(Object.keys(issues.files), ['src/theme/colors.stories.ts']);
+  assert.deepEqual(Object.keys(issues.files).sort(), [
+    'src/package/components/button.demo.ts',
+    'src/theme/colors.stories.ts',
+  ]);
   assert.deepEqual(counters, {
     ...baseCounters,
-    files: 1,
-    processed: 8,
-    total: 8,
+    files: 2,
+    processed: 9,
+    total: 9,
+  });
+});
+
+test('Find dependencies of files in mkdist directories with the unbuild plugin (production)', async () => {
+  const options = await createOptions({ cwd, isProduction: true });
+  const { counters } = await main(options);
+
+  assert.deepEqual(counters, {
+    ...baseCounters,
+    files: 2,
+    processed: 7,
+    total: 7,
   });
 });
 
@@ -37,9 +52,11 @@ test('Read the same unbuild entries from literals as from the loaded config', as
       './src/index',
       'src/cli.ts',
       'src/package/components/**',
+      '!src/package/components/**/*.demo.ts',
       'src/theme/**/*.ts',
       '!src/theme/**/*.stories.ts',
       'src/runtime/**',
+      './src/assets/',
     ]
   );
   assert.deepEqual(fromAST, { inputs: fromLoad, isLoadConfig: false });

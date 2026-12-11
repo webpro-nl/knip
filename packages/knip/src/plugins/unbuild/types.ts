@@ -3,6 +3,7 @@ export type UnbuildEntry = {
   builder?: string;
   outDir?: string;
   pattern?: string | string[];
+  globOptions?: { ignore?: string | string[] };
 };
 
 type UnbuildConfigObject = Partial<{
