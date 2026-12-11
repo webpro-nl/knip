@@ -36,6 +36,7 @@ interface VitestConfig {
     snapshotSerializers?: string[];
     typecheck?: {
       checker?: string;
+      include?: string[];
     };
     workspace?: (ViteConfig & { test: VitestConfig['test'] & { workspace: never } })[];
     projects?: (string | VitestProject)[];

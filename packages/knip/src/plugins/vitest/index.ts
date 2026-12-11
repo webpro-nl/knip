@@ -44,6 +44,8 @@ const entry = [...testEntry, ...mocks];
 
 const benchmark = ['**/*.bench.?(c|m)[jt]s?(x)'];
 
+const typecheck = ['**/*.{test,spec}-d.?(c|m)[jt]s?(x)'];
+
 const builtInCoverageProviders = new Set(['v8', 'istanbul', 'c8']);
 
 const getCoverageInputs = (provider: string, customProviderModule: string | undefined, dir: string): Input[] =>
@@ -239,6 +241,8 @@ export const resolveConfig: ResolveConfig<ViteConfigOrFn | VitestWorkspaceConfig
       } else {
         for (const dependency of options.config.entry ?? testEntry) inputs.add(toEntry(join(dir, dependency)));
       }
+      const typecheckInclude = cfg.test?.typecheck?.include ?? (cfg.test?.include ? typecheck : []);
+      for (const dependency of typecheckInclude) dependency[0] !== '!' && inputs.add(toEntry(join(dir, dependency)));
       if (!options.config.entry) for (const dependency of mocks) inputs.add(toEntry(join(vitestRoot, dependency)));
 
       if (cfg.test?.alias) addAliases(cfg.test.alias);
