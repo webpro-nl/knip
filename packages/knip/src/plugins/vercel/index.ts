@@ -22,7 +22,12 @@ const isEnabled: IsPluginEnabled = ({ cwd, dependencies }) =>
 const entry = ['vercel.{js,mjs,cjs,ts,mts}'];
 
 // Vercel deploys each file in `api` as a function, except declaration files and paths with a `_` or `.` segment
-const production = ['api/**/*.{js,mjs,ts,tsx}', '!api/**/{_,.}*', '!api/**/{_,.}*/**', '!api/**/*.d.ts'];
+const functions = ['api/**/*.{js,mjs,ts,tsx}', '!api/**/{_,.}*', '!api/**/{_,.}*/**', '!api/**/*.d.ts'];
+
+// Routing Middleware outside Next.js
+const middleware = 'middleware.{js,ts}';
+
+const production = [...functions, middleware];
 
 // The framework presets with `ignoreRuntimes: ['@vercel/node']` in @vercel/frameworks@3.35.1
 const frameworksWithoutApi = new Set(['bun', 'node', 'react-router', 'redwoodjs', 'remix', 'storybook']);
@@ -38,7 +43,8 @@ const resolveConfig: ResolveConfig<VercelConfig> = localConfig => {
     }
     return inputs;
   }
-  if (frameworksWithoutApi.has(localConfig.framework ?? '')) return [];
+  if (localConfig.framework === 'storybook') return [];
+  if (frameworksWithoutApi.has(localConfig.framework ?? '')) return [toEntry(middleware, { production: true })];
   return production.map(id => toEntry(id, { production: true }));
 };
 
