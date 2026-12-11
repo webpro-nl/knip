@@ -1,6 +1,6 @@
 import type { IsPluginEnabled, Plugin, ResolveConfig } from '../../types/config.ts';
 import { isFile } from '../../util/fs.ts';
-import { toEntry } from '../../util/input.ts';
+import { type Input, toEntry } from '../../util/input.ts';
 import { hasDependency } from '../../util/plugin.ts';
 
 // https://vercel.com/docs/project-configuration
@@ -9,6 +9,8 @@ import { hasDependency } from '../../util/plugin.ts';
 // https://github.com/vercel/vercel/blob/84878e532142f0ac584953695658b324eb9e5b80/packages/fs-detectors/src/detect-builders.ts#L571-L594
 // https://github.com/vercel/vercel/blob/84878e532142f0ac584953695658b324eb9e5b80/packages/fs-detectors/src/detect-builders.ts#L804-L812
 // https://github.com/vercel/vercel/blob/155eacfa16840e68ae54bc50ee72fc8e16733857/internals/cli-builder-integration/src/do-build.ts#L663-L670
+// https://github.com/vercel/vercel/blob/155eacfa16840e68ae54bc50ee72fc8e16733857/packages/static-build/src/index.ts#L575-L581
+// https://github.com/vercel/vercel/blob/155eacfa16840e68ae54bc50ee72fc8e16733857/packages/static-build/src/index.ts#L643-L648
 
 const title = 'Vercel';
 
@@ -36,17 +38,27 @@ type VercelConfig = {
   builds?: { src?: string; use: string }[];
   framework?: string | null;
   proxy?: { entrypoint?: string };
+  buildCommand?: string | null;
+  devCommand?: string | null;
+  installCommand?: string | null;
+  ignoreCommand?: string | null;
 };
 
 // With a non-empty `builds`, Vercel doesn't detect the functions in `api` and deploys only what `builds` lists
-const resolveConfig: ResolveConfig<VercelConfig> = localConfig => {
-  const inputs = [];
+const resolveConfig: ResolveConfig<VercelConfig> = (localConfig, options) => {
+  const inputs: Input[] = [];
+  const toScriptInputs = (script: string | null | undefined, optionalBinaries = false) =>
+    script ? options.getInputsFromScripts(script, { optionalBinaries }) : [];
+  inputs.push(...toScriptInputs(localConfig.ignoreCommand, true));
   if (localConfig.builds?.length) {
     for (const build of localConfig.builds) {
       if (build.src && !build.use.startsWith('@vercel/static')) inputs.push(toEntry(build.src, { production: true }));
     }
     return inputs;
   }
+  // Vercel runs the build and dev commands with `node_modules/.bin` in the `PATH`, the install command without
+  inputs.push(...toScriptInputs(localConfig.installCommand, true));
+  for (const script of [localConfig.buildCommand, localConfig.devCommand]) inputs.push(...toScriptInputs(script));
   const framework = localConfig.framework ?? '';
   if (!frameworksWithoutApi.has(framework)) for (const id of functions) inputs.push(toEntry(id, { production: true }));
   const proxy = localConfig.proxy?.entrypoint;

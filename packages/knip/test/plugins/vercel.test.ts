@@ -14,6 +14,7 @@ const buildsTomlCwd = resolve('fixtures/plugins/vercel-builds-toml');
 const frameworkCwd = resolve('fixtures/plugins/vercel-framework');
 const functionsJsonCwd = resolve('fixtures/plugins/vercel-functions-json');
 const proxyCwd = resolve('fixtures/plugins/vercel-proxy');
+const commandsCwd = resolve('fixtures/plugins/vercel-commands');
 
 test('Find dependencies with the vercel plugin', async () => {
   const options = await createOptions({ cwd });
@@ -141,5 +142,19 @@ test('Find the Vercel proxy entrypoint', async () => {
     ...baseCounters,
     processed: 1,
     total: 1,
+  });
+});
+
+test('Find scripts in Vercel commands', async () => {
+  const options = await createOptions({ cwd: commandsCwd });
+  const { issues, counters } = await main(options);
+
+  assert.deepEqual(Object.keys(issues.binaries['vercel.json'] ?? {}), ['tsc']);
+
+  assert.deepEqual(counters, {
+    ...baseCounters,
+    binaries: 1,
+    processed: 3,
+    total: 3,
   });
 });
