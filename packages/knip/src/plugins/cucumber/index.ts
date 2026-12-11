@@ -7,6 +7,7 @@ import type { CucumberConfig, Format } from './types.ts';
 
 // https://github.com/cucumber/cucumber-js/blob/main/docs/configuration.md
 // https://github.com/cucumber/cucumber-js/blob/main/docs/transpiling.md
+// https://github.com/cucumber/cucumber-js/blob/v13.3.0/src/api/support.ts#L42-L45
 
 const title = 'Cucumber';
 
