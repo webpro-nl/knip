@@ -245,10 +245,18 @@ test('Compile Marko style blocks with extensions next to custom elements named s
       './_theme.scss',
       './theme.sass',
       './_theme.sass',
+      './theme/_index.scss',
+      './theme/index.scss',
+      './theme/_index.sass',
+      './theme/index.sass',
       './modules.scss',
       './_modules.scss',
       './modules.sass',
       './_modules.sass',
+      './modules/_index.scss',
+      './modules/index.scss',
+      './modules/_index.sass',
+      './modules/index.sass',
     ]
   );
 });

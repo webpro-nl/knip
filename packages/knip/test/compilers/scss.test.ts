@@ -19,7 +19,7 @@ test('Built-in compiler for SCSS', async () => {
   assert.deepEqual(counters, {
     ...baseCounters,
     files: 2,
-    processed: 20,
-    total: 20,
+    processed: 22,
+    total: 22,
   });
 });

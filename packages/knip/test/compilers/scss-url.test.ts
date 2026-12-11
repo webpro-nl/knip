@@ -45,6 +45,10 @@ test('Skip SCSS imports with a URL scheme', () => {
     `import _$0 from './local.scss';
 import _$1 from './_local.scss';
 import _$2 from './local.sass';
-import _$3 from './_local.sass';`
+import _$3 from './_local.sass';
+import _$4 from './local/_index.scss';
+import _$5 from './local/index.scss';
+import _$6 from './local/_index.sass';
+import _$7 from './local/index.sass';`
   );
 });
