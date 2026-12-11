@@ -17,3 +17,14 @@ test('Find the virtual route config file with the tanstack-router plugin', async
     total: 4,
   });
 });
+
+test('Find the virtual route config file with the tanstack-router plugin (production)', async () => {
+  const options = await createOptions({ cwd, isProduction: true });
+  const { counters } = await main(options);
+
+  assert.deepEqual(counters, {
+    ...baseCounters,
+    processed: 3,
+    total: 4,
+  });
+});

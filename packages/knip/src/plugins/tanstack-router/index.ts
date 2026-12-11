@@ -1,9 +1,11 @@
 import type { Plugin, ResolveConfig } from '../../types/config.ts';
 import { toEntryPath, toEntry } from '../../util/input.ts';
-import { toAbsolute } from '../../util/path.ts';
+import { join, toAbsolute } from '../../util/path.ts';
 import type { TanStackRouterConfig } from './types.ts';
 
 // https://tanstack.com/router/latest/docs/framework/react/routing/file-based-routing
+// https://tanstack.com/router/latest/docs/framework/react/routing/virtual-file-routes
+// https://github.com/TanStack/router/blob/a667296e3afb0ba52f1d8b4ff3762c83628a99ec/packages/router-generator/src/filesystem/virtual/getRouteNodes.ts#L108-L131
 
 const title = 'TanStack Router';
 
@@ -36,7 +38,7 @@ const resolveConfig: ResolveConfig<TanStackRouterConfig> = async (localConfig, o
   ];
 
   if (typeof localConfig.virtualRouteConfig === 'string') {
-    inputs.push(toEntryPath(toAbsolute(localConfig.virtualRouteConfig, configFileDir)));
+    inputs.push(toEntryPath(join(configFileDir, localConfig.virtualRouteConfig)));
   }
 
   return inputs;
