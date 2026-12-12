@@ -9,5 +9,6 @@ export default defineConfig({
     root,
     include: ['*.test.ts'],
     setupFiles: ['./setup.ts'],
+    typecheck: { enabled: true },
   },
 });

@@ -44,6 +44,8 @@ const entry = [...testEntry, ...mocks];
 
 const benchmark = ['**/*.bench.?(c|m)[jt]s?(x)'];
 
+const typecheck = ['**/*.{test,spec}-d.?(c|m)[jt]s?(x)'];
+
 const builtInCoverageProviders = new Set(['v8', 'istanbul', 'c8']);
 
 const getCoverageInputs = (provider: string, customProviderModule: string | undefined, dir: string): Input[] =>
@@ -239,6 +241,8 @@ export const resolveConfig: ResolveConfig<ViteConfigOrFn | VitestWorkspaceConfig
       } else {
         for (const dependency of options.config.entry ?? testEntry) inputs.add(toEntry(join(dir, dependency)));
       }
+      const typecheckInclude = cfg.test?.typecheck?.include ?? (cfg.test?.include ? typecheck : []);
+      for (const dependency of typecheckInclude) dependency[0] !== '!' && inputs.add(toEntry(join(dir, dependency)));
       if (!options.config.entry) for (const dependency of mocks) inputs.add(toEntry(join(vitestRoot, dependency)));
 
       if (cfg.test?.alias) addAliases(cfg.test.alias);
@@ -258,11 +262,6 @@ export const resolveConfig: ResolveConfig<ViteConfigOrFn | VitestWorkspaceConfig
     }
 
     if (cfg.resolve?.alias) addAliases(cfg.resolve.alias);
-    for (const dependency of cfg.resolve?.dedupe ?? []) inputs.add(toDependency(dependency, { optional: true }));
-    for (const dependency of cfg.optimizeDeps?.include ?? []) {
-      const packageName = getOptimizeDepsIncludePackageName(dependency);
-      if (packageName) inputs.add(toDependency(packageName, { optional: true }));
-    }
     const ssrExternal = cfg.ssr?.external;
     if (Array.isArray(ssrExternal)) {
       for (const dependency of ssrExternal) {
@@ -281,15 +280,24 @@ export const resolveConfig: ResolveConfig<ViteConfigOrFn | VitestWorkspaceConfig
     }
     for (const dependency of findConfigDependencies(cfg, options, vitestRoot)) inputs.add(dependency);
 
-    const builds = [cfg.build];
-    for (const environment of Object.values(cfg.environments ?? {})) builds.push(environment.build);
-    for (const build of builds) {
-      const _input = build?.rolldownOptions?.input ?? build?.rollupOptions?.input ?? [];
-      const inputSpecifiers =
-        typeof _input === 'string' ? [_input] : Array.isArray(_input) ? _input : Object.values(_input).flat();
-      for (const specifier of inputSpecifiers) {
-        const resolved = toAbsolute(toPosix(specifier), viteRoot);
-        inputs.add(toEntryPath(resolved, { production: true }));
+    for (const { input, build, resolve, optimizeDeps } of [cfg, ...Object.values(cfg.environments ?? {})]) {
+      for (const dependency of resolve?.dedupe ?? []) inputs.add(toDependency(dependency, { optional: true }));
+      const external = resolve?.external;
+      if (Array.isArray(external)) {
+        for (const dependency of external) inputs.add(toDependency(dependency, { optional: true }));
+      }
+      for (const dependency of optimizeDeps?.include ?? []) {
+        const packageName = getOptimizeDepsIncludePackageName(dependency);
+        if (packageName) inputs.add(toDependency(packageName, { optional: true }));
+      }
+
+      for (const _input of [input ?? [], (build?.rolldownOptions ?? build?.rollupOptions)?.input ?? []]) {
+        const inputSpecifiers =
+          typeof _input === 'string' ? [_input] : Array.isArray(_input) ? _input : Object.values(_input).flat();
+        for (const specifier of inputSpecifiers) {
+          const resolved = toAbsolute(toPosix(specifier), viteRoot);
+          inputs.add(toEntryPath(resolved, { production: true }));
+        }
       }
 
       const _entry = build?.lib?.entry ?? [];

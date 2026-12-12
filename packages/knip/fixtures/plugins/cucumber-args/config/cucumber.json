@@ -2,6 +2,7 @@
   "default": {
     "requireModule": ["ts-node/register"],
     "require": ["src/steps/**/*.ts", "src/support/*.ts", "support"],
-    "import": ["features/support", "features/step_definitions"]
+    "import": ["features/support", "features/step_definitions"],
+    "loader": ["./loaders/aliases.mjs", "@swc-node/register/esm-register"]
   }
 }

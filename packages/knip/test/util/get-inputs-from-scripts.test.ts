@@ -24,7 +24,8 @@ const js = toEntryPath('./script.js', opt);
 const ts = toEntryPath('./main.ts', opt);
 const req = toModule('./require.js');
 
-type T = (script: string | string[], dependencies: Input[], options?: { cwd?: string; manifest?: ReturnType<typeof toManifest> }) => void;
+type Manifest = ReturnType<typeof toManifest>;
+type T = (script: string | string[], dependencies: Input[], options?: { cwd?: string; manifest?: Manifest; getManifest?: (dir: string) => Manifest | undefined }) => void;
 const t: T = (script, dependencies = [], options = { cwd }) =>
   assert.deepEqual(
     _getInputsFromScripts(script, {
@@ -587,8 +588,26 @@ test('getInputsFromScripts (yarn)', () => {
   t('yarn --silent program', [toBinary('program')]);
   t('yarn -s run program', [toBinary('program', opt)]);
   t('yarn --silent run program', [], pkgScripts);
+  const app = { cwd: join(cwd, 'packages/app') };
+  const root = { optional: true, dir: cwd };
+  t('yarn run --top-level oxlint --type-aware src', [toBinary('oxlint', root)], app);
+  t('yarn run -T oxfmt --check', [toBinary('oxfmt', root)], app);
+  t('yarn run -T -B tsc --noEmit', [toBinary('tsc', root)], app);
+  t('yarn run ts-node -T index.ts', [toBinary('ts-node', { optional: true, dir: app.cwd }), toEntryPath('index.ts', opt)], app);
+  t('yarn ts-node -T index.ts', [toBinary('ts-node', { dir: app.cwd }), toEntryPath('index.ts', opt)], app);
+  t('yarn run -T tsc -p tsconfig.build.json', [toBinary('tsc', root), toConfig('typescript', 'tsconfig.build.json', { dir: app.cwd })], app);
+  const programIn = (bin: string) => createManifest({ scripts: { program: bin } });
+  const child = { ...app, manifest: programIn('child-bin'), getManifest: (dir: string) => (dir === cwd ? programIn('root-bin') : undefined) };
+  t('yarn run -T program --flag', [toBinary('root-bin')], child);
+  t('yarn run program --flag', [toBinary('child-bin')], child);
+  t('yarn run -B program', [toBinary('program', opt)], pkgScripts);
+  t('yarn run --binaries-only program', [toBinary('program', opt)], pkgScripts);
+  t('yarn run program -B', [], pkgScripts);
+  t('yarn run --inspect-brk vitest --runInBand', [toBinary('vitest', opt)]);
+  t('yarn run --inspect webpack', [toBinary('webpack', opt), toDependency('webpack-cli')]);
   const dir = join(cwd, 'components');
   t('yarn --cwd components vitest -c vitest.components.config.ts', [toBinary('vitest', { dir }), toConfig('vitest', 'vitest.components.config.ts', { dir })]);
+  t('yarn --cwd components run vitest -c vitest.components.config.ts', [toBinary('vitest', { optional: true, dir }), toConfig('vitest', 'vitest.components.config.ts', { dir })]);
   t('yarn program -- node script.js', [toBinary('node'), toEntryPath('script.js', opt)], pkgScripts);
   t('yarn with-env src/main.ts', [toBinary('node'), toEntryPath('src/main.ts', opt), toModule('tsx')], withEnv);
   t('yarn run with-env src/main.ts', [toBinary('node'), toEntryPath('src/main.ts', opt), toModule('tsx')], withEnv);
@@ -919,9 +938,12 @@ test('getInputsFromScripts (cucumber)', () => {
     toEntry('test/integration/**/*.ts'),
   ]);
   t('cucumber-js --require-module=ts-node/register -r src/test.ts', [toBinary('cucumber-js'), toModule('ts-node/register'), toEntry('src/test.ts')]);
+  t("cucumber-js --loader ts-node/esm --import './features/**/*.ts'", [toBinary('cucumber-js'), toModule('ts-node/esm'), toEntry('./features/**/*.ts')]);
+  t('cucumber-js -l ts-node/esm -i src/steps.ts', [toBinary('cucumber-js'), toModule('ts-node/esm'), toEntry('src/steps.ts')]);
   t('cucumber-js --config config/cucumber.json', [toBinary('cucumber-js'), toConfig('cucumber', 'config/cucumber.json')]);
   t('cucumber-js --config=config/cucumber.json', [toBinary('cucumber-js'), toConfig('cucumber', 'config/cucumber.json')]);
   t('cucumber-js -c config/cucumber.json -p default', [toBinary('cucumber-js'), toConfig('cucumber', 'config/cucumber.json')]);
+  t('cucumber-js -pci -fprogress', [toBinary('cucumber-js')]);
 });
 
 test('getInputsFromScripts (plugins → config)', () => {

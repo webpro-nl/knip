@@ -10,6 +10,19 @@ export default defineBuildConfig({
       builder: 'mkdist',
       input: './src/package/components/',
       outDir: './build/components',
+      globOptions: { ignore: ['**/*.demo.ts'] },
+    },
+    {
+      builder: 'mkdist',
+      input: './src/theme',
+      pattern: ['**/*.ts', '!**/*.stories.ts'],
+      outDir: './build/theme',
+    },
+    './src/runtime/',
+    {
+      builder: 'copy',
+      input: './src/assets/',
+      outDir: './build/assets',
     },
   ],
   replace: {

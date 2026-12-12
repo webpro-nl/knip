@@ -7,13 +7,16 @@ import { resolve } from '../helpers/resolve.ts';
 
 const cwd = resolve('fixtures/plugins/vitepress-root');
 
-test('Find the vitepress config in the root directory passed in scripts', async () => {
+test('Find the vitepress config and route paths loaders in the root directory passed in scripts', async () => {
   const options = await createOptions({ cwd });
-  const { counters } = await main(options);
+  const { issues, counters } = await main(options);
+
+  assert(issues.files['src/routes.paths.ts']);
 
   assert.deepEqual(counters, {
     ...baseCounters,
-    processed: 2,
-    total: 2,
+    files: 1,
+    processed: 5,
+    total: 5,
   });
 });

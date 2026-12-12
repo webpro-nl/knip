@@ -1,0 +1,6 @@
+{
+  "name": "@plugins/vercel-builds-ts",
+  "devDependencies": {
+    "@vercel/config": "*"
+  }
+}
