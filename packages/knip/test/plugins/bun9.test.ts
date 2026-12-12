@@ -7,7 +7,7 @@ import { resolve } from '../helpers/resolve.ts';
 
 const cwd = resolve('fixtures/plugins/bun9');
 
-test('Find dependencies with the Bun plugin (path filter arguments)', async () => {
+test('Find dependencies with the Bun plugin (path filters and chained commands)', async () => {
   const options = await createOptions({ cwd });
   const { issues, counters } = await main(options);
 
@@ -21,7 +21,7 @@ test('Find dependencies with the Bun plugin (path filter arguments)', async () =
   assert.deepEqual(counters, {
     ...baseCounters,
     files: 1,
-    processed: 7,
-    total: 7,
+    processed: 8,
+    total: 8,
   });
 });
