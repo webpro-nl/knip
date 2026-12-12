@@ -13,7 +13,7 @@ test('Find dependencies with the Vitest plugin when the Vitest root comes from t
 
   assert.deepEqual(counters, {
     ...baseCounters,
-    processed: 4,
-    total: 4,
+    processed: 5,
+    total: 5,
   });
 });
