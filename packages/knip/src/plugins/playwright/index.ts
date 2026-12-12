@@ -31,7 +31,10 @@ export const resolveConfig: ResolveConfig<PlaywrightTestConfig> = (localConfig, 
   for (const id of arrayify(localConfig.globalSetup)) inputs.push(toEntryPath(toAbsolute(id, configFileDir)));
   for (const id of arrayify(localConfig.globalTeardown)) inputs.push(toEntryPath(toAbsolute(id, configFileDir)));
 
-  for (const server of [localConfig.webServer].flat()) {
+  const servers = [localConfig.webServer];
+  for (const project of localConfig.projects ?? []) servers.push(project.webServer);
+
+  for (const server of servers.flat()) {
     if (!server?.command) continue;
     const dir = server.cwd ? toAbsolute(server.cwd, configFileDir) : configFileDir;
     for (const input of options.getInputsFromScripts(server.command, {
