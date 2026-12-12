@@ -238,7 +238,7 @@ export function handleCallExpression(node: CallExpression, s: WalkState) {
         if (_import) {
           const internalImport = s.internal.get(_import.filePath);
           if (internalImport) {
-            if (_import.isNamespace) addValue(internalImport.import, OPAQUE, s.filePath);
+            if (_import.isNamespace) addValue(internalImport.import, OPAQUE, s.importerPaths);
             else {
               internalImport.refs.add(arg.name);
               (internalImport.enumerated ??= new Set()).add(_import.importedName);
@@ -256,7 +256,7 @@ export function handleCallExpression(node: CallExpression, s: WalkState) {
       const internalImport = s.internal.get(_import.filePath);
       if (!internalImport) return;
       if (!_import.isDynamicImport) internalImport.refs.add(name);
-      else if (!isShadowedIn(s, name, pos)) addValue(internalImport.import, OPAQUE, s.filePath);
+      else if (!isShadowedIn(s, name, pos)) addValue(internalImport.import, OPAQUE, s.importerPaths);
     }
   };
   for (const arg of node.arguments) {

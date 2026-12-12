@@ -66,36 +66,36 @@ export const createImports = (): ImportMaps => ({
   reExportNs: new Map(),
 });
 
-export const addValue = (map: IdToFileMap, id: string, value: string) => {
-  const existing = map.get(id);
-  if (existing) existing.add(value);
-  else map.set(id, new Set([value]));
+export const addValue = (map: IdToFileMap, id: string, importerPaths: Set<string>) => {
+  map.set(id, importerPaths);
 };
 
-export const addNsValue = (map: IdToNsToFileMap, id: string, ns: string, value: string) => {
-  const inner = map.get(id);
-  if (!inner) {
-    map.set(id, new Map([[ns, new Set([value])]]));
-    return;
-  }
-  const set = inner.get(ns);
-  if (set) set.add(value);
-  else inner.set(ns, new Set([value]));
+export const addNsValue = (map: IdToNsToFileMap, id: string, ns: string, importerPaths: Set<string>) => {
+  let inner = map.get(id);
+  if (!inner) map.set(id, (inner = new Map()));
+  inner.set(ns, importerPaths);
 };
 
 const addValues = (map: IdToFileMap, id: string, values: Set<string>) => {
   const existing = map.get(id);
-  if (existing) for (const v of values) existing.add(v);
-  else map.set(id, new Set(values));
+  if (existing === values) return;
+  if (!existing) {
+    map.set(id, values.size === 1 ? values : new Set(values));
+  } else if (existing.size === 1) {
+    if (values.size === 1) {
+      for (const value of values) {
+        if (!existing.has(value)) map.set(id, new Set([...existing, value]));
+      }
+    } else {
+      map.set(id, new Set([...existing, ...values]));
+    }
+  } else {
+    for (const value of values) existing.add(value);
+  }
 };
 
 const addNsValues = (map: IdToNsToFileMap, id: string, value: IdToFileMap) => {
-  const existing = map.get(id);
-  if (existing) {
-    for (const [ns, v] of value) addValues(existing, ns, v);
-  } else {
-    const copy: IdToFileMap = new Map();
-    for (const [ns, v] of value) copy.set(ns, new Set(v));
-    map.set(id, copy);
-  }
+  let inner = map.get(id);
+  if (!inner) map.set(id, (inner = new Map()));
+  for (const [ns, values] of value) addValues(inner, ns, values);
 };

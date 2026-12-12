@@ -94,7 +94,7 @@ export function handleMemberExpression(node: MemberExpression, s: WalkState) {
           }
           memberName = value;
         } else if (node.computed && _import.isNamespace) {
-          addValue(internalImport.import, OPAQUE, s.filePath);
+          addValue(internalImport.import, OPAQUE, s.importerPaths);
           return;
         } else if (node.computed) {
           markWholeObjectRead(internalImport, _import.importedName);
@@ -102,7 +102,7 @@ export function handleMemberExpression(node: MemberExpression, s: WalkState) {
         }
         if (memberName) {
           if (_import.isDynamicImport) {
-            addValue(internalImport.import, memberName, s.filePath);
+            addValue(internalImport.import, memberName, s.importerPaths);
           } else {
             s.addNsMemberRefs(internalImport, localName, memberName);
           }

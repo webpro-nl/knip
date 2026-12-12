@@ -139,11 +139,11 @@ export function handleExportNamed(node: ExportNamedDeclaration, s: WalkState) {
               const internalImport = s.internal.get(_import.filePath);
               if (internalImport) {
                 if (_import.isNamespace) {
-                  addValue(internalImport.reExportNs, name, s.filePath);
+                  addValue(internalImport.reExportNs, name, s.importerPaths);
                 } else if (_import.importedName !== name) {
-                  addNsValue(internalImport.reExportAs, _import.importedName, name, s.filePath);
+                  addNsValue(internalImport.reExportAs, _import.importedName, name, s.importerPaths);
                 } else {
-                  addValue(internalImport.reExport, _import.importedName, s.filePath);
+                  addValue(internalImport.reExport, _import.importedName, s.importerPaths);
                 }
               }
             }
@@ -158,7 +158,7 @@ export function handleExportNamed(node: ExportNamedDeclaration, s: WalkState) {
                     isReExport = true;
                     const internalImport = s.internal.get(_import.filePath);
                     if (internalImport) {
-                      addNsValue(internalImport.reExportAs, prop.argument.name, path.join('.'), s.filePath);
+                      addNsValue(internalImport.reExportAs, prop.argument.name, path.join('.'), s.importerPaths);
                     }
                     s.accessedAliases.add(name);
                   }
@@ -238,11 +238,11 @@ export function handleExportNamed(node: ExportNamedDeclaration, s: WalkState) {
         const internalImport = s.internal.get(_import.filePath);
         if (internalImport) {
           if (_import.isNamespace) {
-            addValue(internalImport.reExportNs, exportedName!, s.filePath);
+            addValue(internalImport.reExportNs, exportedName!, s.importerPaths);
           } else if (_import.importedName !== exportedName) {
-            addNsValue(internalImport.reExportAs, _import.importedName, exportedName!, s.filePath);
+            addNsValue(internalImport.reExportAs, _import.importedName, exportedName!, s.importerPaths);
           } else {
-            addValue(internalImport.reExport, _import.importedName, s.filePath);
+            addValue(internalImport.reExport, _import.importedName, s.importerPaths);
           }
         }
       }
@@ -308,11 +308,11 @@ export function handleExportDefault(node: ExportDefaultDeclaration, s: WalkState
       const internalImport = s.internal.get(_import.filePath);
       if (internalImport) {
         if (_import.isNamespace) {
-          addValue(internalImport.reExportNs, 'default', s.filePath);
+          addValue(internalImport.reExportNs, 'default', s.importerPaths);
         } else if (_import.importedName !== 'default') {
-          addNsValue(internalImport.reExportAs, _import.importedName, 'default', s.filePath);
+          addNsValue(internalImport.reExportAs, _import.importedName, 'default', s.importerPaths);
         } else {
-          addValue(internalImport.reExport, 'default', s.filePath);
+          addValue(internalImport.reExport, 'default', s.importerPaths);
         }
       }
     }
@@ -333,7 +333,7 @@ export function handleExportAssignment(node: TSExportAssignment, s: WalkState) {
     if (_import) {
       const internalImport = s.internal.get(_import.filePath);
       if (internalImport) {
-        addNsValue(internalImport.reExportAs, expr.name, 'default', s.filePath);
+        addNsValue(internalImport.reExportAs, expr.name, 'default', s.importerPaths);
         internalImport.refs.add(expr.name);
       }
       s.addExport('default', SYMBOL_TYPE.UNKNOWN, expr.start, [], undefined, true, s.getJSDocTags(node.start));
