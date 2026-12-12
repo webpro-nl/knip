@@ -7,7 +7,8 @@
     "build": "tsup",
     "build-3": "tsup --config tsup.config-3.ts",
     "build-4": "tsup -c tsup.config-4.ts",
-    "build-8": "tsup --clean entry-8.ts entry-9.ts --format esm,cjs --dts"
+    "build-8": "tsup --clean entry-8.ts entry-9.ts --format esm,cjs --dts",
+    "build-10": "tsup --entry.content entry-10.ts --entry.popup entry-11.ts"
   },
   "tsup": {
     "entry": [
