@@ -2,13 +2,15 @@ import type { IsLoadConfig, Plugin, ResolveConfig, ResolveFromAST } from '../../
 import { findImportedCallArg, findProperty } from '../../typescript/ast-helpers.ts';
 import { getStringValue } from '../../typescript/ast-nodes.ts';
 import { type Input, toEntryPath, toEntry } from '../../util/input.ts';
-import { toAbsolute } from '../../util/path.ts';
+import { join, toAbsolute } from '../../util/path.ts';
 import { getViteRoot } from '../vite/helpers.ts';
 import type { TanStackRouterConfig } from './types.ts';
 
 // https://tanstack.com/router/latest/docs/framework/react/routing/file-based-routing
+// https://tanstack.com/router/latest/docs/framework/react/routing/virtual-file-routes
 // https://github.com/TanStack/router/blob/a667296e3afb0ba52f1d8b4ff3762c83628a99ec/packages/router-generator/src/config.ts#L94-L120
 // https://github.com/TanStack/router/blob/a667296e3afb0ba52f1d8b4ff3762c83628a99ec/packages/router-plugin/src/core/router-generator-plugin.ts#L93-L94
+// https://github.com/TanStack/router/blob/a667296e3afb0ba52f1d8b4ff3762c83628a99ec/packages/router-generator/src/filesystem/virtual/getRouteNodes.ts#L108-L131
 
 const title = 'TanStack Router';
 
@@ -40,8 +42,13 @@ const toInputs = (generatedRouteTree: string | undefined, dir: string): Input[] 
   ...routerEntries.map(id => toEntry(id, { production: true, dir })),
 ];
 
-const resolveConfig: ResolveConfig<TanStackRouterConfig> = async (localConfig, options) =>
-  toInputs(localConfig.generatedRouteTree, options.configFileDir);
+const resolveConfig: ResolveConfig<TanStackRouterConfig> = async (localConfig, options) => {
+  const inputs = toInputs(localConfig.generatedRouteTree, options.configFileDir);
+  if (typeof localConfig.virtualRouteConfig === 'string') {
+    inputs.push(toEntryPath(join(options.configFileDir, localConfig.virtualRouteConfig)));
+  }
+  return inputs;
+};
 
 const isTsrConfig = (configFileName: string) => configFileName.endsWith('.json');
 

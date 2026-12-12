@@ -1,5 +1,6 @@
 export interface TanStackRouterConfig {
   routesDirectory?: string;
+  virtualRouteConfig?: string | Record<string, unknown>;
   generatedRouteTree?: string;
   quoteStyle?: 'single' | 'double';
   semicolons?: boolean;

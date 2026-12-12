@@ -1,4 +1,12 @@
 {
   "routesDirectory": "./src/routes",
-  "generatedRouteTree": "./src/[locale]/tree.ts"
+  "generatedRouteTree": "./src/[locale]/tree.ts",
+  "virtualRouteConfig": {
+    "type": "root",
+    "file": "__root.tsx",
+    "children": [
+      { "type": "index", "file": "index.tsx" },
+      { "type": "route", "path": "/posts/$postId", "file": "posts/$postId.tsx" }
+    ]
+  }
 }
