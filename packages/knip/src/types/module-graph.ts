@@ -102,6 +102,7 @@ export type FileNode = {
   /** Aggregation of other files importing this file's exports */
   importedBy: undefined | ImportMaps;
   internalImportCache: undefined | ImportMap;
+  resolutions?: Map<string, string | undefined>;
 };
 
 export interface ImportGlob {

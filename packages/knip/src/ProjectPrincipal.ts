@@ -79,6 +79,7 @@ export class ProjectPrincipal {
   private findWorkspacePackageTarget: WorkspacePackageTargetHandler | undefined;
   private findWorkspaceNameByFilePath: (filePath: string) => string | undefined;
   private isReportExports: boolean;
+  private isCache: boolean;
 
   fileManager: SourceFileManager;
   private resolveModule: ResolveModule = () => undefined;
@@ -99,6 +100,7 @@ export class ProjectPrincipal {
     this.findWorkspacePackageTarget = findWorkspacePackageTarget;
     this.findWorkspaceNameByFilePath = findWorkspaceNameByFilePath;
     this.isReportExports = options.isReportExports;
+    this.isCache = options.isCache;
     this.tsConfigFile = options.tsConfigFile ? toAbsolute(options.tsConfigFile, options.cwd) : undefined;
     this.pluginVisitorObjects.push(createBunShellVisitor(this.pluginCtx));
     this.fileManager = new SourceFileManager({
@@ -335,10 +337,21 @@ export class ProjectPrincipal {
     return Array.from(this.projectPaths).filter(filePath => !this.resolvedFiles.has(filePath));
   }
 
+  private isCachedResolutionsValid(filePath: string, resolutions: Map<string, string | undefined> | undefined) {
+    if (!resolutions) return false;
+    for (const [specifier, resolvedFileName] of resolutions) {
+      if (this.resolveModule(specifier, filePath)?.resolvedFileName !== resolvedFileName) return false;
+    }
+    return true;
+  }
+
   private getCachedFile(filePath: string) {
     const cachedFile = this.cache.getCachedFile(filePath);
+    if (!cachedFile) return undefined;
     const skipExports = this.skipExportsAnalysis.has(filePath) || !this.isReportExports;
-    return cachedFile?.skipExports === skipExports ? copyFileNode(cachedFile) : undefined;
+    if (cachedFile.skipExports !== skipExports) return undefined;
+    if (!this.isCachedResolutionsValid(filePath, cachedFile.resolutions)) return undefined;
+    return copyFileNode(cachedFile);
   }
 
   analyzeSourceFile(
@@ -351,8 +364,10 @@ export class ProjectPrincipal {
   ) {
     if (cachedFile) return cachedFile;
 
-    const cached = this.getCachedFile(filePath);
-    if (cached) return cached;
+    if (!parseResult) {
+      const cached = this.getCachedFile(filePath);
+      if (cached) return cached;
+    }
 
     const skipExports = this.skipExportsAnalysis.has(filePath);
 
@@ -367,10 +382,19 @@ export class ProjectPrincipal {
       ? (this._localRefsVisitor ??= buildVisitor(this.pluginVisitorObjects, true))
       : (this._visitor ??= buildVisitor(this.pluginVisitorObjects, false));
 
+    const resolutions = this.isCache ? new Map<string, string | undefined>() : undefined;
+    const resolveModule: ResolveModule = resolutions
+      ? (specifier, containingFile) => {
+          const resolved = this.resolveModule(specifier, containingFile);
+          if (!resolutions.has(specifier)) resolutions.set(specifier, resolved?.resolvedFileName);
+          return resolved;
+        }
+      : this.resolveModule;
+
     const file = _getImportsAndExports(
       filePath,
       sourceText,
-      this.resolveModule,
+      resolveModule,
       options,
       ignoreExportsUsedInFile,
       skipExports,
@@ -378,7 +402,11 @@ export class ProjectPrincipal {
       this.pluginVisitorObjects.length > 0 ? this.pluginCtx : undefined,
       parseResult
     );
-    if (this.projectPaths.has(filePath)) this.cache.setFileData(filePath, copyFileNode(file));
+    if (this.projectPaths.has(filePath)) {
+      const cached = copyFileNode(file);
+      cached.resolutions = resolutions;
+      this.cache.setFileData(filePath, cached);
+    }
     return file;
   }
 
