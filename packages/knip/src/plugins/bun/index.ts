@@ -1,5 +1,12 @@
 import { registerHtmlEntryCompiler } from '../../compilers/html.ts';
-import type { GetScriptCommands, IsPluginEnabled, Plugin, Resolve, ResolveConfig } from '../../types/config.ts';
+import type {
+  GetScriptCommands,
+  IsPluginEnabled,
+  Plugin,
+  Resolve,
+  ResolveConfig,
+  ScriptCommand,
+} from '../../types/config.ts';
 import { isFile } from '../../util/fs.ts';
 import { type Input, toModule, toEntry, toIgnore } from '../../util/input.ts';
 import parseArgs from '../../util/parse-args.ts';
@@ -16,19 +23,20 @@ const enablers =
 
 const patterns = ['**/*.{test,spec}.{js,jsx,ts,tsx}', '**/*_{test,spec}.{js,jsx,ts,tsx}'];
 
-const getBunTest = (script: string, cwd: string, getScriptCommands: GetScriptCommands) => {
-  if (!script.includes('bun')) return;
-  for (const { binary, args } of getScriptCommands(script, cwd)) {
-    if (binary !== 'bun') continue;
-    const parsed = parseArgs(args, { string: ['timeout', 'rerun-each', 'preload'] });
-    if (parsed._[0] === 'test') return parsed;
-  }
+const isBunScript = (script: unknown): script is string => typeof script === 'string' && script.includes('bun');
+
+const parseBunTest = ({ binary, args }: ScriptCommand) => {
+  if (binary !== 'bun') return;
+  const parsed = parseArgs(args, { boolean: ['coverage', 'watch'], string: ['timeout', 'rerun-each', 'preload'] });
+  if (parsed._[0] !== 'test') return;
+  if (typeof parsed.bail === 'string') parsed._.push(parsed.bail);
+  return parsed;
 };
 
 const hasBunTest = (scripts: Record<string, string> | undefined, cwd: string, getScriptCommands: GetScriptCommands) => {
   for (const name in scripts) {
     const script = scripts[name];
-    if (typeof script === 'string' && getBunTest(script, cwd, getScriptCommands)) return true;
+    if (isBunScript(script) && getScriptCommands(script, cwd).some(parseBunTest)) return true;
   }
   return false;
 };
@@ -70,13 +78,22 @@ const resolve: Resolve = options => {
   const scripts = { ...options.rootManifest?.scripts, ...options.manifest.scripts };
   const inputs: Input[] = [toIgnore('bun', 'dependencies')];
   for (const [name, script] of Object.entries(scripts)) {
-    if (typeof script !== 'string') continue;
+    if (!isBunScript(script)) continue;
     const cwd = options.manifest.scripts?.[name] !== undefined ? options.cwd : options.rootCwd;
-    const parsed = getBunTest(script, cwd, options.getScriptCommands);
-    if (!parsed) continue;
-    const targets = cwd === options.cwd ? parsed._.slice(1) : [];
-    for (const pattern of targets.length === 0 ? patterns : targets.flatMap(toPatterns)) inputs.push(toEntry(pattern));
-    for (const specifier of [parsed.preload ?? []].flat()) inputs.push(toModule(specifier));
+    let hasTest = false;
+    let changedDir = false;
+    for (const command of options.getScriptCommands(script, cwd)) {
+      if (command.binary === 'cd') changedDir = true;
+      if (hasTest && changedDir) break;
+      const parsed = parseBunTest(command);
+      if (!parsed || (hasTest && parsed.cwd)) continue;
+      hasTest = true;
+      const targets = cwd === options.cwd ? parsed._.slice(1) : [];
+      for (const pattern of targets.length === 0 ? patterns : targets.flatMap(toPatterns))
+        inputs.push(toEntry(pattern));
+      if (cwd !== options.cwd) break;
+      for (const specifier of [parsed.preload ?? []].flat()) inputs.push(toModule(specifier));
+    }
   }
   return inputs;
 };
