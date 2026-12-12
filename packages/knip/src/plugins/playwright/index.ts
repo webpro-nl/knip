@@ -22,7 +22,19 @@ const toEntryPatterns = (project: PlaywrightProject, rootConfig: PlaywrightTestC
   return patterns.map(pattern => toEntry(join(dir, pattern.startsWith('**/') ? pattern : `**/${pattern}`)));
 };
 
-const builtinReporters = ['dot', 'line', 'list', 'junit', 'html', 'blob', 'json', 'github', 'null'];
+const builtinReporters = [
+  'dot',
+  'line',
+  'list',
+  'junit',
+  'html',
+  'blob',
+  'json',
+  'github',
+  'null',
+  'failures',
+  'perfetto',
+];
 
 export const resolveConfig: ResolveConfig<PlaywrightTestConfig> = (localConfig, options) => {
   const { configFileDir } = options;
