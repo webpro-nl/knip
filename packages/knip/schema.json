@@ -447,6 +447,10 @@
           "title": "angular plugin configuration (https://knip.dev/reference/plugins/angular)",
           "$ref": "#/definitions/plugin"
         },
+        "artillery": {
+          "title": "artillery plugin configuration (https://knip.dev/reference/plugins/artillery)",
+          "$ref": "#/definitions/plugin"
+        },
         "astro": {
           "title": "astro plugin configuration (https://knip.dev/reference/plugins/astro)",
           "$ref": "#/definitions/plugin"
