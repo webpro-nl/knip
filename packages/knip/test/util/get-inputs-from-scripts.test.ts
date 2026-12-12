@@ -649,6 +649,7 @@ test('getInputsFromScripts (rollup)', () => {
 
 test('getInputsFromScripts (tsup)', () => {
   const entry = toEntry('entry-8.ts', { production: true, allowIncludeExports: true });
+  t('tsup unused.ts --entry.content=entry-10.ts', [toBinary('tsup'), toEntryPath('entry-10.ts', { dir: cwd, production: true, allowIncludeExports: true })]);
   t('tsup --clean entry-8.ts', [toBinary('tsup'), entry]);
   t('tsup --keep-names entry-8.ts', [toBinary('tsup')]);
   t('tsup --config custom.ts entry-8.ts', [toBinary('tsup'), toConfig('tsup', 'custom.ts'), entry]);
