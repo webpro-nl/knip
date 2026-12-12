@@ -3,7 +3,7 @@ import test from 'node:test';
 import { IMPORT_FLAGS } from '../../src/constants.ts';
 import { createGraphExplorer } from '../../src/graph-explorer/explorer.ts';
 import { getAmbiguousStarExport } from '../../src/graph-explorer/operations/get-ambiguous-star-export.ts';
-import type { ModuleGraph } from '../../src/types/module-graph.ts';
+import type { ImportMaps, ModuleGraph } from '../../src/types/module-graph.ts';
 import { baseExport, baseFileNode, baseImportMaps, getBaseImport } from '../helpers/baseNodeObjects.ts';
 import { resolve } from '../helpers/resolve.ts';
 
@@ -14,7 +14,7 @@ const filePath2 = resolve('module-2.ts');
 const filePath3 = resolve('module-3.ts');
 const filePath4 = resolve('module-4.ts');
 
-const starMaps = (...consumers: string[]) => ({
+const starMaps = (...consumers: string[]): ImportMaps => ({
   ...baseImportMaps,
   reExport: new Map([['*', new Set(consumers)]]),
 });

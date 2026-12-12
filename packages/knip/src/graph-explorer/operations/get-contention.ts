@@ -203,7 +203,7 @@ export const getContention = (graph: ModuleGraph, filePath: string): Map<string,
 
     const ownSite = inspect(filePath, identifier);
     if (ownSite) sites.push(ownSite);
-    else if (!node.importedBy?.reExport.size && !node.importedBy?.reExportAs.size) continue;
+    else if (!node.importedBy?.reExport?.size && !node.importedBy?.reExportAs?.size) continue;
 
     const origins = entry.origins;
     const visited = new Set([`${filePath}\0${identifier}`]);
@@ -230,15 +230,15 @@ export const getContention = (graph: ModuleGraph, filePath: string): Map<string,
       const [currentPath, currentId] = queue[index];
       const importedBy = getNode(currentPath)?.importedBy;
       if (!importedBy) continue;
-      const consumers = importedBy.reExport.get(currentId);
+      const consumers = importedBy.reExport?.get(currentId);
       if (consumers) for (const consumerPath of consumers) visitConsumer(consumerPath, currentId);
-      const aliases = importedBy.reExportAs.get(currentId);
+      const aliases = importedBy.reExportAs?.get(currentId);
       if (aliases) {
         for (const [alias, consumerPaths] of aliases) {
           for (const consumerPath of consumerPaths) visitConsumer(consumerPath, alias);
         }
       }
-      const starConsumers = importedBy.reExport.get(IMPORT_STAR);
+      const starConsumers = importedBy.reExport?.get(IMPORT_STAR);
       if (starConsumers) for (const consumerPath of starConsumers) visitConsumer(consumerPath, currentId);
     }
 

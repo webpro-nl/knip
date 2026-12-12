@@ -89,9 +89,9 @@ const getImportsAndExports = (
 
   const addNsMemberRefs = (internalImport: ImportMaps, namespace: string, member: string | string[]) => {
     if (typeof member === 'string') {
-      internalImport.refs.add(`${namespace}.${member}`);
+      (internalImport.refs ??= new Set()).add(`${namespace}.${member}`);
     } else {
-      for (const m of member) internalImport.refs.add(`${namespace}.${m}`);
+      for (const m of member) (internalImport.refs ??= new Set()).add(`${namespace}.${m}`);
     }
   };
 
@@ -123,21 +123,21 @@ const getImportsAndExports = (
 
     if (modifiers & IMPORT_FLAGS.RE_EXPORT) {
       if (isStar && namespace) {
-        addValue(importMaps.reExportNs, namespace, filePath);
+        addValue((importMaps.reExportNs ??= new Map()), namespace, filePath);
       } else if (nsOrAlias) {
-        addNsValue(importMaps.reExportAs, identifier, nsOrAlias, filePath);
+        addNsValue((importMaps.reExportAs ??= new Map()), identifier, nsOrAlias, filePath);
       } else {
-        addValue(importMaps.reExport, identifier, filePath);
+        addValue((importMaps.reExport ??= new Map()), identifier, filePath);
       }
     } else {
       if (nsOrAlias && nsOrAlias !== identifier) {
         if (isStar) {
-          addValue(importMaps.importNs, nsOrAlias, filePath);
+          addValue((importMaps.importNs ??= new Map()), nsOrAlias, filePath);
         } else {
-          addNsValue(importMaps.importAs, identifier, nsOrAlias, filePath);
+          addNsValue((importMaps.importAs ??= new Map()), identifier, nsOrAlias, filePath);
         }
       } else if (identifier !== IMPORT_STAR) {
-        addValue(importMaps.import, identifier, filePath);
+        addValue((importMaps.import ??= new Map()), identifier, filePath);
       }
     }
   };

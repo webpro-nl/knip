@@ -124,7 +124,7 @@ const hasRelevantRef = (refs: Set<string> | undefined, id: string): boolean => {
 
 const isNsReExported = (importMaps: ImportMaps | undefined, ns: string): boolean => {
   if (!importMaps) return false;
-  return importMaps.reExportAs.has(ns) || importMaps.reExportNs.has(ns);
+  return !!(importMaps.reExportAs?.has(ns) || importMaps.reExportNs?.has(ns));
 };
 
 const hasNonReExportStar = (node: ExportsTreeNode): boolean => {
