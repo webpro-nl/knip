@@ -36,6 +36,8 @@ const candidates = (specifier: string): string[] => {
     out.push(`${dir}/${base}`);
     if (!name.startsWith('_')) out.push(`${dir}/_${base}`);
   }
+  if (!hasExt)
+    for (const ext of ['scss', 'sass']) out.push(`${dir}/${name}/_index.${ext}`, `${dir}/${name}/index.${ext}`);
   return out;
 };
 
