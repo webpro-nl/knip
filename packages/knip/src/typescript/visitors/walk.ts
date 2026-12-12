@@ -395,7 +395,7 @@ const _splitQualifiedName = (node: TSTypeName | TSImportTypeQualifier) => {
 
 const _addQualifiedRefs = (internalImport: ImportMaps, rootName: string, members: string[]) => {
   if (members.length === 0) {
-    internalImport.refs.add(rootName);
+    (internalImport.refs ??= new Set()).add(rootName);
     return;
   }
   let path = '';
@@ -663,7 +663,7 @@ const coreVisitorObject: VisitorObject = {
       if (_import) {
         const internalImport = state.internal.get(_import.filePath);
         if (internalImport) {
-          if (_import.isNamespace) addValue(internalImport.import, OPAQUE, state.filePath);
+          if (_import.isNamespace) addValue((internalImport.import ??= new Map()), OPAQUE, state.filePath);
           else (internalImport.enumerated ??= new Set()).add(_import.importedName);
         }
       }
@@ -678,7 +678,7 @@ const coreVisitorObject: VisitorObject = {
       const _import = state.localImportMap.get(node.right.name);
       if (_import?.isNamespace) {
         const internalImport = state.internal.get(_import.filePath);
-        if (internalImport) addValue(internalImport.import, OPAQUE, state.filePath);
+        if (internalImport) addValue((internalImport.import ??= new Map()), OPAQUE, state.filePath);
       }
     }
   },
@@ -691,7 +691,7 @@ const coreVisitorObject: VisitorObject = {
       const _import = state.localImportMap.get(element.name);
       if (_import?.isNamespace) {
         const internalImport = state.internal.get(_import.filePath);
-        if (internalImport) addValue(internalImport.import, OPAQUE, state.filePath);
+        if (internalImport) addValue((internalImport.import ??= new Map()), OPAQUE, state.filePath);
       }
     }
   },
@@ -728,7 +728,7 @@ const coreVisitorObject: VisitorObject = {
         const _import = state.localImportMap.get(name);
         if (_import) {
           const internalImport = state.internal.get(_import.filePath);
-          if (internalImport) internalImport.refs.add(name);
+          if (internalImport) (internalImport.refs ??= new Set()).add(name);
         }
       }
     }
@@ -740,7 +740,7 @@ const coreVisitorObject: VisitorObject = {
         const _import = state.localImportMap.get(name);
         if (_import) {
           const internalImport = state.internal.get(_import.filePath);
-          if (internalImport) internalImport.refs.add(name);
+          if (internalImport) (internalImport.refs ??= new Set()).add(name);
         }
       }
     }
@@ -1121,7 +1121,7 @@ function walkAST(program: Program, sourceText: string, filePath: string, hasModu
       for (const alias of aliasSet) {
         if (alias.import.isNamespace) {
           const internalImport = state.internal.get(alias.import.filePath);
-          if (internalImport) addValue(internalImport.import, OPAQUE, filePath);
+          if (internalImport) addValue((internalImport.import ??= new Map()), OPAQUE, filePath);
         }
       }
     }
@@ -1131,7 +1131,7 @@ function walkAST(program: Program, sourceText: string, filePath: string, hasModu
     for (const [propKey, ref] of propMap) {
       if (!state.accessedNsContainers.has(`${containerName}.${propKey}`)) {
         const internalImport = state.internal.get(ref.import.filePath);
-        if (internalImport) addValue(internalImport.import, OPAQUE, filePath);
+        if (internalImport) addValue((internalImport.import ??= new Map()), OPAQUE, filePath);
       }
     }
   }

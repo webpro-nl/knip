@@ -8,10 +8,10 @@ import {
 } from '../visitors.ts';
 
 const hasOnlyNsRefs = (file: ImportMaps): boolean => {
-  if (file.importNs.size === 0) return false;
-  for (const ns of file.importNs.keys()) {
-    if (!file.refs.has(ns)) return false;
-    for (const ref of file.refs) {
+  if (!file.importNs?.size) return false;
+  for (const ns of file.importNs?.keys() ?? []) {
+    if (!file.refs?.has(ns)) return false;
+    for (const ref of file.refs ?? []) {
       if (ref.startsWith(`${ns}.`)) return false;
     }
   }
@@ -71,13 +71,13 @@ export const isReferenced = (
     };
 
     if (!isReferenced) {
-      const isLoaderImport = file.import.has(LOADER_DEFAULT);
+      const isLoaderImport = file.import?.has(LOADER_DEFAULT);
       const hasDirectReference =
-        ((file.import.get(OPAQUE) || (isLoaderImport && !node.exports.has('default'))) && !hasOnlyNsRefs(file)) ||
+        ((file.import?.get(OPAQUE) || (isLoaderImport && !node.exports.has('default'))) && !hasOnlyNsRefs(file)) ||
         (isLoaderImport && identifier === 'default') ||
         file.enumerated?.has(identifier) ||
-        ((identifier === id || (identifier !== id && file.refs.has(id))) &&
-          (file.import.has(identifier) || file.importAs.has(identifier)));
+        ((identifier === id || (identifier !== id && file.refs?.has(id))) &&
+          (file.import?.has(identifier) || file.importAs?.has(identifier)));
       if (hasDirectReference) {
         isReferenced = true;
         if (hasCompleteResult()) return true;
@@ -85,11 +85,11 @@ export const isReferenced = (
     }
 
     if (!isReferenced) {
-      aliasImports: for (const [exportId, aliases] of file.importAs) {
+      aliasImports: for (const [exportId, aliases] of file.importAs ?? []) {
         if (identifier === exportId) {
           for (const alias of aliases.keys()) {
             const aliasedRef = [alias, ...restIds].join('.');
-            if (file.refs.has(aliasedRef)) {
+            if (file.refs?.has(aliasedRef)) {
               isReferenced = true;
               break aliasImports;
             }
@@ -99,8 +99,8 @@ export const isReferenced = (
       if (hasCompleteResult()) return true;
     }
 
-    for (const namespace of file.importNs.keys()) {
-      if (!isReferenced && file.refs.has(`${namespace}.${id}`)) {
+    for (const namespace of file.importNs?.keys() ?? []) {
+      if (!isReferenced && file.refs?.has(`${namespace}.${id}`)) {
         isReferenced = true;
         if (hasCompleteResult()) return true;
       }
@@ -136,7 +136,7 @@ export const isReferenced = (
       if (follow(starSources, id, true)) return true;
     }
 
-    for (const [namespace, sources] of file.reExportNs) {
+    for (const [namespace, sources] of file.reExportNs ?? []) {
       if (follow(sources, `${namespace}.${id}`, true)) return true;
     }
 
