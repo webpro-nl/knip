@@ -27,8 +27,10 @@ const isBunScript = (script: unknown): script is string => typeof script === 'st
 
 const parseBunTest = ({ binary, args }: ScriptCommand) => {
   if (binary !== 'bun') return;
-  const parsed = parseArgs(args, { boolean: ['coverage'], string: ['timeout', 'rerun-each', 'preload'] });
-  if (parsed._[0] === 'test') return parsed;
+  const parsed = parseArgs(args, { boolean: ['coverage', 'watch'], string: ['timeout', 'rerun-each', 'preload'] });
+  if (parsed._[0] !== 'test') return;
+  if (typeof parsed.bail === 'string') parsed._.push(parsed.bail);
+  return parsed;
 };
 
 const hasBunTest = (scripts: Record<string, string> | undefined, cwd: string, getScriptCommands: GetScriptCommands) => {
@@ -79,10 +81,12 @@ const resolve: Resolve = options => {
     if (!isBunScript(script)) continue;
     const cwd = options.manifest.scripts?.[name] !== undefined ? options.cwd : options.rootCwd;
     let hasTest = false;
+    let changedDir = false;
     for (const command of options.getScriptCommands(script, cwd)) {
-      if (hasTest && command.binary === 'cd') break;
+      if (command.binary === 'cd') changedDir = true;
+      if (hasTest && changedDir) break;
       const parsed = parseBunTest(command);
-      if (!parsed) continue;
+      if (!parsed || (hasTest && parsed.cwd)) continue;
       hasTest = true;
       const targets = cwd === options.cwd ? parsed._.slice(1) : [];
       for (const pattern of targets.length === 0 ? patterns : targets.flatMap(toPatterns))
