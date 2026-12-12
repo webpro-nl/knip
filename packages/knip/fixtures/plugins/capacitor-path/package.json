@@ -1,0 +1,9 @@
+{
+  "name": "@plugins/capacitor-path",
+  "dependencies": {
+    "@capacitor/android": "*",
+    "@capacitor/ios": "*",
+    "@capacitor/keyboard": "*",
+    "lodash": "*"
+  }
+}
