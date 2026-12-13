@@ -1,7 +1,8 @@
 {
   "name": "@plugins/oxlint",
   "devDependencies": {
-    "oxlint": "*"
+    "oxlint": "*",
+    "tsrs": "*"
   },
   "scripts": {
     "build": "oxlint --config .oxlintrc-0.json",

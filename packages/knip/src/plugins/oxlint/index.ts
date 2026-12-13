@@ -5,6 +5,7 @@ import { getInputsFromSettings } from '../eslint/helpers.ts';
 import type { OxlintConfig } from './types.ts';
 
 // https://oxc.rs/docs/guide/usage/linter/config.html
+// https://oxc.rs/docs/guide/usage/linter/type-aware.html
 
 const title = 'Oxlint';
 
@@ -46,8 +47,11 @@ export const resolveExtendedConfig = (config: OxlintConfig, configFilePath: stri
   return inputs;
 };
 
-const resolveConfig: ResolveConfig<OxlintConfig> = (config, options) =>
-  resolveExtendedConfig(config, options.configFilePath);
+const resolveConfig: ResolveConfig<OxlintConfig> = (config, options) => {
+  const inputs = resolveExtendedConfig(config, options.configFilePath);
+  if (config.options?.typeAware) inputs.push(toDependency('tsrs', { optional: true }));
+  return inputs;
+};
 
 const isFilterTransitiveDependencies = true;
 
