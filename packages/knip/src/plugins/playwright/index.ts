@@ -5,6 +5,7 @@ import { join, toAbsolute } from '../../util/path.ts';
 import type { PlaywrightProject, PlaywrightTestConfig } from './types.ts';
 
 // https://playwright.dev/docs/test-configuration
+// https://github.com/microsoft/playwright/blob/3c14ce782706e0a5c474a7034e5eafbd4fe0b7a4/packages/playwright/src/common/config.ts#L308
 
 const title = 'Playwright';
 
@@ -34,6 +35,7 @@ const builtinReporters = [
   'null',
   'failures',
   'perfetto',
+  'coverage',
 ];
 
 export const resolveConfig: ResolveConfig<PlaywrightTestConfig> = (localConfig, options) => {
