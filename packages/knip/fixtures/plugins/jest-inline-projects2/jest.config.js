@@ -1,5 +1,6 @@
 module.exports = {
   rootDir: './app',
+  setupFiles: ['./setup.js'],
   projects: [
     {
       displayName: 'integration',
@@ -8,6 +9,8 @@ module.exports = {
     {
       displayName: 'api',
       rootDir: 'packages/api',
+      setupFiles: ['./setup.js'],
+      setupFilesAfterEnv: ['<rootDir>/after-env.js'],
       testMatch: ['**/*.int-spec.js'],
     },
     {

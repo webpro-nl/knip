@@ -42,14 +42,10 @@ const isTestProject = (project: JestInitialOptions) =>
   !project.testPathIgnorePatterns &&
   arrayify(project.testMatch).every(pattern => !pattern.startsWith('!'));
 
-const getInlineProjectEntries = (project: JestInitialOptions, { configFileDir, cwd }: PluginOptions) => {
-  if (!project.testMatch || !isTestProject(project)) return [];
-  const dir =
-    typeof project.rootDir === 'string'
-      ? toAbsolute(project.rootDir.replace(rootDirRe, configFileDir), cwd)
-      : configFileDir;
-  return arrayify(project.testMatch).map(pattern => toEntry(pattern.replace(rootDirRe, dir), { dir }));
-};
+const getInlineProjectRootDir = (project: JestInitialOptions, { configFileDir, cwd }: PluginOptions) =>
+  typeof project.rootDir === 'string' && project.rootDir
+    ? toAbsolute(project.rootDir.replace(rootDirRe, configFileDir), cwd)
+    : configFileDir;
 
 const resolveDependencies = async (
   config: JestInitialOptions,
@@ -85,9 +81,16 @@ const resolveDependencies = async (
         if (configExtensions.includes(extname(file).slice(1))) projects.push(toConfig('jest', file));
       }
     } else {
-      for (const input of getInlineProjectEntries(project, options)) projects.push(input);
-      const dependencies = await resolveDependencies(project, rootDir, options);
-      for (const dependency of dependencies) projects.push(dependency);
+      const dir = getInlineProjectRootDir(project, options);
+      if (project.testMatch && isTestProject(project)) {
+        for (const pattern of arrayify(project.testMatch))
+          projects.push(toEntry(pattern.replace(rootDirRe, dir), { dir }));
+      }
+      const dependencies = await resolveDependencies(project, dir, options);
+      for (const dependency of dependencies) {
+        dependency.specifier = dependency.specifier.replace(rootDirRe, dir);
+        projects.push(dependency);
+      }
     }
   }
 
@@ -147,8 +150,7 @@ const resolveDependencies = async (
     ? [resolveWithPrefix('jest-sequencer-', config.testSequencer, rootDir)]
     : [];
 
-  const setupFiles = config.setupFiles ?? [];
-  const setupFilesAfterEnv = config.setupFilesAfterEnv ?? [];
+  const setupFiles = [...(config.setupFiles ?? []), ...(config.setupFilesAfterEnv ?? [])];
   const globalSetup = config.globalSetup ? [config.globalSetup] : [];
   const globalTeardown = config.globalTeardown ? [config.globalTeardown] : [];
 
@@ -162,8 +164,7 @@ const resolveDependencies = async (
     ...resolvers,
     ...reporters,
     ...watchPlugins,
-    ...setupFiles,
-    ...setupFilesAfterEnv,
+    ...setupFiles.map(id => (isInternal(id) ? toAbsolute(id, rootDir) : id)),
     ...transform,
     ...moduleNameMapper,
     ...testResultsProcessor,
