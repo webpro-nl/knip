@@ -15,7 +15,7 @@ const title = 'Bun';
 const enablers =
   'This plugin is enabled when a `bun.lock` or `bun.lockb` file is found or a `bun test` script is configured.';
 
-const patterns = ['**/*.{test,spec}.{js,jsx,ts,tsx}', '**/*_{test,spec}.{js,jsx,ts,tsx}'];
+const pattern = '**/*{.,_}{test,spec}.{js,jsx,ts,tsx,mjs,cjs,mts,cts}';
 
 const getBunTest = (script: string, cwd: string, getScriptCommands: GetScriptCommands) => {
   if (!script.includes('bun')) return;
@@ -50,21 +50,17 @@ const resolveConfig: ResolveConfig<BunfigConfig> = localConfig => {
 // Bun reads only `./`, `../` and `/` arguments as paths; any other argument filters test files by path
 const isPath = (arg: string) => /^\.{0,2}\//.test(arg);
 
-const toFilterPatterns = (filter: string) => {
-  if (filter === '.') return patterns;
-  if (/\.[cm]?[jt]sx?$/.test(filter)) return [`**/*${filter}`];
-  return [
-    ...patterns.map(pattern => `**/*${filter}*/${pattern}`),
-    ...patterns.map(pattern => pattern.replace('**/*', `**/*${filter}*`)),
-  ];
+const toFilterPattern = (filter: string) => {
+  if (filter === '.') return pattern;
+  if (/\.[cm]?[jt]sx?$/.test(filter)) return `**/*${filter}`;
+  return pattern.replace('**/*', `**/*${filter}*{/**/*,}`);
 };
 
-const toPatterns = (arg: string) => {
-  if (/[*{?]/.test(arg)) return [arg];
-  if (!isPath(arg)) return toFilterPatterns(arg);
-  if (/\.\w+$/.test(arg)) return [arg];
-  const dir = arg.replace(/\/+$/, '');
-  return patterns.map(pattern => `${dir}/${pattern}`);
+const toPattern = (arg: string) => {
+  if (/[*{?]/.test(arg)) return arg;
+  if (!isPath(arg)) return toFilterPattern(arg);
+  if (/\.\w+$/.test(arg)) return arg;
+  return `${arg.replace(/\/+$/, '')}/${pattern}`;
 };
 
 const resolve: Resolve = options => {
@@ -73,7 +69,7 @@ const resolve: Resolve = options => {
     options.cwd !== options.rootCwd &&
     hasBunTest(options.rootManifest?.scripts, options.rootCwd, options.getScriptCommands)
   )
-    for (const pattern of patterns) inputs.push(toEntry(pattern));
+    inputs.push(toEntry(pattern));
   return inputs;
 };
 
@@ -82,8 +78,7 @@ const args: Args = {
   string: ['timeout', 'rerun-each', 'preload'],
   resolveInputs: parsed => {
     const inputs: Input[] = [];
-    for (const pattern of parsed._.length === 0 ? patterns : parsed._.flatMap(toPatterns))
-      inputs.push(toEntry(pattern));
+    for (const id of parsed._.length === 0 ? [pattern] : parsed._.map(toPattern)) inputs.push(toEntry(id));
     for (const specifier of [parsed.preload ?? []].flat()) inputs.push(toModule(specifier));
     return inputs;
   },

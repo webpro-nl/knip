@@ -412,8 +412,8 @@ test('getInputsFromScripts (bun)', () => {
   t('bun run ./main', [toBinary('bun'), toEntryPath(join(cwd, 'main.ts'), opt)]);
   t('bun run orval --config orval.config.ts', [toBinary('bun'), toBinary('orval', opt)]);
   t('bun run --cwd packages/knip watch', [toBinary('bun'), toBinary('watch', { optional: true, dir: join(cwd, 'packages/knip') })]);
-  t('bun test', [toBinary('bun'), toEntry('**/*.{test,spec}.{js,jsx,ts,tsx}'), toEntry('**/*_{test,spec}.{js,jsx,ts,tsx}')]);
-  t('bun --cwd packages/lib test', [toBinary('bun'), toEntry('**/*.{test,spec}.{js,jsx,ts,tsx}', { dir: join(cwd, 'packages/lib') }), toEntry('**/*_{test,spec}.{js,jsx,ts,tsx}', { dir: join(cwd, 'packages/lib') })]);
+  t('bun test', [toBinary('bun'), toEntry('**/*{.,_}{test,spec}.{js,jsx,ts,tsx,mjs,cjs,mts,cts}')]);
+  t('bun --cwd packages/lib test', [toBinary('bun'), toEntry('**/*{.,_}{test,spec}.{js,jsx,ts,tsx,mjs,cjs,mts,cts}', { dir: join(cwd, 'packages/lib') })]);
   t('bun add zod', [toBinary('bun')]);
   t('bun check', [toBinary('bun')]);
   t('bun dedupe', [toBinary('bun')]);
@@ -448,7 +448,7 @@ test('getInputsFromScripts (bun)', () => {
   t('bun ci', [toBinary('bun')]);
   t('bun --bun custom-tool build --require ./missing.cjs', [toBinary('bun'), toBinary('custom-tool')], withBuild);
   t('bun build ./scripts/cron.ts', [toBinary('bun')], withBuild);
-  t('bun test src', [toBinary('bun'), toEntry('**/*src*/**/*.{test,spec}.{js,jsx,ts,tsx}'), toEntry('**/*src*/**/*_{test,spec}.{js,jsx,ts,tsx}'), toEntry('**/*src*.{test,spec}.{js,jsx,ts,tsx}'), toEntry('**/*src*_{test,spec}.{js,jsx,ts,tsx}')], lifecycle);
+  t('bun test src', [toBinary('bun'), toEntry('**/*src*{/**/*,}{.,_}{test,spec}.{js,jsx,ts,tsx,mjs,cjs,mts,cts}')], lifecycle);
   t('bun run build ./scripts/cron.ts', [toBinary('bun'), toBinary('node'), toEntryPath('./scripts/cron.ts', opt)], withBuild);
   t('bun check ./scripts/cron.ts', [toBinary('bun'), toBinary('node'), toEntryPath('./scripts/cron.ts', opt)], withCheck);
   t('bun -b custom-tool build --require ./missing.cjs', [toBinary('bun'), toBinary('custom-tool')], withBuild);
