@@ -9,3 +9,4 @@ jobs:
       - uses: actions/checkout@v6
       - run: mocha "specs/*.js"
         working-directory: packages/app
+      - run: pnpm --dir packages/app node scripts/build.js

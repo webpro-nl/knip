@@ -69,7 +69,7 @@ export const resolveConfig: ResolveConfig = async (config, options) => {
             input.specifier = relative(join(dir, path), join(rootCwd, input.specifier));
           }
           if (isProduction) Object.assign(input, { optional: true });
-          inputs.add({ ...input, dir });
+          inputs.add({ ...input, dir: input.dir ?? dir });
         }
       }
     }
