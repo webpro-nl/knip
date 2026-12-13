@@ -1,7 +1,7 @@
 import type { Plugin, ResolveConfig } from '../../types/config.ts';
 import { isFile, loadJSON } from '../../util/fs.ts';
 import { toDependency } from '../../util/input.ts';
-import { resolve } from '../../util/path.ts';
+import { toAbsolute } from '../../util/path.ts';
 import { resolvePackageManifestPath } from '../../util/resolve.ts';
 import type { CapacitorConfig, CapacitorPlatform, CapacitorPluginPackage } from './types.ts';
 
@@ -16,9 +16,9 @@ const config = ['capacitor.config.{json,js,ts}'];
 
 const resolveConfig: ResolveConfig<CapacitorConfig> = async (config, { configFileDir, cwd, manifest }) => {
   const platforms: CapacitorPlatform[] = [];
-  const androidDir = resolve(configFileDir, config.android?.path ?? 'android');
+  const androidDir = toAbsolute(config.android?.path ?? 'android', configFileDir);
   if (isFile(androidDir, 'capacitor.settings.gradle')) platforms.push('android');
-  const iosDir = resolve(configFileDir, config.ios?.path ?? 'ios');
+  const iosDir = toAbsolute(config.ios?.path ?? 'ios', configFileDir);
   const hasIOS = isFile(iosDir, 'App/Podfile') || isFile(iosDir, 'App/CapApp-SPM/Package.swift');
   if (hasIOS) platforms.push('ios');
 
