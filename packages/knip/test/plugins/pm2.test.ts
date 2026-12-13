@@ -32,12 +32,12 @@ test('Find entry files with the pm2 plugin from ecosystem config', async () => {
   assert(!('apps/worker/index.js' in issues.files));
   assert(!('src/server.js' in issues.files));
   assert(!('src/scheduler.js' in issues.files));
-  assert('src/unused.js' in issues.files);
+  assert.deepEqual(Object.keys(issues.files).sort(), ['dist/queue.js', 'src/unused.js']);
 
   assert.deepEqual(counters, {
     ...baseCounters,
-    files: 1,
-    processed: 6,
-    total: 6,
+    files: 2,
+    processed: 9,
+    total: 9,
   });
 });

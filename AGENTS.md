@@ -111,7 +111,7 @@ Start out with running the relevant test(s) first:
 ```sh
 cd packages/knip
 bun test test/util/get-inputs-from-scripts.test.ts
-node --test test/commonjs.test.ts
+node --test test/language/commonjs.test.ts
 ```
 
 Run smoke tests with Bun:
@@ -125,7 +125,6 @@ Run smoke tests with Node.js:
 
 ```sh
 cd packages/knip
-node --test test/commonjs.test.ts
 pnpm test --runtime node --smoke
 ```
 

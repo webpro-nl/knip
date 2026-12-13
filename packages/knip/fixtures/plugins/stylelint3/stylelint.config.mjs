@@ -8,4 +8,5 @@ export default {
       rules: {},
     },
   ],
+  plugins: 'stylelint-order',
 };

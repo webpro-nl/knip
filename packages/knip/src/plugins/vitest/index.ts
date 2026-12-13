@@ -84,6 +84,9 @@ const findConfigDependencies = (localConfig: ViteConfig, options: PluginOptions,
     : [];
 
   const setupFiles = [testConfig.setupFiles ?? []].flat().map(specifier => toModule(specifier, { dir: vitestRoot }));
+  const snapshotEnvironment = testConfig.snapshotEnvironment
+    ? [toModule(testConfig.snapshotEnvironment, { dir: vitestRoot })]
+    : [];
   const snapshotSerializers = (testConfig.snapshotSerializers ?? []).map(specifier =>
     toModule(specifier, { dir: vitestRoot })
   );
@@ -99,27 +102,18 @@ const findConfigDependencies = (localConfig: ViteConfig, options: PluginOptions,
     }
   }
 
-  const projectsDependencies: Input[] = [];
-  if (testConfig.projects !== undefined) {
-    for (const projectConfig of testConfig.projects) {
-      if (isProjectConfig(projectConfig)) {
-        projectsDependencies.push(...findConfigDependencies(projectConfig, options, vitestRoot));
-      }
-    }
-  }
-
   return [
     ...environments,
     ...reporters,
     ...coverage,
     ...setupFiles,
+    ...snapshotEnvironment,
     ...snapshotSerializers,
     ...globalSetup,
     ...runner,
     ...diff,
     ...checker,
     ...workspaceDependencies,
-    ...projectsDependencies,
   ];
 };
 
@@ -210,6 +204,7 @@ export const resolveConfig: ResolveConfig<ViteConfigOrFn | VitestWorkspaceConfig
   };
 
   const seenRoots = new Set<string>();
+  const inheritedRoots = new Map<ViteConfig, string>();
 
   for (const cfg of configs) {
     const lint = cfg.lint;
@@ -228,10 +223,15 @@ export const resolveConfig: ResolveConfig<ViteConfigOrFn | VitestWorkspaceConfig
       cfg.test?.root || !options.isResolvedConfigFile
         ? toAbsolute(cfg.test?.root ?? '.', options.cwd)
         : toAbsolute('.', options.configFileDir);
+    const inheritedRoot = cfg.test?.root || cfg.root ? undefined : inheritedRoots.get(cfg);
     // Vitest falls back to the top-level root, but file projects get their config directory as root
     const vitestRoot =
-      !cfg.test?.root && cfg.root && !options.isResolvedConfigFile ? toAbsolute(cfg.root, options.cwd) : testRoot;
+      inheritedRoot ??
+      (!cfg.test?.root && cfg.root && !options.isResolvedConfigFile ? toAbsolute(cfg.root, options.cwd) : testRoot);
     const dir = cfg.test?.dir ? toAbsolute(cfg.test.dir, testRoot) : vitestRoot;
+    for (const project of cfg.test?.projects ?? []) {
+      if (isProjectConfig(project)) inheritedRoots.set(project, vitestRoot);
+    }
 
     if (cfg.test || options.pluginName === 'vitest') {
       if (cfg.test?.include) {

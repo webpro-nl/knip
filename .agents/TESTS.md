@@ -92,8 +92,9 @@ round-trip), `util/` & `graph-explorer/` (unit, no fixtures), `session/`.
 `node --test` (`--runtime`, default bun). CLI tests use `src/cli.ts` on bun but
 `dist/cli.js` on node; run `pnpm build` first, since a stale `dist` silently
 reports old behavior. Spawn the CLI only through the `exec` helper in
-`test/cli/`; a hand-rolled `spawnSync` of `src/cli.ts` breaks on the Node 20 CI
-legs. `pnpm build` type-checks `src` only, so type-check changed tests apart.
+`test/helpers/exec.ts`; a hand-rolled `spawnSync` of `src/cli.ts` breaks on the
+Node 20 CI legs. `pnpm build` type-checks `src` only, so type-check changed
+tests apart.
 
 - default → `test/**/*.test.ts`
 - `--smoke` → `test/!(cli|e2e|fix)/**` — everything except the heavy integration
