@@ -22,7 +22,9 @@ const enablers = ['sanity'];
 
 const config = ['sanity.cli.{ts,js}'];
 
-const entry = ['sanity.config.{js,jsx,ts,tsx}', 'sanity.blueprint.{ts,js,json}'];
+const entry = ['sanity.blueprint.{ts,js,json}'];
+
+const production = ['sanity.config.{js,jsx,ts,tsx}'];
 
 const defineCliConfig = { module: 'sanity/cli', name: 'defineCliConfig' };
 
@@ -37,7 +39,10 @@ const getDefineApplicationEntry = (program: Program) => {
 
 const resolveFromAST: ResolveFromAST = (program, options) => {
   const inputs: Input[] = [];
-  if (!options.config.entry) for (const id of entry) inputs.push(toEntry(id));
+  if (!options.config.entry) {
+    for (const id of entry) inputs.push(toEntry(id));
+    for (const id of production) inputs.push(toEntry(id, { production: true }));
+  }
   const config: SanityCliConfig | undefined = getStaticConfig(program, { app: { entry: true } }, defineCliConfig);
   if (config?.app) inputs.push(toEntryPath(config.app.entry ?? './src/App', { production: true }));
   else if (!config) {
@@ -52,6 +57,7 @@ const plugin: Plugin = {
   enablers,
   config,
   entry,
+  production,
   resolveFromAST,
 };
 

@@ -18,6 +18,20 @@ test('Find dependencies with the Sanity plugin', async () => {
   });
 });
 
+test('Find dependencies with the Sanity plugin (production)', async () => {
+  const options = await createOptions({ cwd, isProduction: true });
+  const { issues, counters } = await main(options);
+
+  assert(issues.dependencies['package.json']['@sanity/blueprints']);
+
+  assert.deepEqual(counters, {
+    ...baseCounters,
+    dependencies: 1,
+    processed: 2,
+    total: 2,
+  });
+});
+
 test('Replace the default Sanity entries with an entry override', async () => {
   const options = await createOptions({ cwd, args: { config: resolve('fixtures/plugins/sanity/overrides.json') } });
   const { issues, counters } = await main(options);
