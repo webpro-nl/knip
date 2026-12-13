@@ -97,7 +97,14 @@ export const build = timerify(async function build({
 
   const externalRefsFromInputs: ExternalRefsFromInputs | undefined = options.isSession ? new Map() : undefined;
 
-  const resolveInput = createInputHandler(deputy, chief, addIssue, externalRefsFromInputs, options);
+  const resolveInput = createInputHandler(
+    deputy,
+    chief,
+    addIssue,
+    externalRefsFromInputs,
+    options,
+    principal.toSourceFilePath
+  );
   const handleInput = (input: Input, workspace: Workspace, owner = workspace.manifestPath) => {
     subpathReferences.addInput(input, owner);
     return resolveInput(input, workspace);

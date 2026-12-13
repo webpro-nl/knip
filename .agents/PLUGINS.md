@@ -189,7 +189,8 @@ runs before config files are loaded, so read the tool's options from
 `manifest.scripts`. Don't guess: a pair redirects every `package.json` entry
 under its `outDir`, with or without a source file.
 
-Plugin inputs are not mapped: for a config value that points into build output,
+For a literal path into build output, `toEntryPath` prefers the mapped source
+and checks the selected file against `.gitignore`. For `toEntry` patterns,
 return a pattern for the source location (see `oclif`).
 
 ## Fixtures

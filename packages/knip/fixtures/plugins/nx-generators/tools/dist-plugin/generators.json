@@ -1,0 +1,5 @@
+{
+  "generators": {
+    "library": { "factory": "./dist/generators/library/generator" }
+  }
+}

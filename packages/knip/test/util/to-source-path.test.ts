@@ -11,7 +11,9 @@ const workspace = { outDirMaps: [{ srcDir, outDir }] } as Workspace;
 const chief = { cwd, findWorkspaceByFilePath: () => workspace } as unknown as ConfigurationChief;
 test('Map JSX output paths back to TSX source files', () => {
   const distPath = join(outDir, 'index.jsx');
-  assert.equal(getModuleSourcePathHandler(chief)(distPath), join(srcDir, 'index.tsx'));
+  const toSourceFilePath = getModuleSourcePathHandler(chief);
+  assert.equal(toSourceFilePath(distPath, ['.ts']), undefined);
+  assert.equal(toSourceFilePath(distPath), join(srcDir, 'index.tsx'));
   assert.deepEqual(toSourceMappedSpecifiers(workspace, distPath), [
     join(srcDir, 'index.{js,mjs,cjs,jsx,ts,tsx,mts,cts}'),
   ]);

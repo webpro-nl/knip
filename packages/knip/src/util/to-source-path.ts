@@ -80,13 +80,9 @@ export const getWorkspacePackageTargetHandler = (chief: ConfigurationChief): Wor
 };
 
 export const getModuleSourcePathHandler = (chief: ConfigurationChief) => {
-  const toSourceMapCache = new Map<string, string | undefined>();
-
   return (filePath: string, extensions = sourceExtensions) => {
     if (!isInternal(filePath) || hasTSExt.test(filePath)) return;
-    if (toSourceMapCache.has(filePath)) return toSourceMapCache.get(filePath);
     const workspace = chief.findWorkspaceByFilePath(filePath);
-    let result: string | undefined;
     if (workspace?.outDirMaps) {
       for (const { srcDir, outDir } of workspace.outDirMaps) {
         if (!(isUnderOutDir(filePath, outDir) || srcDir === outDir)) continue;
@@ -94,13 +90,10 @@ export const getModuleSourcePathHandler = (chief: ConfigurationChief) => {
         const srcFilePath = findFileWithExtensions(basePath, extensions);
         if (srcFilePath && srcFilePath !== filePath) {
           debugLog('*', `Source mapping ${toRelative(filePath, chief.cwd)} → ${toRelative(srcFilePath, chief.cwd)}`);
-          result = srcFilePath;
-          break;
+          return srcFilePath;
         }
       }
     }
-    toSourceMapCache.set(filePath, result);
-    return result;
   };
 };
 

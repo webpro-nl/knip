@@ -1,0 +1,5 @@
+{
+  "executors": {
+    "build": { "implementation": "./dist/executors/build/executor" }
+  }
+}
