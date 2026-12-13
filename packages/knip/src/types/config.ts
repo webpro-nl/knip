@@ -19,6 +19,7 @@ export interface GetInputsFromScriptsOptions extends BaseOptions {
   expandedScripts?: Set<string>;
   manifestDir?: string;
   configArgsByPlugin?: Partial<Record<PluginName, PluginCommand[]>>;
+  isUnknownCwd?: boolean;
 }
 
 export type PluginCommand = { cwd: string; args: ParsedArgs };

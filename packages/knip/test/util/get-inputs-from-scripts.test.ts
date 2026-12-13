@@ -43,15 +43,99 @@ const t: T = (script, dependencies = [], options = { cwd }) =>
 test('capture config arguments only in the known shell directory', () => {
   const vite: PluginCommand[] = [];
   const options = { cwd, configArgsByPlugin: { vite } };
+  const sub = { dir: join(cwd, 'sub') };
+  t(['(cd sub && pnpm exec vite build --mode docs); vite build --mode site', 'cd sub && vite build --mode extra', 'vite build --mode root'], [toBinary('cd'), toBinary('vite', sub), toBinary('vite'), toBinary('cd'), toBinary('vite', { dir: cwd }), toBinary('vite')], options);
   t(
-    ['(cd sub && pnpm exec vite build --mode docs); vite build --mode site', 'cd sub && vite build --mode extra', 'vite build --mode root'],
-    [toBinary('cd'), toBinary('vite'), toBinary('vite'), toBinary('cd'), toBinary('vite'), toBinary('vite')],
+    ['(cd $DIR && pnpm exec vite build --mode docs); vite build --mode preview', 'cd $DIR && vite build --mode extra', 'pushd sub && vite build --mode extra && popd && vite build --mode extra'],
+    [toBinary('cd'), toBinary('vite'), toBinary('vite'), toBinary('cd'), toBinary('vite'), toBinary('pushd'), toBinary('vite'), toBinary('popd'), toBinary('vite')],
     options
   );
   assert.deepEqual(
-    vite.map(command => command.args.mode),
-    ['site', 'root']
+    vite.map(command => [command.args.mode, command.cwd]),
+    [
+      ['docs', sub.dir],
+      ['site', cwd],
+      ['extra', sub.dir],
+      ['root', cwd],
+      ['preview', cwd],
+    ]
   );
+});
+
+test('getInputsFromScripts (cd)', () => {
+  const dir = join(cwd, 'dir');
+  const node = toBinary('node', { dir: cwd });
+  const index = toEntryPath('./index.js', { ...opt, dir });
+  const inDir = [toBinary('cd'), node, index];
+  t('cd dir && node ./index.js', inDir);
+  t('cd dir; node ./index.js', inDir);
+  t('cd dir\nnode ./index.js', inDir);
+  t('cd ./dir/ && node ./index.js', inDir);
+  t(`cd ${dir} && node ./index.js`, inDir);
+  t('cd dir || exit 1\nnode ./index.js', [toBinary('cd'), toBinary('exit'), node, index]);
+  t('node ./script.js && cd dir && node ./index.js', [toBinary('node'), js, ...inDir]);
+  t('cd dir && cd .. && node ./script.js', [toBinary('cd'), toBinary('cd'), toBinary('node'), js]);
+  t('cd dir && node --test "checks/*.js"', [toBinary('cd'), node, toEntry('checks/*.js', { dir })]);
+  t('cd dir && bun run ./index', [toBinary('cd'), toBinary('bun', { dir }), toEntryPath(join(dir, 'index.js'), { ...opt, dir })]);
+  t('cd .. && node ./script.js', [toBinary('cd'), toBinary('node'), toEntryPath('./script.js', { ...opt, dir: cwd })], { cwd: dir });
+});
+
+test('getInputsFromScripts (cd and binaries)', () => {
+  const dir = join(cwd, 'packages/lib');
+  const config = toConfig('typescript', 'tsconfig.build.json', { dir });
+  const tsc = toBinary('tsc', { dir: cwd });
+  t('cd packages/lib && tsc -p tsconfig.build.json', [toBinary('cd'), tsc, config]);
+  t('cd packages/lib && cross-env NODE_ENV=production tsc -p tsconfig.build.json', [toBinary('cd'), toBinary('cross-env'), tsc, config]);
+  t('cd packages/lib && pnpm exec tsc -p tsconfig.build.json', [toBinary('cd'), toBinary('tsc', { dir }), config]);
+  t('cd packages/lib && pnpm exec program', [toBinary('cd'), toBinary('program', { dir })]);
+  t('cd packages/lib && npx tsc -p tsconfig.build.json', [toBinary('cd'), toBinary('tsc', { ...opt, dir }), config]);
+  t('pnpm build && cd examples/studios/movies-studio && sanity deploy', [toBinary('cd'), toBinary('sanity')], { cwd, manifest: toManifest(['build']) });
+});
+
+test('getInputsFromScripts (cd in a shell of its own)', () => {
+  const dir = join(cwd, 'dir');
+  const node = toBinary('node', { dir: cwd });
+  const index = toEntryPath('./index.js', { ...opt, dir });
+  t('(cd dir && node ./index.js); node ./script.js', [toBinary('cd'), node, index, toBinary('node'), js]);
+  t('cd dir && (node ./index.js)', [toBinary('cd'), node, index]);
+  t('cd dir | cat; node ./script.js', [toBinary('cd'), toBinary('cat'), toBinary('node'), js]);
+  t('cd dir & node ./script.js', [toBinary('cd'), toBinary('node'), js]);
+  t('echo $(cd dir && node ./index.js) && node ./script.js', [toBinary('echo'), toBinary('cd'), node, index, toBinary('node'), js]);
+  t('build() { cd dir; }; node ./script.js', [toBinary('cd'), toBinary('node'), js]);
+  const sim = toBinary('bun', { dir: join(cwd, 'apps/sim') });
+  const realtime = toBinary('bun', { dir: join(cwd, 'apps/realtime') });
+  const inputs = [toBinary('concurrently'), toBinary('cd'), sim, toBinary('cd'), realtime, toBinary('node'), js];
+  t('concurrently "cd apps/sim && bun run dev" "cd apps/realtime && bun run dev"; node ./script.js', inputs, { cwd, manifest: toManifest(['dev']) });
+});
+
+test('getInputsFromScripts (cd to an unknown directory)', () => {
+  const unchanged = [toBinary('cd'), toBinary('node'), js];
+  t('cd $DIR && node ./script.js', unchanged);
+  t('cd ${INIT_CWD:-.} && node ./script.js', unchanged);
+  t('cd "$DIR/dir" && node ./script.js', unchanged);
+  t('cd - && node ./script.js', unchanged);
+  t('cd ~ && node ./script.js', unchanged);
+  t('cd ~/dir && node ./script.js', unchanged);
+  t('cd && node ./script.js', unchanged);
+  t('cd $(git rev-parse --show-toplevel) && node ./script.js', [toBinary('cd'), toBinary('git'), toBinary('node'), js]);
+  t('pushd dir && node ./script.js && popd', [toBinary('pushd'), toBinary('node'), js, toBinary('popd')]);
+  t('cd $DIR && node ./index.js && cd .. && node ./script.js', [toBinary('cd'), toBinary('node'), toEntryPath('./index.js', opt), toBinary('cd'), toBinary('node'), js]);
+  t('cd $DIR && concurrently "cd dir && node ./index.js"', [toBinary('cd'), toBinary('concurrently'), toBinary('cd'), toBinary('node'), toEntryPath('./index.js', opt)]);
+});
+
+test('getInputsFromScripts (cd to another workspace)', () => {
+  const lib = join(cwd, 'packages/lib');
+  const dir = join(cwd, 'dir');
+  const manifest = createManifest({ scripts: { build: 'tsc -p tsconfig.build.json', start: 'bun ./index.js' } });
+  const workspaces = { cwd, getManifest: (path: string) => (path === lib || path === dir ? manifest : undefined) };
+  const tsc = [toBinary('tsc', { dir: lib }), toConfig('typescript', 'tsconfig.build.json', { dir: lib })];
+  t('cd packages/lib && pnpm build', [toBinary('cd')], workspaces);
+  t('pnpm build && cd packages/lib && pnpm build', [toBinary('build'), toBinary('cd')], workspaces);
+  t('cd packages/lib && cd ../.. && pnpm build', [toBinary('cd'), toBinary('cd'), toBinary('build')], workspaces);
+  t('cd packages/lib && pnpm run build --watch', [toBinary('cd'), ...tsc], workspaces);
+  t('cd packages && pnpm --dir lib exec tsc -p tsconfig.build.json', [toBinary('cd'), ...tsc], workspaces);
+  const fromFile = { ...workspaces, manifestDir: join(cwd, '..') };
+  t('cd dir && pnpm start --watch', [toBinary('cd'), toBinary('bun', { dir }), toEntryPath(join(dir, 'index.js'), { ...opt, dir })], fromFile);
 });
 
 test('getInputsFromScripts (unknown programs)', () => {

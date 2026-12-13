@@ -10,3 +10,6 @@ jobs:
       - run: mocha "specs/*.js"
         working-directory: packages/app
       - run: pnpm --dir packages/app node scripts/build.js
+      - run: |
+          cd packages/app
+          node scripts/release.js

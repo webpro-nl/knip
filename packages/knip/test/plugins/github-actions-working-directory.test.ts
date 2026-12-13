@@ -15,7 +15,7 @@ test('Resolve scripts from the working directory of a step, job or workflow', as
   assert.deepEqual(counters, {
     ...baseCounters,
     files: 1,
-    processed: 5,
-    total: 5,
+    processed: 6,
+    total: 6,
   });
 });
