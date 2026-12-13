@@ -8,6 +8,8 @@ module.exports = {
     {
       displayName: 'api',
       rootDir: 'packages/api',
+      setupFiles: ['./setup.js'],
+      setupFilesAfterEnv: ['<rootDir>/after-env.js'],
       testMatch: ['**/*.int-spec.js'],
     },
     {

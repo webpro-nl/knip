@@ -42,14 +42,10 @@ const isTestProject = (project: JestInitialOptions) =>
   !project.testPathIgnorePatterns &&
   arrayify(project.testMatch).every(pattern => !pattern.startsWith('!'));
 
-const getInlineProjectEntries = (project: JestInitialOptions, { configFileDir, cwd }: PluginOptions) => {
-  if (!project.testMatch || !isTestProject(project)) return [];
-  const dir =
-    typeof project.rootDir === 'string'
-      ? toAbsolute(project.rootDir.replace(rootDirRe, configFileDir), cwd)
-      : configFileDir;
-  return arrayify(project.testMatch).map(pattern => toEntry(pattern.replace(rootDirRe, dir), { dir }));
-};
+const getInlineProjectRootDir = (project: JestInitialOptions, { configFileDir, cwd }: PluginOptions) =>
+  typeof project.rootDir === 'string'
+    ? toAbsolute(project.rootDir.replace(rootDirRe, configFileDir), cwd)
+    : configFileDir;
 
 const resolveDependencies = async (
   config: JestInitialOptions,
@@ -85,9 +81,15 @@ const resolveDependencies = async (
         if (configExtensions.includes(extname(file).slice(1))) projects.push(toConfig('jest', file));
       }
     } else {
-      for (const input of getInlineProjectEntries(project, options)) projects.push(input);
-      const dependencies = await resolveDependencies(project, rootDir, options);
-      for (const dependency of dependencies) projects.push(dependency);
+      const dir = getInlineProjectRootDir(project, options);
+      if (project.testMatch && isTestProject(project)) {
+        for (const pattern of arrayify(project.testMatch)) projects.push(toEntry(pattern, { dir }));
+      }
+      const dependencies = await resolveDependencies(project, dir, options);
+      for (const dependency of dependencies) {
+        dependency.dir ??= dir;
+        projects.push(dependency);
+      }
     }
   }
 
@@ -195,7 +197,7 @@ const resolveConfig: ResolveConfig<JestConfig> = async (localConfig, options) =>
   if (localConfig.testMatch && !options.config.entry) entries.push(...mocks.map(id => toEntry(id)));
 
   const result = inputs.map(dependency => {
-    dependency.specifier = normalize(replaceRootDir(dependency.specifier));
+    dependency.specifier = normalize(dependency.specifier.replace(rootDirRe, dependency.dir ?? rootDir));
     return dependency;
   });
 
