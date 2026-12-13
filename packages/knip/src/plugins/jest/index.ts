@@ -43,7 +43,7 @@ const isTestProject = (project: JestInitialOptions) =>
   arrayify(project.testMatch).every(pattern => !pattern.startsWith('!'));
 
 const getInlineProjectRootDir = (project: JestInitialOptions, { configFileDir, cwd }: PluginOptions) =>
-  typeof project.rootDir === 'string'
+  typeof project.rootDir === 'string' && project.rootDir
     ? toAbsolute(project.rootDir.replace(rootDirRe, configFileDir), cwd)
     : configFileDir;
 
@@ -87,7 +87,7 @@ const resolveDependencies = async (
       }
       const dependencies = await resolveDependencies(project, dir, options);
       for (const dependency of dependencies) {
-        dependency.dir ??= dir;
+        if (rootDirRe.test(dependency.specifier)) dependency.dir ??= dir;
         projects.push(dependency);
       }
     }
@@ -149,8 +149,7 @@ const resolveDependencies = async (
     ? [resolveWithPrefix('jest-sequencer-', config.testSequencer, rootDir)]
     : [];
 
-  const setupFiles = config.setupFiles ?? [];
-  const setupFilesAfterEnv = config.setupFilesAfterEnv ?? [];
+  const setupFiles = [...(config.setupFiles ?? []), ...(config.setupFilesAfterEnv ?? [])];
   const globalSetup = config.globalSetup ? [config.globalSetup] : [];
   const globalTeardown = config.globalTeardown ? [config.globalTeardown] : [];
 
@@ -164,8 +163,7 @@ const resolveDependencies = async (
     ...resolvers,
     ...reporters,
     ...watchPlugins,
-    ...setupFiles,
-    ...setupFilesAfterEnv,
+    ...setupFiles.map(id => toModule(id, { dir: rootDir })),
     ...transform,
     ...moduleNameMapper,
     ...testResultsProcessor,
