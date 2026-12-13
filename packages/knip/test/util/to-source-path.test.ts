@@ -18,3 +18,19 @@ test('Map JSX output paths back to TSX source files', () => {
     join(srcDir, 'index.{js,mjs,cjs,jsx,ts,tsx,mts,cts}'),
   ]);
 });
+
+test('Keep in-place source mapping inside its source directory', () => {
+  const workspace = { outDirMaps: [{ srcDir, outDir: srcDir }] } as Workspace;
+  const chief = { cwd, findWorkspaceByFilePath: () => workspace } as unknown as ConfigurationChief;
+  const toSourceFilePath = getModuleSourcePathHandler(chief);
+  assert.equal(toSourceFilePath(join(cwd, 'bin/index.jsx')), undefined);
+  assert.equal(toSourceFilePath(join(srcDir, 'index.jsx')), join(srcDir, 'index.tsx'));
+});
+
+test('Keep in-place source mapping from replacing a JavaScript file that exists', () => {
+  const workspace = { outDirMaps: [{ srcDir: outDir, outDir }] } as Workspace;
+  const chief = { cwd, findWorkspaceByFilePath: () => workspace } as unknown as ConfigurationChief;
+  const toSourceFilePath = getModuleSourcePathHandler(chief);
+  assert.equal(toSourceFilePath(join(outDir, 'index.jsx')), undefined);
+  assert.equal(toSourceFilePath(join(outDir, 'index.d.ts')), join(outDir, 'index.js'));
+});
