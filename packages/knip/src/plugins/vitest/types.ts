@@ -33,6 +33,7 @@ interface VitestConfig {
     reporters?: (string | [string, unknown] | unknown)[];
     runner?: string;
     setupFiles?: string | string[];
+    snapshotEnvironment?: string;
     snapshotSerializers?: string[];
     typecheck?: {
       checker?: string;

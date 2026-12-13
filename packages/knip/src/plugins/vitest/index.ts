@@ -84,6 +84,9 @@ const findConfigDependencies = (localConfig: ViteConfig, options: PluginOptions,
     : [];
 
   const setupFiles = [testConfig.setupFiles ?? []].flat().map(specifier => toModule(specifier, { dir: vitestRoot }));
+  const snapshotEnvironment = testConfig.snapshotEnvironment
+    ? [toModule(testConfig.snapshotEnvironment, { dir: vitestRoot })]
+    : [];
   const snapshotSerializers = (testConfig.snapshotSerializers ?? []).map(specifier =>
     toModule(specifier, { dir: vitestRoot })
   );
@@ -113,6 +116,7 @@ const findConfigDependencies = (localConfig: ViteConfig, options: PluginOptions,
     ...reporters,
     ...coverage,
     ...setupFiles,
+    ...snapshotEnvironment,
     ...snapshotSerializers,
     ...globalSetup,
     ...runner,

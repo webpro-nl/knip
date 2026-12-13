@@ -3,5 +3,6 @@ export default {
   test: {
     include: ['src/**/*.test.ts'],
     setupFiles: ['./setup.ts'],
+    snapshotEnvironment: './snapshot-environment.ts',
   },
 };
