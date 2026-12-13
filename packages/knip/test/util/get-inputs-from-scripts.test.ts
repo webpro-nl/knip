@@ -520,13 +520,7 @@ test('getInputsFromScripts (vp)', () => {
   const packEntry = { production: true, allowIncludeExports: true };
   t('vp pack', [toBinary('vp')]);
   t('vp pack src/index.ts', [toBinary('vp'), toEntry('src/index.ts', packEntry)]);
-  t('vp pack --entry src/cli.ts --deps.neverBundle react --publint --attw', [
-    toBinary('vp'),
-    toEntry('src/cli.ts', packEntry),
-    toDependency('react', opt),
-    toDependency('publint', opt),
-    toDependency('@arethetypeswrong/core', opt),
-  ]);
+  t('vp pack --entry src/cli.ts --deps.neverBundle react --publint --attw', [toBinary('vp'), toEntry('src/cli.ts', packEntry), toDependency('react', opt), toDependency('publint', opt), toDependency('@arethetypeswrong/core', opt)]);
   t('vp pack --sourcemap inline src/index.ts', [toBinary('vp'), toEntry('src/index.ts', packEntry)]);
   t('vp pack --watch src', [toBinary('vp')]);
   t('vp pack --config custom.ts', [toBinary('vp')]);
@@ -844,11 +838,7 @@ test('getInputsFromScripts (start-server-and-test)', () => {
   t("server-test '8000|9000'", [toBinary('server-test')]);
   t("start-test '3000|3001' 'node ./script.js'", [toBinary('start-test'), toBinary('node'), js]);
   t("start-test 'node ./script.js' '3000|3001'", [toBinary('start-test'), toBinary('node'), js]);
-  t("start-server-and-test --expect 404 eval:server http://localhost:8976 'vitest run --testTimeout=60000 --config vitest.config.evals.ts'", [
-    toBinary('start-server-and-test'),
-    toBinary('vitest'),
-    toConfig('vitest', 'vitest.config.evals.ts'),
-  ]);
+  t("start-server-and-test --expect 404 eval:server http://localhost:8976 'vitest run --testTimeout=60000 --config vitest.config.evals.ts'", [toBinary('start-server-and-test'), toBinary('vitest'), toConfig('vitest', 'vitest.config.evals.ts')]);
   t(`start-test -- 'tsx "./server files/main.ts"' 3000 'node -- ./script.js'`, [toBinary('start-test'), toBinary('tsx'), toEntryPath('./server files/main.ts', opt), toBinary('node'), js]);
   t("server-test 'tsx ./main.ts # start the dev server' 3000 'node ./script.js'", [toBinary('server-test'), toBinary('tsx'), ts, toBinary('node'), js]);
 });
@@ -909,11 +899,7 @@ test('getInputsFromScripts (graphql-codegen)', () => {
 
 test('getInputsFromScripts (env-cmd environments)', () => {
   t('env-cmd -e dev rollup -c', [toBinary('env-cmd'), toBinary('rollup')]);
-  t('env-cmd -e integration-tests node ./build-integration-test/integrationTests/index.js', [
-    toBinary('env-cmd'),
-    toBinary('node'),
-    toEntryPath('./build-integration-test/integrationTests/index.js', opt),
-  ]);
+  t('env-cmd -e integration-tests node ./build-integration-test/integrationTests/index.js', [toBinary('env-cmd'), toBinary('node'), toEntryPath('./build-integration-test/integrationTests/index.js', opt)]);
   t('env-cmd -e mocha nyc mocha', [toBinary('env-cmd'), toBinary('nyc'), toBinary('mocha')]);
   t('env-cmd -e "traQ,firefox" ts-node --transpile-only ./scripts/watch.ts', [toBinary('env-cmd'), toBinary('ts-node'), toEntryPath('./scripts/watch.ts', opt)]);
   t('env-cmd -e version -- run-s update:*', [toBinary('env-cmd'), toBinary('run-s')]);
@@ -948,13 +934,7 @@ test('getInputsFromScripts (sst bind and env)', () => {
 test('getInputsFromScripts (command flags)', () => {
   t('doppler run --command="node server.ts"', [toBinary('doppler'), toBinary('node'), toEntryPath('server.ts', opt)]);
   t("doppler run -c prod --command 'tsx watch src/index.ts'", [toBinary('doppler'), toBinary('tsx'), toEntryPath('src/index.ts', opt)]);
-  t("infisical run --env=dev --command 'tsx src/seed.ts && node server.ts'", [
-    toBinary('infisical'),
-    toBinary('tsx'),
-    toEntryPath('src/seed.ts', opt),
-    toBinary('node'),
-    toEntryPath('server.ts', opt),
-  ]);
+  t("infisical run --env=dev --command 'tsx src/seed.ts && node server.ts'", [toBinary('infisical'), toBinary('tsx'), toEntryPath('src/seed.ts', opt), toBinary('node'), toEntryPath('server.ts', opt)]);
   t('infisical run -c "node server.ts"', [toBinary('infisical'), toBinary('node'), toEntryPath('server.ts', opt)]);
 });
 
@@ -1016,12 +996,7 @@ test('getInputsFromScripts (typedoc themes)', () => {
 });
 
 test('getInputsFromScripts (cucumber)', () => {
-  t('cucumber-js --require-module ts-node/register --require-module tsconfig-paths/register --require "test/integration/**/*.ts"', [
-    toBinary('cucumber-js'),
-    toModule('ts-node/register'),
-    toModule('tsconfig-paths/register'),
-    toEntry('test/integration/**/*.ts'),
-  ]);
+  t('cucumber-js --require-module ts-node/register --require-module tsconfig-paths/register --require "test/integration/**/*.ts"', [toBinary('cucumber-js'), toModule('ts-node/register'), toModule('tsconfig-paths/register'), toEntry('test/integration/**/*.ts')]);
   t('cucumber-js --require-module=ts-node/register -r src/test.ts', [toBinary('cucumber-js'), toModule('ts-node/register'), toEntry('src/test.ts')]);
   t("cucumber-js --loader ts-node/esm --import './features/**/*.ts'", [toBinary('cucumber-js'), toModule('ts-node/esm'), toEntry('./features/**/*.ts')]);
   t('cucumber-js -l ts-node/esm -i src/steps.ts', [toBinary('cucumber-js'), toModule('ts-node/esm'), toEntry('src/steps.ts')]);
