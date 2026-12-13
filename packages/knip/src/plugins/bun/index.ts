@@ -1,4 +1,5 @@
 import { registerHtmlEntryCompiler } from '../../compilers/html.ts';
+import type { Args } from '../../types/args.ts';
 import type { GetScriptCommands, IsPluginEnabled, Plugin, Resolve, ResolveConfig } from '../../types/config.ts';
 import { isFile } from '../../util/fs.ts';
 import { type Input, toModule, toEntry, toIgnore } from '../../util/input.ts';
@@ -67,18 +68,25 @@ const toPatterns = (arg: string) => {
 };
 
 const resolve: Resolve = options => {
-  const scripts = { ...options.rootManifest?.scripts, ...options.manifest.scripts };
   const inputs: Input[] = [toIgnore('bun', 'dependencies')];
-  for (const [name, script] of Object.entries(scripts)) {
-    if (typeof script !== 'string') continue;
-    const cwd = options.manifest.scripts?.[name] !== undefined ? options.cwd : options.rootCwd;
-    const parsed = getBunTest(script, cwd, options.getScriptCommands);
-    if (!parsed) continue;
-    const targets = cwd === options.cwd ? parsed._.slice(1) : [];
-    for (const pattern of targets.length === 0 ? patterns : targets.flatMap(toPatterns)) inputs.push(toEntry(pattern));
-    for (const specifier of [parsed.preload ?? []].flat()) inputs.push(toModule(specifier));
-  }
+  if (
+    options.cwd !== options.rootCwd &&
+    hasBunTest(options.rootManifest?.scripts, options.rootCwd, options.getScriptCommands)
+  )
+    for (const pattern of patterns) inputs.push(toEntry(pattern));
   return inputs;
+};
+
+const args: Args = {
+  boolean: ['coverage'],
+  string: ['timeout', 'rerun-each', 'preload'],
+  resolveInputs: parsed => {
+    const inputs: Input[] = [];
+    for (const pattern of parsed._.length === 0 ? patterns : parsed._.flatMap(toPatterns))
+      inputs.push(toEntry(pattern));
+    for (const specifier of [parsed.preload ?? []].flat()) inputs.push(toModule(specifier));
+    return inputs;
+  },
 };
 
 const plugin: Plugin = {
@@ -88,6 +96,7 @@ const plugin: Plugin = {
   config,
   resolve,
   resolveConfig,
+  args,
   registerCompilers: registerHtmlEntryCompiler,
 };
 
