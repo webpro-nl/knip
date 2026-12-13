@@ -1,0 +1,5 @@
+{
+  "name": "dist-plugin",
+  "private": true,
+  "nx-migrations": { "migrations": "./migrations.json" }
+}

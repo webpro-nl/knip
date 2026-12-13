@@ -17,8 +17,8 @@ test('Find local Nx generator factories and executor implementations', async () 
     ...baseCounters,
     devDependencies: 1,
     files: 1,
-    processed: 10,
-    total: 10,
+    processed: 13,
+    total: 13,
   });
 });
 
@@ -34,7 +34,7 @@ test('Traverse imports of Nx generators and executors in production mode', async
   assert.deepEqual(counters, {
     ...baseCounters,
     files: 2,
-    processed: 10,
-    total: 10,
+    processed: 13,
+    total: 13,
   });
 });

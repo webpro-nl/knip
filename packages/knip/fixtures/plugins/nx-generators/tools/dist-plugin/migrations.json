@@ -1,0 +1,5 @@
+{
+  "generators": {
+    "update-1-1-0": { "version": "1.1.0", "implementation": "./src/migrations/update-1-1-0/update-1-1-0" }
+  }
+}
