@@ -9,3 +9,11 @@ jobs:
       - uses: actions/checkout@v6
       - run: mocha specs
         working-directory: packages/app
+      - run: pnpm -C packages/app exec node smoke.js
+  checkout:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          path: repo
+      - run: pnpm -C repo/packages/app exec node -r ./setup.js check.js

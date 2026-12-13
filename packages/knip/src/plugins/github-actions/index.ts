@@ -65,11 +65,14 @@ export const resolveConfig: ResolveConfig = async (config, options) => {
         const actionPath = relative(dir, configFileDir);
         const run = step.run.replace(ACTION_PATH_VAR, actionPath ? `./${actionPath}` : '.');
         for (const input of getInputsFromScripts([run], { optionalBinaries: true, manifest, cwd: dir })) {
-          if (isDeferResolveEntry(input) && path && !workingDir) {
-            input.specifier = relative(join(dir, path), join(rootCwd, input.specifier));
+          if (path && !workingDir) {
+            const checkoutDir = join(rootCwd, path);
+            if (input.dir) input.dir = join(rootCwd, relative(checkoutDir, input.dir));
+            else if (isDeferResolveEntry(input))
+              input.specifier = relative(checkoutDir, join(rootCwd, input.specifier));
           }
           if (isProduction) Object.assign(input, { optional: true });
-          inputs.add({ ...input, dir });
+          inputs.add({ ...input, dir: input.dir ?? dir });
         }
       }
     }
