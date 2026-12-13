@@ -118,7 +118,7 @@ export const analyze = async ({
     if (!isEnumMembers && !isNsMembers) return;
     if (exportedItem.members.length === 0) return;
     if (explorer.isEnumerated(filePath, identifier)) return;
-    if (!options.includedIssueTypes.nsTypes && importsForExport.refs.has(identifier)) return;
+    if (!options.includedIssueTypes.nsTypes && importsForExport.refs?.has(identifier)) return;
     if (isEnumMembers && hasStrictlyEnumReferences(importsForExport, identifier)) return;
 
     const issueType: 'enumMembers' | 'namespaceMembers' = isEnumMembers ? 'enumMembers' : 'namespaceMembers';

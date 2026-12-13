@@ -33,9 +33,11 @@ interface VitestConfig {
     reporters?: (string | [string, unknown] | unknown)[];
     runner?: string;
     setupFiles?: string | string[];
+    snapshotEnvironment?: string;
     snapshotSerializers?: string[];
     typecheck?: {
       checker?: string;
+      include?: string[];
     };
     workspace?: (ViteConfig & { test: VitestConfig['test'] & { workspace: never } })[];
     projects?: (string | VitestProject)[];
@@ -43,37 +45,48 @@ interface VitestConfig {
   };
 }
 
+type InputOption = string | string[] | { [entryAlias: string]: string | string[] };
+
 interface BuildOptions {
   rolldownOptions?: {
-    input?: string | string[] | { [entryAlias: string]: string | string[] };
+    input?: InputOption;
   };
   rollupOptions?: {
-    input?: string | string[] | { [entryAlias: string]: string | string[] };
+    input?: InputOption;
   };
   lib?: {
-    entry: string | string[] | { [entryAlias: string]: string | string[] };
+    entry: InputOption;
   };
   ssr?: boolean | string;
 }
 
-export interface ViteConfig extends VitestConfig, VitePlusConfig {
+interface EnvironmentResolveOptions {
+  dedupe?: string[];
+  external?: string[] | true;
+  extensions?: string[];
+}
+
+interface EnvironmentOptions {
+  input?: InputOption;
+  resolve?: EnvironmentResolveOptions;
+  optimizeDeps?: {
+    include?: string[];
+  };
+  build?: BuildOptions;
+}
+
+export interface ViteConfig extends VitestConfig, VitePlusConfig, EnvironmentOptions {
   lint?: OxlintConfig;
   extends?: string | true;
   root?: string;
   publicDir?: string | false;
   plugins?: unknown[];
-  build?: BuildOptions;
-  environments?: Record<string, { build?: BuildOptions }>;
-  optimizeDeps?: {
-    include?: string[];
-  };
+  environments?: Record<string, EnvironmentOptions>;
   ssr?: {
     external?: (string | RegExp)[] | true;
   };
-  resolve?: {
+  resolve?: EnvironmentResolveOptions & {
     alias?: AliasOptions;
-    dedupe?: string[];
-    extensions?: string[];
   };
 }
 

@@ -7,7 +7,7 @@ import { resolve } from '../helpers/resolve.ts';
 
 const cwd = resolve('fixtures/plugins/jest-inline-projects2');
 
-test('Use testMatch of inline Jest test projects in their own rootDir', async () => {
+test('Resolve testMatch and setup files of inline Jest test projects in their own rootDir', async () => {
   const options = await createOptions({ cwd });
   const { issues, counters } = await main(options);
 
@@ -20,7 +20,7 @@ test('Use testMatch of inline Jest test projects in their own rootDir', async ()
   assert.deepEqual(counters, {
     ...baseCounters,
     files: 3,
-    processed: 7,
-    total: 7,
+    processed: 10,
+    total: 10,
   });
 });

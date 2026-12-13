@@ -1,0 +1,3 @@
+{
+  "virtualRouteConfig": "./src/route-config.ts"
+}

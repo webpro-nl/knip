@@ -1,0 +1,9 @@
+{
+  "name": "@plugins/tanstack-router-virtual",
+  "dependencies": {
+    "@tanstack/react-router": "*"
+  },
+  "devDependencies": {
+    "@tanstack/virtual-file-routes": "*"
+  }
+}

@@ -3,6 +3,7 @@ import type { BinaryResolver } from '../../types/config.ts';
 import { toAlias, toBinary, toEntry, toEntryPath } from '../../util/input.ts';
 import { isAbsolute, join } from '../../util/path.ts';
 import { _resolveSync } from '../../util/resolve.ts';
+import { resolve as resolvePlugin } from '../plugins.ts';
 import { argsAfter, expandScript, isGlobLike, toCommandBinary } from '../util.ts';
 import { resolveX } from './bunx.ts';
 
@@ -89,6 +90,11 @@ export const resolve: BinaryResolver = (_binary, words, options) => {
     }
     if (inputs.length > 1) inputs.push(toAlias('/*', ['./*'], { dir }));
     return inputs;
+  }
+  if (command === 'test') {
+    const [, ...inputs] = resolvePlugin('bun', words.slice(parsed.positionalIndices![0] + 1), options);
+    if (parsed.cwd) for (const input of inputs) input.dir ??= join(cwd, parsed.cwd);
+    return [binary, ...inputs];
   }
   if (command !== 'run' && commands.has(command)) return [binary];
 

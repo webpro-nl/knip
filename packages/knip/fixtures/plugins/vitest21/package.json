@@ -1,0 +1,6 @@
+{
+  "name": "@plugins/vitest21",
+  "devDependencies": {
+    "vitest": "*"
+  }
+}

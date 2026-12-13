@@ -22,6 +22,9 @@
       "name": "scheduler",
       "script": "src/scheduler.js"
     },
+    { "name": "queue", "script": "dist/queue.js" },
+    { "name": "cron", "script": "dist/cron.js" },
+    { "name": "generated", "script": "dist/generated.js" },
     {
       "name": "web",
       "script": "npm",

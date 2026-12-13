@@ -1,0 +1,6 @@
+{
+  "name": "@plugins/vercel-builds-toml",
+  "devDependencies": {
+    "@vercel/node": "*"
+  }
+}

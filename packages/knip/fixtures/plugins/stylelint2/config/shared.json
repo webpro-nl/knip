@@ -1,3 +1,4 @@
 {
-  "customSyntax": "postcss-scss"
+  "customSyntax": "postcss-scss",
+  "processors": ["./myCustomProcessor.js"]
 }

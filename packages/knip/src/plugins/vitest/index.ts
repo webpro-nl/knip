@@ -44,6 +44,8 @@ const entry = [...testEntry, ...mocks];
 
 const benchmark = ['**/*.bench.?(c|m)[jt]s?(x)'];
 
+const typecheck = ['**/*.{test,spec}-d.?(c|m)[jt]s?(x)'];
+
 const builtInCoverageProviders = new Set(['v8', 'istanbul', 'c8']);
 
 const getCoverageInputs = (provider: string, customProviderModule: string | undefined, dir: string): Input[] =>
@@ -82,6 +84,9 @@ const findConfigDependencies = (localConfig: ViteConfig, options: PluginOptions,
     : [];
 
   const setupFiles = [testConfig.setupFiles ?? []].flat().map(specifier => toModule(specifier, { dir: vitestRoot }));
+  const snapshotEnvironment = testConfig.snapshotEnvironment
+    ? [toModule(testConfig.snapshotEnvironment, { dir: vitestRoot })]
+    : [];
   const snapshotSerializers = (testConfig.snapshotSerializers ?? []).map(specifier =>
     toModule(specifier, { dir: vitestRoot })
   );
@@ -97,27 +102,18 @@ const findConfigDependencies = (localConfig: ViteConfig, options: PluginOptions,
     }
   }
 
-  const projectsDependencies: Input[] = [];
-  if (testConfig.projects !== undefined) {
-    for (const projectConfig of testConfig.projects) {
-      if (isProjectConfig(projectConfig)) {
-        projectsDependencies.push(...findConfigDependencies(projectConfig, options, vitestRoot));
-      }
-    }
-  }
-
   return [
     ...environments,
     ...reporters,
     ...coverage,
     ...setupFiles,
+    ...snapshotEnvironment,
     ...snapshotSerializers,
     ...globalSetup,
     ...runner,
     ...diff,
     ...checker,
     ...workspaceDependencies,
-    ...projectsDependencies,
   ];
 };
 
@@ -208,6 +204,7 @@ export const resolveConfig: ResolveConfig<ViteConfigOrFn | VitestWorkspaceConfig
   };
 
   const seenRoots = new Set<string>();
+  const inheritedRoots = new Map<ViteConfig, string>();
 
   for (const cfg of configs) {
     const lint = cfg.lint;
@@ -226,10 +223,15 @@ export const resolveConfig: ResolveConfig<ViteConfigOrFn | VitestWorkspaceConfig
       cfg.test?.root || !options.isResolvedConfigFile
         ? toAbsolute(cfg.test?.root ?? '.', options.cwd)
         : toAbsolute('.', options.configFileDir);
+    const inheritedRoot = cfg.test?.root || cfg.root ? undefined : inheritedRoots.get(cfg);
     // Vitest falls back to the top-level root, but file projects get their config directory as root
     const vitestRoot =
-      !cfg.test?.root && cfg.root && !options.isResolvedConfigFile ? toAbsolute(cfg.root, options.cwd) : testRoot;
+      inheritedRoot ??
+      (!cfg.test?.root && cfg.root && !options.isResolvedConfigFile ? toAbsolute(cfg.root, options.cwd) : testRoot);
     const dir = cfg.test?.dir ? toAbsolute(cfg.test.dir, testRoot) : vitestRoot;
+    for (const project of cfg.test?.projects ?? []) {
+      if (isProjectConfig(project)) inheritedRoots.set(project, vitestRoot);
+    }
 
     if (cfg.test || options.pluginName === 'vitest') {
       if (cfg.test?.include) {
@@ -239,6 +241,8 @@ export const resolveConfig: ResolveConfig<ViteConfigOrFn | VitestWorkspaceConfig
       } else {
         for (const dependency of options.config.entry ?? testEntry) inputs.add(toEntry(join(dir, dependency)));
       }
+      const typecheckInclude = cfg.test?.typecheck?.include ?? (cfg.test?.include ? typecheck : []);
+      for (const dependency of typecheckInclude) dependency[0] !== '!' && inputs.add(toEntry(join(dir, dependency)));
       if (!options.config.entry) for (const dependency of mocks) inputs.add(toEntry(join(vitestRoot, dependency)));
 
       if (cfg.test?.alias) addAliases(cfg.test.alias);
@@ -258,11 +262,6 @@ export const resolveConfig: ResolveConfig<ViteConfigOrFn | VitestWorkspaceConfig
     }
 
     if (cfg.resolve?.alias) addAliases(cfg.resolve.alias);
-    for (const dependency of cfg.resolve?.dedupe ?? []) inputs.add(toDependency(dependency, { optional: true }));
-    for (const dependency of cfg.optimizeDeps?.include ?? []) {
-      const packageName = getOptimizeDepsIncludePackageName(dependency);
-      if (packageName) inputs.add(toDependency(packageName, { optional: true }));
-    }
     const ssrExternal = cfg.ssr?.external;
     if (Array.isArray(ssrExternal)) {
       for (const dependency of ssrExternal) {
@@ -281,15 +280,24 @@ export const resolveConfig: ResolveConfig<ViteConfigOrFn | VitestWorkspaceConfig
     }
     for (const dependency of findConfigDependencies(cfg, options, vitestRoot)) inputs.add(dependency);
 
-    const builds = [cfg.build];
-    for (const environment of Object.values(cfg.environments ?? {})) builds.push(environment.build);
-    for (const build of builds) {
-      const _input = build?.rolldownOptions?.input ?? build?.rollupOptions?.input ?? [];
-      const inputSpecifiers =
-        typeof _input === 'string' ? [_input] : Array.isArray(_input) ? _input : Object.values(_input).flat();
-      for (const specifier of inputSpecifiers) {
-        const resolved = toAbsolute(toPosix(specifier), viteRoot);
-        inputs.add(toEntryPath(resolved, { production: true }));
+    for (const { input, build, resolve, optimizeDeps } of [cfg, ...Object.values(cfg.environments ?? {})]) {
+      for (const dependency of resolve?.dedupe ?? []) inputs.add(toDependency(dependency, { optional: true }));
+      const external = resolve?.external;
+      if (Array.isArray(external)) {
+        for (const dependency of external) inputs.add(toDependency(dependency, { optional: true }));
+      }
+      for (const dependency of optimizeDeps?.include ?? []) {
+        const packageName = getOptimizeDepsIncludePackageName(dependency);
+        if (packageName) inputs.add(toDependency(packageName, { optional: true }));
+      }
+
+      for (const _input of [input ?? [], (build?.rolldownOptions ?? build?.rollupOptions)?.input ?? []]) {
+        const inputSpecifiers =
+          typeof _input === 'string' ? [_input] : Array.isArray(_input) ? _input : Object.values(_input).flat();
+        for (const specifier of inputSpecifiers) {
+          const resolved = toAbsolute(toPosix(specifier), viteRoot);
+          inputs.add(toEntryPath(resolved, { production: true }));
+        }
       }
 
       const _entry = build?.lib?.entry ?? [];

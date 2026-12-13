@@ -120,6 +120,30 @@ When module resolution fails because the targets aren't built, Knip falls back
 to the first conditional target of the workspace package that exists on disk,
 regardless of the condition's name. No build step or configuration required.
 
+## Example 4: scripts and plugins
+
+Scripts and plugins may point into `outDir` as well:
+
+```json title="package.json"
+{
+  "scripts": {
+    "start": "node dist/server.js"
+  }
+}
+```
+
+With `outDir` set to `dist` in `tsconfig.json`, Knip uses `src/server.ts` as the
+entry file if it exists, instead of `dist/server.js`. The same goes for file
+paths that plugins find in configuration files, such as the `script` of a PM2
+app.
+
+If `dist/server.js` exists and is not git-ignored, Knip reports it as an unused
+file.
+
+A root script that points into another workspace, such as
+`node packages/app/dist/server.js`, is not mapped. Add the source file to the
+`entry` files of that workspace instead.
+
 [1]: ../reference/configuration.md#includeentryexports
 [2]: ../reference/plugins/sveltejs-package.md
 [3]: ../reference/plugins/ember.md

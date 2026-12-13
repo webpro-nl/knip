@@ -97,7 +97,14 @@ export const build = timerify(async function build({
 
   const externalRefsFromInputs: ExternalRefsFromInputs | undefined = options.isSession ? new Map() : undefined;
 
-  const resolveInput = createInputHandler(deputy, chief, addIssue, externalRefsFromInputs, options);
+  const resolveInput = createInputHandler(
+    deputy,
+    chief,
+    addIssue,
+    externalRefsFromInputs,
+    options,
+    principal.toSourceFilePath
+  );
   const handleInput = (input: Input, workspace: Workspace, owner = workspace.manifestPath) => {
     subpathReferences.addInput(input, owner);
     return resolveInput(input, workspace);
@@ -551,6 +558,8 @@ export const build = timerify(async function build({
   debugLog('*', `Created 1 principal for ${workspaces.length} workspaces`);
 
   const graph: ModuleGraph = new Map();
+  const keepForwardImports =
+    options.isCache || options.isSession || options.isWatch || options.isTrace || options.isReportCycles;
   const analyzedFiles = new Set<string>();
   const unreferencedFiles = new Set<string>();
 
@@ -697,10 +706,10 @@ export const build = timerify(async function build({
         node.scripts = file.scripts;
         node.importGlobs = file.importGlobs;
         updateImportMap(node, file.imports.internal, graph);
-        node.internalImportCache = file.imports.internal;
+        if (keepForwardImports) node.internalImportCache = file.imports.internal;
       } else {
         updateImportMap(file, file.imports.internal, graph);
-        file.internalImportCache = file.imports.internal;
+        if (keepForwardImports) file.internalImportCache = file.imports.internal;
         graph.set(filePath, file);
       }
     }
@@ -720,6 +729,10 @@ export const build = timerify(async function build({
       const paths: string[] = [];
       for (const importPath of node.imports.internal.keys()) {
         if (!isInNodeModules(importPath)) paths.push(importPath);
+      }
+      if (!keepForwardImports) {
+        node.imports.internal.clear();
+        node.imports.imports.clear();
       }
       return paths;
     },

@@ -1,4 +1,5 @@
 import type { Plugin, ResolveConfig } from '../../types/config.ts';
+import { compact } from '../../util/array.ts';
 import { toModule, toEntry } from '../../util/input.ts';
 import type { ParsedArgs } from '../../util/parse-args.ts';
 import { isDirectory } from '../../util/fs.ts';
@@ -6,6 +7,7 @@ import type { CucumberConfig, Format } from './types.ts';
 
 // https://github.com/cucumber/cucumber-js/blob/main/docs/configuration.md
 // https://github.com/cucumber/cucumber-js/blob/main/docs/transpiling.md
+// https://github.com/cucumber/cucumber-js/blob/v13.3.0/src/api/support.ts#L42-L45
 
 const title = 'Cucumber';
 
@@ -44,11 +46,12 @@ const resolveProfile = (cwd: string, config?: CucumberConfig) => {
   const imports = (config?.import ? config.import : entry).map(id => toSupportEntry(id, cwd, '.@(js|cjs|mjs)'));
   const requires = (config?.require ? config.require : []).map(id => toSupportEntry(id, cwd, '.js'));
   const modules = (config?.requireModule ? config.requireModule : []).map(id => toModule(id));
+  const loaders = (config?.loader ? config.loader : []).map(id => toModule(id, { dir: cwd }));
   const formatters = (config?.format ? config.format : [])
     .map(toFormatterName)
     .filter(name => !builtinFormatters.has(name))
     .map(id => toModule(id));
-  return [...imports, ...requires, ...modules, ...formatters];
+  return [...imports, ...requires, ...modules, ...loaders, ...formatters];
 };
 
 const resolveConfig: ResolveConfig<CucumberConfig | Record<string, CucumberConfig> | string> = (config, options) => {
@@ -62,11 +65,13 @@ const resolveConfig: ResolveConfig<CucumberConfig | Record<string, CucumberConfi
 const args = {
   binaries: ['cucumber-js'],
   config: true,
-  resolve: ['require-module'],
-  string: ['require'],
-  alias: { require: ['r'] },
-  resolveInputs: (parsed: ParsedArgs, { cwd }: { cwd: string }) =>
-    [parsed.require ?? []].flat().map(id => toSupportEntry(id, cwd, '.js')),
+  resolve: ['require-module', 'loader'],
+  string: ['import', 'require'],
+  alias: { import: ['i'], loader: ['l'], require: ['r'] },
+  resolveInputs: (parsed: ParsedArgs, { cwd }: { cwd: string }) => [
+    ...compact<string>([parsed.import].flat()).map(id => toSupportEntry(id, cwd, '.@(js|cjs|mjs)')),
+    ...compact<string>([parsed.require].flat()).map(id => toSupportEntry(id, cwd, '.js')),
+  ],
 };
 
 const plugin: Plugin = {

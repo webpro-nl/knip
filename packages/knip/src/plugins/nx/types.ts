@@ -24,9 +24,18 @@ type NxCollectionEntry =
       factory?: string;
       implementation?: string;
       batchImplementation?: string;
+      hasher?: string;
     };
 
-export type NxCollection = Record<string, Record<string, NxCollectionEntry> | undefined>;
+type NxCollectionEntries = Record<string, NxCollectionEntry>;
+
+export interface NxCollection {
+  extends?: string[];
+  generators?: NxCollectionEntries;
+  schematics?: NxCollectionEntries;
+  executors?: NxCollectionEntries;
+  builders?: NxCollectionEntries;
+}
 
 export interface NxConfigRoot {
   plugins?: Array<

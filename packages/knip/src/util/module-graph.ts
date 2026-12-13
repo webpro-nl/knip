@@ -8,17 +8,38 @@ import type {
 } from '../types/module-graph.ts';
 
 const updateImportMaps = (fromImportMaps: ImportMaps, toImportMaps: ImportMaps) => {
-  for (const id of fromImportMaps.refs) toImportMaps.refs.add(id);
+  if (fromImportMaps.refs?.size) {
+    toImportMaps.refs ??= new Set();
+    for (const id of fromImportMaps.refs) toImportMaps.refs.add(id);
+  }
   if (fromImportMaps.enumerated) {
     if (!toImportMaps.enumerated) toImportMaps.enumerated = new Set();
     for (const id of fromImportMaps.enumerated) toImportMaps.enumerated.add(id);
   }
-  for (const [id, v] of fromImportMaps.import) addValues(toImportMaps.import, id, v);
-  for (const [id, v] of fromImportMaps.importAs) addNsValues(toImportMaps.importAs, id, v);
-  for (const [id, v] of fromImportMaps.importNs) addValues(toImportMaps.importNs, id, v);
-  for (const [id, v] of fromImportMaps.reExport) addValues(toImportMaps.reExport, id, v);
-  for (const [id, v] of fromImportMaps.reExportAs) addNsValues(toImportMaps.reExportAs, id, v);
-  for (const [id, v] of fromImportMaps.reExportNs) addValues(toImportMaps.reExportNs, id, v);
+  if (fromImportMaps.import?.size) {
+    toImportMaps.import ??= new Map();
+    for (const [id, v] of fromImportMaps.import) addValues(toImportMaps.import, id, v);
+  }
+  if (fromImportMaps.importAs?.size) {
+    toImportMaps.importAs ??= new Map();
+    for (const [id, v] of fromImportMaps.importAs) addNsValues(toImportMaps.importAs, id, v);
+  }
+  if (fromImportMaps.importNs?.size) {
+    toImportMaps.importNs ??= new Map();
+    for (const [id, v] of fromImportMaps.importNs) addValues(toImportMaps.importNs, id, v);
+  }
+  if (fromImportMaps.reExport?.size) {
+    toImportMaps.reExport ??= new Map();
+    for (const [id, v] of fromImportMaps.reExport) addValues(toImportMaps.reExport, id, v);
+  }
+  if (fromImportMaps.reExportAs?.size) {
+    toImportMaps.reExportAs ??= new Map();
+    for (const [id, v] of fromImportMaps.reExportAs) addNsValues(toImportMaps.reExportAs, id, v);
+  }
+  if (fromImportMaps.reExportNs?.size) {
+    toImportMaps.reExportNs ??= new Map();
+    for (const [id, v] of fromImportMaps.reExportNs) addValues(toImportMaps.reExportNs, id, v);
+  }
 };
 
 export const updateImportMap = (file: FileNode, importMap: ImportMap, graph: ModuleGraph) => {
@@ -56,14 +77,14 @@ export const createFileNode = (): FileNode => ({
 });
 
 export const createImports = (): ImportMaps => ({
-  refs: new Set(),
+  refs: undefined,
   enumerated: undefined,
-  import: new Map(),
-  importAs: new Map(),
-  importNs: new Map(),
-  reExport: new Map(),
-  reExportAs: new Map(),
-  reExportNs: new Map(),
+  import: undefined,
+  importAs: undefined,
+  importNs: undefined,
+  reExport: undefined,
+  reExportAs: undefined,
+  reExportNs: undefined,
 });
 
 export const addValue = (map: IdToFileMap, id: string, value: string) => {

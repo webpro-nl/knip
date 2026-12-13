@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import type { OutDirsMap } from '../types/config.ts';
 import type { CompilerOptions } from '../types/project.ts';
 import type { ConfigurationChief, Workspace } from '../ConfigurationChief.ts';
@@ -11,6 +12,7 @@ import { isAbsolute, isInternal, join, toRelative } from './path.ts';
 import type { Exports } from '../types/package-json.ts';
 
 const defaultExtensions = `.{${Array.from(DEFAULT_EXTENSIONS, ext => ext.slice(1)).join(',')}}`;
+const hasJSExt = /\.(m|c)?jsx?$/;
 const hasTSExt = /(?<!\.d)\.(m|c)?tsx?$/;
 const matchExt = /(\.d)?\.(m|c)?(j|t)sx?$/;
 
@@ -80,27 +82,21 @@ export const getWorkspacePackageTargetHandler = (chief: ConfigurationChief): Wor
 };
 
 export const getModuleSourcePathHandler = (chief: ConfigurationChief) => {
-  const toSourceMapCache = new Map<string, string | undefined>();
-
   return (filePath: string, extensions = sourceExtensions) => {
     if (!isInternal(filePath) || hasTSExt.test(filePath)) return;
-    if (toSourceMapCache.has(filePath)) return toSourceMapCache.get(filePath);
     const workspace = chief.findWorkspaceByFilePath(filePath);
-    let result: string | undefined;
     if (workspace?.outDirMaps) {
       for (const { srcDir, outDir } of workspace.outDirMaps) {
-        if (!(isUnderOutDir(filePath, outDir) || srcDir === outDir)) continue;
+        if (!isUnderOutDir(filePath, outDir)) continue;
+        if (srcDir === outDir && hasJSExt.test(filePath) && existsSync(filePath)) continue;
         const basePath = (srcDir + filePath.slice(outDir.length)).replace(matchExt, '');
         const srcFilePath = findFileWithExtensions(basePath, extensions);
         if (srcFilePath && srcFilePath !== filePath) {
           debugLog('*', `Source mapping ${toRelative(filePath, chief.cwd)} → ${toRelative(srcFilePath, chief.cwd)}`);
-          result = srcFilePath;
-          break;
+          return srcFilePath;
         }
       }
     }
-    toSourceMapCache.set(filePath, result);
-    return result;
   };
 };
 

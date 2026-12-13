@@ -1,0 +1,9 @@
+{
+  "name": "@plugins/sanity-app",
+  "dependencies": {
+    "@sanity/sdk-react": "*"
+  },
+  "devDependencies": {
+    "sanity": "*"
+  }
+}

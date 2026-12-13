@@ -1,0 +1,5 @@
+{
+  "buildCommand": "node scripts/prebuild.js && tsc",
+  "installCommand": "pnpm install",
+  "ignoreCommand": "node scripts/ignore-build.js"
+}

@@ -8,6 +8,7 @@ import { getBabelInputs, getIndexHtmlInputs, getMdxInputs } from './helpers.ts';
 import { createImportMetaGlobVisitor } from './visitors/importMetaGlob.ts';
 
 // https://vitejs.dev/config/
+// https://github.com/vitejs/vite/blob/v8.4.2/packages/vite/src/node/utils.ts#L1550-L1552
 
 const title = 'Vite';
 

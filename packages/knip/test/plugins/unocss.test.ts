@@ -9,10 +9,13 @@ const cwd = resolve('fixtures/plugins/unocss');
 
 test('Find dependencies with the unocss plugin', async () => {
   const options = await createOptions({ cwd });
-  const { counters } = await main(options);
+  const { issues, counters } = await main(options);
+
+  assert(issues.unlisted['unocss.config.ts']['@iconify-json/mdi']);
 
   assert.deepEqual(counters, {
     ...baseCounters,
+    unlisted: 1,
     processed: 2,
     total: 2,
   });

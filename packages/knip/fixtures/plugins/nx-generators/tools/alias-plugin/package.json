@@ -3,5 +3,6 @@
   "private": true,
   "type": "module",
   "schematics": "./schematics.json",
-  "builders": "./builders.json"
+  "builders": "./builders.json",
+  "ng-update": { "migrations": "./migrations/migrations.json" }
 }

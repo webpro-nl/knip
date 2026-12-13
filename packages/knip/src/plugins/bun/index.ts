@@ -1,4 +1,5 @@
 import { registerHtmlEntryCompiler } from '../../compilers/html.ts';
+import type { Args } from '../../types/args.ts';
 import type { GetScriptCommands, IsPluginEnabled, Plugin, Resolve, ResolveConfig } from '../../types/config.ts';
 import { isFile } from '../../util/fs.ts';
 import { type Input, toModule, toEntry, toIgnore } from '../../util/input.ts';
@@ -14,9 +15,10 @@ const title = 'Bun';
 const enablers =
   'This plugin is enabled when a `bun.lock` or `bun.lockb` file is found or a `bun test` script is configured.';
 
-const patterns = ['**/*.{test,spec}.{js,jsx,ts,tsx}', '**/*_{test,spec}.{js,jsx,ts,tsx}'];
+const pattern = '**/*{.,_}{test,spec}.{js,jsx,ts,tsx,mjs,cjs,mts,cts}';
 
 const getBunTest = (script: string, cwd: string, getScriptCommands: GetScriptCommands) => {
+  if (!script.includes('bun')) return;
   for (const { binary, args } of getScriptCommands(script, cwd)) {
     if (binary !== 'bun') continue;
     const parsed = parseArgs(args, { string: ['timeout', 'rerun-each', 'preload'] });
@@ -24,12 +26,16 @@ const getBunTest = (script: string, cwd: string, getScriptCommands: GetScriptCom
   }
 };
 
-const hasBunTest = (scripts: Record<string, string> | undefined, cwd: string, getScriptCommands: GetScriptCommands) =>
-  scripts &&
-  Object.values(scripts).some(script => typeof script === 'string' && getBunTest(script, cwd, getScriptCommands));
+const hasBunTest = (scripts: Record<string, string> | undefined, cwd: string, getScriptCommands: GetScriptCommands) => {
+  for (const name in scripts) {
+    const script = scripts[name];
+    if (typeof script === 'string' && getBunTest(script, cwd, getScriptCommands)) return true;
+  }
+  return false;
+};
 
 const isEnabled: IsPluginEnabled = ({ cwd, manifest, getScriptCommands }) =>
-  isFile(cwd, 'bun.lock') || isFile(cwd, 'bun.lockb') || !!hasBunTest(manifest.scripts, cwd, getScriptCommands);
+  isFile(cwd, 'bun.lock') || isFile(cwd, 'bun.lockb') || hasBunTest(manifest.scripts, cwd, getScriptCommands);
 
 const config = ['bunfig.toml'];
 
@@ -44,36 +50,38 @@ const resolveConfig: ResolveConfig<BunfigConfig> = localConfig => {
 // Bun reads only `./`, `../` and `/` arguments as paths; any other argument filters test files by path
 const isPath = (arg: string) => /^\.{0,2}\//.test(arg);
 
-const toFilterPatterns = (filter: string) => {
-  if (filter === '.') return patterns;
-  if (/\.[cm]?[jt]sx?$/.test(filter)) return [`**/*${filter}`];
-  return [
-    ...patterns.map(pattern => `**/*${filter}*/${pattern}`),
-    ...patterns.map(pattern => pattern.replace('**/*', `**/*${filter}*`)),
-  ];
+const toFilterPattern = (filter: string) => {
+  if (filter === '.') return pattern;
+  if (/\.[cm]?[jt]sx?$/.test(filter)) return `**/*${filter}`;
+  return pattern.replace('**/*', `**/*${filter}*{/**/*,}`);
 };
 
-const toPatterns = (arg: string) => {
-  if (/[*{?]/.test(arg)) return [arg];
-  if (!isPath(arg)) return toFilterPatterns(arg);
-  if (/\.\w+$/.test(arg)) return [arg];
-  const dir = arg.replace(/\/+$/, '');
-  return patterns.map(pattern => `${dir}/${pattern}`);
+const toPattern = (arg: string) => {
+  if (/[*{?]/.test(arg)) return arg;
+  if (!isPath(arg)) return toFilterPattern(arg);
+  if (/\.\w+$/.test(arg)) return arg;
+  return `${arg.replace(/\/+$/, '')}/${pattern}`;
 };
 
 const resolve: Resolve = options => {
-  const scripts = { ...options.rootManifest?.scripts, ...options.manifest.scripts };
   const inputs: Input[] = [toIgnore('bun', 'dependencies')];
-  for (const [name, script] of Object.entries(scripts)) {
-    if (typeof script !== 'string') continue;
-    const cwd = options.manifest.scripts?.[name] !== undefined ? options.cwd : options.rootCwd;
-    const parsed = getBunTest(script, cwd, options.getScriptCommands);
-    if (!parsed) continue;
-    const targets = cwd === options.cwd ? parsed._.slice(1) : [];
-    for (const pattern of targets.length === 0 ? patterns : targets.flatMap(toPatterns)) inputs.push(toEntry(pattern));
-    for (const specifier of [parsed.preload ?? []].flat()) inputs.push(toModule(specifier));
-  }
+  if (
+    options.cwd !== options.rootCwd &&
+    hasBunTest(options.rootManifest?.scripts, options.rootCwd, options.getScriptCommands)
+  )
+    inputs.push(toEntry(pattern));
   return inputs;
+};
+
+const args: Args = {
+  boolean: ['coverage'],
+  string: ['timeout', 'rerun-each', 'preload'],
+  resolveInputs: parsed => {
+    const inputs: Input[] = [];
+    for (const id of parsed._.length === 0 ? [pattern] : parsed._.map(toPattern)) inputs.push(toEntry(id));
+    for (const specifier of [parsed.preload ?? []].flat()) inputs.push(toModule(specifier));
+    return inputs;
+  },
 };
 
 const plugin: Plugin = {
@@ -83,6 +91,7 @@ const plugin: Plugin = {
   config,
   resolve,
   resolveConfig,
+  args,
   registerCompilers: registerHtmlEntryCompiler,
 };
 

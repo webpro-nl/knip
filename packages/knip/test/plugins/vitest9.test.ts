@@ -33,7 +33,7 @@ test('Find dependencies in vitest configuration (projects with inline and extern
     devDependencies: 0,
     unlisted: 3,
     unresolved: 0,
-    processed: 14,
-    total: 14,
+    processed: 15,
+    total: 15,
   });
 });

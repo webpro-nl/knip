@@ -3,5 +3,8 @@
   "private": true,
   "type": "module",
   "generators": "./generators.json",
-  "executors": "./executors.json"
+  "executors": "./executors.json",
+  "dependencies": {
+    "@schematics/angular": "*"
+  }
 }

@@ -4,6 +4,10 @@
     "build": "vite build"
   },
   "devDependencies": {
+    "lodash-es": "*",
+    "pg": "*",
+    "react": "*",
+    "sharp": "*",
     "vite": "*"
   }
 }

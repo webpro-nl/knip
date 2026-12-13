@@ -1,6 +1,7 @@
 {
   "name": "@plugins/stylelint",
   "devDependencies": {
+    "@mapbox/stylelint-processor-arbitrary-tags": "*",
     "stylelint": "*"
   }
 }

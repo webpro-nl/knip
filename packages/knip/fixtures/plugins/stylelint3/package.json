@@ -3,6 +3,7 @@
   "devDependencies": {
     "stylelint": "*",
     "stylelint-config-recommended": "*",
+    "stylelint-order": "*",
     "stylelint-plugin-logical-css": "*",
     "postcss-styled-syntax": "*"
   }

@@ -20,8 +20,8 @@ export function markNamespaceRef(name: string, pos: number, s: WalkState, isStat
   if (isShadowedIn(s, name, pos)) return;
   const internalImport = s.internal.get(_import.filePath);
   if (!internalImport) return;
-  if (_import.isDynamicImport) addValue(internalImport.import, OPAQUE, s.filePath);
-  else internalImport.refs.add(name);
+  if (_import.isDynamicImport) addValue((internalImport.import ??= new Map()), OPAQUE, s.filePath);
+  else (internalImport.refs ??= new Set()).add(name);
 }
 
 const getBlockScope = (s: WalkState): [number, number] | undefined => {
@@ -195,8 +195,8 @@ export function handleVariableDeclarator(node: VariableDeclarator, isVar: boolea
           if (_import.isNamespace) {
             const internalImport = s.internal.get(_import.filePath);
             if (internalImport) {
-              if (_import.isDynamicImport) addValue(internalImport.import, OPAQUE, s.filePath);
-              else internalImport.refs.add(expr.name);
+              if (_import.isDynamicImport) addValue((internalImport.import ??= new Map()), OPAQUE, s.filePath);
+              else (internalImport.refs ??= new Set()).add(expr.name);
             }
           }
         }
@@ -217,7 +217,7 @@ export function handleVariableDeclarator(node: VariableDeclarator, isVar: boolea
             s.addImportAlias(aliasName, prop.argument.name, _import);
             if (_import.isNamespace) {
               const internalImport = s.internal.get(_import.filePath);
-              if (internalImport) internalImport.refs.add(prop.argument.name);
+              if (internalImport) (internalImport.refs ??= new Set()).add(prop.argument.name);
             }
           }
         }
@@ -231,7 +231,7 @@ export function handleVariableDeclarator(node: VariableDeclarator, isVar: boolea
           const _import = s.localImportMap.get(nsName);
           if (_import?.isNamespace && !(_import.isDynamicImport && isShadowedIn(s, nsName, prop.value.start))) {
             const internalImport = s.internal.get(_import.filePath);
-            if (internalImport) internalImport.refs.add(nsName);
+            if (internalImport) (internalImport.refs ??= new Set()).add(nsName);
             let map = s.nsContainers.get(aliasName);
             if (!map) {
               map = new Map();
@@ -269,9 +269,9 @@ export function handleVariableDeclarator(node: VariableDeclarator, isVar: boolea
           if (_import.isDynamicImport && memberPath.length === 0) {
             for (const prop of node.id.properties) {
               if (prop.type === 'Property' && prop.key?.type === 'Identifier') {
-                addValue(internalImport.import, prop.key.name, s.filePath);
+                addValue((internalImport.import ??= new Map()), prop.key.name, s.filePath);
               } else if (prop.type === 'RestElement') {
-                addValue(internalImport.import, OPAQUE, s.filePath);
+                addValue((internalImport.import ??= new Map()), OPAQUE, s.filePath);
               }
             }
           } else if (!_import.isDynamicImport) {
@@ -280,9 +280,9 @@ export function handleVariableDeclarator(node: VariableDeclarator, isVar: boolea
             const isNsRoot = _import.isNamespace && memberPath.length === 0;
             for (const prop of node.id.properties) {
               if (prop.type === 'Property' && prop.key?.type === 'Identifier') {
-                internalImport.refs.add(`${prefix}.${prop.key.name}`);
+                (internalImport.refs ??= new Set()).add(`${prefix}.${prop.key.name}`);
               } else if (prop.type === 'RestElement' && isNsRoot) {
-                addValue(internalImport.import, OPAQUE, s.filePath);
+                addValue((internalImport.import ??= new Map()), OPAQUE, s.filePath);
               }
             }
           }
@@ -298,8 +298,8 @@ export function handleVariableDeclarator(node: VariableDeclarator, isVar: boolea
           if (_import) {
             const internalImport = s.internal.get(_import.filePath);
             if (internalImport) {
-              if (_import.isNamespace) addValue(internalImport.import, OPAQUE, s.filePath);
-              else internalImport.refs.add(defaultValue.name);
+              if (_import.isNamespace) addValue((internalImport.import ??= new Map()), OPAQUE, s.filePath);
+              else (internalImport.refs ??= new Set()).add(defaultValue.name);
             }
             if (prop.value.left?.type === 'Identifier') {
               s.addImportAlias(prop.value.left.name, defaultValue.name, _import);

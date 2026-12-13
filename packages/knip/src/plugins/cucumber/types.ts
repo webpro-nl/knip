@@ -3,6 +3,7 @@ export type CucumberConfig = {
   import?: string[];
   require?: string[];
   requireModule?: string[];
+  loader?: string[];
   format?: Format[];
   parallel?: number;
 };
