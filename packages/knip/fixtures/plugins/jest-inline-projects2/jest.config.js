@@ -1,5 +1,6 @@
 module.exports = {
   rootDir: './app',
+  setupFiles: ['./setup.js'],
   projects: [
     {
       displayName: 'integration',

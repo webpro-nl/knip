@@ -83,11 +83,12 @@ const resolveDependencies = async (
     } else {
       const dir = getInlineProjectRootDir(project, options);
       if (project.testMatch && isTestProject(project)) {
-        for (const pattern of arrayify(project.testMatch)) projects.push(toEntry(pattern, { dir }));
+        for (const pattern of arrayify(project.testMatch))
+          projects.push(toEntry(pattern.replace(rootDirRe, dir), { dir }));
       }
       const dependencies = await resolveDependencies(project, dir, options);
       for (const dependency of dependencies) {
-        if (rootDirRe.test(dependency.specifier)) dependency.dir ??= dir;
+        dependency.specifier = dependency.specifier.replace(rootDirRe, dir);
         projects.push(dependency);
       }
     }
@@ -163,7 +164,7 @@ const resolveDependencies = async (
     ...resolvers,
     ...reporters,
     ...watchPlugins,
-    ...setupFiles.map(id => toModule(id, { dir: rootDir })),
+    ...setupFiles.map(id => (isInternal(id) ? toAbsolute(id, rootDir) : id)),
     ...transform,
     ...moduleNameMapper,
     ...testResultsProcessor,
@@ -195,7 +196,7 @@ const resolveConfig: ResolveConfig<JestConfig> = async (localConfig, options) =>
   if (localConfig.testMatch && !options.config.entry) entries.push(...mocks.map(id => toEntry(id)));
 
   const result = inputs.map(dependency => {
-    dependency.specifier = normalize(dependency.specifier.replace(rootDirRe, dependency.dir ?? rootDir));
+    dependency.specifier = normalize(replaceRootDir(dependency.specifier));
     return dependency;
   });
 

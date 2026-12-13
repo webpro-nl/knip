@@ -20,7 +20,7 @@ test('Resolve testMatch and setup files of inline Jest test projects in their ow
   assert.deepEqual(counters, {
     ...baseCounters,
     files: 3,
-    processed: 9,
-    total: 9,
+    processed: 10,
+    total: 10,
   });
 });
