@@ -1,7 +1,7 @@
 import type { Plugin, ResolveConfig } from '../../types/config.ts';
 import { arrayify } from '../../util/array.ts';
 import { type Input, toModule, toEntryPath, toEntry } from '../../util/input.ts';
-import { join, toAbsolute } from '../../util/path.ts';
+import { dirname, isSameOrAncestor, join, toAbsolute } from '../../util/path.ts';
 import type { PlaywrightProject, PlaywrightTestConfig } from './types.ts';
 
 // https://playwright.dev/docs/test-configuration
@@ -19,7 +19,16 @@ const toEntryPatterns = (project: PlaywrightProject, rootConfig: PlaywrightTestC
   const dir = testDir ? toAbsolute(testDir, configDir) : configDir;
   const projectPatterns = arrayify(project.testMatch);
   const patterns = projectPatterns.length ? projectPatterns : arrayify(rootConfig.testMatch ?? entry);
-  return patterns.map(pattern => toEntry(join(dir, pattern.startsWith('**/') ? pattern : `**/${pattern}`)));
+  const inputs: Input[] = [];
+  for (const pattern of patterns) {
+    const id = pattern.startsWith('**/') ? pattern.slice(3) : pattern;
+    inputs.push(toEntry(join(dir, '**', id)));
+    for (let base = dirname(dir); base !== dirname(base); base = dirname(base)) {
+      const specifier = join(base, id);
+      if (isSameOrAncestor(dir, specifier)) inputs.push(toEntry(specifier));
+    }
+  }
+  return inputs;
 };
 
 const builtinReporters = ['dot', 'line', 'list', 'junit', 'html', 'blob', 'json', 'github', 'null'];

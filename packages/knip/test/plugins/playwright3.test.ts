@@ -13,9 +13,13 @@ test('Find dependencies with the Playwright plugin', async () => {
 
   assert.deepEqual(counters, {
     ...baseCounters,
-    files: 2,
-    processed: 10,
-    total: 10,
+    files: 3,
+    processed: 13,
+    total: 13,
   });
-  assert.deepEqual(Object.keys(issues.files).sort(), ['e2e/tests/login.spec.ts', 'launch.mjs']);
+  assert.deepEqual(Object.keys(issues.files).sort(), [
+    'e2e/tests/login.spec.ts',
+    'launch.mjs',
+    'tests/cart/stale.e2e.ts',
+  ]);
 });

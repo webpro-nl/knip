@@ -11,6 +11,7 @@ export default defineConfig({
       testDir: resolve(import.meta.dirname, 'api'),
       webServer: { command: 'bun api.ts', cwd: '../server' },
     },
+    { name: 'shop', testMatch: ['tests/cart/*.e2e.ts', 'e2e/tests/orders.e2e.ts'] },
   ],
   webServer: [
     { command: 'bun start.ts', cwd: '../server' },
