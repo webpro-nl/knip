@@ -13,3 +13,10 @@ pre-push:
       files: git diff --name-only HEAD @{push}
       glob: '*.{ts,tsx}'
       run: npx --no eslint {files}
+
+pre-commit:
+  jobs:
+    - root: packages/app/
+      group:
+        jobs:
+          - run: npx --no sort-package-json --check
