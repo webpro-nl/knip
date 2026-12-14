@@ -84,6 +84,10 @@ module.exports = () => {
             },
           ],
         },
+        {
+          test: /\.scss$/,
+          rules: [{ loader: 'style-loader' }, { use: ['postcss-loader', 'sass-loader'] }],
+        },
       ],
     },
     plugins: [
