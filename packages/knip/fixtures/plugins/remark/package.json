@@ -1,10 +1,14 @@
 {
   "name": "@plugins/remark",
   "scripts": {
-    "format": "remark README.md -o"
+    "format": "remark README.md -o",
+    "lint": "remark . --use remark-preset-lint-recommended -u toc --use 'validate-links=repository:false'"
   },
   "devDependencies": {
-    "remark-cli": "*"
+    "remark-cli": "*",
+    "remark-preset-lint-recommended": "*",
+    "remark-toc": "*",
+    "remark-validate-links": "*"
   },
   "remarkConfig": {
     "plugins": [

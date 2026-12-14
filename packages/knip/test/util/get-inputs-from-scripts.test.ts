@@ -726,6 +726,18 @@ test('getInputsFromScripts (rollup)', () => {
   t('rollup -c rollup.custom.config.js', [toBinary('rollup'), toConfig('rollup', 'rollup.custom.config.js')]);
 });
 
+test('getInputsFromScripts (remark)', () => {
+  const remarkPlugins = {
+    cwd,
+    manifest: createManifest({ devDependencies: { 'remark-cli': '*', 'remark-toc': '*', 'remark-validate-links': '*', toc: '*' } }),
+  };
+  t('remark . --use remark-preset-lint-recommended -u toc', [toBinary('remark'), toDependency('remark-preset-lint-recommended'), toDependency('remark-toc')], remarkPlugins);
+  t(`remark --use 'validate-links=repository:"sampotts/plyr"' "*.md"`, [toBinary('remark'), toDependency('remark-validate-links')], remarkPlugins);
+  t('remark . --output --use=sort-definitions -u @mdx-js/remark-mdx --frail', [toBinary('remark'), toDependency('remark-sort-definitions'), toDependency('@mdx-js/remark-mdx')], remarkPlugins);
+  t('remark . -u ./plugins/custom.js', [toBinary('remark'), toModule('./plugins/custom.js')], remarkPlugins);
+  t('remark . --quiet', [toBinary('remark')], remarkPlugins);
+});
+
 test('getInputsFromScripts (tsup)', () => {
   const entry = toEntry('entry-8.ts', { production: true, allowIncludeExports: true });
   t('tsup unused.ts --entry.content=entry-10.ts', [toBinary('tsup'), toEntryPath('entry-10.ts', { dir: cwd, production: true, allowIncludeExports: true })]);

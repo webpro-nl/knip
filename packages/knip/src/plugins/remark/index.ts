@@ -1,3 +1,4 @@
+import type { Args } from '../../types/args.ts';
 import type { Plugin, ResolveConfig } from '../../types/config.ts';
 import { getSpecifiers } from '../../util/plugin.ts';
 import type { RemarkConfig } from './types.ts';
@@ -29,12 +30,25 @@ const resolveConfig: ResolveConfig<RemarkConfig> = (config, options) => {
   return plugins;
 };
 
+// https://github.com/unifiedjs/unified-args/blob/44175c434dac80dc09551d8911d6f4fabbb2d1de/lib/parse-argv.js#L212-L226
+const args: Args = {
+  alias: { use: ['u'] },
+  string: ['use'],
+  resolveInputs: (parsed, { manifest }) =>
+    [parsed.use]
+      .flat()
+      .flatMap(value =>
+        value ? [resolveLoadPluginStylePluginName('remark-', String(value).replace(/=.*/s, ''), manifest)] : []
+      ),
+};
+
 const plugin: Plugin = {
   title,
   enablers,
   packageJsonPath,
   config,
   resolveConfig,
+  args,
 };
 
 export default plugin;
