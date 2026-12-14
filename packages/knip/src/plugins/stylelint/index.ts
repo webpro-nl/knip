@@ -1,3 +1,4 @@
+import type { Args } from '../../types/args.ts';
 import type { Plugin, ResolveConfig } from '../../types/config.ts';
 import { type Input, toConfig, toModule } from '../../util/input.ts';
 import { toCosmiconfig } from '../../util/plugin-config.ts';
@@ -29,10 +30,16 @@ const resolveConfig: ResolveConfig<StyleLintConfig> = async (config, options) =>
   return inputs;
 };
 
+const args: Args = {
+  config: true,
+  resolve: ['custom-formatter', 'custom-syntax'],
+};
+
 const plugin: Plugin = {
   title,
   enablers,
   config,
+  args,
   resolveConfig,
 };
 
