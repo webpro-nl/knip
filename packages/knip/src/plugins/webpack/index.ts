@@ -52,10 +52,7 @@ const info = {
   issuerLayer: '',
 };
 
-const resolveRuleSetDependencies = (
-  rule: RuleSetRule | undefined | null | false | 0 | '...' | ''
-): (string | Input)[] => {
-  if (!rule || typeof rule === 'string') return [];
+const resolveOwnRuleDependencies = (rule: RuleSetRule): (string | Input)[] => {
   if (typeof rule.use === 'string') return [rule.use];
   let useItem = rule.use ?? rule.loader ?? rule;
   if (typeof useItem === 'function') useItem = useItem(info);
@@ -69,9 +66,18 @@ const resolveRuleSetDependencies = (
     if (hasBabelOptions(item)) {
       return [...resolveUseItem(item), ...getDependenciesFromConfig((item as { options: BabelConfigObj }).options)];
     }
-    if (typeof item !== 'string' && 'oneOf' in item) return item.oneOf?.flatMap(resolveRuleSetDependencies) ?? [];
     return resolveUseItem(item);
   });
+};
+
+const resolveRuleSetDependencies = (
+  rule: RuleSetRule | undefined | null | false | 0 | '...' | ''
+): (string | Input)[] => {
+  if (!rule || typeof rule === 'string') return [];
+  const dependencies = resolveOwnRuleDependencies(rule);
+  for (const nestedRule of rule.oneOf ?? []) dependencies.push(...resolveRuleSetDependencies(nestedRule));
+  for (const nestedRule of rule.rules ?? []) dependencies.push(...resolveRuleSetDependencies(nestedRule));
+  return dependencies;
 };
 
 const isSwcLoader = (loader: string) =>
