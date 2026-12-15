@@ -88,6 +88,11 @@ module.exports = () => {
           test: /\.scss$/,
           rules: [{ loader: 'style-loader' }, { use: ['postcss-loader', 'sass-loader'] }],
         },
+        {
+          test: /\.md$/,
+          loader: 'html-loader',
+          oneOf: [{ resourceQuery: /raw/, loader: 'raw-loader' }],
+        },
       ],
     },
     plugins: [
