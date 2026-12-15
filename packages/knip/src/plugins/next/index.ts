@@ -225,7 +225,8 @@ const resolveFromAST: ResolveFromAST = (program, { configFileDir }) => {
 
 const commands = new Set(['dev', 'build', 'start']);
 
-const getProjectDir = ([command, dir]: string[]) => (commands.has(command) ? dir : undefined);
+const getProjectDir = ([command, dir]: string[]) =>
+  commands.has(command) && typeof dir === 'string' ? dir : undefined;
 
 const useDefaultEntries = (dir: string, rootCwd: string) => {
   for (let base = dir; isSameOrAncestor(rootCwd, base); base = dirname(base)) {
