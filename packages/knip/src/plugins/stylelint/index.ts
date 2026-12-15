@@ -31,6 +31,7 @@ const resolveConfig: ResolveConfig<StyleLintConfig> = async (config, options) =>
 };
 
 const args: Args = {
+  alias: { 'custom-formatter': ['customFormatter'], 'custom-syntax': ['customSyntax'] },
   config: true,
   resolve: ['custom-formatter', 'custom-syntax'],
 };

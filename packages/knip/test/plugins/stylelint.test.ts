@@ -27,15 +27,3 @@ test('Find dependencies with the stylelint plugin', async () => {
     total: 0,
   });
 });
-
-test('Find dependencies with the stylelint plugin (--config, --custom-syntax and --custom-formatter args)', async () => {
-  const cwd = resolve('fixtures/plugins/stylelint-args');
-  const options = await createOptions({ cwd });
-  const { counters } = await main(options);
-
-  assert.deepEqual(counters, {
-    ...baseCounters,
-    processed: 1,
-    total: 1,
-  });
-});

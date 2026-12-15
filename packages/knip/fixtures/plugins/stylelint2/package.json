@@ -1,12 +1,29 @@
 {
   "name": "@plugins/stylelint2",
+  "scripts": {
+    "lint:html": "stylelint \"src/**/*.html\" --custom-syntax postcss-html --custom-formatter stylelint-formatter-pretty",
+    "lint:sass": "stylelint \"src/**/*.sass\" --customSyntax postcss-sass --customFormatter stylelint-junit-formatter",
+    "lint:css-ci": "stylelint \"src/**/*.css\" --custom-formatter=@gitlab-formatters/stylelint-formatter-gitlab --output-file=gl-codequality.json",
+    "lint:css-report": "stylelint \"src/**/*.css\" --custom-formatter node_modules/stylelint-checkstyle-formatter",
+    "lint:css-local": "stylelint \"src/**/*.css\" --custom-formatter ./formatters/custom-formatter.js",
+    "lint:scss": "stylelint \"src/**/*.scss\" --config config/stylelint.scss.json",
+    "lint:modules": "stylelint \"src/**/*.module.css\" -c config/stylelint.modules.json"
+  },
   "devDependencies": {
+    "@gitlab-formatters/stylelint-formatter-gitlab": "*",
+    "postcss-html": "*",
     "postcss-less": "*",
+    "postcss-sass": "*",
     "postcss-scss": "*",
     "postcss-styl": "*",
     "stylelint": "*",
+    "stylelint-checkstyle-formatter": "*",
+    "stylelint-config-css-modules": "*",
     "stylelint-config-recommended": "*",
     "stylelint-config-standard": "*",
+    "stylelint-config-standard-scss": "*",
+    "stylelint-formatter-pretty": "*",
+    "stylelint-junit-formatter": "*",
     "stylelint-order": "*"
   },
   "dependencies": {
