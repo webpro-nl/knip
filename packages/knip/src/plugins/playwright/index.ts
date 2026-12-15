@@ -5,6 +5,7 @@ import { join, toAbsolute } from '../../util/path.ts';
 import type { PlaywrightProject, PlaywrightTestConfig } from './types.ts';
 
 // https://playwright.dev/docs/test-configuration
+// https://github.com/microsoft/playwright/blob/3c14ce782706e0a5c474a7034e5eafbd4fe0b7a4/packages/playwright/src/common/config.ts#L308
 
 const title = 'Playwright';
 
@@ -22,7 +23,20 @@ const toEntryPatterns = (project: PlaywrightProject, rootConfig: PlaywrightTestC
   return patterns.map(pattern => toEntry(join(dir, pattern.startsWith('**/') ? pattern : `**/${pattern}`)));
 };
 
-const builtinReporters = ['dot', 'line', 'list', 'junit', 'html', 'blob', 'json', 'github', 'null'];
+const builtinReporters = [
+  'dot',
+  'line',
+  'list',
+  'junit',
+  'html',
+  'blob',
+  'json',
+  'github',
+  'null',
+  'failures',
+  'perfetto',
+  'coverage',
+];
 
 export const resolveConfig: ResolveConfig<PlaywrightTestConfig> = (localConfig, options) => {
   const { configFileDir } = options;
