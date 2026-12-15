@@ -16,7 +16,7 @@ test('Ignore built-in Cypress reporters and find component tests with the defaul
   assert.deepEqual(counters, {
     ...baseCounters,
     unresolved: 1,
-    processed: 6,
-    total: 6,
+    processed: 7,
+    total: 7,
   });
 });
