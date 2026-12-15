@@ -38,11 +38,11 @@ const config = ['vitest.config.{js,mjs,ts,cjs,mts,cts}', 'vitest.{workspace,proj
 
 const mocks = ['**/__mocks__/**/*.?(c|m)[jt]s?(x)'];
 
-const testEntry = ['**/*.{bench,test,test-d,spec,spec-d}.?(c|m)[jt]s?(x)'];
+const testEntry = ['**/*.{bench,benchmark,test,test-d,spec,spec-d}.?(c|m)[jt]s?(x)'];
 
 const entry = [...testEntry, ...mocks];
 
-const benchmark = ['**/*.bench.?(c|m)[jt]s?(x)'];
+const benchmark = ['**/*.{bench,benchmark}.?(c|m)[jt]s?(x)'];
 
 const typecheck = ['**/*.{test,spec}-d.?(c|m)[jt]s?(x)'];
 
