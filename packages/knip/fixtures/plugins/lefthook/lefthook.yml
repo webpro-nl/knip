@@ -20,3 +20,8 @@ pre-commit:
       group:
         jobs:
           - run: npx --no sort-package-json --check
+    - root: packages/
+      group:
+        jobs:
+          - root: packages/app/
+            run: npx --no prettier --check .
