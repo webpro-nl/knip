@@ -19,7 +19,8 @@ const toEntryPatterns = (project: PlaywrightProject, rootConfig: PlaywrightTestC
   const testDir = project.testDir ?? rootConfig.testDir;
   const dir = testDir ? toAbsolute(testDir, configDir) : configDir;
   const projectPatterns = arrayify(project.testMatch);
-  const patterns = projectPatterns.length ? projectPatterns : arrayify(rootConfig.testMatch ?? entry);
+  const rootPatterns = arrayify(rootConfig.testMatch);
+  const patterns = projectPatterns.length ? projectPatterns : rootPatterns.length ? rootPatterns : entry;
   return patterns.map(pattern => toEntry(join(dir, pattern.startsWith('**/') ? pattern : `**/${pattern}`)));
 };
 
