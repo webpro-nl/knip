@@ -21,7 +21,7 @@
     "@astro-community/astro-embed-youtube": "0.5.10",
     "@astrojs/starlight": "0.43.2",
     "@octokit/graphql": "^9.0.6",
-    "astro": "7.4.13",
+    "astro": "7.4.14",
     "sharp": "0.35.6"
   },
   "devDependencies": {

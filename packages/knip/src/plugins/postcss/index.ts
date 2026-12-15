@@ -1,6 +1,6 @@
-import type { IsPluginEnabled, Plugin, ResolveConfig } from '../../types/config.ts';
+import type { Plugin, ResolveConfig } from '../../types/config.ts';
 import { type Input, toModule, toDependency } from '../../util/input.ts';
-import { hasDependency } from '../../util/plugin.ts';
+import { getSpecifiers } from '../../util/plugin.ts';
 import { toLilconfig } from '../../util/plugin-config.ts';
 import type { Options, PostCSSConfig } from './types.ts';
 
@@ -10,8 +10,6 @@ import type { Options, PostCSSConfig } from './types.ts';
 const title = 'PostCSS';
 
 const enablers = ['postcss', 'postcss-cli', 'next', '@tailwindcss/postcss'];
-
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
 
 const config = [
   'package.json',
@@ -34,16 +32,11 @@ const resolveConfig: ResolveConfig<PostCSSConfig> = async (localConfig, options)
 
 const resolveOptions = (config: Options) => {
   const plugins = config.plugins
-    ? (Array.isArray(config.plugins)
-        ? config.plugins
-        : Object.entries(config.plugins)
-            .filter(([, options]) => options !== false)
-            .map(([plugin]) => plugin)
-      ).flatMap(plugin => {
-        if (typeof plugin === 'string') return plugin;
-        if (Array.isArray(plugin) && typeof plugin[0] === 'string') return plugin[0];
-        return [];
-      })
+    ? Array.isArray(config.plugins)
+      ? getSpecifiers(config.plugins)
+      : Object.entries(config.plugins)
+          .filter(([, options]) => options !== false)
+          .map(([plugin]) => plugin)
     : [];
 
   const inputs = plugins.map(id => toModule(id));
@@ -63,7 +56,6 @@ const resolveOptions = (config: Options) => {
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   config,
   resolveConfig,
 };

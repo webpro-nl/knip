@@ -1,8 +1,7 @@
-import type { IsPluginEnabled, Plugin, ResolveConfig } from '../../types/config.ts';
+import type { Plugin, ResolveConfig } from '../../types/config.ts';
 import { type Input, toModule, toEntry } from '../../util/input.ts';
 import type { ParsedArgs } from '../../util/parse-args.ts';
 import { toAbsolute } from '../../util/path.ts';
-import { hasDependency } from '../../util/plugin.ts';
 import type { JasmineConfig } from './types.ts';
 
 // https://jasmine.github.io/setup/nodejs.html
@@ -10,8 +9,6 @@ import type { JasmineConfig } from './types.ts';
 const title = 'Jasmine';
 
 const enablers = ['jasmine'];
-
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
 
 const config = ['spec/support/jasmine.{json,jsonc,js,cjs,mjs}'];
 
@@ -59,7 +56,6 @@ const args = {
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   config,
   entry,
   resolveConfig,

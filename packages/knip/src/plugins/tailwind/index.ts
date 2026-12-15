@@ -1,7 +1,6 @@
 import type { Args } from '../../types/args.ts';
-import type { IsPluginEnabled, Plugin, RegisterCompilers } from '../../types/config.ts';
+import type { Plugin, RegisterCompilers } from '../../types/config.ts';
 import { toEntryPath } from '../../util/input.ts';
-import { hasDependency } from '../../util/plugin.ts';
 import compiler from './compiler.ts';
 
 // https://tailwindcss.com/docs/configuration
@@ -16,8 +15,6 @@ const enablers = [
   '@tailwindcss/postcss',
   '@tailwindcss/cli',
 ];
-
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
 
 const entry = ['tailwind.config.{js,cjs,mjs,ts,cts,mts}'];
 
@@ -41,7 +38,6 @@ const args: Args = {
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   entry,
   args,
   registerCompilers,

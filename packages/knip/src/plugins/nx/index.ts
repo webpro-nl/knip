@@ -1,21 +1,23 @@
 import type { ParsedArgs } from '../../util/parse-args.ts';
-import type { IsPluginEnabled, Plugin, Resolve, ResolveConfig } from '../../types/config.ts';
+import type { Plugin, Resolve, ResolveConfig } from '../../types/config.ts';
 import type { PluginName } from '../../types/PluginNames.ts';
 import { compact } from '../../util/array.ts';
 import { isFile, loadJSON } from '../../util/fs.ts';
 import { type Input, toConfig, toModule, toEntryPath, toDependency } from '../../util/input.ts';
 import { get } from '../../util/object.ts';
 import { dirname, isInternal, join, relative, toAbsolute } from '../../util/path.ts';
-import { hasDependency } from '../../util/plugin.ts';
 import { substringBefore } from '../../util/string.ts';
 import { getBuilderEntries } from '../angular/helpers.ts';
 import type { NxCollection, NxConfigRoot, NxProjectConfiguration } from './types.ts';
 
+// https://github.com/nrwl/nx/blob/24.1.1/packages/nx/src/command-line/run/executor-utils.ts#L76-L100
+// https://github.com/nrwl/nx/blob/24.1.1/packages/nx/src/utils/package-json.ts#L195-L200
+// https://github.com/nrwl/nx/blob/24.1.1/packages/nx/src/command-line/migrate/execute-migration.ts#L570-L593
+// https://github.com/nrwl/nx/blob/24.1.1/packages/nx/src/command-line/generate/generator-utils.ts#L98-L135
+
 const title = 'Nx';
 
 const enablers = ['nx', /^@nrwl\//, /^@nx\//];
-
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
 
 const config = ['nx.json', 'project.json', '{apps,libs}/**/project.json', 'package.json'];
 
@@ -150,6 +152,16 @@ const collections = [
   ['executors', 'builders'],
 ] as const;
 
+const getMigrationsFile = (manifest: unknown) => {
+  for (const file of [
+    get(manifest, 'migrations'),
+    get(manifest, 'nx-migrations.migrations') ?? get(manifest, 'nx-migrations'),
+    get(manifest, 'ng-update.migrations') ?? get(manifest, 'ng-update'),
+  ]) {
+    if (typeof file === 'string' && file.length > 0) return file;
+  }
+};
+
 const resolve: Resolve = async options => {
   const inputs: Input[] = [];
   for (const [key, alias] of collections) {
@@ -159,17 +171,40 @@ const resolve: Resolve = async options => {
     if (!isFile(filePath)) continue;
 
     const collection: NxCollection = await loadJSON(filePath);
+    if (key === 'generators' && Array.isArray(collection.extends)) {
+      for (const id of collection.extends) {
+        if (typeof id === 'string' && !id.endsWith('.json')) inputs.push(toDependency(id, { production: true }));
+      }
+    }
     for (const entries of [collection[key], collection[alias]]) {
       for (const entry of Object.values(entries ?? {})) {
         if (!entry || typeof entry !== 'object') continue;
-        for (const id of [entry.implementation || entry.factory, entry.batchImplementation]) {
+        const hasher = key === 'executors' ? entry.hasher : undefined;
+        for (const id of [entry.implementation || entry.factory, entry.batchImplementation, hasher]) {
           if (typeof id === 'string' && id.length > 0) {
-            inputs.push(toEntryPath(substringBefore(id, '#'), { dir: dirname(filePath) }));
+            inputs.push(toEntryPath(substringBefore(id, '#'), { dir: dirname(filePath), production: true }));
           }
         }
       }
     }
   }
+
+  const migrationsFile = getMigrationsFile(options.manifest);
+  const migrationsFilePath = migrationsFile && join(options.cwd, migrationsFile);
+  if (migrationsFilePath && isFile(migrationsFilePath)) {
+    const dir = dirname(migrationsFilePath);
+    const collection: NxCollection = await loadJSON(migrationsFilePath);
+    for (const entries of [collection.generators, collection.schematics]) {
+      for (const entry of Object.values(entries ?? {})) {
+        if (!entry || typeof entry !== 'object') continue;
+        const id = entry.implementation || entry.factory;
+        if (typeof id === 'string' && id.length > 0) {
+          inputs.push(toEntryPath(substringBefore(id, '#'), { dir, production: true }));
+        }
+      }
+    }
+  }
+
   return inputs;
 };
 
@@ -179,13 +214,12 @@ const args = {
 
 /** @public */
 export const docs = {
-  note: `Also see [integrated monorepos](/features/integrated-monorepos) and the note regarding internal workspace dependencies.`,
+  note: `Also see [integrated monorepos](/features/integrated-monorepos) and the note regarding internal workspace dependencies. In an integrated monorepo, add the directory of a local Nx plugin as an [additional workspace](/features/monorepos-and-workspaces#additional-workspaces) so Knip reads its executors, generators and migrations.`,
 };
 
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   config,
   resolveConfig,
   resolve,

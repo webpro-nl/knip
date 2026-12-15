@@ -1,5 +1,5 @@
 import type { Entries } from '../types/entries.ts';
-import type { InternalReporterOptions, IssueRecords, Report } from '../types/issues.ts';
+import type { InternalReporterOptions, IssueRecords, Issues, Report } from '../types/issues.ts';
 import { createOwnershipEngine } from '../util/codeowners.ts';
 import { isFile } from '../util/fs.ts';
 import { relative, resolve } from '../util/path.ts';
@@ -47,9 +47,11 @@ export type JSONReportEntry = {
 
 export type JSONReport = {
   issues: Array<JSONReportEntry>;
+  /** Issues held back by the suppressions file: known debt, not part of the report */
+  suppressed: Array<JSONReportEntry>;
 };
 
-export default async ({ report, issues, options, cwd, write }: InternalReporterOptions) => {
+export default async ({ report, issues, suppressedIssues, options, cwd, write }: InternalReporterOptions) => {
   let opts: ExtraReporterOptions = {};
   try {
     opts = options ? JSON.parse(options) : opts;
@@ -57,7 +59,6 @@ export default async ({ report, issues, options, cwd, write }: InternalReporterO
     console.error(error);
   }
 
-  const json: Record<string, JSONReportEntry> = {};
   const codeownersFilePath = resolve(opts.codeowners ?? '.github/CODEOWNERS');
   const findOwners = isFile(codeownersFilePath) && createOwnershipEngine(codeownersFilePath);
 
@@ -88,22 +89,29 @@ export default async ({ report, issues, options, cwd, write }: InternalReporterO
     return row;
   };
 
-  for (const [type, isReportType] of Object.entries(report) as Entries<Report>) {
-    if (isReportType) {
-      for (const issue of flattenIssues(issues[type] as IssueRecords)) {
-        const { filePath, symbol, symbols } = issue;
-        json[filePath] = json[filePath] ?? initRow(filePath);
-        if (type === 'duplicates' || type === 'cycles') {
-          symbols && json[filePath][type]?.push(symbols.map(convert));
-        } else if (type === 'binaries') {
-          json[filePath][type]?.push({ name: symbol });
-        } else {
-          json[filePath][type]?.push(convert(issue));
+  const toEntries = (source: Issues) => {
+    const json: Record<string, JSONReportEntry> = {};
+    for (const [type, isReportType] of Object.entries(report) as Entries<Report>) {
+      if (isReportType) {
+        for (const issue of flattenIssues(source[type] as IssueRecords)) {
+          const { filePath, symbol, symbols } = issue;
+          json[filePath] = json[filePath] ?? initRow(filePath);
+          if (type === 'duplicates' || type === 'cycles') {
+            symbols && json[filePath][type]?.push(symbols.map(convert));
+          } else if (type === 'binaries') {
+            json[filePath][type]?.push({ name: symbol });
+          } else {
+            json[filePath][type]?.push(convert(issue));
+          }
         }
       }
     }
-  }
+    return Object.values(json);
+  };
 
-  const jsonReport: JSONReport = { issues: Object.values(json) };
+  const jsonReport: JSONReport = {
+    issues: toEntries(issues),
+    suppressed: suppressedIssues ? toEntries(suppressedIssues) : [],
+  };
   write(JSON.stringify(jsonReport));
 };

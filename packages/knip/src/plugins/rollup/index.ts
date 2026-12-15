@@ -1,17 +1,14 @@
 import type { Args } from '../../types/args.ts';
-import type { IsPluginEnabled, Plugin, ResolveFromAST } from '../../types/config.ts';
+import type { Plugin, ResolveFromAST } from '../../types/config.ts';
 import { collectPropertyValues } from '../../typescript/ast-helpers.ts';
 import { toEntry, toModule } from '../../util/input.ts';
 import type { Manifest } from '../../util/package-json.ts';
-import { hasDependency } from '../../util/plugin.ts';
 
 // https://rollupjs.org/guide/en/#configuration-files
 
 const title = 'Rollup';
 
 const enablers = ['rollup'];
-
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
 
 const config = ['rollup.config.{js,cjs,mjs,ts}'];
 
@@ -45,7 +42,6 @@ const resolveFromAST: ResolveFromAST = program =>
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   config,
   args,
   resolveFromAST,

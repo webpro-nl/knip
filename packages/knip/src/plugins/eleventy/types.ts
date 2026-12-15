@@ -11,6 +11,8 @@ export type EleventyConfig = {
   templateFormats?: string | string[];
 };
 
+type ExportedConfig = { config?: EleventyConfig };
+
 export type EleventyConfigOrFn =
-  | Partial<EleventyConfig>
-  | ((arg: DummyEleventyConfig) => Promise<Partial<EleventyConfig>>);
+  | (Partial<EleventyConfig> & ExportedConfig)
+  | (((arg: DummyEleventyConfig) => Promise<Partial<EleventyConfig>>) & ExportedConfig);

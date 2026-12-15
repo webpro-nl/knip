@@ -13,6 +13,9 @@ Read the writing-a-plugin docs first:
 - Consider implementing `resolve*` functions for custom plugin-specific needs.
   Leave regular module resolution and tracking imports, exports and external
   dependencies to the core routine.
+- Keep filesystem access, globbing and module resolution out of plugins: return
+  patterns and specifiers as inputs. Core caches them per config file, so a
+  globbed file list goes stale under `--cache`.
 - Keep fixes local to the plugin and its tests. Discuss changes to core modules,
   inputs, import flags, caches before implementing them.
 - Use the existing plugin lifecycle. Do not add core machinery solely to carry
@@ -28,9 +31,13 @@ Read the writing-a-plugin docs first:
 - Use `toModule` for package-first resolution and `toEntryPath` for file-first
   resolution that ignores missing local files. Both can credit dependencies. Set
   `production: true` for production inputs.
-- Enable a plugin on the tool's package with `hasDependency`. File or manifest
-  checks in `isEnabled` add I/O per workspace; reserve them for tools without a
-  package, such as package managers, mise, Task or CI configs.
+- For a package, `production: true` means the shipped app or library loads it at
+  runtime or bundles it. A package that only runs at build time stays a
+  development input, even where its ecosystem lists it in `dependencies`.
+- List the tool's package in `enablers` and leave out `isEnabled`: core enables
+  the plugin when the workspace lists the package. File or manifest checks in
+  `isEnabled` add I/O per workspace; reserve them for tools without a package,
+  such as package managers, mise, Task or CI configs.
 - Plugins add no dependencies to Knip, including a tool's own config parser. Say
   so early when a contribution needs one.
 - When another plugin already loads the config file, read this tool's section
@@ -48,6 +55,10 @@ Read the writing-a-plugin docs first:
   the project's (see prettier, metro, webpack).
 - Flag re-derived facts core owns, such as the set of declared dependencies from
   `options.manifest` and `rootManifest`.
+- Cross-workspace cases are core's job. Look up declared packages in the current
+  workspace's manifest only: core credits ancestor workspaces itself, except
+  under `--strict`. For a command that runs elsewhere, set `dir` on its inputs
+  and don't rebuild the tool's project graph.
 
 ## Creating a new plugin
 
@@ -167,6 +178,20 @@ and module resolution outside AST traversal; discuss unavoidable exceptions
 first. To match calls of an imported API, use `findImportedCalls` from
 `ast-helpers.ts`; matching raw identifiers in source order turns unrelated calls
 into graph facts.
+
+## Source mapping (`resolveOutDirs`)
+
+Core maps `package.json` entry fields and resolved imports from `outDir` back to
+source, using `{ srcDir, outDir }` pairs from `tsconfig.json` and
+`resolveOutDirs`. Implement it only for a build tool whose output directory
+`tsconfig.json` does not describe (`svelte-package`, Embroider `addon-dev`). It
+runs before config files are loaded, so read the tool's options from
+`manifest.scripts`. Don't guess: a pair redirects every `package.json` entry
+under its `outDir`, with or without a source file.
+
+For a literal path into build output, `toEntryPath` prefers the mapped source
+and checks the selected file against `.gitignore`. For `toEntry` patterns,
+return a pattern for the source location (see `oclif`).
 
 ## Fixtures
 

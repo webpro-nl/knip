@@ -1,6 +1,5 @@
-import type { IsPluginEnabled, Plugin, ResolveConfig } from '../../types/config.ts';
+import type { Plugin, ResolveConfig } from '../../types/config.ts';
 import { toEntry, toEntryPath } from '../../util/input.ts';
-import { hasDependency } from '../../util/plugin.ts';
 import type { SupabaseConfig } from './types.ts';
 
 // https://supabase.com/docs/guides/functions
@@ -8,8 +7,6 @@ import type { SupabaseConfig } from './types.ts';
 const title = 'Supabase';
 
 const enablers = ['supabase', '@supabase/supabase-js'];
-
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
 
 const config = ['supabase/config.toml'];
 
@@ -27,7 +24,6 @@ const resolveConfig: ResolveConfig<SupabaseConfig> = (localConfig, options) => {
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   config,
   production,
   resolveConfig,

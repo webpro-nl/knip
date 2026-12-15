@@ -1,9 +1,8 @@
 import MDX from '../../compilers/mdx.ts';
 import type { Args } from '../../types/args.ts';
-import type { IsPluginEnabled, Plugin, RegisterCompilers, Resolve, ResolveConfig } from '../../types/config.ts';
+import type { Plugin, RegisterCompilers, Resolve, ResolveConfig } from '../../types/config.ts';
 import { type Input, toAlias, toDependency, toEntry, toEntryPath, toIgnore, toModule } from '../../util/input.ts';
 import { join, toAbsolute, toPosix } from '../../util/path.ts';
-import { hasDependency } from '../../util/plugin.ts';
 import { configParams, resolveConfig as resolveRsbuildConfig } from '../rsbuild/index.ts';
 import type { RspressConfig, RspressConfigOrFn } from './types.ts';
 
@@ -17,8 +16,6 @@ import type { RspressConfig, RspressConfigOrFn } from './types.ts';
 const title = 'Rspress';
 
 const enablers = ['@rspress/core', 'rspress'];
-
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
 
 const config = ['rspress.config.{js,ts,mjs,mts,cjs,cts}'];
 
@@ -138,7 +135,6 @@ const registerCompilers: RegisterCompilers = ({ registerCompiler, hasDependency 
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   config,
   production,
   args,

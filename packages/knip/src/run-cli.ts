@@ -17,6 +17,7 @@ import { perfObserver } from './util/Performance.ts';
 import { createPreprocessor, toReporterOptions } from './util/preprocessor.ts';
 import { runReporters } from './util/reporter.ts';
 import { prettyMilliseconds } from './util/string.ts';
+import { writeSuppressions } from './util/suppressions.ts';
 import { hasUnhandledRejection, listenForUnhandledRejections } from './util/unhandled-rejection.ts';
 import { watchSession } from './session/watch.ts';
 
@@ -33,10 +34,23 @@ export const runCLI = async (args: ParsedCLIArgs) => {
       return;
     }
 
-    const { results } = await run(options);
+    const { results, scope, suppressionsState } = await run(options);
 
     // These modes have their own reporting mechanism
     if (options.isWatch || options.isTrace) return;
+
+    let staleSuppressionsCount = 0;
+
+    if (!results.hasConfigLoadErrors && !hasUnhandledRejection()) {
+      const result = await writeSuppressions(results.issues, options, scope, suppressionsState);
+
+      if ('message' in result) {
+        console.log(result.message);
+        return;
+      }
+
+      staleSuppressionsCount = result.staleCount;
+    }
 
     const preprocess = await createPreprocessor(options.preprocessor);
     const finalData = await preprocess(toReporterOptions(options, results, args));
@@ -44,6 +58,13 @@ export const runCLI = async (args: ParsedCLIArgs) => {
     if (options.isFix) await fix(finalData.issues, finalData.counters, options);
 
     await runReporters(args.reporter ?? ['symbols'], args['output-file'] ?? [], finalData);
+
+    if (staleSuppressionsCount > 0) {
+      const label = staleSuppressionsCount === 1 ? 'suppression no longer applies' : 'suppressions no longer apply';
+      console.error(
+        `\nSuppressions file is out of date: ${staleSuppressionsCount} ${label}. Rerun with \`--prune-suppressions\` to update it.`
+      );
+    }
 
     const totalErrorCount = (Object.keys(finalData.report) as IssueType[])
       .filter(reportGroup => finalData.report[reportGroup] && options.rules[reportGroup] === 'error')
@@ -69,6 +90,7 @@ export const runCLI = async (args: ParsedCLIArgs) => {
     if (
       !args['no-exit-code'] &&
       (totalErrorCount > options.maxIssues ||
+        (options.checkSuppressions && staleSuppressionsCount > 0) ||
         (!options.isDisableConfigHints &&
           options.isTreatConfigHintsAsErrors &&
           finalData.configurationHints.length > 0) ||

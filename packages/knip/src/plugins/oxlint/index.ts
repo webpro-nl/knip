@@ -1,7 +1,6 @@
-import type { IsPluginEnabled, Plugin, ResolveConfig } from '../../types/config.ts';
+import type { Plugin, ResolveConfig } from '../../types/config.ts';
 import { type Input, toConfig, toDependency, toEntryPath } from '../../util/input.ts';
 import { dirname, isInternal, toAbsolute } from '../../util/path.ts';
-import { hasDependency } from '../../util/plugin.ts';
 import { getInputsFromSettings } from '../eslint/helpers.ts';
 import type { OxlintConfig } from './types.ts';
 
@@ -10,8 +9,6 @@ import type { OxlintConfig } from './types.ts';
 const title = 'Oxlint';
 
 const enablers = ['oxlint', 'vite-plus'];
-
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
 
 const config: string[] = ['.oxlintrc.{json,jsonc}', 'oxlint.config.{ts,mts}'];
 
@@ -57,7 +54,6 @@ const isFilterTransitiveDependencies = true;
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   config,
   resolveConfig,
   isFilterTransitiveDependencies,

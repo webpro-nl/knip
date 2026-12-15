@@ -1,8 +1,7 @@
 import type { Args } from '../../types/args.ts';
-import type { IsLoadConfig, IsPluginEnabled, Plugin, ResolveConfig, ResolveFromAST } from '../../types/config.ts';
+import type { IsLoadConfig, Plugin, ResolveConfig, ResolveFromAST } from '../../types/config.ts';
 import { collectPropertyValues } from '../../typescript/ast-helpers.ts';
-import { toEntry } from '../../util/input.ts';
-import { hasDependency } from '../../util/plugin.ts';
+import { toEntry, toEntryPath } from '../../util/input.ts';
 import type { TsupConfig } from './types.ts';
 
 // https://paka.dev/npm/tsup/api
@@ -12,8 +11,6 @@ import type { TsupConfig } from './types.ts';
 const title = 'tsup';
 
 const enablers = ['tsup'];
-
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
 
 const config = ['tsup.config.{js,ts,cjs,mjs,cts,mts,json}', 'package.json'];
 
@@ -43,13 +40,22 @@ const resolveFromAST: ResolveFromAST = program =>
 const args: Args = {
   config: true,
   boolean: ['clean'],
-  resolveInputs: parsed => parsed._.map(id => toEntry(id, { production: true, allowIncludeExports: true })),
+  resolveInputs: (parsed, { cwd }) => {
+    if (typeof parsed.entry !== 'object')
+      return parsed._.map(id => toEntry(id, { production: true, allowIncludeExports: true }));
+
+    const inputs = [];
+    for (const id of Object.values(parsed.entry)) {
+      if (typeof id === 'string')
+        inputs.push(toEntryPath(id, { dir: cwd, production: true, allowIncludeExports: true }));
+    }
+    return inputs;
+  },
 };
 
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   config,
   isLoadConfig,
   resolveConfig,

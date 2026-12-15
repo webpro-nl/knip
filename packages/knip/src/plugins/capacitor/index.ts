@@ -1,7 +1,7 @@
-import type { IsPluginEnabled, Plugin, ResolveConfig } from '../../types/config.ts';
+import type { Plugin, ResolveConfig } from '../../types/config.ts';
 import { isFile, loadJSON } from '../../util/fs.ts';
 import { toDependency } from '../../util/input.ts';
-import { hasDependency } from '../../util/plugin.ts';
+import { toAbsolute } from '../../util/path.ts';
 import { resolvePackageManifestPath } from '../../util/resolve.ts';
 import type { CapacitorConfig, CapacitorPlatform, CapacitorPluginPackage } from './types.ts';
 
@@ -12,14 +12,14 @@ const title = 'Capacitor';
 
 const enablers = [/^@capacitor\//];
 
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
-
 const config = ['capacitor.config.{json,js,ts}'];
 
 const resolveConfig: ResolveConfig<CapacitorConfig> = async (config, { configFileDir, cwd, manifest }) => {
   const platforms: CapacitorPlatform[] = [];
-  if (isFile(configFileDir, 'android/capacitor.settings.gradle')) platforms.push('android');
-  const hasIOS = isFile(configFileDir, 'ios/App/Podfile') || isFile(configFileDir, 'ios/App/CapApp-SPM/Package.swift');
+  const androidDir = toAbsolute(config.android?.path ?? 'android', configFileDir);
+  if (isFile(androidDir, 'capacitor.settings.gradle')) platforms.push('android');
+  const iosDir = toAbsolute(config.ios?.path ?? 'ios', configFileDir);
+  const hasIOS = isFile(iosDir, 'App/Podfile') || isFile(iosDir, 'App/CapApp-SPM/Package.swift');
   if (hasIOS) platforms.push('ios');
 
   const plugins = new Set<string>(platforms.length ? [] : config.includePlugins);
@@ -52,7 +52,6 @@ const resolveConfig: ResolveConfig<CapacitorConfig> = async (config, { configFil
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   config,
   resolveConfig,
 };

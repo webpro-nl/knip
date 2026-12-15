@@ -1,18 +1,25 @@
 import { type Command, forEachChild, parse, type Script, type Statement, type SyntaxNode } from 'unbash';
 import type { FromArgs, GetInputsFromScriptsOptions, ScriptArg } from '../types/config.ts';
 import { debugLogObject } from '../util/debug.ts';
-import type { Input } from '../util/input.ts';
+import { type Input, isBinary } from '../util/input.ts';
 import { extractBinary } from '../util/modules.ts';
-import { relative } from '../util/path.ts';
+import { relative, resolveCwd, toAbsolute } from '../util/path.ts';
 import { truncate } from '../util/string.ts';
-import { isScriptExpansion } from '../util/scripts.ts';
+import { getCommandWords, isScriptExpansion } from '../util/scripts.ts';
 import { getDependenciesFromCommand } from './command.ts';
 import { toForwardedScript } from './plugins.ts';
+import { isPackageManager } from './resolvers/index.ts';
+
+const getLiteralDir = (node: Command) => {
+  const [word, more] = getCommandWords(node);
+  if (word && !more && !word.parts && !/^[-~]/.test(word.value)) return word.value;
+};
 
 export const getDependenciesFromScript = (script: string, options: GetInputsFromScriptsOptions): Input[] => {
   if (!script) return [];
 
-  // Helper for recursive calls; Word args re-serialize from their raw text, string args are script fragments
+  const { cwd: scriptCwd, manifest: scriptManifest } = options;
+
   const fromArgs: FromArgs = (args, opts): Input[] => {
     if (args.length === 0) return [];
     return getDependenciesFromScript(toForwardedScript(args), {
@@ -36,17 +43,19 @@ export const getDependenciesFromScript = (script: string, options: GetInputsFrom
     const inputs: Input[] = [];
     const visit = (node: SyntaxNode) => {
       const parentOptions = options;
-      if (node.type === 'Command') inputs.push(...processCommand(node));
+      if (node.type === 'Command') {
+        inputs.push(...processCommand(node));
+        changeDirectory(node);
+      }
       if (isScriptExpansion(node)) {
         if (node.script) inputs.push(...processScript(node.script));
         options = parentOptions;
       } else if (
-        options.configArgsByPlugin &&
-        (node.type === 'Subshell' ||
-          node.type === 'Function' ||
-          node.type === 'Coproc' ||
-          (node.type === 'Pipeline' && node.operators.length > 0) ||
-          (node.type === 'Statement' && node.background))
+        node.type === 'Subshell' ||
+        node.type === 'Function' ||
+        node.type === 'Coproc' ||
+        (node.type === 'Pipeline' && node.operators.length > 0) ||
+        (node.type === 'Statement' && node.background)
       ) {
         forEachChild(node, child => {
           visit(child);
@@ -59,14 +68,29 @@ export const getDependenciesFromScript = (script: string, options: GetInputsFrom
   };
 
   const processCommand = (node: Command): Input[] => {
-    const name = node.name?.value;
-    if (options.configArgsByPlugin && (name === 'cd' || name === 'pushd' || name === 'popd')) {
-      // The script parser doesn't resolve shell directory changes, so later config arguments have no reliable cwd.
-      options = { ...options, configArgsByPlugin: undefined };
-    }
     if (definedFunctions.size && node.name && definedFunctions.has(extractBinary(node.name.value))) return [];
 
-    return getDependenciesFromCommand(node, { ...options, fromArgs }, fromWords);
+    const inputs = getDependenciesFromCommand(node, { ...options, fromArgs }, fromWords);
+    if (options.cwd !== scriptCwd) {
+      const isRunner = node.name !== undefined && isPackageManager(extractBinary(node.name.value));
+      for (const input of inputs) {
+        if (isRunner || !isBinary(input)) input.dir ??= options.cwd;
+        else if (input.dir === options.cwd) input.dir = scriptCwd;
+      }
+    }
+    return inputs;
+  };
+
+  const changeDirectory = (node: Command) => {
+    if (options.isUnknownCwd) return;
+    const name = node.name?.value;
+    const literalDir = name === 'cd' ? getLiteralDir(node) : undefined;
+    if (literalDir) {
+      const cwd = resolveCwd(toAbsolute(literalDir, options.cwd));
+      options = { ...options, cwd, manifest: options.getManifest(cwd) ?? scriptManifest, manifestDir: undefined };
+    } else if (name === 'cd' || name === 'pushd' || name === 'popd') {
+      options = { ...options, configArgsByPlugin: undefined, isUnknownCwd: true };
+    }
   };
 
   try {
@@ -74,7 +98,7 @@ export const getDependenciesFromScript = (script: string, options: GetInputsFrom
     if (!parsed.commands) return [];
     return processScript(parsed);
   } catch (error) {
-    const msg = `Warning: failed to parse and ignoring script in ${relative(options.cwd, options.containingFilePath)} (${truncate(script, 30)})`;
+    const msg = `Warning: failed to parse and ignoring script in ${relative(scriptCwd, options.containingFilePath)} (${truncate(script, 30)})`;
     debugLogObject('*', msg, error);
     return [];
   }

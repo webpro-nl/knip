@@ -1,7 +1,6 @@
-import type { IsPluginEnabled, Plugin, ResolveConfig } from '../../types/config.ts';
+import type { Plugin, ResolveConfig } from '../../types/config.ts';
 import { isDeferResolveEntry, toEntryPath, toProject } from '../../util/input.ts';
 import { join, relative } from '../../util/path.ts';
-import { hasDependency } from '../../util/plugin.ts';
 import { getActionDependencies, resolveConfig as resolveStepsConfig } from '../github-actions/index.ts';
 
 // https://docs.github.com/en/actions/sharing-automations/creating-actions/metadata-syntax-for-github-actions
@@ -9,8 +8,6 @@ import { getActionDependencies, resolveConfig as resolveStepsConfig } from '../g
 const title = 'GitHub Action';
 
 const enablers = ['@actions/core'];
-
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
 
 const config = ['action.{yml,yaml}'];
 
@@ -38,7 +35,6 @@ const resolveConfig: ResolveConfig = async (config, options) => {
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   config,
   resolveConfig,
 };

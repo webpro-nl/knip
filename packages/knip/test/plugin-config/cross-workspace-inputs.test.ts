@@ -13,8 +13,8 @@ test('Assign binaries, dependencies and configuration files to the correct works
 
   assert.deepEqual(counters, {
     ...baseCounters,
-    processed: 3,
-    total: 3,
+    processed: 4,
+    total: 4,
   });
 });
 

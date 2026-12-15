@@ -14,7 +14,7 @@
     },
     {
       "files": ["packages/knip/test/util/get-inputs-from-scripts.test.ts"],
-      "options": { "printWidth": 200 }
+      "options": { "printWidth": 300 }
     }
   ]
 }

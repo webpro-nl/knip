@@ -6,7 +6,7 @@ import type {
   RegisterVisitors,
   Resolve,
   ResolveConfig,
-  ResolveSourceMap,
+  ResolveOutDirs,
 } from '../../types/config.ts';
 import { isDirectory, isFile, loadJSON } from '../../util/fs.ts';
 import { type Input, toAlias, toDependency, toEntry, toEntryPath, toIgnore, toProject } from '../../util/input.ts';
@@ -95,7 +95,7 @@ const resolveConfig: ResolveConfig<EmberAddonConfig> = async (config, { cwd }) =
   return inputs;
 };
 
-const resolveSourceMap: ResolveSourceMap = ({ cwd, dependencies }) =>
+const resolveOutDirs: ResolveOutDirs = ({ cwd, dependencies }) =>
   dependencies.has('@embroider/addon-dev') ? [{ srcDir: join(cwd, 'src'), outDir: join(cwd, 'dist') }] : [];
 
 const resolve: Resolve = async ({ cwd, manifest }) => {
@@ -182,7 +182,7 @@ const plugin: Plugin = {
   production,
   resolveConfig,
   resolve,
-  resolveSourceMap,
+  resolveOutDirs,
   registerCompilers,
   registerVisitors,
 };

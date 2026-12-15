@@ -1,9 +1,8 @@
 import type { Args } from '../../types/args.ts';
-import type { IsPluginEnabled, Plugin, ResolveConfig } from '../../types/config.ts';
+import type { Plugin, ResolveConfig } from '../../types/config.ts';
 import { toConfig, toDependency, toEntry } from '../../util/input.ts';
 import type { Manifest } from '../../util/package-json.ts';
 import { isAbsolute } from '../../util/path.ts';
-import { hasDependency } from '../../util/plugin.ts';
 import { resolvePackageManifestPath } from '../../util/resolve.ts';
 import type { WebdriverIOConfig } from './types.ts';
 
@@ -14,8 +13,6 @@ import type { WebdriverIOConfig } from './types.ts';
 const title = 'WebdriverIO';
 
 const enablers = ['@wdio/cli'];
-
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
 
 const config = ['wdio.conf.{js,cjs,mjs,ts,cts,mts}'];
 
@@ -71,7 +68,6 @@ const args: Args = {
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   config,
   resolveConfig,
   args,

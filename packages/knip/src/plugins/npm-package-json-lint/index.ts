@@ -1,7 +1,6 @@
-import type { IsPluginEnabled, Plugin, ResolveConfig } from '../../types/config.ts';
+import type { Plugin, ResolveConfig } from '../../types/config.ts';
 import { toModule, toDependency } from '../../util/input.ts';
 import { isInternal } from '../../util/path.ts';
-import { hasDependency } from '../../util/plugin.ts';
 import { toCosmiconfig } from '../../util/plugin-config.ts';
 import type { NpmPkgJsonLintConfig } from './types.ts';
 
@@ -10,8 +9,6 @@ import type { NpmPkgJsonLintConfig } from './types.ts';
 const title = 'npm-package-json-lint';
 
 const enablers = ['npm-package-json-lint'];
-
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
 
 const packageJsonPath = 'npmpackagejsonlint';
 
@@ -28,7 +25,6 @@ const resolveConfig: ResolveConfig<NpmPkgJsonLintConfig> = (localConfig, options
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   packageJsonPath,
   config,
   resolveConfig,

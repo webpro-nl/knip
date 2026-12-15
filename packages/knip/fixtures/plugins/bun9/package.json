@@ -1,9 +1,12 @@
 {
   "name": "@plugins/bun9",
+  "workspaces": [
+    "packages/*"
+  ],
   "scripts": {
-    "test:dom": "bun test .dom.test.tsx",
+    "test:files": "bun test .dom.test.tsx && bun test --preload ./setup.ts --coverage queue.test.mjs",
     "test:feature": "bun test feature",
     "test:integration": "bun test .integration",
-    "test:queue": "bun test queue.test.mjs"
+    "test:packages": "bun test packages/ && cd packages/lib && bun test"
   }
 }

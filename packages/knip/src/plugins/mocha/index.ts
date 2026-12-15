@@ -1,8 +1,7 @@
-import type { IsPluginEnabled, Plugin, ResolveConfig } from '../../types/config.ts';
+import type { Plugin, ResolveConfig } from '../../types/config.ts';
 import { type Input, toModule, toEntryPath, toEntry } from '../../util/input.ts';
 import type { ParsedArgs } from '../../util/parse-args.ts';
 import { isDirectory } from '../../util/fs.ts';
-import { hasDependency } from '../../util/plugin.ts';
 import type { MochaConfig } from './types.ts';
 
 // https://mochajs.org/#configuring-mocha-nodejs
@@ -11,8 +10,6 @@ import type { MochaConfig } from './types.ts';
 const title = 'Mocha';
 
 const enablers = ['mocha'];
-
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
 
 const config = ['.mocharc.{js,cjs,mjs,json,jsonc,yml,yaml}', 'package.json'];
 
@@ -151,7 +148,6 @@ const args = {
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   config,
   entry,
   resolveConfig,

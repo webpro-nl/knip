@@ -1,10 +1,9 @@
 import type { Args } from '../../types/args.ts';
-import type { IsPluginEnabled, Plugin, ResolveFromAST } from '../../types/config.ts';
+import type { Plugin, ResolveFromAST } from '../../types/config.ts';
 import { getStaticConfig } from '../../typescript/ast-helpers.ts';
 import { isDirectory } from '../../util/fs.ts';
 import { toEntry } from '../../util/input.ts';
 import { join } from '../../util/path.ts';
-import { hasDependency } from '../../util/plugin.ts';
 import type { DrizzleConfig } from './types.ts';
 
 // https://orm.drizzle.team/kit-docs/overview
@@ -12,8 +11,6 @@ import type { DrizzleConfig } from './types.ts';
 const title = 'Drizzle';
 
 const enablers = ['drizzle-kit'];
-
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
 
 const config = ['drizzle.config.{ts,js,json}'];
 
@@ -42,7 +39,6 @@ const args: Args = {
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   config,
   resolveFromAST,
   resolveConfig,

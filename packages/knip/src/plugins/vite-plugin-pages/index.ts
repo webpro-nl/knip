@@ -1,7 +1,6 @@
-import type { IsPluginEnabled, Plugin, Resolve, ResolveFromAST } from '../../types/config.ts';
+import type { Plugin, Resolve, ResolveFromAST } from '../../types/config.ts';
 import { toIgnore, toEntry } from '../../util/input.ts';
 import { join } from '../../util/path.ts';
-import { hasDependency } from '../../util/plugin.ts';
 import { getVitePluginDirs } from '../vite/helpers.ts';
 
 // https://github.com/hannoeru/vite-plugin-pages
@@ -9,8 +8,6 @@ import { getVitePluginDirs } from '../vite/helpers.ts';
 const title = 'vite-plugin-pages';
 
 const enablers = ['vite-plugin-pages'];
-
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
 
 const config = ['vite.config.{js,mjs,ts,cjs,mts,cts}'];
 
@@ -30,7 +27,6 @@ const resolve: Resolve = () =>
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   config,
   production,
   resolveFromAST,

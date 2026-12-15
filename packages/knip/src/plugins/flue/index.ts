@@ -1,9 +1,8 @@
-import type { IsPluginEnabled, Plugin, ResolveFromAST } from '../../types/config.ts';
+import type { Plugin, ResolveFromAST } from '../../types/config.ts';
 import { collectFirstPropertyValue } from '../../typescript/ast-helpers.ts';
 import { isDirectory } from '../../util/fs.ts';
 import { type Input, toEntryPath, toEntry } from '../../util/input.ts';
 import { join } from '../../util/path.ts';
-import { hasDependency } from '../../util/plugin.ts';
 
 // https://flueframework.com/docs/reference/configuration/
 // https://flueframework.com/docs/guide/project-layout
@@ -11,8 +10,6 @@ import { hasDependency } from '../../util/plugin.ts';
 const title = 'Flue';
 
 const enablers = ['@flue/runtime'];
-
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
 
 const config = ['flue.config.{ts,mts,mjs,js,cjs,cts}'];
 
@@ -48,7 +45,6 @@ const resolveFromAST: ResolveFromAST = (program, { configFileDir }) => {
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   config,
   production,
   resolveFromAST,

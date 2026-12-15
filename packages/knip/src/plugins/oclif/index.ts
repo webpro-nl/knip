@@ -1,7 +1,6 @@
-import type { IsPluginEnabled, Plugin, ResolveConfig } from '../../types/config.ts';
+import type { Plugin, ResolveConfig } from '../../types/config.ts';
 import { type Input, toDependency, toEntry } from '../../util/input.ts';
 import { join } from '../../util/path.ts';
-import { hasDependency } from '../../util/plugin.ts';
 import type { OclifConfig } from './types.ts';
 
 // https://oclif.io/docs/configuring_your_cli
@@ -9,8 +8,6 @@ import type { OclifConfig } from './types.ts';
 const title = 'oclif';
 
 const enablers = ['oclif', '@oclif/core'];
-
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
 
 const config = ['package.json'];
 
@@ -39,7 +36,6 @@ const resolveConfig: ResolveConfig<OclifConfig> = async (config, options) => {
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   config,
   production,
   resolveConfig,

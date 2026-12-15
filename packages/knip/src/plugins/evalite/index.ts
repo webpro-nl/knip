@@ -1,7 +1,6 @@
-import type { IsPluginEnabled, Plugin, ResolveFromAST } from '../../types/config.ts';
+import type { Plugin, ResolveFromAST } from '../../types/config.ts';
 import { collectPropertyValues } from '../../typescript/ast-helpers.ts';
 import { type Input, toModule, toEntry } from '../../util/input.ts';
-import { hasDependency } from '../../util/plugin.ts';
 
 // https://www.evalite.dev/guides/configuration
 // https://github.com/mattpocock/evalite/blob/evalite@0.19.0/packages/evalite/src/config.ts
@@ -10,8 +9,6 @@ import { hasDependency } from '../../util/plugin.ts';
 const title = 'Evalite';
 
 const enablers = ['evalite'];
-
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
 
 const config = ['evalite.config.{ts,mts,js,mjs}'];
 
@@ -27,7 +24,6 @@ const resolveFromAST: ResolveFromAST = (program, options) => {
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   config,
   entry,
   resolveFromAST,

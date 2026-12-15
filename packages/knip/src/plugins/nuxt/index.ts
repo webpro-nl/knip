@@ -1,11 +1,10 @@
-import type { IsPluginEnabled, Plugin, RegisterCompilers, Resolve, ResolveConfig } from '../../types/config.ts';
+import type { Plugin, RegisterCompilers, Resolve, ResolveConfig } from '../../types/config.ts';
 import { isDirectory } from '../../util/fs.ts';
 import { _syncGlob } from '../../util/glob.ts';
 import type { Input } from '../../util/input.ts';
 import { toAlias, toConfig, toModule, toEntryPath, toDependency, toEntry, toIgnore } from '../../util/input.ts';
 import { loadTSConfig } from '../../util/load-tsconfig.ts';
 import { isInternal, join, toAbsolute } from '../../util/path.ts';
-import { hasDependency } from '../../util/plugin.ts';
 import {
   buildAutoImportMap,
   collectLocalImportPaths,
@@ -19,8 +18,6 @@ import type { NuxtConfig } from './types.ts';
 const title = 'Nuxt';
 
 const enablers = ['nuxt', 'nuxt-nightly'];
-
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
 
 const config = ['nuxt.config.{js,cjs,mjs,ts,cts,mts}'];
 
@@ -66,7 +63,7 @@ const resolve: Resolve = () => [
 ];
 
 // Nuxt aliases are unavailable until `nuxt prepare` generates `.nuxt/tsconfig.json`.
-const resolveAlias = (specifier: string, srcDir: string, rootDir: string) => {
+export const resolveAlias = (specifier: string, srcDir: string, rootDir: string) => {
   if (specifier.startsWith('~~/') || specifier.startsWith('@@/')) return join(rootDir, specifier.slice(3));
   if (specifier.startsWith('~/') || specifier.startsWith('@/')) return join(srcDir, specifier.slice(2));
   return specifier;
@@ -221,7 +218,6 @@ const resolveConfig: ResolveConfig<NuxtConfig> = async (localConfig, options) =>
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   config,
   entry,
   production,

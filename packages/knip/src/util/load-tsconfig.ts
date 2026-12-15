@@ -1,5 +1,5 @@
 import { parseTsconfig, type TsConfigJsonResolved } from 'get-tsconfig';
-import type { SourceMap } from '../types/config.ts';
+import type { OutDirsMap } from '../types/config.ts';
 import type { CompilerOptions } from '../types/project.ts';
 import { compact } from './array.ts';
 import { isFile } from './fs.ts';
@@ -96,7 +96,7 @@ const walkReferences = (
   references: TsConfigJsonResolved['references'],
   dir: string,
   visited: Set<string>,
-  pairs: SourceMap[],
+  pairs: OutDirsMap[],
   paths: Record<string, string[]>
 ) => {
   if (!references?.length) return;
@@ -123,7 +123,7 @@ interface TSConfigInfo {
   fileNames: string[];
   include: string[] | undefined;
   exclude: string[] | undefined;
-  sourceMapPairs: SourceMap[];
+  sourceMapPairs: OutDirsMap[];
   paths: Record<string, string[]> | undefined;
 }
 
@@ -155,7 +155,7 @@ export const loadTSConfig = async (
     const tsconfigPaths: Record<string, string[]> = {};
     collectPaths(tsconfigPaths, compilerOptions.paths, pathsBaseDir(compilerOptions, dir));
 
-    const sourceMapPairs: SourceMap[] = [];
+    const sourceMapPairs: OutDirsMap[] = [];
     if (config.references?.length) {
       walkReferences(
         compilerOptions,

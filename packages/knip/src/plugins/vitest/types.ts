@@ -33,9 +33,11 @@ interface VitestConfig {
     reporters?: (string | [string, unknown] | unknown)[];
     runner?: string;
     setupFiles?: string | string[];
+    snapshotEnvironment?: string;
     snapshotSerializers?: string[];
     typecheck?: {
       checker?: string;
+      include?: string[];
     };
     workspace?: (ViteConfig & { test: VitestConfig['test'] & { workspace: never } })[];
     projects?: (string | VitestProject)[];
@@ -43,34 +45,48 @@ interface VitestConfig {
   };
 }
 
-export interface ViteConfig extends VitestConfig, VitePlusConfig {
+type InputOption = string | string[] | { [entryAlias: string]: string | string[] };
+
+interface BuildOptions {
+  rolldownOptions?: {
+    input?: InputOption;
+  };
+  rollupOptions?: {
+    input?: InputOption;
+  };
+  lib?: {
+    entry: InputOption;
+  };
+  ssr?: boolean | string;
+}
+
+interface EnvironmentResolveOptions {
+  dedupe?: string[];
+  external?: string[] | true;
+  extensions?: string[];
+}
+
+interface EnvironmentOptions {
+  input?: InputOption;
+  resolve?: EnvironmentResolveOptions;
+  optimizeDeps?: {
+    include?: string[];
+  };
+  build?: BuildOptions;
+}
+
+export interface ViteConfig extends VitestConfig, VitePlusConfig, EnvironmentOptions {
   lint?: OxlintConfig;
   extends?: string | true;
   root?: string;
   publicDir?: string | false;
   plugins?: unknown[];
-  build?: {
-    rolldownOptions?: {
-      input?: string | string[] | { [entryAlias: string]: string | string[] };
-    };
-    rollupOptions?: {
-      input?: string | string[] | { [entryAlias: string]: string | string[] };
-    };
-    lib?: {
-      entry: string | string[] | { [entryAlias: string]: string | string[] };
-    };
-    ssr?: boolean | string;
-  };
-  optimizeDeps?: {
-    include?: string[];
-  };
+  environments?: Record<string, EnvironmentOptions>;
   ssr?: {
     external?: (string | RegExp)[] | true;
   };
-  resolve?: {
+  resolve?: EnvironmentResolveOptions & {
     alias?: AliasOptions;
-    dedupe?: string[];
-    extensions?: string[];
   };
 }
 

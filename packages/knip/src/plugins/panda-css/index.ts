@@ -1,7 +1,6 @@
 import type { Args } from '../../types/args.ts';
-import type { IsPluginEnabled, Plugin, ResolveConfig } from '../../types/config.ts';
+import type { Plugin, ResolveConfig } from '../../types/config.ts';
 import { toModule, toDependency } from '../../util/input.ts';
-import { hasDependency } from '../../util/plugin.ts';
 import type { PandaCSSConfig } from './types.ts';
 
 // https://panda-css.com/docs/references/config
@@ -9,8 +8,6 @@ import type { PandaCSSConfig } from './types.ts';
 const title = 'Panda CSS';
 
 const enablers = ['@pandacss/dev'];
-
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
 
 const config = ['panda.config.{ts,js,mjs,cjs,mts,cts}'];
 
@@ -27,7 +24,6 @@ const args: Args = {
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   config,
   resolveConfig,
   args,

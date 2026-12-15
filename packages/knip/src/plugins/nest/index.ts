@@ -1,7 +1,6 @@
-import type { IsPluginEnabled, Plugin, ResolveConfig } from '../../types/config.ts';
+import type { Plugin, ResolveConfig } from '../../types/config.ts';
 import { type Input, toDependency, toEntry } from '../../util/input.ts';
 import { join } from '../../util/path.ts';
-import { hasDependency } from '../../util/plugin.ts';
 import type { NestConfig } from './types.ts';
 
 // https://docs.nestjs.com
@@ -9,8 +8,6 @@ import type { NestConfig } from './types.ts';
 const title = 'Nest';
 
 const enablers = [/^@nestjs\/.*/];
-
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
 
 const config = ['nest-cli.json', '.nestcli.json', '.nest-cli.json', 'nest.json'];
 
@@ -28,7 +25,6 @@ const resolveConfig: ResolveConfig<NestConfig> = async (config, options) => {
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   config,
   resolveConfig,
 };

@@ -130,8 +130,8 @@ test('Keep a pattern with dir out of the workspace negations added for a `**/` s
   assert.deepEqual(counters, { ...baseCounters, files: 3, processed: 4, total: 4 });
 });
 
-// A root pattern inside another workspace is handed to that workspace: the root glob stays out of it, also beside a
-// `**/` sibling
+// A root pattern inside another workspace is also handed to that workspace, where it excludes the file in production
+// mode
 for (const [spelling, pattern] of Object.entries({ relative: 'packages/app/keep.ts', absolute: `${app}/keep.ts` })) {
   for (const isProduction of [false, true]) {
     test(`Hand a root entry pattern to the workspace that holds it (${spelling}, isProduction: ${isProduction})`, async t => {
@@ -142,6 +142,17 @@ for (const [spelling, pattern] of Object.entries({ relative: 'packages/app/keep.
       assert.deepEqual(counters, { ...baseCounters, files: 3, processed: 4, total: 4 });
     });
   }
+}
+
+// A pattern that names a directory above workspaces globs as written: only its `**/` siblings stay out of them
+for (const pattern of ['./packages/**/keep.ts', 'packages/*/keep.ts']) {
+  test(`Keep a root entry pattern across workspaces out of the negations added for a \`**/\` sibling (${pattern})`, async t => {
+    const inputs = [toEntry(pattern), toEntry('**/test/*.ts')];
+    const { issues, counters } = await run(t, inputs);
+
+    assert.deepEqual(Object.keys(issues.files).sort(), ['keep.ts', 'packages/app/skip.ts', 'skip.ts']);
+    assert.deepEqual(counters, { ...baseCounters, files: 3, processed: 4, total: 4 });
+  });
 }
 
 test('Keep a root entry pattern of a plugin group with its negations', async t => {

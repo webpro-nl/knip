@@ -1,7 +1,6 @@
-import type { IsPluginEnabled, Plugin, ResolveConfig } from '../../types/config.ts';
+import type { Plugin, ResolveConfig } from '../../types/config.ts';
 import { toModule, toDependency } from '../../util/input.ts';
 import { isInternal } from '../../util/path.ts';
-import { hasDependency } from '../../util/plugin.ts';
 import type { CommitizenConfig } from './types.ts';
 
 // https://github.com/commitizen/cz-cli
@@ -9,8 +8,6 @@ import type { CommitizenConfig } from './types.ts';
 const title = 'Commitizen';
 
 const enablers = ['commitizen'];
-
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
 
 const isRootOnly = true;
 
@@ -26,7 +23,6 @@ const resolveConfig: ResolveConfig<CommitizenConfig> = (config, options) => {
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   isRootOnly,
   packageJsonPath,
   config,

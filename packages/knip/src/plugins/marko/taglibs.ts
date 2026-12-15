@@ -2,9 +2,7 @@ import { readdirSync } from 'node:fs';
 import { isFile, loadJSON } from '../../util/fs.ts';
 import { basename, dirname, join } from '../../util/path.ts';
 import { resolvePackageFilePath } from '../../util/resolve.ts';
-
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === 'object' && value !== null && !Array.isArray(value);
+import { isObject } from '../../util/validation.ts';
 
 const findConfig = (cwd: string, packageName: string) => resolvePackageFilePath(`${packageName}/marko.json`, cwd);
 
@@ -60,7 +58,7 @@ export const getTaglibDependencies = async (cwd: string, dependencies: Set<strin
       fallbackDependencies.push(packageName);
       continue;
     }
-    if (!isRecord(config)) {
+    if (!isObject(config)) {
       fallbackDependencies.push(packageName);
       continue;
     }

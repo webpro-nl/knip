@@ -1,9 +1,8 @@
-import compiler from '../../compilers/html.ts';
+import { registerHtmlEntryCompiler } from '../../compilers/html.ts';
 import type { Args } from '../../types/args.ts';
-import type { IsPluginEnabled, Plugin, RegisterCompilers, ResolveConfig } from '../../types/config.ts';
+import type { Plugin, ResolveConfig } from '../../types/config.ts';
 import type { PackageJson } from '../../types/package-json.ts';
 import { type Input, toAlias, toEntry, toModule } from '../../util/input.ts';
-import { hasDependency } from '../../util/plugin.ts';
 import type { ParcelConfig, ParcelManifest } from './types.ts';
 
 // https://parceljs.org/plugin-system/configuration/
@@ -13,8 +12,6 @@ import type { ParcelConfig, ParcelManifest } from './types.ts';
 const title = 'Parcel';
 
 const enablers = ['parcel', '@parcel/core'];
-
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
 
 const config = ['.parcelrc', 'package.json'];
 
@@ -66,18 +63,14 @@ const resolveConfig: ResolveConfig<ParcelConfig & ParcelManifest> = async (confi
   return dependencies.map(id => toModule(id));
 };
 
-const registerCompilers: RegisterCompilers = ({ registerEntryCompiler }) =>
-  registerEntryCompiler({ extension: '.html', compiler });
-
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   config,
   packageJsonPath,
   args,
   resolveConfig,
-  registerCompilers,
+  registerCompilers: registerHtmlEntryCompiler,
 };
 
 export default plugin;

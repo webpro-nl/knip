@@ -5,6 +5,8 @@
     "build": "unocss \"site/{snippets,templates}/**/*.php\""
   },
   "devDependencies": {
+    "@iconify-json/carbon": "*",
+    "@iconify/json": "*",
     "@unocss/cli": "*",
     "unocss": "*"
   }

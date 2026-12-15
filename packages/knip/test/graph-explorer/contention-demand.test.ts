@@ -34,11 +34,12 @@ const createGraph = (modules: ModuleSpec[]): ModuleGraph => {
         imports = { ...baseImportMaps, reExport: new Map() };
         node.imports.internal.set(source, imports);
       }
-      imports.reExport.set(identifier, new Set([module.path]));
+      (imports.reExport ??= new Map()).set(identifier, new Set([module.path]));
       const importedBy = graph.get(source)?.importedBy;
       assert.ok(importedBy);
-      let consumers = importedBy.reExport.get(identifier);
-      if (!consumers) importedBy.reExport.set(identifier, (consumers = new Set()));
+      const reExports = (importedBy.reExport ??= new Map());
+      let consumers = reExports.get(identifier);
+      if (!consumers) reExports.set(identifier, (consumers = new Set()));
       consumers.add(module.path);
     };
     for (const source of module.stars ?? []) addEdge(source, '*');

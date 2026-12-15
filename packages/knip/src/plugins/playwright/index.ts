@@ -1,17 +1,15 @@
-import type { IsPluginEnabled, Plugin, ResolveConfig } from '../../types/config.ts';
+import type { Plugin, ResolveConfig } from '../../types/config.ts';
 import { arrayify } from '../../util/array.ts';
 import { type Input, toModule, toEntryPath, toEntry } from '../../util/input.ts';
 import { join, toAbsolute } from '../../util/path.ts';
-import { hasDependency } from '../../util/plugin.ts';
 import type { PlaywrightProject, PlaywrightTestConfig } from './types.ts';
 
 // https://playwright.dev/docs/test-configuration
+// https://github.com/microsoft/playwright/blob/3c14ce782706e0a5c474a7034e5eafbd4fe0b7a4/packages/playwright/src/common/config.ts#L308
 
 const title = 'Playwright';
 
 const enablers = ['@playwright/test'];
-
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
 
 const config = ['playwright.config.{js,cjs,mjs,ts,cts,mts}'];
 
@@ -25,7 +23,20 @@ const toEntryPatterns = (project: PlaywrightProject, rootConfig: PlaywrightTestC
   return patterns.map(pattern => toEntry(join(dir, pattern.startsWith('**/') ? pattern : `**/${pattern}`)));
 };
 
-const builtinReporters = ['dot', 'line', 'list', 'junit', 'html', 'blob', 'json', 'github', 'null'];
+const builtinReporters = [
+  'dot',
+  'line',
+  'list',
+  'junit',
+  'html',
+  'blob',
+  'json',
+  'github',
+  'null',
+  'failures',
+  'perfetto',
+  'coverage',
+];
 
 export const resolveConfig: ResolveConfig<PlaywrightTestConfig> = (localConfig, options) => {
   const { configFileDir } = options;
@@ -34,7 +45,10 @@ export const resolveConfig: ResolveConfig<PlaywrightTestConfig> = (localConfig, 
   for (const id of arrayify(localConfig.globalSetup)) inputs.push(toEntryPath(toAbsolute(id, configFileDir)));
   for (const id of arrayify(localConfig.globalTeardown)) inputs.push(toEntryPath(toAbsolute(id, configFileDir)));
 
-  for (const server of [localConfig.webServer].flat()) {
+  const servers = [localConfig.webServer];
+  for (const project of localConfig.projects ?? []) servers.push(project.webServer);
+
+  for (const server of servers.flat()) {
     if (!server?.command) continue;
     const dir = server.cwd ? toAbsolute(server.cwd, configFileDir) : configFileDir;
     for (const input of options.getInputsFromScripts(server.command, {
@@ -69,7 +83,6 @@ const args = {
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   config,
   entry,
   resolveConfig,

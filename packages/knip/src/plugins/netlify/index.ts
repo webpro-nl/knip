@@ -62,7 +62,9 @@ const resolveConfig: ResolveConfig<NetlifyConfig> = async (localConfig, options)
       ? options.configFileDir
       : toAbsolute(base, options.rootCwd)
     : options.cwd;
-  const functionsDir = normalizePath(localConfig.functions?.directory ?? NETLIFY_FUNCTIONS_DIR);
+  const functionsDir = normalizePath(
+    localConfig.functions?.directory ?? localConfig.build?.functions ?? NETLIFY_FUNCTIONS_DIR
+  );
   const edgeDir = normalizePath(localConfig.build?.edge_functions ?? NETLIFY_EDGE_FUNCTIONS_DIR);
   const inputs = [localConfig.build?.command, localConfig.dev?.command].flatMap(script =>
     script

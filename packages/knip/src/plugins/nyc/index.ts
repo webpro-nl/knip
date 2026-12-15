@@ -1,8 +1,7 @@
 import { spawningArgs } from '../../binaries/util.ts';
 import type { Args } from '../../types/args.ts';
-import type { IsPluginEnabled, Plugin, ResolveConfig } from '../../types/config.ts';
+import type { Plugin, ResolveConfig } from '../../types/config.ts';
 import { toModule } from '../../util/input.ts';
-import { hasDependency } from '../../util/plugin.ts';
 import type { NycConfig } from './types.ts';
 
 // https://www.npmx.dev/package/nyc
@@ -10,8 +9,6 @@ import type { NycConfig } from './types.ts';
 const title = 'nyc';
 
 const enablers = ['nyc'];
-
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
 
 const config = ['.nycrc', '.nycrc.{json,yml,yaml}', 'nyc.config.{js,cjs,mjs}', 'package.json'];
 
@@ -61,7 +58,6 @@ const args: Args = {
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   config,
   resolveConfig,
   args,

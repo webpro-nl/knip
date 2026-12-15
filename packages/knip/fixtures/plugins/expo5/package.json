@@ -8,6 +8,7 @@
     "react-native": "*"
   },
   "devDependencies": {
-    "babel-plugin-module-resolver": "*"
+    "babel-plugin-module-resolver": "*",
+    "expo-dev-client": "*"
   }
 }

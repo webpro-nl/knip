@@ -1,3 +1,4 @@
+import type { RegisterCompilers } from '../types/config.ts';
 import { hasUrlScheme } from '../util/url.ts';
 import type { CompilerSync } from './types.ts';
 
@@ -65,4 +66,8 @@ const compiler: CompilerSync = html => {
   return statements.join(';\n');
 };
 
+export const registerHtmlEntryCompiler: RegisterCompilers = ({ registerEntryCompiler }) =>
+  registerEntryCompiler({ extension: '.html', compiler });
+
+/** @internal */
 export default compiler;

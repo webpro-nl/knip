@@ -1,8 +1,7 @@
-import type { IsPluginEnabled, Plugin, ResolveConfig } from '../../types/config.ts';
+import type { Plugin, ResolveConfig } from '../../types/config.ts';
 import { compact } from '../../util/array.ts';
 import { type Input, toModule, toDependency } from '../../util/input.ts';
 import { isInternal } from '../../util/path.ts';
-import { hasDependency } from '../../util/plugin.ts';
 import type { SWCConfig } from './types.ts';
 
 // https://swc.rs/
@@ -12,8 +11,6 @@ import type { SWCConfig } from './types.ts';
 const title = 'SWC';
 
 const enablers = ['@swc/core'];
-
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
 
 const config: string[] = ['.swcrc'];
 
@@ -32,7 +29,6 @@ const resolveConfig: ResolveConfig<SWCConfig | SWCConfig[]> = async (config, opt
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   config,
   resolveConfig,
 };

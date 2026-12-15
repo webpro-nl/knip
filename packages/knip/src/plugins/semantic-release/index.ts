@@ -1,8 +1,7 @@
 import type { Args } from '../../types/args.ts';
-import type { IsPluginEnabled, Plugin, ResolveConfig } from '../../types/config.ts';
+import type { Plugin, ResolveConfig } from '../../types/config.ts';
 import { type Input, toConfig, toModule, toDependency } from '../../util/input.ts';
-import { isInternal } from '../../util/path.ts';
-import { hasDependency } from '../../util/plugin.ts';
+import { isInternal, toAbsolute } from '../../util/path.ts';
 import { toCosmiconfig } from '../../util/plugin-config.ts';
 import type { PluginOptions, SemanticReleaseConfig } from './types.ts';
 
@@ -11,12 +10,13 @@ import type { PluginOptions, SemanticReleaseConfig } from './types.ts';
 // https://github.com/semantic-release/semantic-release/blob/v25.0.9/cli.js
 // https://github.com/semantic-release/commit-analyzer/blob/master/lib/load-parser-config.js
 // https://github.com/semantic-release/release-notes-generator/blob/master/lib/load-changelog-config.js
+// https://github.com/semantic-release/semantic-release/blob/v25.0.9/lib/plugins/normalize.js
+// https://github.com/semantic-release/exec/blob/v7.1.0/index.js
+// https://github.com/semantic-release/exec/blob/v7.1.0/lib/exec.js
 
 const title = 'Semantic Release';
 
 const enablers = ['semantic-release'];
-
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
 
 const isRootOnly = true;
 
@@ -35,6 +35,20 @@ const excludePackages = [
 const analyzer = '@semantic-release/commit-analyzer';
 
 const changelogPlugins = [analyzer, '@semantic-release/release-notes-generator'];
+
+const exec = '@semantic-release/exec';
+
+const execHooks = [
+  'verifyConditions',
+  'analyzeCommits',
+  'verifyRelease',
+  'generateNotes',
+  'prepare',
+  'publish',
+  'addChannel',
+  'success',
+  'fail',
+] as const;
 
 const defaultPlugins = [
   analyzer,
@@ -55,6 +69,16 @@ const resolveConfig: ResolveConfig<SemanticReleaseConfig> = (config, options) =>
   if (!plugins.some(([id]) => id === analyzer)) plugins.push([analyzer]);
   for (const [id, local] of plugins) {
     if (!excludePackages.includes(id)) inputs.push(toModule(id));
+    if (id === exec) {
+      const execOptions: PluginOptions = { ...config, ...local };
+      const cwd = execOptions.execCwd ? toAbsolute(execOptions.execCwd, options.cwd) : options.cwd;
+      const commands = execHooks.map(hook => execOptions[`${hook}Cmd`]);
+      // `cmd` runs for each hook without a command of its own
+      if (commands.some(command => !command)) commands.push(execOptions.cmd);
+      const scripts = commands.filter((command): command is string => typeof command === 'string');
+      for (const input of options.getInputsFromScripts(scripts, { optionalBinaries: true, cwd }))
+        inputs.push({ ...input, dir: input.dir ?? cwd });
+    }
     if (!changelogPlugins.includes(id)) continue;
     const { preset, config: changelogConfig } = { preset: config?.preset, config: config?.config, ...local };
     if (preset) {
@@ -86,7 +110,6 @@ const args: Args = {
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   isRootOnly,
   packageJsonPath,
   config,

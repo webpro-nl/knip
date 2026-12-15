@@ -1,20 +1,19 @@
 import type { ParsedArgs } from '../../util/parse-args.ts';
 import { DEFAULT_EXTENSIONS } from '../../constants.ts';
 import type { Args } from '../../types/args.ts';
-import type { IsPluginEnabled, Plugin, PluginOptions, ResolveConfig } from '../../types/config.ts';
+import type { Plugin, PluginOptions, ResolveConfig } from '../../types/config.ts';
 import { filterTransitiveDependencies } from '../../util/filter-transitive-dependencies.ts';
 import { findFileWithExtensions } from '../../util/fs.ts';
 import { _dirGlob, _glob } from '../../util/glob.ts';
 import { type Input, toBinary, toConfig, toModule, toEntryPath, toDependency, toEntry } from '../../util/input.ts';
 import { extractBinary, getPackageNameFromModuleSpecifier, isInNodeModulesBin } from '../../util/modules.ts';
 import { basename, isAbsolute, isInternal, join, toAbsolute, toPosix } from '../../util/path.ts';
-import { hasDependency } from '../../util/plugin.ts';
+import { createMockVisitor } from '../_test-runner/mock-visitor.ts';
 import { resolveExtendedConfig } from '../oxlint/index.ts';
 import { getPackInputs, getTaskInputs } from '../vite-plus/index.ts';
 import { getConfigEnvs } from '../vite/config-env.ts';
 import { getIndexHtmlInputs, toRootAlias } from '../vite/helpers.ts';
 import { getAliasInputs, getExternalReporters, toEnvDependency } from './helpers.ts';
-import { createVitestMockVisitor } from './visitors/mock.ts';
 import type {
   AliasOptions,
   ConfigEnv,
@@ -31,8 +30,6 @@ const title = 'Vitest';
 
 const enablers = ['vitest', 'vite-plus'];
 
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
-
 const configExtensions = ['.ts', '.mts', '.cts', '.js', '.mjs', '.cjs'];
 
 const projectConfigFile = /^vite(?:st)?(?:\.[\w-]+)?\.config\./;
@@ -46,6 +43,8 @@ const testEntry = ['**/*.{bench,test,test-d,spec,spec-d}.?(c|m)[jt]s?(x)'];
 const entry = [...testEntry, ...mocks];
 
 const benchmark = ['**/*.bench.?(c|m)[jt]s?(x)'];
+
+const typecheck = ['**/*.{test,spec}-d.?(c|m)[jt]s?(x)'];
 
 const builtInCoverageProviders = new Set(['v8', 'istanbul', 'c8']);
 
@@ -85,6 +84,9 @@ const findConfigDependencies = (localConfig: ViteConfig, options: PluginOptions,
     : [];
 
   const setupFiles = [testConfig.setupFiles ?? []].flat().map(specifier => toModule(specifier, { dir: vitestRoot }));
+  const snapshotEnvironment = testConfig.snapshotEnvironment
+    ? [toModule(testConfig.snapshotEnvironment, { dir: vitestRoot })]
+    : [];
   const snapshotSerializers = (testConfig.snapshotSerializers ?? []).map(specifier =>
     toModule(specifier, { dir: vitestRoot })
   );
@@ -100,27 +102,18 @@ const findConfigDependencies = (localConfig: ViteConfig, options: PluginOptions,
     }
   }
 
-  const projectsDependencies: Input[] = [];
-  if (testConfig.projects !== undefined) {
-    for (const projectConfig of testConfig.projects) {
-      if (isProjectConfig(projectConfig)) {
-        projectsDependencies.push(...findConfigDependencies(projectConfig, options, vitestRoot));
-      }
-    }
-  }
-
   return [
     ...environments,
     ...reporters,
     ...coverage,
     ...setupFiles,
+    ...snapshotEnvironment,
     ...snapshotSerializers,
     ...globalSetup,
     ...runner,
     ...diff,
     ...checker,
     ...workspaceDependencies,
-    ...projectsDependencies,
   ];
 };
 
@@ -211,6 +204,7 @@ export const resolveConfig: ResolveConfig<ViteConfigOrFn | VitestWorkspaceConfig
   };
 
   const seenRoots = new Set<string>();
+  const inheritedRoots = new Map<ViteConfig, string>();
 
   for (const cfg of configs) {
     const lint = cfg.lint;
@@ -229,10 +223,15 @@ export const resolveConfig: ResolveConfig<ViteConfigOrFn | VitestWorkspaceConfig
       cfg.test?.root || !options.isResolvedConfigFile
         ? toAbsolute(cfg.test?.root ?? '.', options.cwd)
         : toAbsolute('.', options.configFileDir);
+    const inheritedRoot = cfg.test?.root || cfg.root ? undefined : inheritedRoots.get(cfg);
     // Vitest falls back to the top-level root, but file projects get their config directory as root
     const vitestRoot =
-      !cfg.test?.root && cfg.root && !options.isResolvedConfigFile ? toAbsolute(cfg.root, options.cwd) : testRoot;
+      inheritedRoot ??
+      (!cfg.test?.root && cfg.root && !options.isResolvedConfigFile ? toAbsolute(cfg.root, options.cwd) : testRoot);
     const dir = cfg.test?.dir ? toAbsolute(cfg.test.dir, testRoot) : vitestRoot;
+    for (const project of cfg.test?.projects ?? []) {
+      if (isProjectConfig(project)) inheritedRoots.set(project, vitestRoot);
+    }
 
     if (cfg.test || options.pluginName === 'vitest') {
       if (cfg.test?.include) {
@@ -242,6 +241,8 @@ export const resolveConfig: ResolveConfig<ViteConfigOrFn | VitestWorkspaceConfig
       } else {
         for (const dependency of options.config.entry ?? testEntry) inputs.add(toEntry(join(dir, dependency)));
       }
+      const typecheckInclude = cfg.test?.typecheck?.include ?? (cfg.test?.include ? typecheck : []);
+      for (const dependency of typecheckInclude) dependency[0] !== '!' && inputs.add(toEntry(join(dir, dependency)));
       if (!options.config.entry) for (const dependency of mocks) inputs.add(toEntry(join(vitestRoot, dependency)));
 
       if (cfg.test?.alias) addAliases(cfg.test.alias);
@@ -261,11 +262,6 @@ export const resolveConfig: ResolveConfig<ViteConfigOrFn | VitestWorkspaceConfig
     }
 
     if (cfg.resolve?.alias) addAliases(cfg.resolve.alias);
-    for (const dependency of cfg.resolve?.dedupe ?? []) inputs.add(toDependency(dependency, { optional: true }));
-    for (const dependency of cfg.optimizeDeps?.include ?? []) {
-      const packageName = getOptimizeDepsIncludePackageName(dependency);
-      if (packageName) inputs.add(toDependency(packageName, { optional: true }));
-    }
     const ssrExternal = cfg.ssr?.external;
     if (Array.isArray(ssrExternal)) {
       for (const dependency of ssrExternal) {
@@ -283,24 +279,38 @@ export const resolveConfig: ResolveConfig<ViteConfigOrFn | VitestWorkspaceConfig
       }
     }
     for (const dependency of findConfigDependencies(cfg, options, vitestRoot)) inputs.add(dependency);
-    const _input = cfg.build?.rolldownOptions?.input ?? cfg.build?.rollupOptions?.input ?? [];
-    const inputSpecifiers =
-      typeof _input === 'string' ? [_input] : Array.isArray(_input) ? _input : Object.values(_input).flat();
-    for (const specifier of inputSpecifiers) {
-      const resolved = toAbsolute(toPosix(specifier), viteRoot);
-      inputs.add(toEntryPath(resolved, { production: true }));
-    }
 
-    const _entry = cfg.build?.lib?.entry ?? [];
-    const entries =
-      typeof _entry === 'string' ? [_entry] : Array.isArray(_entry) ? _entry : Object.values(_entry).flat();
-    const deps = entries
-      .map(specifier => toAbsolute(specifier, viteRoot))
-      .map(id => toEntryPath(id, { production: true }));
-    for (const dependency of deps) inputs.add(dependency);
+    for (const { input, build, resolve, optimizeDeps } of [cfg, ...Object.values(cfg.environments ?? {})]) {
+      for (const dependency of resolve?.dedupe ?? []) inputs.add(toDependency(dependency, { optional: true }));
+      const external = resolve?.external;
+      if (Array.isArray(external)) {
+        for (const dependency of external) inputs.add(toDependency(dependency, { optional: true }));
+      }
+      for (const dependency of optimizeDeps?.include ?? []) {
+        const packageName = getOptimizeDepsIncludePackageName(dependency);
+        if (packageName) inputs.add(toDependency(packageName, { optional: true }));
+      }
 
-    if (typeof cfg.build?.ssr === 'string' && cfg.build.ssr) {
-      inputs.add(toEntryPath(toAbsolute(toPosix(cfg.build.ssr), viteRoot), { production: true }));
+      for (const _input of [input ?? [], (build?.rolldownOptions ?? build?.rollupOptions)?.input ?? []]) {
+        const inputSpecifiers =
+          typeof _input === 'string' ? [_input] : Array.isArray(_input) ? _input : Object.values(_input).flat();
+        for (const specifier of inputSpecifiers) {
+          const resolved = toAbsolute(toPosix(specifier), viteRoot);
+          inputs.add(toEntryPath(resolved, { production: true }));
+        }
+      }
+
+      const _entry = build?.lib?.entry ?? [];
+      const entries =
+        typeof _entry === 'string' ? [_entry] : Array.isArray(_entry) ? _entry : Object.values(_entry).flat();
+      const deps = entries
+        .map(specifier => toAbsolute(specifier, viteRoot))
+        .map(id => toEntryPath(id, { production: true }));
+      for (const dependency of deps) inputs.add(dependency);
+
+      if (typeof build?.ssr === 'string' && build.ssr) {
+        inputs.add(toEntryPath(toAbsolute(toPosix(build.ssr), viteRoot), { production: true }));
+      }
     }
   }
 
@@ -340,13 +350,12 @@ const args: Args = {
 };
 
 const registerVisitors: Plugin['registerVisitors'] = ({ ctx, registerVisitor }) => {
-  registerVisitor(createVitestMockVisitor(ctx));
+  registerVisitor(createMockVisitor(ctx, { module: 'vitest', objects: ['vi'], methods: ['mock'] }));
 };
 
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   config,
   entry,
   resolveConfig,

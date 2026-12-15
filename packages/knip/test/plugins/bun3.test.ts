@@ -7,13 +7,24 @@ import { resolve } from '../helpers/resolve.ts';
 
 const cwd = resolve('fixtures/plugins/bun3');
 
-test('Find dependencies with the Bun plugin (preload)', async () => {
+test('Find dependencies with the Bun plugin (preload, serve.static plugins)', async () => {
   const options = await createOptions({ cwd });
   const { counters } = await main(options);
 
   assert.deepEqual(counters, {
     ...baseCounters,
-    processed: 4,
-    total: 4,
+    processed: 6,
+    total: 6,
+  });
+});
+
+test('Find dependencies with the Bun plugin (production)', async () => {
+  const options = await createOptions({ cwd, isProduction: true });
+  const { counters } = await main(options);
+
+  assert.deepEqual(counters, {
+    ...baseCounters,
+    processed: 2,
+    total: 5,
   });
 });

@@ -1,4 +1,5 @@
 import type { IsPluginEnabled, Plugin, ResolveConfig } from '../../types/config.ts';
+import { arrayify } from '../../util/array.ts';
 import { isFile } from '../../util/fs.ts';
 import type { Input } from '../../util/input.ts';
 import { basename, dirname, join, toAbsolute } from '../../util/path.ts';
@@ -55,8 +56,8 @@ const resolveConfig: ResolveConfig<MiseConfig> = async (localConfig, options) =>
     for (const env of [localConfig.env ?? [], taskConfig.env ?? []].flat()) {
       if (Object.hasOwn(env, 'PATH')) hasLocalBinPath = false;
       const paths = env._?.path;
-      for (const path of typeof paths === 'string' ? [paths] : Array.isArray(paths) ? paths : []) {
-        if (typeof path === 'string' && resolvePath(path, configRoot) === join(dir, 'node_modules/.bin')) {
+      for (const path of arrayify(paths)) {
+        if (resolvePath(path, configRoot) === join(dir, 'node_modules/.bin')) {
           hasLocalBinPath = true;
         }
       }

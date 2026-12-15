@@ -1,6 +1,6 @@
 import { IMPORT_FLAGS } from '../../../constants.ts';
 import type { PluginVisitorContext, PluginVisitorObject } from '../../../types/config.ts';
-import { getPropertyKey } from '../../../typescript/ast-helpers.ts';
+import { addNamedImportLocals, getPropertyKey } from '../../../typescript/ast-helpers.ts';
 import { getStringValue, isStringLiteral } from '../../../typescript/ast-nodes.ts';
 import { isShadowed } from '../../../typescript/visitors/walk.ts';
 
@@ -31,23 +31,7 @@ export function createJestMockVisitor(ctx: PluginVisitorContext): PluginVisitorO
       virtualEsmMocks.clear();
       mockLookups.length = 0;
       jestNames.add('jest');
-      for (const statement of node.body) {
-        if (
-          statement.type !== 'ImportDeclaration' ||
-          !isStringLiteral(statement.source) ||
-          getStringValue(statement.source) !== '@jest/globals'
-        )
-          continue;
-        for (const specifier of statement.specifiers ?? []) {
-          if (
-            specifier.type === 'ImportSpecifier' &&
-            specifier.imported.type === 'Identifier' &&
-            specifier.imported.name === 'jest'
-          ) {
-            jestNames.add(specifier.local.name);
-          }
-        }
-      }
+      addNamedImportLocals(jestNames, node, '@jest/globals', ['jest']);
     },
     CallExpression(node) {
       const argument = node.arguments[0];

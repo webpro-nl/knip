@@ -67,6 +67,7 @@ export default defineConfig({
             'guides/configuring-project-files',
             'features/production-mode',
             'reference/configuration-hints',
+            'features/bulk-suppressions',
             'features/compilers',
             'features/script-parser',
             'features/source-mapping',

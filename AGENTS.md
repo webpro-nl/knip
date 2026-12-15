@@ -65,6 +65,8 @@ JavaScript and TypeScript projects.
   writing any fix.
 - Before fixing a case, check that it occurs in code or configuration people
   actually write. A correct fix for a contrived case is still code to maintain.
+- A change that adds logic to core needs a real use case. Push back against a
+  pull request built on a fabricated example.
 - Find repositories/CodeSandbox/StackBlitz source files and local fixtures to
   actually reproduce the issue at hand.
 - To fetch a stackblitz.com reproduction:
@@ -109,7 +111,7 @@ Start out with running the relevant test(s) first:
 ```sh
 cd packages/knip
 bun test test/util/get-inputs-from-scripts.test.ts
-node --test test/commonjs.test.ts
+node --test test/language/commonjs.test.ts
 ```
 
 Run smoke tests with Bun:
@@ -123,7 +125,6 @@ Run smoke tests with Node.js:
 
 ```sh
 cd packages/knip
-node --test test/commonjs.test.ts
 pnpm test --runtime node --smoke
 ```
 
@@ -136,8 +137,9 @@ pnpm build
 pnpm test
 ```
 
-Before pushing, run `pnpm qa` in `packages/knip` (lint, build, dogfood, all
-tests), also for fixture-only changes: fixtures are shared across tests.
+Before pushing, run `pnpm qa` in `packages/knip` (lint, format check, build,
+dogfood, all tests), also for fixture-only changes: fixtures are shared across
+tests.
 
 See [TESTS.md][10] for test and fixture conventions and placements.
 

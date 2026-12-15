@@ -33,3 +33,14 @@ test('Find dependencies with the semantic-release plugin', async () => {
     total: 9,
   });
 });
+
+test('Find files and binaries in @semantic-release/exec commands', async () => {
+  const options = await createOptions({ cwd: resolve('fixtures/plugins/semantic-release-exec') });
+  const { counters } = await main(options);
+
+  assert.deepEqual(counters, {
+    ...baseCounters,
+    processed: 5,
+    total: 5,
+  });
+});

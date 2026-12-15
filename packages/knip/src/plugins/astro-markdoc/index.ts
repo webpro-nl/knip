@@ -1,6 +1,5 @@
-import type { IsPluginEnabled, Plugin, ResolveConfig } from '../../types/config.ts';
+import type { Plugin, ResolveConfig } from '../../types/config.ts';
 import { toEntry } from '../../util/input.ts';
-import { hasDependency } from '../../util/plugin.ts';
 import { substringBefore } from '../../util/string.ts';
 import type { MarkdocConfig, MarkdocRenderSpecifier } from './types.ts';
 
@@ -9,8 +8,6 @@ import type { MarkdocConfig, MarkdocRenderSpecifier } from './types.ts';
 const title = 'Astro Markdoc';
 
 const enablers = ['@astrojs/markdoc'];
-
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
 
 const config: string[] = ['markdoc.config.{js,ts,mjs,mts}'];
 
@@ -45,7 +42,6 @@ const resolveConfig: ResolveConfig<MarkdocConfig> = async localConfig => {
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   config,
   resolveConfig,
 };

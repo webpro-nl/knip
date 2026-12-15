@@ -1,5 +1,4 @@
-import type { IsPluginEnabled, Plugin } from '../../types/config.ts';
-import { hasDependency } from '../../util/plugin.ts';
+import type { Plugin } from '../../types/config.ts';
 import { toUnconfig } from '../../util/plugin-config.ts';
 
 // https://github.com/antfu/node-modules-inspector
@@ -7,8 +6,6 @@ import { toUnconfig } from '../../util/plugin-config.ts';
 const title = 'node-modules-inspector';
 
 const enablers = ['node-modules-inspector'];
-
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
 
 const config: string[] = [...toUnconfig('node-modules-inspector.config')];
 
@@ -19,7 +16,6 @@ const args = {
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   config,
   args,
 };

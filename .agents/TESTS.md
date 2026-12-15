@@ -17,7 +17,9 @@ the path is explicit, not relative to the test file.
   more than one.
 - Assert `assert.deepEqual(counters, { ...baseCounters, ...expected })`.
   `baseCounters` zeroes every issue type, so assert on `issues.*` only for a
-  non-zero count or a specific identifier.
+  non-zero count or a specific identifier. Leave out empty checks such as
+  `assert.deepEqual(Object.keys(issues.files), [])`: the `counters` assertion
+  already covers them.
 - `counters.total` counts project files and `processed` analyzed files; neither
   counts findings.
 
@@ -90,8 +92,9 @@ round-trip), `util/` & `graph-explorer/` (unit, no fixtures), `session/`.
 `node --test` (`--runtime`, default bun). CLI tests use `src/cli.ts` on bun but
 `dist/cli.js` on node; run `pnpm build` first, since a stale `dist` silently
 reports old behavior. Spawn the CLI only through the `exec` helper in
-`test/cli/`; a hand-rolled `spawnSync` of `src/cli.ts` breaks on the Node 20 CI
-legs. `pnpm build` type-checks `src` only, so type-check changed tests apart.
+`test/helpers/exec.ts`; a hand-rolled `spawnSync` of `src/cli.ts` breaks on the
+Node 20 CI legs. `pnpm build` type-checks `src` only, so type-check changed
+tests apart.
 
 - default → `test/**/*.test.ts`
 - `--smoke` → `test/!(cli|e2e|fix)/**` — everything except the heavy integration

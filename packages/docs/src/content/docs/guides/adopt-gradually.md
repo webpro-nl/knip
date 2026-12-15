@@ -68,18 +68,20 @@ review. A few ways to stage it:
   can clean what matters most and defer tests and tooling.
 - Set a budget, so CI fails only when the count exceeds the number (e.g.
   `knip --max-issues 50`). This blocks regressions while you burn down the rest.
-- Run report-only with [`--no-exit-code`][9] while you're still triaging.
+- Suppress the existing issues with [`--suppress-all`][9], so CI fails only on
+  new ones.
+- Run report-only with [`--no-exit-code`][10] while you're still triaging.
 
 ## Suppress only what's justified
 
 When something is genuinely fine as-is, prefer a specific, documented signal
 over a blanket `ignore`, for example:
 
-- tag an export with e.g. [`@lintignore` or `@internal`][10]
-- use [`ignoreExportsUsedInFile`][11] for internal-only exports
-- list known exceptions in [`ignoreDependencies`][12]
+- tag an export with e.g. [`@lintignore` or `@internal`][11]
+- use [`ignoreExportsUsedInFile`][12] for internal-only exports
+- list known exceptions in [`ignoreDependencies`][13]
 
-[Resolving reported issues][13] covers the right tool for each case.
+[Resolving reported issues][14] covers the right tool for each case.
 
 [1]: ../reference/configuration-hints.md
 [2]: ./configuring-project-files.md
@@ -89,8 +91,9 @@ over a blanket `ignore`, for example:
 [6]: ./using-knip-in-ci.md
 [7]: ../features/monorepos-and-workspaces.md
 [8]: ../features/production-mode.md
-[9]: ../reference/cli.md#--no-exit-code
-[10]: ../reference/jsdoc-tsdoc-tags.md
-[11]: ../reference/configuration.md#ignoreexportsusedinfile
-[12]: ../reference/configuration.md#ignoredependencies
-[13]: ./handling-issues.mdx
+[9]: ../features/bulk-suppressions.md
+[10]: ../reference/cli.md#--no-exit-code
+[11]: ../reference/jsdoc-tsdoc-tags.md
+[12]: ../reference/configuration.md#ignoreexportsusedinfile
+[13]: ../reference/configuration.md#ignoredependencies
+[14]: ./handling-issues.mdx

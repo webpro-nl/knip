@@ -15,7 +15,7 @@ import type {
   PluginCommand,
   RegisterCompiler,
   RegisterVisitorsOptions,
-  SourceMap,
+  OutDirsMap,
   WorkspaceConfiguration,
 } from './types/config.ts';
 import type { ConfigurationHint } from './types/issues.ts';
@@ -36,7 +36,7 @@ import { basename, dirname, extname, join, relative, toRelative } from './util/p
 import { extractPatternExtensions } from './util/pattern-extensions.ts';
 import { formatCauseMessage } from './util/errors.ts';
 import { logError } from './util/log.ts';
-import { loadConfigForPlugin } from './util/plugin.ts';
+import { hasDependency, loadConfigForPlugin } from './util/plugin.ts';
 import { hasUnhandledRejection, trackConfigLoad } from './util/unhandled-rejection.ts';
 import type { ConfigurationFiles } from './session/configuration.ts';
 
@@ -173,15 +173,16 @@ export class WorkspaceWorker {
       const isEnabledInAncestor = this.enabledPluginsInAncestors.includes(pluginName);
       if (
         isEnabledInAncestor ||
-        (typeof plugin.isEnabled === 'function' &&
-          (await plugin.isEnabled({
-            cwd: this.dir,
-            rootCwd: this.options.cwd,
-            manifest,
-            dependencies: this.dependencies,
-            config: this.config,
-            getScriptCommands,
-          })))
+        (typeof plugin.isEnabled === 'function'
+          ? await plugin.isEnabled({
+              cwd: this.dir,
+              rootCwd: this.options.cwd,
+              manifest,
+              dependencies: this.dependencies,
+              config: this.config,
+              getScriptCommands,
+            })
+          : Array.isArray(plugin.enablers) && hasDependency(this.dependencies, plugin.enablers))
       ) {
         this.enabledPluginsMap[pluginName] = true;
         enabledPlugins.push(pluginName);
@@ -306,11 +307,11 @@ export class WorkspaceWorker {
       rootManifest: this.rootManifest,
       dependencies: this.dependencies,
     };
-    const pairs: SourceMap[] = [];
+    const pairs: OutDirsMap[] = [];
     for (const pluginName of this.enabledPlugins) {
       const plugin = Plugins[pluginName];
-      if (!plugin.resolveSourceMap) continue;
-      for (const pair of await plugin.resolveSourceMap(options)) pairs.push(pair);
+      if (!plugin.resolveOutDirs) continue;
+      for (const pair of await plugin.resolveOutDirs(options)) pairs.push(pair);
     }
     return pairs;
   }

@@ -1,7 +1,6 @@
-import type { IsPluginEnabled, Plugin, ResolveFromAST } from '../../types/config.ts';
+import type { Plugin, ResolveFromAST } from '../../types/config.ts';
 import { collectPropertyValues } from '../../typescript/ast-helpers.ts';
 import { toEntry } from '../../util/input.ts';
-import { hasDependency } from '../../util/plugin.ts';
 
 // https://trigger.dev/docs/config/config-file
 // https://github.com/triggerdotdev/trigger.dev/blob/39595b25827eec7c18ac17fc00ad50eae610552b/packages/cli-v3/src/config.ts#L45-L59
@@ -11,8 +10,6 @@ import { hasDependency } from '../../util/plugin.ts';
 const title = 'Trigger.dev';
 
 const enablers = ['@trigger.dev/sdk'];
-
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
 
 const config = ['trigger.config.{js,cjs,mjs,ts,cts,mts}'];
 
@@ -37,7 +34,6 @@ const resolveFromAST: ResolveFromAST = (program, { configFileDir }) => {
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   config,
   production,
   resolveFromAST,

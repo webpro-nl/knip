@@ -7,6 +7,28 @@
     {
       "name": "another",
       "script": "./src/another.js"
+    },
+    {
+      "name": "worker",
+      "cwd": "apps/worker",
+      "script": "./index.js"
+    },
+    {
+      "name": "server",
+      "cwd": "/var/www/app",
+      "script": "./src/server.js"
+    },
+    {
+      "name": "scheduler",
+      "script": "src/scheduler.js"
+    },
+    { "name": "queue", "script": "dist/queue.js" },
+    { "name": "cron", "script": "dist/cron.js" },
+    { "name": "generated", "script": "dist/generated.js" },
+    {
+      "name": "web",
+      "script": "npm",
+      "args": "start"
     }
   ]
 }

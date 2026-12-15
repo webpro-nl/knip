@@ -1,14 +1,11 @@
-import type { IsPluginEnabled, ParseConfig, Plugin, Resolve, ResolveConfig } from '../../types/config.ts';
+import type { ParseConfig, Plugin, Resolve, ResolveConfig } from '../../types/config.ts';
 import { toDependency, toEntry } from '../../util/input.ts';
-import { hasDependency } from '../../util/plugin.ts';
 
 // https://github.com/tarmolov/git-hooks-js
 
 const title = 'git-hooks';
 
 const enablers = ['git-hooks'];
-
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
 
 const isRootOnly = true;
 
@@ -33,7 +30,6 @@ const resolve: Resolve = () => [toDependency('git-hooks')];
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   isRootOnly,
   config,
   entry,

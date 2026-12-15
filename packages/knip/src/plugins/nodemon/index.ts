@@ -1,6 +1,5 @@
 import type { Args } from '../../types/args.ts';
-import type { IsPluginEnabled, Plugin, ResolveConfig } from '../../types/config.ts';
-import { hasDependency } from '../../util/plugin.ts';
+import type { Plugin, ResolveConfig } from '../../types/config.ts';
 import type { NodemonConfig } from './types.ts';
 
 // https://github.com/remy/nodemon/blob/v3.1.14/README.md#config-files
@@ -9,8 +8,6 @@ import type { NodemonConfig } from './types.ts';
 const title = 'nodemon';
 
 const enablers = ['nodemon'];
-
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
 
 const config = ['nodemon.json', 'package.json'];
 
@@ -38,7 +35,6 @@ const args: Args = {
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   config,
   packageJsonPath,
   resolveConfig,

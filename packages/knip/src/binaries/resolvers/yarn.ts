@@ -1,7 +1,7 @@
 import type { Word } from 'unbash';
 import parseArgs from '../../util/parse-args.ts';
 import type { BinaryResolver, BinaryResolverOptions } from '../../types/config.ts';
-import { isBinary, isDependency, toBinary, toDependency } from '../../util/input.ts';
+import { isBinary, isDependency, toDependency } from '../../util/input.ts';
 import { stripVersionFromSpecifier } from '../../util/modules.ts';
 import { join } from '../../util/path.ts';
 import { argsAfter, argsFrom, expandScript, toWordArgs } from '../util.ts';
@@ -57,31 +57,40 @@ const resolveDlx = (words: Word[], options: BinaryResolverOptions) => {
   );
 };
 
+const parseOptions = {
+  isStorePositions: true,
+  boolean: ['binaries-only', 'inspect', 'inspect-brk', 'silent', 'top-level'],
+  string: ['cwd'],
+  alias: { 'binaries-only': 'B', silent: 's', 'top-level': 'T' },
+  '--': true,
+};
+
 export const resolve: BinaryResolver = (_binary, words, options) => {
   const { manifest, fromArgs, cwd, rootCwd, getManifest } = options;
-  const parsed = parseArgs(words, {
-    boolean: ['silent', 'top-level'],
-    string: ['cwd'],
-    alias: { silent: 's' },
-    '--': true,
-  });
-  const dir = parsed['top-level'] ? rootCwd : parsed.cwd ? join(cwd, parsed.cwd) : undefined;
+  const parsed = parseArgs(words, parseOptions);
   const [command, binary] = parsed._;
 
   if (!command && !binary) return [];
 
+  const [commandIndex, binaryIndex] = parsed.positionalIndices!;
+  const flags = parseArgs(words.slice(0, command === 'run' ? binaryIndex : commandIndex), parseOptions);
+  const dir = flags['top-level'] ? rootCwd : flags.cwd ? join(cwd, flags.cwd) : undefined;
   const dirManifest = (dir && getManifest(dir)) || manifest;
   const _childArgs =
     parsed['--'] && parsed['--'].length > 0 ? fromArgs(argsAfter(words, '--'), { isForwardedArgs: true }) : [];
 
   if (command === 'run') {
-    if (dirManifest.scriptNames.has(binary)) {
+    if (!flags['binaries-only'] && dirManifest.scriptNames.has(binary)) {
       const opts = dir ? { cwd: dir, manifest: dirManifest } : {};
       return expandScript(binary, argsAfter(words, binary), dirManifest.scripts, options, opts) ?? _childArgs;
     }
-    const bin = toBinary(binary, { optional: true });
-    if (dir) Object.assign(bin, { dir });
-    return [bin, ..._childArgs];
+    const inputs = fromArgs(argsFrom(words, binary), flags.cwd ? { cwd: join(cwd, flags.cwd) } : {});
+    for (const input of inputs) {
+      if (!isBinary(input) || input.specifier !== binary) continue;
+      input.optional = true;
+      if (dir) input.dir = dir;
+    }
+    return inputs;
   }
 
   if (command === 'node') return fromArgs(toWordArgs(parsed._, words));

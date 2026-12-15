@@ -1,6 +1,5 @@
-import type { IsPluginEnabled, Plugin, RegisterCompilers, ResolveConfig } from '../../types/config.ts';
+import type { Plugin, RegisterCompilers, ResolveConfig } from '../../types/config.ts';
 import { type Input, toDependency } from '../../util/input.ts';
-import { hasDependency } from '../../util/plugin.ts';
 import { vueAutoImportCompiler } from '../_vue/auto-import.ts';
 import { findWebpackDependenciesFromConfig } from '../webpack/index.ts';
 import type { VueConfig, WebpackConfiguration } from './types.ts';
@@ -11,8 +10,6 @@ import type { VueConfig, WebpackConfiguration } from './types.ts';
 const title = 'Vue';
 
 const enablers = ['vue'];
-
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
 
 const config = ['vue.config.{js,cjs,mjs,ts}'];
 
@@ -56,7 +53,6 @@ const registerCompilers: RegisterCompilers = ({ registerCompiler, hasDependency 
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   config,
   resolveConfig,
   registerCompilers,

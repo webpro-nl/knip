@@ -39,25 +39,14 @@ export const getDependencies: ResolveConfig<ExpoConfig> = async (localConfig, op
     }
   }
 
-  const allowedPackages = ['expo-atlas', 'expo-dev-client'];
-  const allowedProductionPackages = ['expo-insights'];
+  inputs.add(toDependency('expo-atlas', { optional: true }));
+  inputs.add(toDependency('expo-dev-client', { optional: true }));
+  inputs.add(toDependency('expo-insights', { production: true, optional: true }));
 
-  const manifestDependencies = Object.keys(manifest.dependencies ?? {});
-
-  for (const pkg of allowedPackages) {
-    if (manifestDependencies.includes(pkg)) {
-      inputs.add(toDependency(pkg));
-    }
-  }
-
-  for (const pkg of allowedProductionPackages) {
-    if (manifestDependencies.includes(pkg)) {
-      inputs.add(toDependency(pkg, { production: true }));
-    }
-  }
-
-  if (config.updates?.enabled !== false) {
-    inputs.add(toDependency('expo-updates', { production: true }));
+  const updates = config.updates;
+  if (updates?.enabled !== false) {
+    const optional = !(updates?.enabled ?? updates?.url);
+    inputs.add(toDependency('expo-updates', { production: true, optional }));
   }
 
   if (config.notification) {

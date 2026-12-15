@@ -1,13 +1,10 @@
-import type { IsPluginEnabled, Plugin } from '../../types/config.ts';
-import { hasDependency } from '../../util/plugin.ts';
+import type { Plugin } from '../../types/config.ts';
 
 // https://eve.dev/docs/reference/agent-files
 
 const title = 'eve';
 
 const enablers = ['eve'];
-
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
 
 const extensions = '{js,jsx,ts,tsx,mjs,cjs,mts,cts}';
 
@@ -50,7 +47,6 @@ const production = [
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   entry,
   production,
 };

@@ -29,22 +29,17 @@ started right away.
 Let's dive right in. Here's the entire source code of the Tailwind plugin:
 
 ```ts
-import type { IsPluginEnabled, Plugin } from '../../types/config.js';
-import { hasDependency } from '../../util/plugin.js';
+import type { Plugin } from '../../types/config.js';
 
 const title = 'Tailwind';
 
 const enablers = ['tailwindcss'];
-
-const isEnabled: IsPluginEnabled = ({ dependencies }) =>
-  hasDependency(dependencies, enablers);
 
 const entry = ['tailwind.config.{js,cjs,mjs,ts}'];
 
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   entry,
 };
 
@@ -60,17 +55,15 @@ output.
 
 ### 2. `enablers`
 
-An array of strings to match one or more dependencies in `package.json` so the
-`isEnabled` function can determine whether the plugin should be enabled or not.
-Regular expressions are allowed as well.
+An array of strings to match one or more dependencies in `package.json`. The
+plugin is enabled if a match is found in the `dependencies` or
+`devDependencies`. Regular expressions are allowed as well.
 
 ### 3. `isEnabled`
 
-This function checks whether a match is found in the `dependencies` or
-`devDependencies` in `package.json`. The plugin is enabled if the dependency is
-listed in `package.json`.
-
-This function can be kept straightforward with the `hasDependency` helper.
+This optional function replaces the `enablers` check. Implement it only if a
+dependency in `package.json` isn't enough to tell whether the plugin should be
+enabled. The Tailwind plugin doesn't need it.
 
 ### 4. `entry`
 
@@ -88,20 +81,12 @@ Here's the full source code of the `nyc` plugin:
 
 ```ts
 import { toModule } from '../../util/input.js';
-import { hasDependency } from '../../util/plugin.js';
 import type { NycConfig } from './types.js';
-import type {
-  IsPluginEnabled,
-  Plugin,
-  ResolveConfig,
-} from '../../types/config.js';
+import type { Plugin, ResolveConfig } from '../../types/config.js';
 
 const title = 'nyc';
 
 const enablers = ['nyc'];
-
-const isEnabled: IsPluginEnabled = ({ dependencies }) =>
-  hasDependency(dependencies, enablers);
 
 const config = [
   '.nycrc',
@@ -119,7 +104,6 @@ const resolveConfig: ResolveConfig<NycConfig> = config => {
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   config,
   resolveConfig,
 };

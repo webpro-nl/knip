@@ -1,7 +1,6 @@
-import type { IsPluginEnabled, Plugin, ResolveFromAST } from '../../types/config.ts';
+import type { Plugin, ResolveFromAST } from '../../types/config.ts';
 import { toEntry } from '../../util/input.ts';
 import { join } from '../../util/path.ts';
-import { hasDependency } from '../../util/plugin.ts';
 import { getVitePluginDirs } from '../vite/helpers.ts';
 
 // https://github.com/loicduong/vite-plugin-vue-layouts-next
@@ -9,8 +8,6 @@ import { getVitePluginDirs } from '../vite/helpers.ts';
 const title = 'vite-plugin-vue-layouts-next';
 
 const enablers = ['vite-plugin-vue-layouts-next', 'vite-plugin-vue-layouts', 'vite-plugin-vue-meta-layouts'];
-
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
 
 const config = ['vite.config.{js,mjs,ts,cjs,mts,cts}'];
 
@@ -26,7 +23,6 @@ const resolveFromAST: ResolveFromAST = (program, options) => {
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   config,
   production,
   resolveFromAST,

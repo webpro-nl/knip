@@ -29,8 +29,12 @@ test('Compile static SCSS meta.load-css URLs', () => {
 import _$1 from './_layered.scss';
 import _$2 from './layered.sass';
 import _$3 from './_layered.sass';
-import _$4 from 'bulma/sass/utilities';
-import _$5 from '@fontsource/lato/scss/mixins';
-import _$6 from 'bootstrap/scss/reboot';`
+import _$4 from './layered/_index.scss';
+import _$5 from './layered/index.scss';
+import _$6 from './layered/_index.sass';
+import _$7 from './layered/index.sass';
+import _$8 from 'bulma/sass/utilities';
+import _$9 from '@fontsource/lato/scss/mixins';
+import _$10 from 'bootstrap/scss/reboot';`
   );
 });

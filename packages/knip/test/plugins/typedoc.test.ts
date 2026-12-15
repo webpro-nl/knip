@@ -42,3 +42,18 @@ test('Find dependencies with the typedoc plugin (--options arg)', async () => {
     total: 1,
   });
 });
+
+test('Find dependencies in extended configs with the typedoc plugin', async () => {
+  const cwd = resolve('fixtures/plugins/typedoc-extends');
+  const options = await createOptions({ cwd });
+  const { issues, counters } = await main(options);
+
+  assert.deepEqual(Object.keys(issues.devDependencies['package.json']), ['typedoc']);
+
+  assert.deepEqual(counters, {
+    ...baseCounters,
+    devDependencies: 1,
+    processed: 1,
+    total: 1,
+  });
+});

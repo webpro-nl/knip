@@ -1,10 +1,9 @@
 import { escapePath } from 'globster';
-import type { IsPluginEnabled, Plugin, ResolveFromAST } from '../../types/config.ts';
+import type { Plugin, ResolveFromAST } from '../../types/config.ts';
 import { findImportedCalls, findProperty } from '../../typescript/ast-helpers.ts';
 import { getStringValue } from '../../typescript/ast-nodes.ts';
 import { type Input, toEntry } from '../../util/input.ts';
 import { join, relative, toAbsolute } from '../../util/path.ts';
-import { hasDependency } from '../../util/plugin.ts';
 import { getViteRoot } from '../vite/helpers.ts';
 
 // https://github.com/solidjs/filesystem-routing
@@ -13,8 +12,6 @@ import { getViteRoot } from '../vite/helpers.ts';
 const title = 'filesystem-routing';
 
 const enablers = ['filesystem-routing'];
-
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
 
 const config = ['vite.config.{js,mjs,ts,cjs,mts,cts}'];
 
@@ -56,7 +53,6 @@ const resolveFromAST: ResolveFromAST = (program, { config, cwd }) => {
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   config,
   production,
   resolveFromAST,

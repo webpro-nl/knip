@@ -1,5 +1,4 @@
-import type { IsPluginEnabled, Plugin, RegisterCompilers } from '../../types/config.ts';
-import { hasDependency } from '../../util/plugin.ts';
+import type { Plugin, RegisterCompilers } from '../../types/config.ts';
 import { tsAutoImportCompiler, vueAutoImportCompiler } from '../_vue/auto-import.ts';
 
 // https://github.com/unplugin/unplugin-auto-import
@@ -7,8 +6,6 @@ import { tsAutoImportCompiler, vueAutoImportCompiler } from '../_vue/auto-import
 const title = 'unplugin-auto-import';
 
 const enablers = ['unplugin-auto-import'];
-
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
 
 const registerCompilers: RegisterCompilers = ({ hasDependency, registerCompiler }) => {
   if (hasDependency('unplugin-auto-import')) {
@@ -20,7 +17,6 @@ const registerCompilers: RegisterCompilers = ({ hasDependency, registerCompiler 
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   registerCompilers,
 };
 

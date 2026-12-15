@@ -1,5 +1,4 @@
-import type { IsPluginEnabled, Plugin, RegisterCompilers } from '../../types/config.ts';
-import { hasDependency } from '../../util/plugin.ts';
+import type { Plugin, RegisterCompilers } from '../../types/config.ts';
 import { markdownAutoImportCompiler } from '../_vue/auto-import.ts';
 
 // https://github.com/unplugin/unplugin-vue-markdown
@@ -7,8 +6,6 @@ import { markdownAutoImportCompiler } from '../_vue/auto-import.ts';
 const title = 'unplugin-vue-markdown';
 
 const enablers = ['unplugin-vue-markdown'];
-
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
 
 const registerCompilers: RegisterCompilers = ({ hasDependency, registerCompiler }) => {
   if (hasDependency('unplugin-vue-markdown'))
@@ -18,7 +15,6 @@ const registerCompilers: RegisterCompilers = ({ hasDependency, registerCompiler 
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   registerCompilers,
 };
 

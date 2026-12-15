@@ -1,2 +1,7 @@
+preload = ["./runtime.ts"]
+
+[serve.static]
+plugins = ["bun-plugin-tailwind", "./plugins/svg.ts"]
+
 [test]
-preload = ["./preload.ts"]
+preload = "./preload.ts"
