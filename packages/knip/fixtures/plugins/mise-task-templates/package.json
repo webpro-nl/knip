@@ -1,0 +1,10 @@
+{
+  "name": "@plugins/mise-task-templates",
+  "devDependencies": {
+    "esbuild": "*",
+    "eslint": "*",
+    "prettier": "*",
+    "release-it": "*",
+    "vitest": "*"
+  }
+}

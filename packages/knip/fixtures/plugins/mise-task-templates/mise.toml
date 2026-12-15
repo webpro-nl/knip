@@ -1,0 +1,30 @@
+[task_templates.bundle]
+run = "pnpm exec esbuild src/index.ts --bundle --outfile=dist/index.js"
+
+[task_templates.test]
+env._.path = "node_modules/.bin"
+run = "vitest run"
+
+[task_templates.check]
+dir = "tools"
+run = "node check.ts"
+
+[task_templates.lint]
+run = "pnpm exec eslint ."
+
+[task_templates.release]
+run = "pnpm exec release-it"
+
+[tasks.build]
+extends = "bundle"
+
+[tasks.test]
+extends = "test"
+run = []
+
+[tasks.check]
+extends = "check"
+
+[tasks.format]
+extends = "lint"
+run = "pnpm exec prettier --check ."
