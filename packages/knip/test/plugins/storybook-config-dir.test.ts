@@ -11,13 +11,14 @@ test('Find Storybook config in --config-dir', async () => {
   const options = await createOptions({ cwd });
   const { issues, counters } = await main(options);
 
+  assert('old/main.ts' in issues.files);
   assert('client/storybook/index.ts' in issues.files);
   assert('client/storybook/vitest.setup.ts' in issues.files);
 
   assert.deepEqual(counters, {
     ...baseCounters,
-    files: 2,
-    processed: 6,
-    total: 6,
+    files: 3,
+    processed: 7,
+    total: 7,
   });
 });

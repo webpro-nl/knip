@@ -2,7 +2,6 @@ import MDX from '../../compilers/mdx.ts';
 import type { Args } from '../../types/args.ts';
 import type { Plugin, RegisterCompilers, ResolveConfig, ResolveFromAST } from '../../types/config.ts';
 import { arrayify } from '../../util/array.ts';
-import { findFileWithExtensions } from '../../util/fs.ts';
 import { type Input, toConfig, toModule, toDependency, toEntry } from '../../util/input.ts';
 import { join, toAbsolute } from '../../util/path.ts';
 import { getBabelInputs } from '../vite/helpers.ts';
@@ -84,15 +83,12 @@ const resolveConfig: ResolveConfig<StorybookConfig> = async (localConfig, option
   ];
 };
 
-const configExtensions = ['.js', '.jsx', '.ts', '.tsx', '.mjs', '.mts', '.cjs', '.cts'];
-
 const args: Args = {
   string: ['config-dir'],
   alias: { 'config-dir': ['c'] },
   resolveInputs: (parsed, { cwd }) => {
     const configDir = arrayify(parsed['config-dir']).at(-1);
-    const configFile = configDir && findFileWithExtensions(join(toAbsolute(configDir, cwd), 'main'), configExtensions);
-    return configFile ? [toConfig('storybook', configFile)] : [];
+    return configDir ? [toConfig('storybook', join(toAbsolute(configDir, cwd), 'main'))] : [];
   },
 };
 
