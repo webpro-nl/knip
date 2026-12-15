@@ -1,1 +1,3 @@
-export default defineEventHandler(() => 'ok');
+import { status } from '#server/utils/status';
+
+export default defineEventHandler(() => status);

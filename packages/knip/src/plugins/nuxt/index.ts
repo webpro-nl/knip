@@ -4,7 +4,7 @@ import { _syncGlob } from '../../util/glob.ts';
 import type { Input } from '../../util/input.ts';
 import { toAlias, toConfig, toModule, toEntryPath, toDependency, toEntry, toIgnore } from '../../util/input.ts';
 import { loadTSConfig } from '../../util/load-tsconfig.ts';
-import { isInternal, join, toAbsolute } from '../../util/path.ts';
+import { isInternal, join, toAbsolute, toPosix } from '../../util/path.ts';
 import {
   buildAutoImportMap,
   collectLocalImportPaths,
@@ -96,7 +96,7 @@ const addAppEntries = (inputs: Input[], srcDir: string, serverDir: string, confi
   inputs.push(toEntry(join(srcDir, pages(config.dir?.pages)), { production: true }));
   for (const id of plugins(config.dir?.plugins)) inputs.push(toEntry(join(srcDir, id), { production: true }));
   inputs.push(toEntry(join(srcDir, 'components/global/**/*.{vue,jsx,tsx}'), { production: true }));
-  for (const id of server) inputs.push(toEntry(join(dir, serverDir, id), { production: true }));
+  for (const id of server) inputs.push(toEntry(join(serverDir, id), { production: true }));
   inputs.push(toEntry(join(dir, modules), { production: true }));
   if (config.css)
     for (const id of config.css) inputs.push(toEntryPath(resolveAlias(id, srcDir, dir), { production: true }));
@@ -130,7 +130,7 @@ const resolveConfig: ResolveConfig<NuxtConfig> = async (localConfig, options) =>
   const { configFileDir: cwd } = options;
   const hasAppDir = isDirectory(cwd, 'app');
   const srcDir = toAbsolute(localConfig.srcDir ?? (hasAppDir ? join(cwd, 'app') : cwd), cwd);
-  const serverDir = localConfig.serverDir ?? 'server';
+  const serverDir = toAbsolute(toPosix(localConfig.serverDir || 'server'), cwd);
   const inputs: Input[] = [];
 
   const addModule = (id: string) => {
@@ -156,7 +156,7 @@ const resolveConfig: ResolveConfig<NuxtConfig> = async (localConfig, options) =>
   for (const { handler } of localConfig.serverHandlers ?? []) {
     if (typeof handler !== 'string') continue;
     const specifier = handler.startsWith('#server/')
-      ? join(cwd, serverDir, handler.slice(8))
+      ? join(serverDir, handler.slice(8))
       : resolveAlias(handler, srcDir, cwd);
     inputs.push(toEntryPath(specifier, { production: true }));
   }
@@ -166,6 +166,10 @@ const resolveConfig: ResolveConfig<NuxtConfig> = async (localConfig, options) =>
   const sharedDir = toAbsolute(localConfig.dir?.shared ?? 'shared', cwd);
   inputs.push(toAlias('#shared', sharedDir));
   inputs.push(toAlias('#shared/*', join(sharedDir, '*'), { dir: cwd }));
+  if (!localConfig.alias?.['#server']) {
+    inputs.push(toAlias('#server', serverDir));
+    inputs.push(toAlias('#server/*', join(serverDir, '*'), { dir: cwd }));
+  }
 
   const aliases = localConfig.alias;
   if (aliases) {
