@@ -6,6 +6,7 @@
     "asset-builder": "*",
     "formatter-cli": "*",
     "windows-checker": "*",
+    "type-checker": "*",
     "unused-package": "*"
   }
 }
