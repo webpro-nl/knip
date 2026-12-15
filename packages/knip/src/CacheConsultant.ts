@@ -8,7 +8,7 @@ const dummyFileDescriptor: FileDescriptor<any> = { key: '', changed: true, notFo
 export class CacheConsultant<T> {
   private cache: FileEntryCache<T> | undefined;
   getFileDescriptor: (filePath: string) => FileDescriptor<T> = () => dummyFileDescriptor;
-  reconcile: () => void = () => {};
+  reconcile: () => boolean = () => false;
   removeEntry: (filePath: string) => void = () => {};
   setFileData: (filePath: string, data: T) => void = () => {};
 
@@ -22,9 +22,18 @@ export class CacheConsultant<T> {
     this.setFileData = this.cache.setFileData.bind(this.cache);
   }
 
-  getCachedFile(filePath: string): T | undefined {
+  getCachedFile(filePath: string, isValid?: (data: T) => boolean): T | undefined {
     if (!this.cache) return undefined;
     const fd = this.cache.getFileDescriptor(filePath);
-    return !fd.changed ? fd.meta?.data : undefined;
+    if (fd.changed || !fd.meta?.data) return undefined;
+    if (isValid && !isValid(fd.meta.data)) {
+      this.cache.invalidateEntry(fd.key);
+      return undefined;
+    }
+    return fd.meta.data;
+  }
+
+  getEntries(): ReadonlyMap<string, { data?: T }> | undefined {
+    return this.cache?.cache;
   }
 }

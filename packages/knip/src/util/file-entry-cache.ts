@@ -91,17 +91,31 @@ export class FileEntryCache<T> {
     this.isDirty = true;
   }
 
+  invalidateEntry(entryName: string) {
+    if (!isAbsolute(entryName)) entryName = resolve(entryName);
+    const fd = this.normalizedEntries.get(entryName);
+    if (fd) {
+      fd.changed = true;
+      if (fd.meta) fd.meta.data = undefined;
+    }
+    this.isDirty = true;
+  }
+
   removeEntry(entryName: string) {
     if (!isAbsolute(entryName)) entryName = resolve(entryName);
     this.normalizedEntries.delete(entryName);
     if (this.cache.delete(entryName)) this.isDirty = true;
   }
 
-  reconcile() {
+  reconcile(): boolean {
+    let pruned = false;
     for (const filePath of this.cache.keys()) {
-      if (!this.normalizedEntries.has(filePath)) this.removeEntry(filePath);
+      if (!this.normalizedEntries.has(filePath)) {
+        this.removeEntry(filePath);
+        pruned = true;
+      }
     }
-    if (!this.isDirty) return;
+    if (!this.isDirty) return pruned;
     try {
       const dir = path.dirname(this.filePath);
       if (!isDirectory(dir)) fs.mkdirSync(dir, { recursive: true });
@@ -110,5 +124,6 @@ export class FileEntryCache<T> {
     } catch (_err) {
       debugLog('*', `Error writing cache to ${this.filePath}`);
     }
+    return pruned;
   }
 }

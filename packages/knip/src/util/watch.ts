@@ -152,6 +152,7 @@ export const getSessionHandler = (
     } else {
       clearResolverCache();
       clearModuleResolutionCaches();
+      if (added.size > 0 || deleted.size > 0) principal.markResolutionPathsChanged(added, deleted);
       invalidateCache(graph);
 
       subpathReferences.reset();
@@ -165,6 +166,13 @@ export const getSessionHandler = (
       for (const filePath of deleted) cachedUnusedFiles.delete(filePath);
 
       if (added.size > 0 || deleted.size > 0) {
+        for (const filePath of graph.keys()) {
+          if (!filePaths.has(filePath)) {
+            analyzedFiles.delete(filePath);
+            const workspace = chief.findWorkspaceByFilePath(filePath);
+            if (workspace && principal.projectPaths.has(filePath)) cachedUnusedFiles.add(filePath);
+          }
+        }
         graph.clear();
         for (const filePath of filePaths) {
           const workspace = chief.findWorkspaceByFilePath(filePath);
@@ -172,6 +180,7 @@ export const getSessionHandler = (
             await analyzeSourceFile(filePath);
           }
         }
+        principal.clearResolutionChanges(filePaths);
       } else {
         for (const [filePath, file] of graph) {
           if (filePaths.has(filePath)) {
@@ -218,6 +227,7 @@ export const getSessionHandler = (
     for (const issue of collector.getRetainedIssues()) collector.addIssue(issue);
     await analyze();
 
+    principal.clearResolutionChanges();
     added.clear();
     deleted.clear();
     modified.clear();
@@ -225,7 +235,10 @@ export const getSessionHandler = (
     return createUpdate({ startTime });
   };
 
-  const clearSourceText = () => principal.fileManager.sourceTextCache.clear();
+  const clearSourceText = () => {
+    principal.fileManager.sourceTextCache.clear();
+    principal.clearResolutionChanges();
+  };
   let pending = Promise.resolve();
   const handleFileChanges = (changes: WatchChange[]) => {
     const update = pending.then(() => processFileChanges(changes));

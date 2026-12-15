@@ -1,3 +1,4 @@
+import { statSync } from 'node:fs';
 import { debugLogObject } from './debug.ts';
 import { createGitignore, getGitRoot, GlobWalker, type Gitignore, type GlobInputs } from 'globster';
 import { createGlobCache } from './glob-cache.ts';
@@ -37,7 +38,28 @@ const createGlobState = (cwd: string, useGitignore: boolean, cacheLocation?: str
     for (let parent = dir; !engines.has(parent); parent = dirname(parent)) engines.set(parent, engine);
     return engine;
   };
-  return { cwd, walker, cache, getGitignore: useGitignore ? getGitignore : undefined };
+  const dirMtimes = cache ? undefined : new Map<string, number | undefined>();
+  return { cwd, walker, cache, dirMtimes, getGitignore: useGitignore ? getGitignore : undefined };
+};
+
+const readDirectoryMtime = (dir: string) => {
+  try {
+    const stat = statSync(dir, { throwIfNoEntry: false });
+    return stat?.isDirectory() ? stat.mtimeMs : undefined;
+  } catch {
+    return undefined;
+  }
+};
+
+export const getDirectoryMtime = (dir: string): number | undefined => {
+  const globState = state.run;
+  if (globState?.cache) return globState.cache.directoryMtime(dir);
+  const memo = globState?.dirMtimes;
+  if (!memo) return readDirectoryMtime(dir);
+  if (memo.has(dir)) return memo.get(dir);
+  const mtime = readDirectoryMtime(dir);
+  memo.set(dir, mtime);
+  return mtime;
 };
 
 type GlobState = ReturnType<typeof createGlobState>;

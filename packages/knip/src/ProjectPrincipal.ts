@@ -16,7 +16,11 @@ import type { Paths } from './types/project.ts';
 import { _getImportsAndExports } from './typescript/get-imports-and-exports.ts';
 import { createBunShellVisitor } from './typescript/visitors/script-visitors.ts';
 import { buildVisitor } from './typescript/visitors/walk.ts';
-import { createCustomModuleResolver, createGlobAliasResolver } from './typescript/resolve-module-names.ts';
+import {
+  createCustomModuleResolver,
+  createGlobAliasResolver,
+  createPathAliasResolver,
+} from './typescript/resolve-module-names.ts';
 import type { ResolveGlobPattern } from './typescript/resolve-module-names.ts';
 import type { ResolveModule } from './typescript/ast-nodes.ts';
 import { SourceFileManager } from './typescript/SourceFileManager.ts';
@@ -26,6 +30,7 @@ import { debugLog } from './util/debug.ts';
 import { getSubpathImport } from './util/modules.ts';
 import { timerify } from './util/Performance.ts';
 import { extname, isInNodeModules, toAbsolute } from './util/path.ts';
+import { ResolutionCache } from './util/resolution-cache.ts';
 import type { ToSourceFilePath, WorkspacePackageTargetHandler } from './util/to-source-path.ts';
 
 // Graph building mutates these sets; keep the cached node pristine
@@ -75,6 +80,8 @@ export class ProjectPrincipal {
   private extensions = new Set(DEFAULT_EXTENSIONS);
 
   cache: CacheConsultant<FileNode>;
+  private resolutionCache: ResolutionCache | undefined;
+  private options: MainOptions;
   toSourceFilePath: ToSourceFilePath;
   private findWorkspacePackageTarget: WorkspacePackageTargetHandler | undefined;
   private findWorkspaceNameByFilePath: (filePath: string) => string | undefined;
@@ -95,6 +102,7 @@ export class ProjectPrincipal {
     findWorkspaceNameByFilePath: (filePath: string) => string | undefined
   ) {
     this.cache = new CacheConsultant('root-graph', options);
+    this.options = options;
     this.toSourceFilePath = toSourceFilePath;
     this.findWorkspacePackageTarget = findWorkspacePackageTarget;
     this.findWorkspaceNameByFilePath = findWorkspaceNameByFilePath;
@@ -160,6 +168,15 @@ export class ProjectPrincipal {
       this.tsConfigFile
     );
     this.resolveGlobPattern = createGlobAliasResolver(scopedPaths);
+    if (this.options.isCache) {
+      this.resolutionCache = new ResolutionCache({
+        cacheLocation: this.options.cacheLocation,
+        isProduction: this.options.isProduction,
+        cwd: this.options.cwd,
+        extensions: this.extensions,
+        resolvePathAliases: createPathAliasResolver(scopedPaths),
+      });
+    }
   }
 
   hasAcceptedExtension(filePath: string) {
@@ -236,6 +253,9 @@ export class ProjectPrincipal {
     onSpecifier: (specifier: string, filePath: string) => void
   ) {
     this.resolvedFiles.clear();
+    if (this.resolutionCache) {
+      this.resolutionCache.prepare(this.cache.getEntries(), this.projectPaths);
+    }
     const visited = new Set(this.entryPaths);
     for (const filePath of this.programPaths) visited.add(filePath);
     const queue = [...visited];
@@ -336,8 +356,20 @@ export class ProjectPrincipal {
   }
 
   private getCachedFile(filePath: string) {
-    const cachedFile = this.cache.getCachedFile(filePath);
     const skipExports = this.skipExportsAnalysis.has(filePath) || !this.isReportExports;
+    const resolutionCache = this.resolutionCache;
+    if (resolutionCache?.hasChanges()) {
+      const cachedFile = this.cache.getCachedFile(
+        filePath,
+        data =>
+          data.skipExports === skipExports &&
+          resolutionCache.isFileResolutionValid(filePath, data, (specifier, containingFile) =>
+            this.resolveSpecifier(specifier, containingFile)
+          )
+      );
+      return cachedFile ? copyFileNode(cachedFile) : undefined;
+    }
+    const cachedFile = this.cache.getCachedFile(filePath);
     return cachedFile?.skipExports === skipExports ? copyFileNode(cachedFile) : undefined;
   }
 
@@ -378,16 +410,43 @@ export class ProjectPrincipal {
       this.pluginVisitorObjects.length > 0 ? this.pluginCtx : undefined,
       parseResult
     );
-    if (this.projectPaths.has(filePath)) this.cache.setFileData(filePath, copyFileNode(file));
+    if (this.projectPaths.has(filePath)) {
+      this.cache.setFileData(filePath, copyFileNode(file));
+      this.resolutionCache?.recordAnalyzedFile(filePath, file);
+    }
     return file;
+  }
+
+  markResolutionPathsChanged(added: Iterable<string>, deleted: Iterable<string>) {
+    this.resolutionCache?.markPathsChanged(added, deleted);
+  }
+
+  clearResolutionChanges(visited?: ReadonlySet<string>) {
+    const resolutionCache = this.resolutionCache;
+    if (!resolutionCache) return;
+    if (visited && resolutionCache.hasChanges()) {
+      const entries = this.cache.getEntries();
+      if (entries) {
+        for (const [filePath, meta] of entries) {
+          if (!visited.has(filePath) && meta.data && resolutionCache.isFileAffected(filePath, meta.data)) {
+            this.cache.removeEntry(filePath);
+            resolutionCache.removeFile(filePath);
+          }
+        }
+      }
+    }
+    resolutionCache.clearChanges();
   }
 
   invalidateFile(filePath: string) {
     this.fileManager.invalidate(filePath);
     this.cache.removeEntry(filePath);
+    this.resolutionCache?.removeFile(filePath);
   }
 
   reconcileCache() {
-    this.cache.reconcile();
+    const pruned = this.cache.reconcile();
+    const entries = this.cache.getEntries();
+    if (entries) this.resolutionCache?.reconcile(entries, pruned);
   }
 }

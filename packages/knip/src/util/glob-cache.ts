@@ -22,11 +22,11 @@ const fileStamp = (path: string) => {
   return stat?.isDirectory() ? 'directory' : stat?.isFile() ? stat.mtimeMs : undefined;
 };
 
-const createSnapshotReader = (readStamp: (path: string) => Stamp) => {
-  const current: Snapshot = new Map();
-  const stamp = (path: string) => {
+const createSnapshotReader = <S extends Stamp>(readStamp: (path: string) => S) => {
+  const current = new Map<string, S | undefined>();
+  const stamp = (path: string): S | undefined => {
     if (current.has(path)) return current.get(path);
-    let value: Stamp;
+    let value: S | undefined;
     try {
       value = readStamp(path);
     } catch {}
@@ -45,7 +45,7 @@ const createSnapshotReader = (readStamp: (path: string) => Stamp) => {
     return snapshot;
   };
 
-  return { valid, capture };
+  return { stamp, valid, capture };
 };
 
 export const createGlobCache = (cacheLocation: string) => {
@@ -79,5 +79,5 @@ export const createGlobCache = (cacheLocation: string) => {
     return paths;
   };
 
-  return { get, knownGitignores, flush: store.flush };
+  return { get, knownGitignores, directoryMtime: directories.stamp, flush: store.flush };
 };

@@ -79,6 +79,30 @@ function compilePathMappings(scopedPaths: ScopedPaths | undefined): PathMapping[
   return mappings;
 }
 
+export const isBareSpecifier = (specifier: string) => !specifier.startsWith('.') && !isAbsolute(specifier);
+
+export type ResolvePathAliases = (specifier: string, containingDir: string) => string[];
+
+export function createPathAliasResolver(scopedPaths: ScopedPaths | undefined): ResolvePathAliases | undefined {
+  const mappings = compilePathMappings(scopedPaths);
+  if (!mappings) return undefined;
+  return (specifier, dir) => {
+    const resolved: string[] = [];
+    for (const { prefix, wildcard, values, scope } of mappings) {
+      if (dir !== scope && !dir.startsWith(`${scope}/`)) continue;
+      if (wildcard ? specifier.startsWith(prefix) : specifier === prefix) {
+        const captured = wildcard ? specifier.slice(prefix.length) : '';
+        for (const value of values) {
+          const starIdx = value.indexOf('*');
+          const mapped = starIdx >= 0 ? value.slice(0, starIdx) + captured + value.slice(starIdx + 1) : value;
+          resolved.push(toPosix(mapped));
+        }
+      }
+    }
+    return resolved;
+  };
+}
+
 export type ResolveGlobPattern = (pattern: string, dir: string) => string[];
 
 export function createGlobAliasResolver(scopedPaths: ScopedPaths | undefined): ResolveGlobPattern {
