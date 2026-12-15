@@ -733,7 +733,7 @@ test('getInputsFromScripts (remark)', () => {
   };
   t('remark . --use remark-preset-lint-recommended -u toc', [toBinary('remark'), toDependency('remark-preset-lint-recommended'), toDependency('remark-toc')], remarkPlugins);
   t(`remark --use 'validate-links=repository:"sampotts/plyr"' "*.md"`, [toBinary('remark'), toDependency('remark-validate-links')], remarkPlugins);
-  t('remark . --output --use=sort-definitions -u @mdx-js/remark-mdx --frail', [toBinary('remark'), toDependency('remark-sort-definitions'), toDependency('@mdx-js/remark-mdx')], remarkPlugins);
+  t('remark . --output --use=sort-definitions -u @double-great/lint-alt-text --frail', [toBinary('remark'), toDependency('remark-sort-definitions'), toDependency('@double-great/remark-lint-alt-text')], remarkPlugins);
   t('remark . -u ./plugins/custom.js', [toBinary('remark'), toModule('./plugins/custom.js')], remarkPlugins);
   t('remark . --quiet', [toBinary('remark')], remarkPlugins);
 });
