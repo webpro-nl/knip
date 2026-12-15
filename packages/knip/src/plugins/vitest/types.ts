@@ -14,6 +14,7 @@ interface VitestConfig {
     include: string[];
     benchmark?: {
       include?: string[];
+      exclude?: string[];
     };
     browser?: {
       enabled?: boolean;

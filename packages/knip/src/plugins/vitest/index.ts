@@ -234,12 +234,17 @@ export const resolveConfig: ResolveConfig<ViteConfigOrFn | VitestWorkspaceConfig
     }
 
     if (cfg.test || options.pluginName === 'vitest') {
+      const bench = cfg.test?.benchmark;
       if (cfg.test?.include) {
         for (const dependency of cfg.test.include) dependency[0] !== '!' && inputs.add(toEntry(join(dir, dependency)));
-        const benchmarkInclude = cfg.test.benchmark?.include ?? benchmark;
+        const benchmarkInclude = bench?.include ?? benchmark;
         for (const dependency of benchmarkInclude) dependency[0] !== '!' && inputs.add(toEntry(join(dir, dependency)));
       } else {
         for (const dependency of options.config.entry ?? testEntry) inputs.add(toEntry(join(dir, dependency)));
+        const include = bench?.include;
+        if (include && !bench?.exclude?.length && include.every(pattern => !pattern.startsWith('!'))) {
+          for (const pattern of include) inputs.add(toEntry(join(dir, pattern)));
+        }
       }
       const typecheckInclude = cfg.test?.typecheck?.include ?? (cfg.test?.include ? typecheck : []);
       for (const dependency of typecheckInclude) dependency[0] !== '!' && inputs.add(toEntry(join(dir, dependency)));
