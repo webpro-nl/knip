@@ -7,9 +7,11 @@ import { resolve } from '../helpers/resolve.ts';
 
 const cwd = resolve('fixtures/plugins/nuxt-shared');
 
-test('Resolve a custom Nuxt shared directory through #shared', async () => {
+test('Resolve Nuxt #shared imports and server entries with an absolute serverDir', async () => {
   const { issues, counters } = await main(await createOptions({ cwd }));
 
+  assert.equal(issues.files['server/api/index.ts'], undefined);
+  assert.equal(issues.files['server/handlers/health.ts'], undefined);
   assert.equal(issues.files['shared-custom/utils/value.ts'], undefined);
   assert.equal(issues.unresolved['server/api/index.ts']?.['#shared/utils/value'], undefined);
 
@@ -17,7 +19,7 @@ test('Resolve a custom Nuxt shared directory through #shared', async () => {
     ...baseCounters,
     dependencies: 1,
     binaries: 1,
-    processed: 3,
-    total: 3,
+    processed: 4,
+    total: 4,
   });
 });

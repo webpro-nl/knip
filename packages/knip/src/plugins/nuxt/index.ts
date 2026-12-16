@@ -166,10 +166,6 @@ const resolveConfig: ResolveConfig<NuxtConfig> = async (localConfig, options) =>
   const sharedDir = toAbsolute(localConfig.dir?.shared ?? 'shared', cwd);
   inputs.push(toAlias('#shared', sharedDir));
   inputs.push(toAlias('#shared/*', join(sharedDir, '*'), { dir: cwd }));
-  if (!localConfig.alias?.['#server']) {
-    inputs.push(toAlias('#server', serverDir));
-    inputs.push(toAlias('#server/*', join(serverDir, '*'), { dir: cwd }));
-  }
 
   const aliases = localConfig.alias;
   if (aliases) {

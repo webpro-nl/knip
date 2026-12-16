@@ -1,6 +1,0 @@
-{
-  "name": "@plugins/nuxt-server",
-  "dependencies": {
-    "nuxt": "*"
-  }
-}
