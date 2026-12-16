@@ -2,7 +2,7 @@
   "name": "@plugins/babel",
   "scripts": {
     "build": "babel src -d lib --presets=env,@babel/flow --plugins @babel/plugin-transform-modules-umd --plugins=add-module-exports",
-    "build:native": "babel src -d native --presets react-native"
+    "build:native": "babel src -d native --presets react-native --config-file ./babel.prod.json"
   },
   "dependencies": {
     "@babel/runtime": "*",
@@ -17,6 +17,7 @@
     "@babel/preset-react": "*",
     "@babel/preset-typescript": "*",
     "babel-plugin-add-module-exports": "*",
+    "babel-plugin-inline-import": "*",
     "babel-plugin-macros": "*",
     "babel-plugin-prismjs": "*",
     "babel-preset-env": "*",

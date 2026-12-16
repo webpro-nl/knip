@@ -1,6 +1,6 @@
 import type { Args } from '../../types/args.ts';
 import type { Plugin, ResolveConfig } from '../../types/config.ts';
-import { compact } from '../../util/array.ts';
+import { arrayify, compact } from '../../util/array.ts';
 import { type Input, toConfig, toModule, toDependency } from '../../util/input.ts';
 import { getPackageNameFromSpecifier } from '../../util/modules.ts';
 import { isInNodeModules } from '../../util/path.ts';
@@ -71,9 +71,12 @@ const resolveConfig: ResolveConfig<BabelConfig> = async config => {
 };
 
 const toList = (value: unknown) =>
-  [value].flat().flatMap(item => (typeof item === 'string' ? item.split(',').filter(Boolean) : []));
+  arrayify(value)
+    .flatMap(item => item.split(','))
+    .filter(Boolean);
 
 const args: Args = {
+  config: ['config-file'],
   string: ['presets', 'plugins'],
   resolveInputs: parsed =>
     getDependenciesFromConfig({ presets: toList(parsed.presets), plugins: toList(parsed.plugins) }),
