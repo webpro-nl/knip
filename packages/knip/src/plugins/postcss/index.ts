@@ -56,12 +56,13 @@ const resolveOptions = (config: Options) => {
 };
 
 const args: Args = {
+  alias: { use: ['u'] },
   resolve: ['use', 'parser', 'syntax', 'stringifier'],
-  // yargs reads every value up to the next flag into the `--use` array
+  // yargs reads every value up to the next flag into the `--use` array; postcss-cli 2 read one, so input files may follow
   args: args => {
     let isUseList = false;
     return args.flatMap(arg => {
-      if (!arg.startsWith('-')) return isUseList ? ['--use', arg] : [arg];
+      if (!arg.startsWith('-')) return isUseList && !arg.endsWith('.css') ? ['--use', arg] : [arg];
       isUseList = arg === '-u' || arg === '--use';
       return isUseList ? [] : [arg];
     });

@@ -738,6 +738,12 @@ test('getInputsFromScripts (remark)', () => {
   t('remark . --quiet', [toBinary('remark')], remarkPlugins);
 });
 
+test('getInputsFromScripts (postcss)', () => {
+  t('postcss --use autoprefixer --use cssnano ./src/*.css -d ./dist/', [toBinary('postcss'), toModule('autoprefixer'), toModule('cssnano')]);
+  t('postcss -u css-mqpacker autoprefixer -r dist/css/login/*.css', [toBinary('postcss'), toModule('css-mqpacker'), toModule('autoprefixer')]);
+  t('postcss --u autoprefixer -o ./lib/css/react-redux-toastr.min.css ./lib/css/react-redux-toastr.min.css', [toBinary('postcss'), toModule('autoprefixer')]);
+});
+
 test('getInputsFromScripts (tsup)', () => {
   const entry = toEntry('entry-8.ts', { production: true, allowIncludeExports: true });
   t('tsup unused.ts --entry.content=entry-10.ts', [toBinary('tsup'), toEntryPath('entry-10.ts', { dir: cwd, production: true, allowIncludeExports: true })]);
