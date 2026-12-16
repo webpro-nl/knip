@@ -1,3 +1,4 @@
+import type { Args } from '../../types/args.ts';
 import type { Plugin, ResolveConfig } from '../../types/config.ts';
 import { type Input, toModule, toDependency } from '../../util/input.ts';
 import { getSpecifiers } from '../../util/plugin.ts';
@@ -6,6 +7,7 @@ import type { Options, PostCSSConfig } from './types.ts';
 
 // https://github.com/postcss/postcss-load-config/blob/main/src/index.js#L110
 // Additionally postcss.config.json is loaded by nextjs
+// https://github.com/postcss/postcss-cli/blob/12.0.0/lib/args.js#L51-L71
 
 const title = 'PostCSS';
 
@@ -53,11 +55,26 @@ const resolveOptions = (config: Options) => {
   return plugins.includes('@tailwindcss/postcss') ? [...inputs, toDependency('postcss', { optional: true })] : inputs;
 };
 
+const args: Args = {
+  alias: { use: ['u'] },
+  resolve: ['use', 'parser', 'syntax', 'stringifier'],
+  // yargs reads every value up to the next flag into the `--use` array; postcss-cli 2 read one, so input files may follow
+  args: args => {
+    let isUseList = false;
+    return args.flatMap(arg => {
+      if (!arg.startsWith('-')) return isUseList && !arg.endsWith('.css') ? ['--use', arg] : [arg];
+      isUseList = arg === '-u' || arg === '--use';
+      return isUseList ? [] : [arg];
+    });
+  },
+};
+
 const plugin: Plugin = {
   title,
   enablers,
   config,
   resolveConfig,
+  args,
 };
 
 export default plugin;
