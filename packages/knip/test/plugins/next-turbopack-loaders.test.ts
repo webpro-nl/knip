@@ -19,8 +19,8 @@ for (const isProduction of [false, true]) {
       ...baseCounters,
       devDependencies: isProduction ? 0 : 1,
       files: 2,
-      processed: isProduction ? 9 : 11,
-      total: isProduction ? 10 : 11,
+      processed: isProduction ? 10 : 12,
+      total: isProduction ? 11 : 12,
     });
   });
 }
