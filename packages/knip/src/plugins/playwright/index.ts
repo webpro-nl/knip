@@ -92,6 +92,15 @@ const args: Args = {
   args: (args: string[]) => args.filter(arg => arg !== 'install' && arg !== 'test'),
   alias: { config: ['c'] },
   config: [['config', toConfigPath]],
+  resolveInputs: (parsed, { cwd }) => {
+    const inputs: Input[] = [];
+    for (const value of [...arrayify(parsed.reporter), ...arrayify(parsed['add-reporter'])]) {
+      for (const id of value.split(',')) {
+        if (id && !builtinReporters.includes(id)) inputs.push(toModule(id, { dir: cwd }));
+      }
+    }
+    return inputs;
+  },
 };
 
 const plugin: Plugin = {
