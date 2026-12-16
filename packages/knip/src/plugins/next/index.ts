@@ -7,13 +7,13 @@ import {
   Visitor,
 } from 'oxc-parser';
 import type { Args } from '../../types/args.ts';
-import type { Plugin, ResolveConfig, ResolveFromAST } from '../../types/config.ts';
+import type { Plugin, Resolve, ResolveConfig, ResolveFromAST } from '../../types/config.ts';
 import { findProperty, getPropertyValues, resolveObjectArg } from '../../typescript/ast-helpers.ts';
 import { getStringValue } from '../../typescript/ast-nodes.ts';
-import { isDirectory } from '../../util/fs.ts';
+import { findFileWithExtensions, isDirectory } from '../../util/fs.ts';
 import { toConfig, toModule, toEntryPath, toEntry } from '../../util/input.ts';
 import { getPackageNameFromModuleSpecifier } from '../../util/modules.ts';
-import { isInNodeModules, join, toAbsolute } from '../../util/path.ts';
+import { dirname, isInNodeModules, isSameOrAncestor, join, toAbsolute } from '../../util/path.ts';
 import { isObject } from '../../util/validation.ts';
 import type { NextConfigModule } from './types.ts';
 
@@ -24,7 +24,9 @@ const title = 'Next.js';
 
 const enablers = ['next'];
 
-const config = ['next.config.{js,ts,cjs,mjs,mts}'];
+const configExtensions = ['.js', '.ts', '.cjs', '.mjs', '.mts'];
+
+const config = [`next.config.{${configExtensions.map(ext => ext.slice(1)).join(',')}}`];
 
 const defaultPageExtensions = ['{js,jsx,ts,tsx}'];
 
@@ -223,12 +225,39 @@ const resolveFromAST: ResolveFromAST = (program, { configFileDir }) => {
 
 const commands = new Set(['dev', 'build', 'start']);
 
+const getProjectDir = ([command, dir]: string[]) =>
+  commands.has(command) && typeof dir === 'string' ? dir : undefined;
+
+const useDefaultEntries = (dir: string, rootCwd: string) => {
+  for (let base = dir; isSameOrAncestor(rootCwd, base); base = dirname(base)) {
+    if (findFileWithExtensions(join(base, 'next.config'), configExtensions)) return false;
+    if (base === rootCwd) return true;
+  }
+  return false;
+};
+
+const resolve: Resolve = ({ configArgs, config, cwd, rootCwd }) => {
+  if (!configArgs || config.entry) return [];
+  const dirs = new Set<string>();
+  for (const command of configArgs) {
+    const dir = getProjectDir(command.args._);
+    if (dir) dirs.add(toAbsolute(dir, command.cwd));
+  }
+  const inputs = [];
+  for (const dir of dirs) {
+    if (dir === cwd || !isDirectory(dir) || !useDefaultEntries(dir, rootCwd)) continue;
+    for (const id of getEntryFilePatterns(undefined, dir)) inputs.push(toEntry(id, { dir, production: true }));
+    inputs.push(toEntry(`!${rootOrSrc}app/**/_*/**`, { dir, production: true }));
+  }
+  return inputs;
+};
+
 const args: Args = {
+  passToConfig: true,
   boolean: ['turbo', 'turbopack'],
   resolveInputs: parsed => {
-    const dir = commands.has(parsed._[0]) ? parsed._[1] : undefined;
-    if (!dir) return [];
-    return [toConfig('next', join(dir, 'next.config'))];
+    const dir = getProjectDir(parsed._);
+    return dir ? [toConfig('next', join(dir, 'next.config'))] : [];
   },
 };
 
@@ -245,6 +274,7 @@ const plugin: Plugin = {
   config,
   production,
   isLoadConfigOptional: true,
+  resolve,
   resolveConfig,
   resolveFromAST,
   args,

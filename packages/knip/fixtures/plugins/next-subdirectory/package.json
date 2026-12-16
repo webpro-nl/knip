@@ -1,7 +1,9 @@
 {
   "name": "@plugins/next-subdirectory",
   "scripts": {
-    "dev": "next dev ./web"
+    "dev": "next dev ./web",
+    "dev:archive": "next dev 2026",
+    "build:docs": "pnpm next build docs"
   },
   "devDependencies": {
     "next": "*"
