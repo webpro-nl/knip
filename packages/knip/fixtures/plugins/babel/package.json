@@ -1,17 +1,26 @@
 {
   "name": "@plugins/babel",
-  "scripts": {},
+  "scripts": {
+    "build": "babel src -d lib --presets=env,@babel/flow --plugins @babel/plugin-transform-modules-umd --plugins=add-module-exports",
+    "build:native": "babel src -d native --presets react-native"
+  },
   "dependencies": {
     "@babel/runtime": "*",
     "decorator-transforms": "*"
   },
   "devDependencies": {
+    "@babel/cli": "*",
     "@babel/plugin-syntax-dynamic-import": "*",
+    "@babel/plugin-transform-modules-umd": "*",
     "@babel/preset-env": "*",
+    "@babel/preset-flow": "*",
     "@babel/preset-react": "*",
     "@babel/preset-typescript": "*",
+    "babel-plugin-add-module-exports": "*",
     "babel-plugin-macros": "*",
     "babel-plugin-prismjs": "*",
+    "babel-preset-env": "*",
+    "babel-preset-react-native": "*",
     "underscore": "*"
   },
   "babel": {
