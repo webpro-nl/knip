@@ -746,6 +746,13 @@ test('getInputsFromScripts (tsup)', () => {
   t('tsup --config custom.ts entry-8.ts', [toBinary('tsup'), toConfig('tsup', 'custom.ts'), entry]);
 });
 
+test('getInputsFromScripts (playwright)', () => {
+  const playwright = toBinary('playwright');
+  t('playwright test --config=tests/e2e/projection-depth.config.ts', [playwright, toConfig('playwright', 'tests/e2e/projection-depth.config.ts')]);
+  t('playwright test -c test/e2e', [playwright, toConfig('playwright', './test/e2e/playwright.config')]);
+  t('playwright test --config e2e-tests/', [playwright, toConfig('playwright', './e2e-tests/playwright.config')]);
+});
+
 test('getInputsFromScripts ("positionals")', () => {
   t('execa --quiet ./script.js', [toBinary('execa'), toModule('./script.js')]);
   t('npx --yes execa --quiet ./script.js', [toBinary('execa', opt), toModule('./script.js')]);
