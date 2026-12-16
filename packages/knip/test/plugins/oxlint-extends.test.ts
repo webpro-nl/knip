@@ -15,8 +15,18 @@ test('Find dependencies from oxlint extends config', async () => {
 
   assert.deepEqual(counters, {
     ...baseCounters,
-    processed: 3,
-    total: 3,
+    processed: 4,
+    total: 4,
     unlisted: 1,
+  });
+});
+
+test('Find dependencies from oxlint extends config (production)', async () => {
+  const options = await createOptions({ cwd, isProduction: true });
+  const { counters } = await main(options);
+
+  assert.deepEqual(counters, {
+    ...baseCounters,
+    total: 2,
   });
 });

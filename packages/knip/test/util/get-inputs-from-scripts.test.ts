@@ -669,7 +669,7 @@ test('getInputsFromScripts (yarn)', () => {
   t('yarn --silent run program', [], pkgScripts);
   const app = { cwd: join(cwd, 'packages/app') };
   const root = { optional: true, dir: cwd };
-  t('yarn run --top-level oxlint --type-aware src', [toBinary('oxlint', root)], app);
+  t('yarn run --top-level oxlint --type-aware src', [toBinary('oxlint', root), toDependency('tsrs', { optional: true })], app);
   t('yarn run -T oxfmt --check', [toBinary('oxfmt', root)], app);
   t('yarn run -T -B tsc --noEmit', [toBinary('tsc', root)], app);
   t('yarn run ts-node -T index.ts', [toBinary('ts-node', { optional: true, dir: app.cwd }), toEntryPath('index.ts', opt)], app);

@@ -1,3 +1,4 @@
+import type { ParsedArgs } from '../../util/parse-args.ts';
 import type { Plugin, ResolveConfig } from '../../types/config.ts';
 import { type Input, toConfig, toDependency, toEntryPath } from '../../util/input.ts';
 import { dirname, isInternal, toAbsolute } from '../../util/path.ts';
@@ -5,6 +6,7 @@ import { getInputsFromSettings } from '../eslint/helpers.ts';
 import type { OxlintConfig } from './types.ts';
 
 // https://oxc.rs/docs/guide/usage/linter/config.html
+// https://oxc.rs/docs/guide/usage/linter/type-aware.html
 
 const title = 'Oxlint';
 
@@ -14,6 +16,8 @@ const config: string[] = ['.oxlintrc.{json,jsonc}', 'oxlint.config.{ts,mts}'];
 
 const args = {
   config: true,
+  boolean: ['type-aware'],
+  resolveInputs: (parsed: ParsedArgs) => (parsed['type-aware'] ? [toDependency('tsrs', { optional: true })] : []),
 };
 
 const resolveJsPlugins = (jsPlugins: OxlintConfig['jsPlugins'], configFilePath: string): Input[] => {
@@ -46,8 +50,11 @@ export const resolveExtendedConfig = (config: OxlintConfig, configFilePath: stri
   return inputs;
 };
 
-const resolveConfig: ResolveConfig<OxlintConfig> = (config, options) =>
-  resolveExtendedConfig(config, options.configFilePath);
+const resolveConfig: ResolveConfig<OxlintConfig> = (config, options) => {
+  const inputs = resolveExtendedConfig(config, options.configFilePath);
+  if (config.options?.typeAware) inputs.push(toDependency('tsrs', { optional: true }));
+  return inputs;
+};
 
 const isFilterTransitiveDependencies = true;
 
