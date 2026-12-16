@@ -11,12 +11,13 @@ test('Find dependencies with the Next.js plugin (custom pageExtensions)', async 
   const options = await createOptions({ cwd });
   const { issues, counters } = await main(options);
 
+  assert('site/pages/component.tsx' in issues.files);
   assert('src/unused.ts' in issues.files);
 
   assert.deepEqual(counters, {
     ...baseCounters,
-    files: 1,
-    processed: 4,
-    total: 4,
+    files: 2,
+    processed: 5,
+    total: 5,
   });
 });

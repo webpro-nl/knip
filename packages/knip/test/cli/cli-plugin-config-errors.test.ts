@@ -3,6 +3,7 @@ import { copyFile, readdir, readFile, rename, rm } from 'node:fs/promises';
 import test from 'node:test';
 import { deserialize } from 'node:v8';
 import { join } from '../../src/util/path.ts';
+import { compareStrings } from '../../src/util/string.ts';
 import { copyFixture } from '../helpers/copy-fixture.ts';
 import { exec } from '../helpers/exec.ts';
 import { resolve } from '../helpers/resolve.ts';
@@ -26,8 +27,13 @@ for (const [value, message] of [
         const result = exec('knip --no-progress --reporter json --include files', { cwd, env });
         assert.equal(result.stderr, '');
         assert.equal(result.status, 1);
-        assert.deepEqual(JSON.parse(result.stdout), {
-          issues: [{ file: 'src/unused.ts', files: [{ name: 'src/unused.ts' }] }],
+        const report = JSON.parse(result.stdout);
+        report.issues.sort((a: { file: string }, b: { file: string }) => compareStrings(a.file, b.file));
+        assert.deepEqual(report, {
+          issues: [
+            { file: 'site/pages/component.tsx', files: [{ name: 'site/pages/component.tsx' }] },
+            { file: 'src/unused.ts', files: [{ name: 'src/unused.ts' }] },
+          ],
           suppressed: [],
         });
       } finally {

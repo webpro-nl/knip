@@ -1,5 +1,8 @@
 {
   "name": "@plugins/next-page-extensions",
+  "scripts": {
+    "build": "next build site"
+  },
   "dependencies": {
     "next": "*"
   }
