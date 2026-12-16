@@ -348,16 +348,17 @@ export const build = timerify(async function build({
     });
 
     const DEFAULT_GROUP = 'default';
-    // In a workspace with descendants, a pattern that names a path globs apart from the `**/` patterns: the workspace
-    // negations those add to a glob call (getPluginEntryFilePatterns) must not reach it
-    const NAMED_GROUP = worker.negatedWorkspacePatterns.length > 0 ? 'named' : DEFAULT_GROUP;
+    // A plugin's own `**/` patterns are scoped to one workspace, as descendants have theirs. Patterns that name a path or
+    // come from a config file, such as `stories` in Storybook, match as written: they glob apart from those negations
+    const UNSCOPED_GROUP = worker.negatedWorkspacePatterns.length > 0 ? 'unscoped' : DEFAULT_GROUP;
+    const scopedGroups = new Set<string>();
     type PatternMap = Map<string, Set<string>>;
     const createPatternMap = (): PatternMap => new Map([[DEFAULT_GROUP, new Set()]]);
 
     // Group → the base its patterns were resolved from, when that is not the workspace directory
     const groups = new Map<string, string | undefined>([
       [DEFAULT_GROUP, undefined],
-      [NAMED_GROUP, undefined],
+      [UNSCOPED_GROUP, undefined],
     ]);
     const entryPatterns = createPatternMap();
     const entryPatternsSkipExports = createPatternMap();
@@ -373,8 +374,6 @@ export const build = timerify(async function build({
 
     const toWorkspaceRelative = (path: string) => (isAbsolute(path) ? relative(dir, path) : path);
 
-    // A pattern with a base of its own globs in a group of its own: the descendant-workspace negations that a `**/`
-    // sibling adds to a glob call (getPluginEntryFilePatterns) must not reach it
     const addEntryPattern = (map: PatternMap, input: Input) => {
       const base = input.dir;
       if (base && base !== dir) {
@@ -383,7 +382,11 @@ export const build = timerify(async function build({
         addPattern(map, group, rebasePattern(input.specifier, base, dir));
       } else {
         const pattern = toWorkspaceRelative(input.specifier);
-        addPattern(map, input.group ?? (pattern.startsWith('**/') ? DEFAULT_GROUP : NAMED_GROUP), pattern);
+        const isFromConfigFile = input.containingFilePath && input.containingFilePath !== filePath;
+        const isScoped = !isFromConfigFile && pattern.startsWith('**/');
+        const group = input.group ?? (isScoped ? DEFAULT_GROUP : UNSCOPED_GROUP);
+        if (isScoped) scopedGroups.add(group);
+        addPattern(map, group, pattern);
         // The root runs first and also hands a pattern inside another workspace to it: in production mode a development
         // pattern only excludes files of the workspace that has it; a plugin's negations stay with the root
         const specifier = toAbsolute(input.specifier, dir);
@@ -476,6 +479,7 @@ export const build = timerify(async function build({
       {
         const patterns = worker.getPluginEntryFilePatterns(
           [...((!options.isProduction && entryPatterns.get(group)) || []), ...(productionPatterns.get(group) ?? [])],
+          scopedGroups.has(group),
           base
         );
         const label = `entry paths from plugins${group !== DEFAULT_GROUP ? ` - ${group}` : ''}`;
@@ -489,6 +493,7 @@ export const build = timerify(async function build({
             ...((!options.isProduction && entryPatternsSkipExports.get(group)) || []),
             ...(productionPatternsSkipExports.get(group) ?? []),
           ],
+          scopedGroups.has(group),
           base
         );
         const label = `entry paths from plugins (ignore exports)${group !== DEFAULT_GROUP ? ` - ${group}` : ''}`;
@@ -538,7 +543,7 @@ export const build = timerify(async function build({
         ? worker.getProductionProjectFilePatterns()
         : worker.getProjectFilePatterns([
             ...(productionPatternsSkipExports.get(DEFAULT_GROUP) ?? []),
-            ...((NAMED_GROUP !== DEFAULT_GROUP && productionPatternsSkipExports.get(NAMED_GROUP)) || []),
+            ...((UNSCOPED_GROUP !== DEFAULT_GROUP && productionPatternsSkipExports.get(UNSCOPED_GROUP)) || []),
             ...projectFilePatterns,
             ...worker.getPluginProjectFilePatterns(),
           ]);

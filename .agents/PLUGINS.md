@@ -28,6 +28,8 @@ Read the writing-a-plugin docs first:
   stays with the workspace that returned them; a negated entry pattern reaches
   only the plugin's entry patterns with the same base (`dir`, else the workspace
   directory). `toProject` is workspace-relative and ignores `dir`.
+- A `**/` entry pattern stays out of descendant workspaces, unless it comes from
+  a config file other than `package.json`.
 - Use `toModule` for package-first resolution and `toEntryPath` for file-first
   resolution that ignores missing local files. Both can credit dependencies. Set
   `production: true` for production inputs.

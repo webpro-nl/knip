@@ -1,5 +1,5 @@
 const config = {
-  stories: ['../packages/**/src/**/*.stories.*'],
+  stories: ['../packages/**/src/**/*.story.*', '../**/*.showcase.*'],
 };
 
 export default config;

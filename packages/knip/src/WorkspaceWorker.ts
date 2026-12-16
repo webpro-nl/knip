@@ -237,8 +237,8 @@ export class WorkspaceWorker {
     return patterns;
   }
 
-  getPluginEntryFilePatterns(patterns: string[], base?: string) {
-    const negateWorkspaces = patterns.some(pattern => pattern.startsWith('**/')) ? this.negatedWorkspacePatterns : [];
+  getPluginEntryFilePatterns(patterns: string[], isScoped: boolean, base?: string) {
+    const negateWorkspaces = isScoped ? this.negatedWorkspacePatterns : [];
     const prefix = `${this.name}/`;
     const toWorkspaceRelative = (name: string) => (name.startsWith(prefix) ? name.slice(prefix.length) : name);
     const ignoredWorkspaces = base

@@ -144,6 +144,22 @@ for (const [spelling, pattern] of Object.entries({ relative: 'packages/app/keep.
   }
 }
 
+test('Scope a `**/` pattern of a plugin to its workspace', async t => {
+  const containingFilePath = join(cwd, 'package.json');
+  const { issues, counters } = await run(t, [toEntry('**/keep.ts', { containingFilePath }), toEntry('**/test/*.ts')]);
+
+  assert.deepEqual(Object.keys(issues.files).sort(), ['packages/app/keep.ts', 'packages/app/skip.ts', 'skip.ts']);
+  assert.deepEqual(counters, { ...baseCounters, files: 3, processed: 4, total: 4 });
+});
+
+test('Match a `**/` pattern from a config file across workspaces', async t => {
+  const containingFilePath = join(cwd, 'tool.config.ts');
+  const { issues, counters } = await run(t, [toEntry('**/keep.ts', { containingFilePath }), toEntry('**/test/*.ts')]);
+
+  assert.deepEqual(Object.keys(issues.files).sort(), ['packages/app/skip.ts', 'skip.ts']);
+  assert.deepEqual(counters, { ...baseCounters, files: 2, processed: 4, total: 4 });
+});
+
 // A pattern that names a directory above workspaces globs as written: only its `**/` siblings stay out of them
 for (const pattern of ['./packages/**/keep.ts', 'packages/*/keep.ts']) {
   test(`Keep a root entry pattern across workspaces out of the negations added for a \`**/\` sibling (${pattern})`, async t => {
