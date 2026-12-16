@@ -8,6 +8,7 @@ export type PluginName =
   | 'ava'
   | 'aws-cdk'
   | 'babel'
+  | 'babel-node'
   | 'biome'
   | 'borp'
   | 'buf'
@@ -234,6 +235,7 @@ export const pluginNames = [
   'ava',
   'aws-cdk',
   'babel',
+  'babel-node',
   'biome',
   'borp',
   'buf',
