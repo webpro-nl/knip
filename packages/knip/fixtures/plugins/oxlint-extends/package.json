@@ -1,11 +1,12 @@
 {
   "name": "@plugins/oxlint-extends",
   "scripts": {
-    "lint": "oxlint --config .oxlintrc-0.json && oxlint --config oxlint-shared.config.ts"
+    "lint": "oxlint --config .oxlintrc-0.json && oxlint --config oxlint-shared.config.ts && oxlint --config oxlint-type-aware.config.mts"
   },
   "devDependencies": {
     "oxlint": "*",
     "eslint-plugin-security": "*",
-    "oxlint-config-shared": "*"
+    "oxlint-config-shared": "*",
+    "tsrs": "*"
   }
 }

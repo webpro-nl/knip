@@ -1,3 +1,4 @@
+import type { ParsedArgs } from '../../util/parse-args.ts';
 import type { Plugin, ResolveConfig } from '../../types/config.ts';
 import { type Input, toConfig, toDependency, toEntryPath } from '../../util/input.ts';
 import { dirname, isInternal, toAbsolute } from '../../util/path.ts';
@@ -15,6 +16,8 @@ const config: string[] = ['.oxlintrc.{json,jsonc}', 'oxlint.config.{ts,mts}'];
 
 const args = {
   config: true,
+  boolean: ['type-aware'],
+  resolveInputs: (parsed: ParsedArgs) => (parsed['type-aware'] ? [toDependency('tsrs', { optional: true })] : []),
 };
 
 const resolveJsPlugins = (jsPlugins: OxlintConfig['jsPlugins'], configFilePath: string): Input[] => {
