@@ -195,7 +195,9 @@ under its `outDir`, with or without a source file.
 
 For a literal path into build output, `toEntryPath` prefers the mapped source
 and checks the selected file against `.gitignore`. For `toEntry` patterns,
-return a pattern for the source location (see `oclif`).
+return a pattern for the source location (see `oclif`). A literal path in the
+static `entry` and `production` arrays is included even when gitignored; use it
+for generated source files only.
 
 ## Fixtures
 

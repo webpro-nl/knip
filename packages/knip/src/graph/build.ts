@@ -398,6 +398,13 @@ export const build = timerify(async function build({
     for (const input of inputs) {
       if (input.group) groups.set(input.group, undefined);
       const specifier = input.specifier;
+      if (input.isListed && (input.production || !options.isProduction) && !isDynamicPattern(specifier)) {
+        const filePath = toAbsolute(removeProductionSuffix(specifier), dir);
+        if (isGitIgnored(filePath)) {
+          if (existsSync(filePath)) addWorkspaceEntry(filePath, { skipExportsAnalysis: true });
+          continue;
+        }
+      }
       if (isCatalog(input)) {
         counselor.addReference({ catalogName: input.catalogName, packageName: specifier });
       } else if (isEntry(input)) {

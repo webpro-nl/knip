@@ -57,8 +57,10 @@ Parser][4] for more details.
 ## Ignored files
 
 Knip respects `.gitignore` files. By default, ignored files are not added as
-entry files. This behavior can be disabled by using the [`--no-gitignore`][5]
-flag on the CLI.
+entry files, with two exceptions: files that match a pattern in the top-level
+`entry` option, and files that a plugin's `entry` option names by their literal
+path, such as `generated/main.ts`. Use the [`--no-gitignore`][5] flag on the CLI
+to disable this behavior.
 
 Knip applies the rules in `.gitignore` files and `.git/info/exclude` itself. The
 global excludes file is not read, and matching is case-sensitive. A tracked file

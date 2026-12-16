@@ -26,6 +26,8 @@ export interface Input {
   containingFilePath?: string;
   allowIncludeExports?: boolean;
   skipExportsAnalysis?: boolean;
+  /** Listed in `entry` or `production` of a plugin or its configuration, not derived from a config file or script */
+  isListed?: boolean;
   group?: string;
 }
 

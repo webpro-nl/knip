@@ -462,6 +462,7 @@ export class WorkspaceWorker {
         if (plugin.entry) for (const id of plugin.entry) inputs.push(toEntry(id));
         if (plugin.production) for (const id of plugin.production) inputs.push(toEntry(id, { production: true }));
       }
+      for (const input of inputs) input.isListed = true;
 
       if (typeof plugin.setup === 'function') await plugin.setup();
 

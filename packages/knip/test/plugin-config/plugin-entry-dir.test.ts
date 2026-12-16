@@ -206,7 +206,8 @@ for (const [spelling, inputs] of Object.entries(ignoredSpellings)) {
 }
 
 test('Exclude an absolute pattern inside an ignored workspace without dir', async t => {
-  const { issues, counters } = await run(t, [toEntry(`${ignored}/keep.ts`)]);
+  const input = toEntry(`${ignored}/keep.ts`);
+  const { issues, counters } = await run(t, [input, { ...input, isListed: true }]);
 
   assert.deepEqual(Object.keys(issues.files).sort(), [
     'keep.ts',
