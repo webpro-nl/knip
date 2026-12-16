@@ -795,6 +795,15 @@ test('getInputsFromScripts ("positionals")', () => {
   t('npx --no jiti script.js', [toBinary('jiti'), toModule('script.js')]);
 });
 
+test('getInputsFromScripts (eleventy)', () => {
+  const bin = toBinary('eleventy');
+  t('eleventy --config=config/eleventy.config.js --serve', [bin, toConfig('eleventy', 'config/eleventy.config.js')]);
+  t('eleventy --config .eleventy.cjs --watch', [bin, toConfig('eleventy', '.eleventy.cjs')]);
+  t('eleventy --config a.config.js --config b.config.js', [bin, toConfig('eleventy', 'a.config.js'), toConfig('eleventy', 'b.config.js')]);
+  t('npx @11ty/eleventy --config=_build/eleventy.js', [toDependency('@11ty/eleventy', opt), toConfig('eleventy', '_build/eleventy.js')]);
+  t('eleventy --input=src --output=dist --serve', [bin]);
+});
+
 test('getInputsFromScripts (babel-node)', () => {
   const bin = toBinary('babel-node');
   t('babel-node --presets react,es2015 ./main.ts', [bin, ts, toModule('babel-preset-react'), toModule('babel-preset-es2015')]);

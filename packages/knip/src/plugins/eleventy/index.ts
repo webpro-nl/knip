@@ -1,4 +1,5 @@
 import { DEFAULT_EXTENSIONS } from '../../constants.ts';
+import type { Args } from '../../types/args.ts';
 import type { Plugin, ResolveConfig } from '../../types/config.ts';
 import { isDirectory } from '../../util/fs.ts';
 import { toDependency, toEntry } from '../../util/input.ts';
@@ -9,6 +10,7 @@ import type { EleventyConfig, EleventyConfigOrFn } from './types.ts';
 
 // https://www.11ty.dev/docs/
 // https://github.com/11ty/eleventy/blob/v3.1.7/src/Data/TemplateData.js#L544-L560
+// https://github.com/11ty/eleventy/blob/v3.1.7/cmd.cjs#L34-L35
 
 const title = 'Eleventy';
 
@@ -65,12 +67,19 @@ const resolveConfig: ResolveConfig<EleventyConfigOrFn> = async (localConfig, opt
     );
 };
 
+const args: Args = {
+  // The package name too, for `npx @11ty/eleventy --config …`
+  binaries: ['eleventy', '@11ty/eleventy'],
+  config: ['config'],
+};
+
 const plugin: Plugin = {
   title,
   enablers,
   config,
   production,
   resolveConfig,
+  args,
 };
 
 export default plugin;
