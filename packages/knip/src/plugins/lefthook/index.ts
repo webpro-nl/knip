@@ -22,7 +22,7 @@ const configFiles = [
 
 type Command = {
   run: string;
-  root: string;
+  root?: string;
 };
 
 type Scripts = {
@@ -55,6 +55,14 @@ const getScriptCommands = (config: Record<string, unknown>) => {
   return commands;
 };
 
+const findCommands = (value: unknown, parentRoot?: string, commands: Command[] = []) => {
+  if (!value || typeof value !== 'object') return commands;
+  const root = 'root' in value && typeof value.root === 'string' && value.root ? value.root : parentRoot;
+  if ('run' in value && typeof value.run === 'string') commands.push({ run: value.run, root });
+  for (const item of Object.values(value)) findCommands(item, root, commands);
+  return commands;
+};
+
 const resolveConfig: ResolveConfig = async (localConfig, options) => {
   if (options.isProduction) return [];
 
@@ -63,7 +71,7 @@ const resolveConfig: ResolveConfig = async (localConfig, options) => {
   const inputs = manifest.devDependencies ? Object.keys(manifest.devDependencies).map(id => toDependency(id)) : [];
 
   if (extname(configFileName) !== '') {
-    const scripts = findByKeyDeep<Command>(localConfig, 'run').flatMap(command => {
+    const scripts = findCommands(localConfig).flatMap(command => {
       const deps = getInputsFromScripts([command.run], { ...options, optionalBinaries: true });
       const dir = command.root ? toAbsolute(command.root, options.rootCwd) : cwd;
       return deps.flatMap(dependency => ({ ...dependency, dir }));

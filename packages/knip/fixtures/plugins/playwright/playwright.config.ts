@@ -9,7 +9,7 @@ const config: PlaywrightTestConfig = {
       use: devices['Desktop Chrome'],
     },
   ],
-  reporter: ['html', ['junit', { outputFile: '' }], ['./custom-reporter.ts']],
+  reporter: ['html', ['junit', { outputFile: '' }], ['failures'], ['perfetto'], ['coverage'], ['./custom-reporter.ts']],
 };
 
 export default config;

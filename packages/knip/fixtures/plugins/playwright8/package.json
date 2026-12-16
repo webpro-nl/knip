@@ -1,0 +1,6 @@
+{
+  "name": "@plugins/playwright8",
+  "devDependencies": {
+    "@playwright/test": "*"
+  }
+}

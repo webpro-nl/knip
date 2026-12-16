@@ -13,6 +13,7 @@ test('Find dependencies with the Lefthook plugin', async () => {
 
   assert(issues.binaries['lefthook.yml']['eslint']);
   assert(!issues.binaries['lefthook.yml']['prettier']);
+  assert(!issues.binaries['lefthook.yml']['sort-package-json']);
   assert(!issues.devDependencies['packages/app/package.json']);
 
   assert.deepEqual(counters, {
