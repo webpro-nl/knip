@@ -1,0 +1,3 @@
+[build]
+  base = "site"
+  command = "echo hi"

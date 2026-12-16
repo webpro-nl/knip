@@ -21,12 +21,21 @@ test('Find dependencies with the Parcel plugin', async () => {
   assert(issues.unlisted['.parcelrc']['@parcel/reporter-cli']);
   assert(issues.unlisted['.parcelrc']['@parcel/reporter-bundle-analyzer']);
 
+  // Known false positive: Parcel follows the link to `src/linked.html` and bundles its script.
+  assert.deepEqual(Object.keys(issues.files).sort(), ['src/linked.js', 'src/unused.js']);
+
   assert.deepEqual(counters, {
     ...baseCounters,
+    files: 2,
     devDependencies: 1,
     binaries: 1,
     unlisted: 8,
-    processed: 0,
-    total: 0,
+    processed: 10,
+    total: 10,
   });
+});
+
+test('Find production entries from Parcel pages', async () => {
+  const { issues } = await main(await createOptions({ cwd, isProduction: true }));
+  assert.deepEqual(Object.keys(issues.files).sort(), ['src/linked.js', 'src/unused.js']);
 });

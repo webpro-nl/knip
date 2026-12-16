@@ -1,5 +1,4 @@
-import type { IsPluginEnabled, Plugin, RegisterVisitors, ResolveConfig } from '../../types/config.ts';
-import { hasDependency } from '../../util/plugin.ts';
+import type { Plugin, RegisterVisitors, ResolveConfig } from '../../types/config.ts';
 import { findWebpackDependenciesFromConfig } from '../webpack/index.ts';
 import type { WebpackConfig } from '../webpack/types.ts';
 import { createRequireContextVisitor } from '../webpack/visitors/requireContext.ts';
@@ -9,8 +8,6 @@ import { createRequireContextVisitor } from '../webpack/visitors/requireContext.
 const title = 'Rspack';
 
 const enablers = ['@rspack/core'];
-
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
 
 const config = ['rspack.config*.{js,ts,mjs,mts,cjs,cts}'];
 
@@ -31,7 +28,6 @@ const args = {
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   config,
   resolveConfig,
   registerVisitors,

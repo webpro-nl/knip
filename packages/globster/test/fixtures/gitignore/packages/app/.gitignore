@@ -1,0 +1,9 @@
+!debug.log
+keep.log
+/local
+
+*.sw*
+!*.sw.keep*
+*cache*/
+*backup\**
+*part[0-9]*

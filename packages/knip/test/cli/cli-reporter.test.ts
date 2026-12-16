@@ -24,5 +24,5 @@ skipIfBun('knip --reporter @org/reporter', () => {
 });
 
 test('knip --reporter {cwd}/index.js', () => {
-  assert.equal(exec(`knip --reporter ${cwd}/index.js`, { cwd }).stdout, 'hi from js reporter');
+  assert.equal(exec(['--reporter', `${cwd}/index.js`], { cwd }).stdout, 'hi from js reporter');
 });

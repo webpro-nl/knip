@@ -12,4 +12,5 @@ export default defineConfig({
     ...nxE2EPreset(__dirname, {}),
     ...cypressJsonConfig,
   },
+  component: { supportFile: 'cypress/support/component.ts' },
 });

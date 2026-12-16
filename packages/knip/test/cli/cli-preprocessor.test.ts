@@ -43,7 +43,7 @@ skipIfBun(`knip --preprocessor with-args --preprocessor-options {"food":"cupcake
 });
 
 test('knip --preprocessor {cwd}/index.js', () => {
-  const { stdout } = exec(`knip --preprocessor ${cwd}/index.js`, { cwd });
+  const { stdout } = exec(['--preprocessor', `${cwd}/index.js`], { cwd });
   assert.equal(stdout, 'hi from js preprocessor');
 });
 

@@ -16,7 +16,7 @@ test('Resolve Vite publicDir relative to root', async () => {
   assert.deepEqual(counters, {
     ...baseCounters,
     files: 3,
-    processed: 6,
-    total: 6,
+    processed: 7,
+    total: 7,
   });
 });

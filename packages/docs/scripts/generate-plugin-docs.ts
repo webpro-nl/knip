@@ -53,12 +53,14 @@ for await (const dir of directories) {
 
     plugins.push([title, pluginName]);
 
+    const collect = ({ extension }: { extension: string }) =>
+      compilerPlugins.set(extension, [...(compilerPlugins.get(extension) ?? []), title]);
     await registerCompilers?.({
       cwd: knipDir,
       dependencies: new Set(),
       hasDependency: () => true,
-      registerCompiler: ({ extension }) =>
-        compilerPlugins.set(extension, [...(compilerPlugins.get(extension) ?? []), title]),
+      registerCompiler: collect,
+      registerEntryCompiler: collect,
     });
 
     const description = `How Knip's ${title} plugin detects entry files, config files and dependencies.`;

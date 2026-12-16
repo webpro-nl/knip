@@ -1,0 +1,6 @@
+{
+  "name": "@plugins/vite-workspace__web",
+  "scripts": {
+    "dev": "vite"
+  }
+}

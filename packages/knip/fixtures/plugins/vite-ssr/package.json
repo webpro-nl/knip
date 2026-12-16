@@ -1,0 +1,10 @@
+{
+  "name": "@plugins/vite-ssr",
+  "scripts": {
+    "build:ssr": "vite build --ssr src/entry-cli.ts",
+    "build:configured": "vite build --config vite.root.config.ts"
+  },
+  "devDependencies": {
+    "vite": "*"
+  }
+}

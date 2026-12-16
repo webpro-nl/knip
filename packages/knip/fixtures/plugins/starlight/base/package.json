@@ -2,6 +2,7 @@
   "name": "@plugins/starlight",
   "dependencies": {
     "@astrojs/starlight": "*",
-    "astro": "*"
+    "astro": "*",
+    "tailwindcss": "*"
   }
 }

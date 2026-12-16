@@ -53,6 +53,7 @@ import { default as firebase } from './firebase/index.ts';
 import { default as flue } from './flue/index.ts';
 import { default as fumadocs } from './fumadocs/index.ts';
 import { default as gatsby } from './gatsby/index.ts';
+import { default as gitHooks } from './git-hooks/index.ts';
 import { default as githubAction } from './github-action/index.ts';
 import { default as githubActions } from './github-actions/index.ts';
 import { default as glob } from './glob/index.ts';
@@ -109,6 +110,7 @@ import { default as openapiTs } from './openapi-ts/index.ts';
 import { default as openclaw } from './openclaw/index.ts';
 import { default as orval } from './orval/index.ts';
 import { default as osls } from './osls/index.ts';
+import { default as oxcNode } from './oxc-node/index.ts';
 import { default as oxfmt } from './oxfmt/index.ts';
 import { default as oxlint } from './oxlint/index.ts';
 import { default as pandaCss } from './panda-css/index.ts';
@@ -139,6 +141,7 @@ import { default as relay } from './relay/index.ts';
 import { default as releaseIt } from './release-it/index.ts';
 import { default as remark } from './remark/index.ts';
 import { default as remix } from './remix/index.ts';
+import { default as remotion } from './remotion/index.ts';
 import { default as retryCli } from './retry-cli/index.ts';
 import { default as rolldown } from './rolldown/index.ts';
 import { default as rollup } from './rollup/index.ts';
@@ -146,6 +149,7 @@ import { default as rsbuild } from './rsbuild/index.ts';
 import { default as rslib } from './rslib/index.ts';
 import { default as rslint } from './rslint/index.ts';
 import { default as rspack } from './rspack/index.ts';
+import { default as rspress } from './rspress/index.ts';
 import { default as rstest } from './rstest/index.ts';
 import { default as sanity } from './sanity/index.ts';
 import { default as semanticRelease } from './semantic-release/index.ts';
@@ -161,6 +165,7 @@ import { default as stencil } from './stencil/index.ts';
 import { default as storybook } from './storybook/index.ts';
 import { default as stryker } from './stryker/index.ts';
 import { default as stylelint } from './stylelint/index.ts';
+import { default as supabase } from './supabase/index.ts';
 import { default as svelte } from './svelte/index.ts';
 import { default as sveltejsPackage } from './sveltejs-package/index.ts';
 import { default as sveltekit } from './sveltekit/index.ts';
@@ -275,6 +280,7 @@ export const Plugins = {
   flue,
   fumadocs,
   gatsby,
+  'git-hooks': gitHooks,
   'github-action': githubAction,
   'github-actions': githubActions,
   glob,
@@ -331,6 +337,7 @@ export const Plugins = {
   openclaw,
   orval,
   osls,
+  'oxc-node': oxcNode,
   oxfmt,
   oxlint,
   'panda-css': pandaCss,
@@ -361,6 +368,7 @@ export const Plugins = {
   'release-it': releaseIt,
   remark,
   remix,
+  remotion,
   'retry-cli': retryCli,
   rolldown,
   rollup,
@@ -368,6 +376,7 @@ export const Plugins = {
   rslib,
   rslint,
   rspack,
+  rspress,
   rstest,
   sanity,
   'semantic-release': semanticRelease,
@@ -383,6 +392,7 @@ export const Plugins = {
   storybook,
   stryker,
   stylelint,
+  supabase,
   svelte,
   'sveltejs-package': sveltejsPackage,
   sveltekit,

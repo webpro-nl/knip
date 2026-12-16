@@ -17,7 +17,7 @@ import {
   getPublishedTypeManifest,
   getPublishedTypeEntrySpecifiers,
   getPublishedTypeExportSpecifiers,
-  isPublishedTypeExportTarget,
+  getPublishedTypeExportMatcher,
   toDeclarationSpecifier,
 } from '../util/package-json.ts';
 import { dirname, join, relative } from '../util/path.ts';
@@ -80,8 +80,13 @@ const getPublishedTypeEntryPaths = (manifest: PackageJson, workspaceDir: string)
     break;
   }
 
-  for (const filePath of getDeclarationPaths(getPublishedTypeExportSpecifiers(manifest.exports), workspaceDir)) {
-    if (isPublishedTypeExportTarget(manifest.exports, `./${relative(workspaceDir, filePath)}`)) paths.add(filePath);
+  const exports = manifest.exports;
+  if (exports) {
+    const files = getDeclarationPaths(getPublishedTypeExportSpecifiers(exports), workspaceDir);
+    if (files.size) {
+      const isPublished = getPublishedTypeExportMatcher(exports);
+      for (const filePath of files) if (isPublished(`./${relative(workspaceDir, filePath)}`)) paths.add(filePath);
+    }
   }
 
   return paths;

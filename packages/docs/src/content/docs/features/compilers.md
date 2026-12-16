@@ -19,10 +19,11 @@ dependencies or plugins in parentheses:
 - `.astro` (Astro)
 - `.css` (Tailwind)
 - `.gjs` + `.gts` (Ember)
+- `.html` (Bun, electron-vite, Parcel, Vite, webpack, WXT)
 - `.less` (`less`)
 - `.marko` (Marko)
 - `.md` (unplugin-vue-markdown)
-- `.mdx` (`@mdx-js/*`, `remark-mdx`, Astro, Fumadocs, Qwik, Storybook)
+- `.mdx` (`@mdx-js/*`, `remark-mdx`, Astro, Fumadocs, Qwik, Rspress, Storybook)
 - `.prisma` (Prisma)
 - `.sass` + `.scss` (`sass`, `sass-embedded`, `node-sass`, Stencil)
 - `.styl` + `.stylus` (`stylus`)
@@ -33,9 +34,9 @@ dependencies or plugins in parentheses:
 <!-- compilers:end -->
 
 Knip does not include real compilers for those files, but regular expressions to
-collect `import` statements. This is fast, requires no dependencies, and is enough
-for Knip to build the module graph. The tradeoff is that unused exports inside
-these files go unreported.
+collect `import` statements. This is fast, requires no dependencies, and is
+enough for Knip to build the module graph. The tradeoff is that unused exports
+inside these files go unreported.
 
 Real compilers recover those exports, but bring their own challenges. The Svelte
 compiler, for instance, keeps `exports` intact even when they represent
@@ -45,8 +46,9 @@ fidelity, override any built-in with the framework's own compiler (see the
 in [`.tsrx`][3] files.
 
 Compilers are enabled only when a related dependency is found. The `.tsrx`
-compiler is enabled when a `@tsrx/*` package is installed, for example. If that detection
-doesn't work for your project, set `true` to enable any compiler manually:
+compiler is enabled when a `@tsrx/*` package is installed, for example. If that
+detection doesn't work for your project, set `true` to enable any compiler
+manually:
 
 ```ts title="knip.ts"
 export default {
@@ -69,10 +71,15 @@ export default {
 
 Files outside `project` are not analyzed, so their imports don't count. A
 narrowed pattern like `['src/**/*.{ts,tsx}']` silently drops everything a
-stylesheet imports, which is a common source of false positives: `@import
-'tailwindcss'` in an excluded `.css` file gets `tailwindcss` reported as an
-unused dependency. Knip reports a configuration hint when a compiled extension
-is excluded this way.
+stylesheet imports, which is a common source of false positives:
+`@import 'tailwindcss'` in an excluded `.css` file gets `tailwindcss` reported
+as an unused dependency. Knip reports a configuration hint when a compiled
+extension is excluded this way.
+
+The built-in `.html` compiler is the exception: it does not add `.html` to the
+`project` patterns, so HTML files are not reported as unused. It compiles HTML
+entries such as Vite's `index.html`, Vitest's `browser.testerHtmlPath`, Parcel's
+`source` and webpack's `entry`, and follows their scripts and stylesheets.
 
 ## Custom compilers
 
@@ -85,7 +92,7 @@ Since compilers are functions, the Knip configuration file must be a dynamic
 The compiler function interface is straightforward. Text in, text out:
 
 ```ts
-(source: string, filename: string) => string | PromiseLike<string>;
+(source: string, filename: string) => string | (PromiseLike<string>);
 ```
 
 Return a string or a Promise-like value that resolves to a string. Knip compiles

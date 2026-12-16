@@ -1,0 +1,10 @@
+{
+  "watch": ["src"],
+  "ext": "ts",
+  "execMap": {
+    "ts": "tsx"
+  },
+  "events": {
+    "crash": "notify -t nodemon -m crashed"
+  }
+}

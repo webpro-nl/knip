@@ -1,17 +1,18 @@
 import type { ConfigurationChief } from '../ConfigurationChief.ts';
 import type { SubpathReferences } from '../graph/SubpathReferences.ts';
 import { invalidateCache } from '../graph-explorer/cache.ts';
-import type { IssueCollector } from '../IssueCollector.ts';
+import type { CollectorIssues, IssueCollector } from '../IssueCollector.ts';
 import type { ProjectPrincipal } from '../ProjectPrincipal.ts';
 import type { ConfigurationFiles } from '../session/configuration.ts';
 import { getFileTopology, hasSameTopology, isIncrementalFile } from '../session/incremental.ts';
 import type { ModuleGraph } from '../types/module-graph.ts';
+import type { ApplyResult } from '../types/suppressions.ts';
 import type { MainOptions } from './create-options.ts';
 import { debugLog } from './debug.ts';
+import { resetGlobs } from './glob.ts';
 import { updateImportMap } from './module-graph.ts';
 import { toAbsolute, toRelative } from './path.ts';
 import { clearModuleResolutionCaches } from '../typescript/resolve-module-names.ts';
-import { clearGlobCache } from './glob-cache.ts';
 import { clearResolverCache } from './resolve.ts';
 
 export type WatchChange = {
@@ -19,7 +20,9 @@ export type WatchChange = {
   filePath: string;
 };
 
-export type SessionHandler = Awaited<ReturnType<typeof getSessionHandler>>;
+export type SessionHandler = ReturnType<typeof getSessionHandler>;
+
+type SessionIssues = CollectorIssues & Partial<ApplyResult>;
 
 type WatchOptions = {
   analyzedFiles: Set<string>;
@@ -32,6 +35,7 @@ type WatchOptions = {
   graph: ModuleGraph;
   configurationFiles?: ConfigurationFiles;
   isIgnored: (path: string) => boolean;
+  transformIssues?: (issues: CollectorIssues) => SessionIssues;
   unreferencedFiles: Set<string>;
   entryPaths: Set<string>;
 };
@@ -42,7 +46,7 @@ const createUpdate = (options: { startTime: number }) => {
   return { duration, mem };
 };
 
-export const getSessionHandler = async (
+export const getSessionHandler = (
   options: MainOptions,
   {
     analyzedFiles,
@@ -55,6 +59,7 @@ export const getSessionHandler = async (
     graph,
     configurationFiles,
     isIgnored,
+    transformIssues,
     unreferencedFiles,
     entryPaths,
   }: WatchOptions
@@ -69,6 +74,7 @@ export const getSessionHandler = async (
     let hasRelevantChanges = false;
     const configurationChange = configurationFiles?.getChange(changes, options.cwd);
     if (configurationChange) throw configurationChange;
+    resetGlobs(options.cwd, options.gitignore);
 
     for (const change of changes) {
       const filePath = toAbsolute(change.filePath, options.cwd);
@@ -146,7 +152,6 @@ export const getSessionHandler = async (
     } else {
       clearResolverCache();
       clearModuleResolutionCaches();
-      clearGlobCache();
       invalidateCache(graph);
 
       subpathReferences.reset();
@@ -228,7 +233,10 @@ export const getSessionHandler = async (
     return update;
   };
 
-  const getIssues = () => collector.getIssues();
+  const getIssues = (): SessionIssues => {
+    const issues = collector.getIssues();
+    return transformIssues ? transformIssues(issues) : issues;
+  };
 
   const getEntryPaths = () => entryPaths;
 

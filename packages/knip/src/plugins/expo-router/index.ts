@@ -1,7 +1,6 @@
-import type { IsPluginEnabled, Plugin, ResolveConfig } from '../../types/config.ts';
+import type { Plugin, ResolveConfig } from '../../types/config.ts';
 import { toEntry } from '../../util/input.ts';
 import { join } from '../../util/path.ts';
-import { hasDependency } from '../../util/plugin.ts';
 import expo from '../expo/index.ts';
 import { getConfig } from '../expo/helpers.ts';
 import type { ExpoConfig } from '../expo/types.ts';
@@ -12,8 +11,6 @@ import type { ExpoConfig } from '../expo/types.ts';
 const title = 'Expo Router';
 
 const enablers = ['expo-router'];
-
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
 
 const config = expo.config;
 
@@ -37,7 +34,6 @@ const resolveConfig: ResolveConfig<ExpoConfig> = async (localConfig, options) =>
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   config,
   production,
   resolveConfig,

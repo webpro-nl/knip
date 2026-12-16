@@ -1,27 +1,31 @@
 import type { Args } from '../../types/args.ts';
-import type { IsPluginEnabled, Plugin, ResolveConfig } from '../../types/config.ts';
+import type { Plugin, ResolveConfig } from '../../types/config.ts';
 import { toConfig, toModule, toDependency } from '../../util/input.ts';
-import { hasDependency } from '../../util/plugin.ts';
 import type { StrykerConfig } from './types.ts';
 
 // https://stryker-mutator.io/docs/stryker-js/config-file/
+// https://github.com/stryker-mutator/stryker-js/blob/v10.1.1/packages/vitest-runner/src/vitest-test-runner.ts#L207-L208
 
 const title = 'Stryker';
 
 const enablers = ['@stryker-mutator/core'];
 
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
-
 const config = ['?(.)stryker.{conf,config}.{js,mjs,cjs,json}'];
 
-const resolveConfig: ResolveConfig<StrykerConfig> = localConfig => {
-  const runners = localConfig.testRunner ? [`@stryker-mutator/${localConfig.testRunner}-runner`] : [];
+const resolveConfig: ResolveConfig<StrykerConfig> = (localConfig, options) => {
+  const runners =
+    localConfig.testRunner && localConfig.testRunner !== 'command'
+      ? [`@stryker-mutator/${localConfig.testRunner}-runner`]
+      : [];
   const checkers = localConfig.checkers
     ? localConfig.checkers.map(checker => `@stryker-mutator/${checker}-checker`)
     : [];
-  const plugins = localConfig.plugins ?? [];
+  const plugins = localConfig.plugins?.filter(id => !id.includes('*')) ?? [];
 
-  return [...runners, ...checkers].map(id => toDependency(id)).concat(plugins.map(id => toModule(id)));
+  const inputs = [...runners, ...checkers].map(id => toDependency(id)).concat(plugins.map(id => toModule(id)));
+  if (localConfig.vitest?.configFile)
+    inputs.push(toConfig('vitest', localConfig.vitest.configFile, { dir: options.cwd }));
+  return inputs;
 };
 
 const args: Args = {
@@ -32,7 +36,6 @@ const args: Args = {
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   config,
   resolveConfig,
   args,

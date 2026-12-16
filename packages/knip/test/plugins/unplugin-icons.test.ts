@@ -9,11 +9,14 @@ const cwd = resolve('fixtures/plugins/unplugin-icons');
 
 test('Handle virtual icons and iconify sets with the unplugin-icons plugin', async () => {
   const options = await createOptions({ cwd });
-  const { issues, counters } = await main(options);
+  const { counters, configurationHints } = await main(options);
 
-  // `~icons/mdi/home` is a virtual import (counters verify 0 unresolved), and the icon set referenced only via that
-  // virtual path is not reported as an unused dependency.
-  assert(!('@iconify-json/mdi' in (issues.dependencies['package.json'] ?? {})));
+  // `~icons/mdi/home` is a virtual import (counters verify 0 unresolved), and the icon set used only through that
+  // virtual path counts as referenced, so the `ignoreDependencies` entry for icon sets is redundant.
+  assert.deepEqual(
+    configurationHints.filter(hint => hint.type === 'ignoreDependencies'),
+    [{ type: 'ignoreDependencies', workspaceName: '.', identifier: new RegExp('@iconify-json/.+') }]
+  );
 
   assert.deepEqual(counters, {
     ...baseCounters,

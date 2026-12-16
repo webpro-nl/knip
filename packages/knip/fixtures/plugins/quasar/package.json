@@ -4,6 +4,7 @@
     "dev": "quasar dev"
   },
   "dependencies": {
+    "@quasar/extras": "*",
     "quasar": "*"
   },
   "devDependencies": {

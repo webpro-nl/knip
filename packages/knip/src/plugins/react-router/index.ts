@@ -1,9 +1,9 @@
 import { existsSync } from 'node:fs';
-import type { IsPluginEnabled, Plugin, ResolveConfig } from '../../types/config.ts';
+import type { Plugin, ResolveConfig } from '../../types/config.ts';
 import { _glob } from '../../util/glob.ts';
 import { toEntryPath, toEntry, toDependency } from '../../util/input.ts';
 import { join, toAbsolute } from '../../util/path.ts';
-import { hasDependency, load } from '../../util/plugin.ts';
+import { load } from '../../util/plugin.ts';
 import vite from '../vite/index.ts';
 import type { PluginConfig, RouteConfigEntry } from './types.ts';
 
@@ -12,8 +12,6 @@ import type { PluginConfig, RouteConfigEntry } from './types.ts';
 const title = 'React Router';
 
 const enablers = ['@react-router/dev'];
-
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
 
 const viteConfig = typeof vite.config === 'function' ? [] : (vite.config ?? []);
 // `entryExts` in https://github.com/remix-run/react-router/blob/react-router@8.5.1/packages/react-router-dev/config/config.ts
@@ -51,7 +49,7 @@ const resolveConfig: ResolveConfig<PluginConfig> = async (localConfig, options) 
     ...routes.map(id => toEntryPath(id, { production: true })),
   ];
 
-  const serverEntries = await _glob({
+  const serverEntries = _glob({
     cwd: appDir,
     patterns: [`entry.server.${entryExtsGlob}`],
   });
@@ -60,7 +58,7 @@ const resolveConfig: ResolveConfig<PluginConfig> = async (localConfig, options) 
   // production dependencies, as @react-router/dev will add the
   // default entry.server.tsx automatically which depends on these.
   // See: https://github.com/remix-run/react-router/blob/react-router@8.5.1/packages/react-router-dev/config/defaults/entry.server.node.tsx
-  if (serverEntries.length === 0) {
+  if (serverEntries.size === 0) {
     resolved.push(toDependency('@react-router/node', { production: true }));
     resolved.push(toDependency('isbot', { production: true }));
   }
@@ -77,7 +75,6 @@ export const docs = { note };
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   config,
   resolveConfig,
 };

@@ -8,6 +8,7 @@ type BaseConfig = {
   notification?: Record<string, unknown>;
   updates?: {
     enabled?: boolean;
+    url?: string;
   };
   backgroundColor?: string;
   userInterfaceStyle?: 'automatic' | 'light' | 'dark';

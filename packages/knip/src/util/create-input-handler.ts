@@ -6,10 +6,12 @@ import type { ExternalRef } from '../types/module-graph.ts';
 import type { MainOptions } from './create-options.ts';
 import { debugLog } from './debug.ts';
 import { isFile } from './fs.ts';
+import { isGitIgnored } from './glob.ts';
 import { fromBinary, type Input, isConfig, isDeferResolveEntry, toDebugString } from './input.ts';
 import { getPackageNameFromFilePath, getPackageNameFromSpecifier, isStartsLikePackageName } from './modules.ts';
 import { dirname, isAbsolute, isInNodeModules, isInternal, join } from './path.ts';
 import { _resolveModuleSync, _resolveSync, resolvePackageManifestPath } from './resolve.ts';
+import type { ToSourceFilePath } from './to-source-path.ts';
 
 export type ExternalRefsFromInputs = Map<string, Set<ExternalRef>>;
 
@@ -25,10 +27,10 @@ const isJoinable = (specifier: string) => {
 export const createInputHandler = (
   deputy: DependencyDeputy,
   chief: ConfigurationChief,
-  isGitIgnored: (filePath: string) => boolean,
   addIssue: (issue: Issue) => void,
   externalRefs: ExternalRefsFromInputs | undefined,
-  options: MainOptions
+  options: MainOptions,
+  toSourceFilePath: ToSourceFilePath
 ) => {
   const getWorkspaceFor = (input: Input, containingFilePath: string, workspace: Workspace) =>
     (input.dir && chief.findWorkspaceByFilePath(`${input.dir}/`)) ||
@@ -76,10 +78,13 @@ export const createInputHandler = (
     const { specifier } = input;
     const basePath = input.dir ? join(input.dir, 'file.ts') : containingFilePath;
     const filePath = isJoinable(specifier) ? join(input.dir ?? dirname(containingFilePath), specifier) : specifier;
-    const resolvedFilePath =
+    let resolvedFilePath =
       _resolveModuleSync(filePath, basePath) ??
       (filePath === specifier ? undefined : _resolveModuleSync(specifier, basePath));
 
+    if (isDeferResolveEntry(input)) {
+      resolvedFilePath = toSourceFilePath(resolvedFilePath ?? filePath) ?? resolvedFilePath;
+    }
     if (resolvedFilePath && isInternal(resolvedFilePath)) {
       return isGitIgnored(resolvedFilePath) ? undefined : resolvedFilePath;
     }

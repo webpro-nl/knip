@@ -16,16 +16,21 @@ test('Vite, vitest and vite-plus plugins are enabled with vite-plus dependency',
   assert.ok(enabledPlugins['.'].includes('vite-plus'));
 });
 
-test('Resolve run.tasks and staged scripts from the vite-plus config', async () => {
+test('Resolve pack, run.tasks, staged and vp pack scripts from the vite-plus config', async () => {
   const options = await createOptions({ cwd });
   const { issues, counters } = await main(options);
 
   assert(!('scripts/build-sprite.ts' in issues.files));
   assert(!('scripts/check-format.ts' in issues.files));
+  assert(!('src/library.ts' in issues.files));
+  assert(!('src/utils.ts' in issues.files));
+  assert(!('src/bin.ts' in issues.files));
+  assert.deepEqual(issues.dependencies, {});
+  assert.deepEqual(issues.exports, {});
 
   assert.deepEqual(counters, {
     ...baseCounters,
-    processed: 7,
-    total: 7,
+    processed: 10,
+    total: 10,
   });
 });

@@ -1,0 +1,10 @@
+{
+  "name": "@plugins/webpack-html",
+  "scripts": {
+    "build": "webpack"
+  },
+  "devDependencies": {
+    "webpack": "*",
+    "webpack-cli": "*"
+  }
+}

@@ -6,5 +6,6 @@ export default defineConfig({
     include: ['*.test.ts'],
     reporters: ['default', './custom-reporter.js', ['custom-reporter-package', {}]],
     setupFiles: ['./setup.ts'],
+    typecheck: { include: ['*.check.ts'] },
   },
 });

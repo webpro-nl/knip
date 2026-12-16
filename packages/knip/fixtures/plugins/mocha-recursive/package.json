@@ -1,0 +1,10 @@
+{
+  "name": "@plugins/mocha-recursive",
+  "scripts": {
+    "test": "mocha",
+    "test:integration": "mocha --config config/.mocharc.json"
+  },
+  "devDependencies": {
+    "mocha": "*"
+  }
+}

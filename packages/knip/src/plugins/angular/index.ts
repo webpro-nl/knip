@@ -1,6 +1,5 @@
-import type { IsPluginEnabled, Plugin, RegisterVisitors, ResolveConfig } from '../../types/config.ts';
+import type { Plugin, RegisterVisitors, ResolveConfig } from '../../types/config.ts';
 import { type Input, toConfig, toDependency, toEntry } from '../../util/input.ts';
-import { hasDependency } from '../../util/plugin.ts';
 import { createComponentStyleUrlsVisitor } from '../_component-style-urls/component-style-urls-visitor.ts';
 import * as karma from '../karma/helpers.ts';
 import { getBuilderEntries } from './helpers.ts';
@@ -11,8 +10,6 @@ import type { AngularCLIWorkspaceConfiguration, KarmaTarget } from './types.ts';
 const title = 'Angular';
 
 const enablers = ['@angular/cli'];
-
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
 
 const config = ['angular.json'];
 
@@ -33,6 +30,13 @@ const resolveConfig: ResolveConfig<AngularCLIWorkspaceConfiguration> = async (co
         }
       }
       for (const input of getBuilderEntries(targetName, target, options.cwd)) inputs.add(input);
+      if (target.builder && isAngularBuilderRefWithName({ builderRef: target.builder, name: 'unit-test' })) {
+        const { runner = 'vitest', browsers } = (opts ?? {}) as { runner?: string; browsers?: string[] };
+        if (runner === 'vitest' && !browsers?.length) {
+          inputs.add(toDependency('happy-dom', { optional: true }));
+          inputs.add(toDependency('jsdom', { optional: true }));
+        }
+      }
       if (target.builder && isAngularBuilderRefWithName({ builderRef: target.builder, name: 'karma' }) && opts) {
         const karmaBuilderOptions = opts as KarmaTarget;
         // https://github.com/angular/angular-cli/blob/19.0.6/packages/angular_devkit/build_angular/src/builders/karma/schema.json#L143
@@ -81,7 +85,6 @@ const registerVisitors: RegisterVisitors = ({ ctx, registerVisitor }) => {
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   config,
   resolveConfig,
   registerVisitors,

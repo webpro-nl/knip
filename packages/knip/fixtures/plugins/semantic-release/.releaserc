@@ -39,7 +39,7 @@ plugins:
           scope: release-major
           release: major
   - - '@semantic-release/release-notes-generator'
-    - preset: angular
+    - preset: eslint
       parserOpts:
         headerPattern: '^(\w*)(?:\((.*)\))?!?: (.*)$'
         breakingHeaderPattern: '^(\w*)(?:\((.*)\))?!: (.*)$'

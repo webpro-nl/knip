@@ -1,8 +1,9 @@
 import MDX from '../../compilers/mdx.ts';
-import type { IsPluginEnabled, Plugin, RegisterCompilers, ResolveConfig, ResolveFromAST } from '../../types/config.ts';
+import type { Args } from '../../types/args.ts';
+import type { Plugin, RegisterCompilers, ResolveConfig, ResolveFromAST } from '../../types/config.ts';
+import { arrayify } from '../../util/array.ts';
 import { type Input, toConfig, toModule, toDependency, toEntry } from '../../util/input.ts';
 import { join, toAbsolute } from '../../util/path.ts';
-import { hasDependency } from '../../util/plugin.ts';
 import { getBabelInputs } from '../vite/helpers.ts';
 import type { StorybookConfig } from './types.ts';
 
@@ -13,8 +14,6 @@ const title = 'Storybook';
 
 const enablers = [/^@storybook\//, '@nrwl/storybook'];
 
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
-
 const config = [
   '.{storybook,rnstorybook}/main.{js,jsx,ts,tsx,mjs,mts,cjs,cts}',
   '.{storybook,rnstorybook}/test-runner.{js,ts,mts}',
@@ -22,8 +21,10 @@ const config = [
 
 const stories = ['**/*.@(mdx|stories.@(mdx|js|jsx|mjs|ts|tsx))'];
 
+const configDirEntry = '{manager,preview}.{js,jsx,ts,tsx,mjs,mts,cjs,cts}';
+
 const restEntry = [
-  '.{storybook,rnstorybook}/{manager,preview}.{js,jsx,ts,tsx,mjs,mts,cjs,cts}',
+  `.{storybook,rnstorybook}/${configDirEntry}`,
   '.{storybook,rnstorybook}/{index,vitest.setup}.{js,jsx,ts,tsx}',
 ];
 
@@ -39,7 +40,7 @@ const resolveConfig: ResolveConfig<StorybookConfig> = async (localConfig, option
     return join(toAbsolute(pattern.directory, configFileDir), pattern.files ?? stories[0]);
   });
   const patterns = [
-    ...(options.config.entry ?? restEntry),
+    ...(options.config.entry ?? [...restEntry, join(configFileDir, configDirEntry)]),
     ...(storyPatterns && storyPatterns.length > 0 ? storyPatterns : stories),
   ];
 
@@ -82,6 +83,15 @@ const resolveConfig: ResolveConfig<StorybookConfig> = async (localConfig, option
   ];
 };
 
+const args: Args = {
+  string: ['config-dir'],
+  alias: { 'config-dir': ['c'] },
+  resolveInputs: (parsed, { cwd }) => {
+    const configDir = arrayify(parsed['config-dir']).at(-1);
+    return configDir ? [toConfig('storybook', join(toAbsolute(configDir, cwd), 'main'))] : [];
+  },
+};
+
 const registerCompilers: RegisterCompilers = ({ registerCompiler, hasDependency }) => {
   if (hasDependency('@storybook/addon-docs') || hasDependency('@storybook/addon-essentials')) {
     registerCompiler({ extension: '.mdx', compiler: MDX.compiler });
@@ -93,12 +103,12 @@ const resolveFromAST: ResolveFromAST = getBabelInputs;
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   config,
   entry,
   project,
   resolveConfig,
   resolveFromAST,
+  args,
   registerCompilers,
 };
 

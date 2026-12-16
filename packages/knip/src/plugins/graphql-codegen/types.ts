@@ -59,7 +59,12 @@ export interface ConfiguredOutput {
    */
   preset?: PresetNames | OutputPreset;
   presetConfig?: NearOperationFilePresetConfig;
+  hooks?: LifecycleHooks;
 }
+
+// https://github.com/dotansimha/graphql-code-generator/blob/e07a3620307401e7cf0f1a7d284454341daf4e67/packages/utils/plugins-helpers/src/types.ts#L630-L692
+type LifecycleHooks = { [hookName: string]: string | Function | (string | Function)[] };
+
 // Extracted from https://github.com/dotansimha/graphql-code-generator/blob/master/packages/utils/plugins-helpers/src/types.ts
 export interface GraphqlCodegenTypes {
   /**
@@ -70,6 +75,7 @@ export interface GraphqlCodegenTypes {
   generates: {
     [outputPath: string]: ConfiguredOutput | ConfiguredPlugin[];
   };
+  hooks?: LifecycleHooks;
 }
 
 export const isGraphqlConfigTypes = (

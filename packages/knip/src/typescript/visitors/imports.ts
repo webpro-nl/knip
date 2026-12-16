@@ -12,7 +12,7 @@ import { isInNodeModules } from '../../util/path.ts';
 import { unwrapExpression } from '../ast-helpers.ts';
 import { getStringValue, isStringLiteral } from '../ast-nodes.ts';
 import { isShadowedIn } from './shadow.ts';
-import type { WalkState } from './walk.ts';
+import type { LocalImport, WalkState } from './walk.ts';
 
 export function markNamespaceRef(name: string, pos: number, s: WalkState, isStaticIncluded = false) {
   const _import = s.localImportMap.get(name);
@@ -20,13 +20,18 @@ export function markNamespaceRef(name: string, pos: number, s: WalkState, isStat
   if (isShadowedIn(s, name, pos)) return;
   const internalImport = s.internal.get(_import.filePath);
   if (!internalImport) return;
-  if (_import.isDynamicImport) addValue(internalImport.import, OPAQUE, s.filePath);
-  else internalImport.refs.add(name);
+  if (_import.isDynamicImport) addValue((internalImport.import ??= new Map()), OPAQUE, s.importerPaths);
+  else (internalImport.refs ??= new Set()).add(name);
 }
 
 const getBlockScope = (s: WalkState): [number, number] | undefined => {
   const i = s.scopeDepth - 1;
   return i < 0 ? undefined : [s.scopeStarts[i], s.scopeEnds[i]];
+};
+
+const bindLocalImport = (name: string, entry: LocalImport, isVar: boolean, s: WalkState) => {
+  if (entry.scope && !isVar) s.scopedImports.push({ name, end: entry.scope[1], prev: s.localImportMap.get(name) });
+  s.localImportMap.set(name, entry);
 };
 
 const setDynamicNamespace = (
@@ -36,8 +41,12 @@ const setDynamicNamespace = (
   isVar: boolean,
   s: WalkState
 ) => {
-  if (scope && !isVar) s.scopedImports.push({ name, end: scope[1], prev: s.localImportMap.get(name) });
-  s.localImportMap.set(name, { importedName: IMPORT_STAR, filePath, isNamespace: true, isDynamicImport: true, scope });
+  bindLocalImport(
+    name,
+    { importedName: IMPORT_STAR, filePath, isNamespace: true, isDynamicImport: true, scope },
+    isVar,
+    s
+  );
 };
 
 export function getPromiseAllElements(expression: Expression): ArrayExpression['elements'] | undefined {
@@ -186,8 +195,8 @@ export function handleVariableDeclarator(node: VariableDeclarator, isVar: boolea
           if (_import.isNamespace) {
             const internalImport = s.internal.get(_import.filePath);
             if (internalImport) {
-              if (_import.isDynamicImport) addValue(internalImport.import, OPAQUE, s.filePath);
-              else internalImport.refs.add(expr.name);
+              if (_import.isDynamicImport) addValue((internalImport.import ??= new Map()), OPAQUE, s.importerPaths);
+              else (internalImport.refs ??= new Set()).add(expr.name);
             }
           }
         }
@@ -208,7 +217,7 @@ export function handleVariableDeclarator(node: VariableDeclarator, isVar: boolea
             s.addImportAlias(aliasName, prop.argument.name, _import);
             if (_import.isNamespace) {
               const internalImport = s.internal.get(_import.filePath);
-              if (internalImport) internalImport.refs.add(prop.argument.name);
+              if (internalImport) (internalImport.refs ??= new Set()).add(prop.argument.name);
             }
           }
         }
@@ -222,7 +231,7 @@ export function handleVariableDeclarator(node: VariableDeclarator, isVar: boolea
           const _import = s.localImportMap.get(nsName);
           if (_import?.isNamespace && !(_import.isDynamicImport && isShadowedIn(s, nsName, prop.value.start))) {
             const internalImport = s.internal.get(_import.filePath);
-            if (internalImport) internalImport.refs.add(nsName);
+            if (internalImport) (internalImport.refs ??= new Set()).add(nsName);
             let map = s.nsContainers.get(aliasName);
             if (!map) {
               map = new Map();
@@ -260,9 +269,9 @@ export function handleVariableDeclarator(node: VariableDeclarator, isVar: boolea
           if (_import.isDynamicImport && memberPath.length === 0) {
             for (const prop of node.id.properties) {
               if (prop.type === 'Property' && prop.key?.type === 'Identifier') {
-                addValue(internalImport.import, prop.key.name, s.filePath);
+                addValue((internalImport.import ??= new Map()), prop.key.name, s.importerPaths);
               } else if (prop.type === 'RestElement') {
-                addValue(internalImport.import, OPAQUE, s.filePath);
+                addValue((internalImport.import ??= new Map()), OPAQUE, s.importerPaths);
               }
             }
           } else if (!_import.isDynamicImport) {
@@ -271,9 +280,9 @@ export function handleVariableDeclarator(node: VariableDeclarator, isVar: boolea
             const isNsRoot = _import.isNamespace && memberPath.length === 0;
             for (const prop of node.id.properties) {
               if (prop.type === 'Property' && prop.key?.type === 'Identifier') {
-                internalImport.refs.add(`${prefix}.${prop.key.name}`);
+                (internalImport.refs ??= new Set()).add(`${prefix}.${prop.key.name}`);
               } else if (prop.type === 'RestElement' && isNsRoot) {
-                addValue(internalImport.import, OPAQUE, s.filePath);
+                addValue((internalImport.import ??= new Map()), OPAQUE, s.importerPaths);
               }
             }
           }
@@ -289,8 +298,8 @@ export function handleVariableDeclarator(node: VariableDeclarator, isVar: boolea
           if (_import) {
             const internalImport = s.internal.get(_import.filePath);
             if (internalImport) {
-              if (_import.isNamespace) addValue(internalImport.import, OPAQUE, s.filePath);
-              else internalImport.refs.add(defaultValue.name);
+              if (_import.isNamespace) addValue((internalImport.import ??= new Map()), OPAQUE, s.importerPaths);
+              else (internalImport.refs ??= new Set()).add(defaultValue.name);
             }
             if (prop.value.left?.type === 'Identifier') {
               s.addImportAlias(prop.value.left.name, defaultValue.name, _import);
@@ -313,6 +322,11 @@ function handleDynamicImportBinding(
 ) {
   s.handledImportExpressions.add(importExpr.start);
   const specifier = getStringValue(importExpr.source)!;
+  const resolved = s.resolveModule(specifier, s.filePath);
+  const internalPath =
+    resolved && !resolved.isExternalLibraryImport && !isInNodeModules(resolved.resolvedFileName)
+      ? resolved.resolvedFileName
+      : undefined;
   if (id.type === 'ObjectPattern') {
     for (const prop of id.properties) {
       if (prop.type === 'Property') {
@@ -332,6 +346,14 @@ function handleDynamicImportBinding(
           prop.key?.start ?? prop.start,
           IMPORT_FLAGS.DYNAMIC | caughtFlag
         );
+        if (internalPath && importedName && prop.value?.type === 'Identifier') {
+          bindLocalImport(
+            prop.value.name,
+            { importedName, filePath: internalPath, isNamespace: false, scope },
+            isVar,
+            s
+          );
+        }
       } else if (prop.type === 'RestElement' && prop.argument?.type === 'Identifier') {
         s.addImport(
           specifier,
@@ -341,18 +363,16 @@ function handleDynamicImportBinding(
           prop.start,
           IMPORT_FLAGS.DYNAMIC | caughtFlag
         );
-        const resolved = s.resolveModule(specifier, s.filePath);
-        if (resolved && !resolved.isExternalLibraryImport && !isInNodeModules(resolved.resolvedFileName)) {
-          setDynamicNamespace(prop.argument.name, resolved.resolvedFileName, scope, isVar, s);
+        if (internalPath) {
+          setDynamicNamespace(prop.argument.name, internalPath, scope, isVar, s);
         }
       }
     }
   } else if (id.type === 'Identifier') {
     if (isAwaited) {
       s.addImport(specifier, 'default', id.name, undefined, importExpr.source.start, IMPORT_FLAGS.DYNAMIC | caughtFlag);
-      const resolved = s.resolveModule(specifier, s.filePath);
-      if (resolved && !resolved.isExternalLibraryImport && !isInNodeModules(resolved.resolvedFileName)) {
-        setDynamicNamespace(id.name, resolved.resolvedFileName, scope, isVar, s);
+      if (internalPath) {
+        setDynamicNamespace(id.name, internalPath, scope, isVar, s);
       }
     } else {
       s.addImport(

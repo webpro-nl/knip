@@ -1,0 +1,9 @@
+{
+  "name": "@plugins/vite-workspace",
+  "workspaces": [
+    "apps/*"
+  ],
+  "devDependencies": {
+    "vite": "*"
+  }
+}

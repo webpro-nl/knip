@@ -142,6 +142,11 @@ export const resolve: BinaryResolver = (binary, words, options) => {
   const args = toArgs(pluginArgs, words);
   const parsed = parse(pluginArgs, args);
 
+  if (pluginName && pluginArgs.passToConfig && options.configArgsByPlugin) {
+    const commands = (options.configArgsByPlugin[pluginName] ??= []);
+    commands.push({ cwd, args: parsed });
+  }
+
   const positionals = [];
   const operand = parsed._[0] ?? parsed['--']?.[0];
   const ids =

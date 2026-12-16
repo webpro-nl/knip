@@ -7,13 +7,13 @@ import { resolve } from '../helpers/resolve.ts';
 
 const cwd = resolve('fixtures/plugins/webdriver-io');
 
-test('Find dependencies with the webdriver-io plugin', async () => {
+test('Find dependencies and specs with the webdriver-io plugin', async () => {
   const options = await createOptions({ cwd });
   const { counters } = await main(options);
 
   assert.deepEqual(counters, {
     ...baseCounters,
-    processed: 7,
-    total: 7,
+    processed: 9,
+    total: 9,
   });
 });

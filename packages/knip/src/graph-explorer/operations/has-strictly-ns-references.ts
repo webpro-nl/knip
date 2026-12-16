@@ -28,11 +28,11 @@ export const hasStrictlyNsReferences = (
       return undefined;
     };
 
-    for (const ns of importMaps.importNs.keys()) {
-      if (!importMaps.refs.has(ns)) return [false, ns];
+    for (const ns of importMaps.importNs?.keys() ?? []) {
+      if (!importMaps.refs?.has(ns)) return [false, ns];
 
       let hasMemberRef = false;
-      for (const ref of importMaps.refs) {
+      for (const ref of importMaps.refs ?? []) {
         if (ref.startsWith(`${ns}.`)) {
           hasMemberRef = true;
           break;
@@ -72,18 +72,18 @@ export const hasStrictlyNsReferences = (
       }
     }
 
-    for (const [ns, sources] of importMaps.reExportNs) {
+    for (const [ns, sources] of importMaps.reExportNs ?? []) {
       const result = follow(sources, `${ns}.${id}`);
       if (result) return result;
     }
 
-    const importedSources = importMaps.import.get(id);
+    const importedSources = importMaps.import?.get(id);
     if (importedSources) {
       const result = follow(importedSources, id);
       if (result) return result;
     }
 
-    const importAsMap = importMaps.importAs.get(id);
+    const importAsMap = importMaps.importAs?.get(id);
     if (importAsMap) {
       for (const [alias, sources] of importAsMap) {
         const result = follow(sources, alias);

@@ -1,0 +1,89 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { getStaticConfig } from '../../src/typescript/ast-helpers.ts';
+import { _parseFile } from '../../src/typescript/ast-nodes.ts';
+
+const read = (sourceText: string) =>
+  getStaticConfig(
+    _parseFile('cypress.config.ts', sourceText).program,
+    { reporter: true, e2e: { specPattern: true, supportFile: true } },
+    { module: 'cypress', name: 'defineConfig' }
+  );
+
+test('Read listed literal properties of an exported config object', () => {
+  assert.deepEqual(
+    read(`export default {
+      reporter: 'junit',
+      video: process.env.CI === 'true',
+      e2e: { specPattern: ['e2e/**/*.cy.ts', \`smoke/*.cy.ts\`], supportFile: false, setupNodeEvents() {} },
+    } satisfies Cypress.ConfigOptions;`),
+    { reporter: 'junit', e2e: { specPattern: ['e2e/**/*.cy.ts', 'smoke/*.cy.ts'], supportFile: false } }
+  );
+  assert.deepEqual(read('export default { e2e: {} };'), { e2e: {} });
+  assert.deepEqual(read('module.exports = { "reporter": "dot" };'), { reporter: 'dot' });
+  assert.deepEqual(read('export default [{ reporter: "dot" }, "preset"];'), [{ reporter: 'dot' }, 'preset']);
+});
+
+test('Read a config object passed to the helper of the tool', () => {
+  const expected = { e2e: { specPattern: 'e2e/*.cy.js' } };
+  const config = `({ e2e: { specPattern: 'e2e/*.cy.js' } })`;
+  assert.deepEqual(read(`import { defineConfig } from 'cypress'; export default defineConfig${config};`), expected);
+  assert.deepEqual(read(`import { defineConfig as define } from 'cypress'; export default define${config};`), expected);
+  assert.deepEqual(
+    read(`const { defineConfig } = require('cypress'); module.exports = defineConfig${config};`),
+    expected
+  );
+  assert.deepEqual(
+    read(`const { defineConfig: define } = require('cypress'); module.exports = define${config};`),
+    expected
+  );
+});
+
+test('Read a property that follows a spread', () => {
+  assert.deepEqual(
+    read(`export default { ...base, reporter: 'dot', e2e: { ...preset, specPattern: 'a', supportFile: 'b' } };`),
+    {
+      reporter: 'dot',
+      e2e: { specPattern: 'a', supportFile: 'b' },
+    }
+  );
+});
+
+test('Do not read a config that is not literal', () => {
+  const notStatic = [
+    '',
+    'const config = {}; export default config;',
+    'export default () => ({});',
+    'export default { ...base };',
+    `export default { reporter: 'dot', e2e: {}, ...overrides };`,
+    `export default { e2e: { ...preset, supportFile: 'support.ts' } };`,
+    `export default { [key]: 'dot' };`,
+    'export default { __proto__: base };',
+    'export default { reporter };',
+    'export default { reporter: process.env.REPORTER };',
+    'export default { reporter: `${name}-reporter` };',
+    `export default { reporter: isCI ? 'junit' : 'spec' };`,
+    'export default { get reporter() { return name; } };',
+    'export default { reporter: { name: "dot" } };',
+    'export default { e2e };',
+    'export default { e2e: { specPattern: [...patterns] } };',
+    `export default { e2e: { specPattern: ['a', pattern] } };`,
+    'export default defineConfig({});',
+    'function defineConfig(config) { return config; } export default defineConfig({});',
+    `import { defineConfig } from './cypress/define.ts'; export default defineConfig({});`,
+    `import type { defineConfig } from 'cypress'; export default defineConfig({});`,
+    `import { defineComponentFramework } from 'cypress'; export default defineComponentFramework({});`,
+    `import cypress from 'cypress'; export default cypress.defineConfig({});`,
+    `import { defineConfig } from 'cypress'; export default defineConfig(() => ({}));`,
+    `const cypress = require('cypress'); module.exports = cypress.defineConfig({});`,
+    `let { defineConfig } = require('cypress'); module.exports = defineConfig({});`,
+    `module.exports = { reporter: 'spec' }; module.exports.reporter = 'junit';`,
+    `module.exports = { reporter: 'spec' }; console.log('loaded');`,
+    `module.exports ??= { reporter: 'spec' };`,
+    `module[exports] = { reporter: 'spec' };`,
+    `export default { reporter: 'spec' }; module.exports = { reporter: 'junit' };`,
+    'export default true;',
+    `export default 'preset';`,
+  ];
+  for (const sourceText of notStatic) assert.equal(read(sourceText), undefined, sourceText);
+});

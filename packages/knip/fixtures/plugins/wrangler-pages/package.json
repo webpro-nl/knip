@@ -1,0 +1,9 @@
+{
+  "name": "@plugins/wrangler-pages",
+  "scripts": {
+    "dev": "wrangler pages dev ."
+  },
+  "devDependencies": {
+    "wrangler": "*"
+  }
+}

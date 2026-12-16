@@ -1,7 +1,7 @@
 import type { Expression, ObjectExpression, Program, SpreadElement } from 'oxc-parser';
 import { Visitor } from 'oxc-parser';
 import { type Input, toModule, toDependency } from '../../util/input.ts';
-import { findProperty, getPropertyKey, getStringValues } from '../../typescript/ast-helpers.ts';
+import { findProperty, getPropertyKey, getStringValues, unwrapExpression } from '../../typescript/ast-helpers.ts';
 import { getStringValue } from '../../typescript/ast-nodes.ts';
 import { isInternal } from '../../util/path.ts';
 import { getDependenciesFromConfig } from '../babel/index.ts';
@@ -73,6 +73,16 @@ const getInputsFromSettingsAST = (program: Program): Input[] => {
   visitor.visit(program);
 
   return inputs;
+};
+
+// eslintrc files are CommonJS objects, so a default-exported array or call is a flat config under any file name
+export const isFlatConfigExport = (program: Program) => {
+  for (const node of program.body) {
+    if (node.type !== 'ExportDefaultDeclaration') continue;
+    const { type } = unwrapExpression(node.declaration);
+    return type === 'ArrayExpression' || type === 'CallExpression';
+  }
+  return false;
 };
 
 export const getInputsFromFlatConfigAST = (program: Program): Input[] => [

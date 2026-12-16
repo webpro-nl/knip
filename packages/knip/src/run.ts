@@ -7,15 +7,15 @@ import { DependencyDeputy } from './DependencyDeputy.ts';
 import { analyze } from './graph/analyze.ts';
 import { build } from './graph/build.ts';
 import { SubpathReferences } from './graph/SubpathReferences.ts';
-import { IssueCollector } from './IssueCollector.ts';
+import { type CollectorIssues, IssueCollector } from './IssueCollector.ts';
 import { ProjectPrincipal } from './ProjectPrincipal.ts';
 import type { MainOptions } from './util/create-options.ts';
 import { debugLogObject } from './util/debug.ts';
-import { flushGitignoreCache, initGitignoreCache } from './util/gitignore-cache.ts';
-import { flushGlobCache, initGlobCache } from './util/glob-cache.ts';
-import { getGitIgnoredHandler } from './util/glob-core.ts';
+import { isGitIgnored, resetGlobs } from './util/glob.ts';
 import { isCatalog } from './util/input.ts';
+import { initIssues } from './util/issue-initializers.ts';
 import { createManifest } from './util/package-json.ts';
+import { applySuppressionsToResults, cloneIssues, _readAndApplySuppressions } from './util/suppressions.ts';
 import { getModuleSourcePathHandler, getWorkspacePackageTargetHandler } from './util/to-source-path.ts';
 import { clearResolverCache } from './util/resolve.ts';
 import { getSessionHandler, type SessionHandler } from './util/watch.ts';
@@ -23,15 +23,15 @@ import { getSessionHandler, type SessionHandler } from './util/watch.ts';
 export type Results = Awaited<ReturnType<typeof run>>['results'];
 
 export const run = async (options: MainOptions) => {
+  const { cache, getGitignore } = resetGlobs(
+    options.cwd,
+    options.gitignore,
+    options.isCache ? options.cacheLocation : undefined
+  );
   debugLogObject('*', 'Unresolved configuration', options);
   debugLogObject('*', 'Included issue types', options.includedIssueTypes);
 
   clearResolverCache();
-
-  if (options.isCache) {
-    initGlobCache(options.cacheLocation);
-    initGitignoreCache(options.cacheLocation);
-  }
 
   const chief = new ConfigurationChief(options);
   const deputy = new DependencyDeputy(options);
@@ -67,8 +67,6 @@ export const run = async (options: MainOptions) => {
       }
     }
   }
-  const isGitIgnored = await getGitIgnoredHandler(options, new Set(workspaces.map(w => w.dir)));
-
   const toSourceFilePath = getModuleSourcePathHandler(chief);
   const findWorkspacePackageTarget = getWorkspacePackageTargetHandler(chief);
   const principal = new ProjectPrincipal(
@@ -82,7 +80,6 @@ export const run = async (options: MainOptions) => {
     principal,
     workspaces,
     findWorkspacePackageTarget,
-    isGitIgnored,
   });
 
   collector.setWorkspaceFilter(chief.workspaceFilePathFilter);
@@ -108,7 +105,6 @@ export const run = async (options: MainOptions) => {
     counselor,
     deputy,
     principal,
-    isGitIgnored,
     scriptParserContext,
     streamer,
     subpathReferences,
@@ -124,22 +120,50 @@ export const run = async (options: MainOptions) => {
     deputy,
     entryPaths,
     graph,
-    isGitIgnored,
     streamer,
     subpathReferences,
     unreferencedFiles,
     options,
   });
 
+  const collected = collector.getIssues();
+  let { issues, counters } = collected;
+  const { tagHints, configurationHints, hasConfigLoadErrors } = collected;
+  if (options.isSession) {
+    issues = cloneIssues(issues);
+    counters = { ...counters };
+  }
+  const suppressionsState = await _readAndApplySuppressions(issues, counters, options);
+  const transformIssues =
+    options.isSession && suppressionsState
+      ? (collected: CollectorIssues) => {
+          const issues = cloneIssues(collected.issues);
+          const counters = { ...collected.counters };
+          const { suppressedIssues, suppressedCount } = applySuppressionsToResults(
+            issues,
+            counters,
+            suppressionsState.suppressions,
+            options
+          );
+          return { ...collected, issues, counters, suppressedIssues, suppressedCount };
+        }
+      : undefined;
+
   let session: SessionHandler | undefined;
 
   if (options.isSession) {
+    if (configurationFiles && getGitignore) {
+      const gitignore = getGitignore(options.cwd);
+      const { paths } = configurationFiles;
+      const inputs = { directories: new Set<string>(), files: paths, missing: paths };
+      gitignore.collectInputs(inputs, [gitignore.dir(options.cwd)]);
+    }
     const isIgnored = (filePath: string) =>
       (!!options.cacheLocation && filePath.startsWith(options.cacheLocation)) ||
       filePath.includes('/.git/') ||
       isGitIgnored(filePath);
 
-    session = await getSessionHandler(options, {
+    session = getSessionHandler(options, {
       analyzedFiles,
       analyzeSourceFile,
       subpathReferences,
@@ -150,19 +174,17 @@ export const run = async (options: MainOptions) => {
       graph,
       configurationFiles,
       isIgnored,
+      transformIssues,
       unreferencedFiles,
       entryPaths,
     });
   }
 
-  const { issues, counters, tagHints, configurationHints, hasConfigLoadErrors } = collector.getIssues();
-
   if (!options.isWatch) streamer.clear();
+  cache?.flush();
 
-  if (options.isCache) {
-    flushGlobCache();
-    flushGitignoreCache();
-  }
+  const manifestPaths = new Set<string>();
+  for (const workspace of chief.workspacesByDir.values()) manifestPaths.add(workspace.manifestPath);
 
   return {
     results: {
@@ -174,6 +196,14 @@ export const run = async (options: MainOptions) => {
       selectedWorkspaces: chief.selectedWorkspaces ? Array.from(chief.selectedWorkspaces) : undefined,
       includedWorkspaceDirs: Array.from(chief.workspacesByDir.keys()),
       enabledPlugins: Object.fromEntries(enabledPluginsStore),
+      suppressedIssues: suppressionsState?.suppressedIssues ?? initIssues(),
+      suppressedCount: suppressionsState?.suppressedCount ?? 0,
+    },
+    suppressionsState,
+    scope: {
+      workspaceFilePathFilter: chief.workspaceFilePathFilter,
+      isConsidered: (filePath: string) =>
+        analyzedFiles.has(filePath) || unreferencedFiles.has(filePath) || manifestPaths.has(filePath),
     },
     session,
     streamer,

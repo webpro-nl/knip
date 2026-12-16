@@ -40,12 +40,15 @@ jobs:
   `./node_modules/.cache/knip`).
 - See [Reporters][2] including the GitHub Actions reporter.
 - Consider running Knip twice: a default run and a [production mode][3] run.
-- See [CLI arguments → Output][4] for some relevant options such as
+- With a [suppressions file][4], run `knip --check-suppressions` to fail on new
+  issues or stale entries.
+- See [CLI arguments → Output][5] for some relevant options such as
   `--treat-config-hints-as-errors` and `--no-exit-code`.
-- In CI environments, the [`--no-progress`][5] flag is set automatically.
+- In CI environments, the [`--no-progress`][6] flag is set automatically.
 
 [1]: ../reference/cli.md#--cache
 [2]: ../features/reporters.md
 [3]: ../features/production-mode.md
-[4]: ../reference/cli.md#output
-[5]: ../reference/cli.md#--no-progress
+[4]: ../features/bulk-suppressions.md
+[5]: ../reference/cli.md#output
+[6]: ../reference/cli.md#--no-progress

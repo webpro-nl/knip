@@ -1,12 +1,13 @@
 import type { IsPluginEnabled, Plugin, ResolveConfig } from '../../types/config.ts';
+import { arrayify } from '../../util/array.ts';
 import { isFile } from '../../util/fs.ts';
 import type { Input } from '../../util/input.ts';
 import { basename, dirname, join, toAbsolute } from '../../util/path.ts';
-import type { MiseConfig } from './types.ts';
+import type { MiseConfig, MiseTask } from './types.ts';
 
 const title = 'mise';
 
-const enablers = 'This plugin is enabled when `mise.toml` or `.mise.toml` is found.';
+const enablers = 'This plugin is enabled when `mise.toml` or `.mise.toml` is found in the root directory.';
 
 const config = [
   '{mise,.mise}{,.*}.toml',
@@ -18,7 +19,8 @@ const config = [
   '.config/mise/conf.d/[!.]*.toml',
 ];
 
-const isEnabled: IsPluginEnabled = ({ cwd }) => isFile(cwd, 'mise.toml') || isFile(cwd, '.mise.toml');
+const isEnabled: IsPluginEnabled = ({ cwd, rootCwd }) =>
+  cwd === rootCwd && (isFile(cwd, 'mise.toml') || isFile(cwd, '.mise.toml'));
 
 const getConfigRoot = (configFileDir: string, configFileName: string) => {
   const isFragment = basename(configFileDir) === 'conf.d';
@@ -46,16 +48,23 @@ const resolveConfig: ResolveConfig<MiseConfig> = async (localConfig, options) =>
   const inputs: Input[] = [];
 
   for (const task of Object.values(localConfig.tasks ?? {})) {
-    const taskConfig = typeof task === 'string' || Array.isArray(task) ? { run: task } : task;
+    const ownConfig: MiseTask = typeof task === 'string' || Array.isArray(task) ? { run: task } : task;
+    const template: MiseTask = (ownConfig.extends && localConfig.task_templates?.[ownConfig.extends]) || {};
+    const taskConfig = {
+      dir: ownConfig.dir ?? template.dir,
+      env: [template.env ?? [], ownConfig.env ?? []].flat(),
+      run: ownConfig.run?.length ? ownConfig.run : template.run,
+      run_windows: ownConfig.run_windows?.length ? ownConfig.run_windows : template.run_windows,
+    };
     const dir = resolvePath(taskConfig.dir ?? localConfig.task_config?.dir ?? '.', configRoot);
     if (!dir) continue;
 
     let hasLocalBinPath = false;
-    for (const env of [localConfig.env ?? [], taskConfig.env ?? []].flat()) {
+    for (const env of [localConfig.env ?? [], taskConfig.env].flat()) {
       if (Object.hasOwn(env, 'PATH')) hasLocalBinPath = false;
       const paths = env._?.path;
-      for (const path of typeof paths === 'string' ? [paths] : Array.isArray(paths) ? paths : []) {
-        if (typeof path === 'string' && resolvePath(path, configRoot) === join(dir, 'node_modules/.bin')) {
+      for (const path of arrayify(paths)) {
+        if (resolvePath(path, configRoot) === join(dir, 'node_modules/.bin')) {
           hasLocalBinPath = true;
         }
       }

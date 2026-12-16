@@ -1,0 +1,6 @@
+{
+  "recursive": true,
+  "extension": ["cjs", "ts"],
+  "ignore": ["test/helpers/**"],
+  "exclude": ["test/fixtures/**"]
+}

@@ -7,22 +7,22 @@ import {
   Visitor,
 } from 'oxc-parser';
 import type { Args } from '../../types/args.ts';
-import type { IsPluginEnabled, Plugin, ResolveConfig, ResolveFromAST } from '../../types/config.ts';
+import type { Plugin, ResolveConfig, ResolveFromAST } from '../../types/config.ts';
 import { findProperty, getPropertyValues, resolveObjectArg } from '../../typescript/ast-helpers.ts';
 import { getStringValue } from '../../typescript/ast-nodes.ts';
 import { isDirectory } from '../../util/fs.ts';
 import { toConfig, toModule, toEntryPath, toEntry } from '../../util/input.ts';
+import { getPackageNameFromModuleSpecifier } from '../../util/modules.ts';
 import { isInNodeModules, join, toAbsolute } from '../../util/path.ts';
-import { hasDependency } from '../../util/plugin.ts';
+import { isObject } from '../../util/validation.ts';
 import type { NextConfigModule } from './types.ts';
 
 // https://nextjs.org/docs/getting-started/project-structure
+// https://github.com/vercel/next.js/blob/v16.2.6/crates/next-core/src/next_import_map.rs#L1048-L1063
 
 const title = 'Next.js';
 
 const enablers = ['next'];
-
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
 
 const config = ['next.config.{js,ts,cjs,mjs,mts}'];
 
@@ -73,12 +73,14 @@ const getInputs = (
   const patterns = [...getEntryFilePatterns(extensions, configFileDir), 'next-env.d.ts'];
   const inputs = patterns.map(id => toEntry(join(configFileDir, id), { production: true }));
   for (const loader of loaders) inputs.push(toModule(loader));
-  for (const target of aliasTargets) inputs.push(toModule(target, { dir: configFileDir, production: true }));
+  for (const target of aliasTargets) {
+    if (target.startsWith('@vercel/turbopack-next/')) continue;
+    if (target.includes('*') && !getPackageNameFromModuleSpecifier(target)) continue;
+    inputs.push(toModule(target, { dir: configFileDir, production: true }));
+  }
   for (const file of files) inputs.push(toEntryPath(toAbsolute(file, configFileDir), { production: true }));
   return inputs;
 };
-
-const isObject = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null;
 
 // Absolute paths come from `require.resolve()` in the config, which core credits to the module that resolved them
 const addSpecifier = (specifiers: Set<string>, value: unknown) => {
@@ -240,7 +242,6 @@ export const docs = { note };
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   config,
   production,
   isLoadConfigOptional: true,

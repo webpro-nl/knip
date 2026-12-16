@@ -1,0 +1,6 @@
+{
+  "appId": "com.company.name",
+  "appName": "name",
+  "android": { "path": "native/android" },
+  "ios": { "path": "native/ios" }
+}

@@ -1,8 +1,8 @@
-import type { IsPluginEnabled, Plugin, ResolveConfig } from '../../types/config.ts';
+import type { Plugin, ResolveConfig } from '../../types/config.ts';
 import { toModule, toEntryPath, toDependency, toEntry } from '../../util/input.ts';
 import { get } from '../../util/object.ts';
+import type { Manifest } from '../../util/package-json.ts';
 import { isInternal, join, normalize } from '../../util/path.ts';
-import { hasDependency } from '../../util/plugin.ts';
 import type {
   ConfiguredOutput,
   ConfiguredPlugin,
@@ -30,8 +30,6 @@ const title = 'GraphQL Codegen';
 
 const enablers = [/^@graphql-codegen\//, 'graphql-config'];
 
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
-
 const args = {
   config: true,
   resolve: ['require'],
@@ -52,10 +50,21 @@ const config = [
   'graphql.config.{json,yml,yaml,toml,js,cjs,ts}',
 ];
 
-// https://github.com/dotansimha/graphql-code-generator/blob/master/packages/graphql-codegen-cli/src/plugins.ts#L8-L18
-const getPluginPackageName = (name: string) => {
+// https://github.com/dotansimha/graphql-code-generator/blob/e07a3620307401e7cf0f1a7d284454341daf4e67/packages/graphql-codegen-cli/src/plugins.ts#L8-L18
+const getPluginPackageName = (name: string, manifest: Manifest) => {
   if (name.startsWith('@') || name.includes('codegen-')) return name;
-  return `@graphql-codegen/${name}`;
+  const candidates = [
+    `@graphql-codegen/${name}`,
+    `@graphql-codegen/${name}-template`,
+    `@graphql-codegen/${name}-plugin`,
+    `graphql-codegen-${name}`,
+    `graphql-codegen-${name}-template`,
+    `graphql-codegen-${name}-plugin`,
+    `codegen-${name}`,
+    `codegen-${name}-template`,
+    name,
+  ];
+  return candidates.find(id => id !== 'typescript' && manifest.allDependencies.has(id)) ?? candidates[0];
 };
 
 // https://the-guild.dev/graphql/codegen/docs/presets/near-operation-file
@@ -110,7 +119,7 @@ const resolveConfig: ResolveConfig<GraphqlCodegenTypes | GraphqlConfigTypes | Gr
   const flatPlugins = generateSet
     .filter((config): config is ConfiguredPlugin => !isConfigurationOutput(config))
     .flatMap(item => Object.keys(item))
-    .map(plugin => getPluginPackageName(plugin));
+    .map(plugin => getPluginPackageName(plugin, options.manifest));
 
   const nestedPlugins = configurationOutput
     .flatMap(configOutput => (configOutput.plugins ? configOutput.plugins : []))
@@ -121,19 +130,30 @@ const resolveConfig: ResolveConfig<GraphqlCodegenTypes | GraphqlConfigTypes | Gr
     .flatMap(plugin => {
       if (typeof plugin !== 'string') return [];
       if (isInternal(plugin)) return [toEntryPath(plugin, { dir: options.cwd })];
-      return [toDependency(getPluginPackageName(plugin))];
+      return [toDependency(getPluginPackageName(plugin, options.manifest))];
     });
 
-  return [...presets, ...flatPlugins, ...nestedPlugins, ...outputs].map(id =>
-    typeof id === 'string' ? toDependency(id) : id
-  );
+  // https://github.com/dotansimha/graphql-code-generator/blob/e07a3620307401e7cf0f1a7d284454341daf4e67/packages/graphql-codegen-cli/src/generate-and-save.ts#L72-L164
+  // Root hooks all run, per-output hooks only on file writes; string hooks are shell commands
+  const hooks = [
+    ...generateConfigs.flatMap(config => Object.values(config.hooks ?? {})),
+    ...configurationOutput.flatMap(output => [output.hooks?.beforeOneFileWrite, output.hooks?.afterOneFileWrite]),
+  ]
+    .flat()
+    .filter((hook): hook is string => typeof hook === 'string');
+
+  return [
+    ...[...presets, ...flatPlugins, ...nestedPlugins, ...outputs].map(id =>
+      typeof id === 'string' ? toDependency(id) : id
+    ),
+    ...options.getInputsFromScripts(hooks).map(input => ({ ...input, dir: input.dir ?? options.cwd })),
+  ];
 };
 
 const plugin: Plugin = {
   title,
   args,
   enablers,
-  isEnabled,
   packageJsonPath,
   config,
   resolveConfig,

@@ -1,14 +1,11 @@
-import type { IsPluginEnabled, Plugin, ResolveConfig } from '../../types/config.ts';
+import type { Plugin, ResolveConfig } from '../../types/config.ts';
 import { type Input, toModule, toEntryPath, toDependency } from '../../util/input.ts';
 import { isInternal } from '../../util/path.ts';
-import { hasDependency } from '../../util/plugin.ts';
 import type { MdxConfig } from './types.ts';
 
 const title = 'MDX';
 
 const enablers = ['astro', 'mdxlint'];
-
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
 
 const config = ['tsconfig.json'];
 
@@ -51,7 +48,6 @@ const resolveConfig: ResolveConfig<MdxConfig | { mdx: MdxConfig }> = async (conf
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   config,
   resolveConfig,
 };

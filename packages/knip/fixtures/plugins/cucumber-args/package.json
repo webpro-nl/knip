@@ -3,10 +3,13 @@
   "scripts": {
     "test": "cucumber-js --require-module ts-node/register --require 'features/**/*.ts'",
     "test:config": "cucumber-js -c config/cucumber.json -p default",
-    "test:hooks": "cucumber-js -r hooks"
+    "test:hooks": "cucumber-js -r hooks",
+    "test:esm": "cucumber-js --loader ts-node-maintained/esm --import esm"
   },
   "devDependencies": {
     "@cucumber/cucumber": "*",
-    "ts-node": "*"
+    "@swc-node/register": "*",
+    "ts-node": "*",
+    "ts-node-maintained": "*"
   }
 }

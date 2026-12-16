@@ -1,4 +1,5 @@
 @use "sass:math";
+@use "sass:meta";
 @use "pkg:@fortawesome/fontawesome-free";
 @use "pkg:bootstrap/scss/bootstrap";
 @use "components";
@@ -6,6 +7,9 @@
 @use "./theme" as *;
 @use "./partial";
 @use "./_grid";
+@use "abstracts";
+@use "base";
+@use "./layout/" as *;
 @forward "./mixins";
 @forward "./utils" as util-*;
 @import "./legacy";
@@ -17,4 +21,8 @@
 
 .hero {
   background-image: url("./assets/used.jpg");
+}
+
+@layer base {
+  @include meta.load-css("./layered");
 }

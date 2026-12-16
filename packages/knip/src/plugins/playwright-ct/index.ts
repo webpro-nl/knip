@@ -1,6 +1,5 @@
-import type { IsPluginEnabled, Plugin, ResolveConfig } from '../../types/config.ts';
+import type { Plugin, ResolveConfig } from '../../types/config.ts';
 import { type Input, toEntry } from '../../util/input.ts';
-import { hasDependency } from '../../util/plugin.ts';
 import { entry as playwrightEntry, resolveConfig as playwrightResolveConfig } from '../playwright/index.ts';
 import type { PlaywrightTestConfig } from '../playwright/types.ts';
 
@@ -9,8 +8,6 @@ import type { PlaywrightTestConfig } from '../playwright/types.ts';
 const title = 'Playwright for components';
 
 const enablers = [/^@playwright\/experimental-ct-/];
-
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
 
 const config = ['playwright-ct.config.{js,ts}'];
 
@@ -27,7 +24,6 @@ const resolveConfig: ResolveConfig<PlaywrightTestConfig> = async (localConfig, o
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   config,
   entry,
   resolveConfig,

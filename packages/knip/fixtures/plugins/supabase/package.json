@@ -1,0 +1,6 @@
+{
+  "name": "@plugins/supabase",
+  "devDependencies": {
+    "supabase": "*"
+  }
+}

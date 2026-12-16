@@ -18,4 +18,12 @@ scanner skips. Before changing a shared extractor such as `styleExtractor`,
 check the tag syntax of every compiler that uses it, not only the tested ones
 (Marko's `<style.less>` shorthand also goes through it).
 
+The HTML compiler is the exception. Vite reads the same files with a real parser
+(parse5), and a regex scan disagrees with it on ordinary markup such as unquoted
+attributes. The compiler reads tags and attributes with a small tokenizer and
+stops there: no tree, no foreign content (SVG, MathML), no legacy `<!--` script
+escape, and only numeric and the five XML character references. One rule set
+serves every tool that reads HTML entries (Vite, Parcel, webpack, Bun). Where a
+tool deviates, assert the gap in its fixture instead of adding a mode.
+
 [1]: ../packages/docs/src/content/docs/features/compilers.md

@@ -18,3 +18,11 @@ test('Resolve SvelteKit ./$types in a monorepo despite an ancestor tsconfig (#17
     total: 3,
   });
 });
+
+test('Report unresolved ./$types when the selected tsconfig omits the SvelteKit workspace', async () => {
+  const options = await createOptions({ cwd, args: { tsConfig: 'tsconfig.json' } });
+  const { issues, counters } = await main(options);
+
+  assert(issues.unresolved['apps/web/src/routes/(app)/+layout.server.ts']?.['./$types']);
+  assert.deepEqual(counters, { ...baseCounters, devDependencies: 1, unresolved: 1, processed: 3, total: 3 });
+});

@@ -71,7 +71,6 @@ export class ProjectPrincipal {
   compilers: Compilers = new Map();
   private scopedCompilers = new Map<string, Map<string, Compiler>>();
   private paths = new Map<string, Record<string, string[]>>();
-  private rootDirs = new Map<string, string[]>();
   private tsConfigFile: string | undefined;
   private extensions = new Set(DEFAULT_EXTENSIONS);
 
@@ -95,7 +94,7 @@ export class ProjectPrincipal {
     findWorkspacePackageTarget: WorkspacePackageTargetHandler | undefined,
     findWorkspaceNameByFilePath: (filePath: string) => string | undefined
   ) {
-    this.cache = new CacheConsultant('root', options);
+    this.cache = new CacheConsultant('root-graph', options);
     this.toSourceFilePath = toSourceFilePath;
     this.findWorkspacePackageTarget = findWorkspacePackageTarget;
     this.findWorkspaceNameByFilePath = findWorkspaceNameByFilePath;
@@ -136,12 +135,6 @@ export class ProjectPrincipal {
     this.paths.set(scope, scoped);
   }
 
-  addRootDirs(rootDirs: string[] | undefined, scope: string) {
-    if (!rootDirs?.length) return;
-    const scoped = this.rootDirs.get(scope) ?? [];
-    this.rootDirs.set(scope, compact([...scoped, ...rootDirs]));
-  }
-
   collectConfigurationImports(configurationFiles: ConfigurationFiles) {
     for (const filePath of configurationFiles.paths) {
       if (!DEFAULT_EXTENSIONS.has(extname(filePath))) continue;
@@ -159,10 +152,8 @@ export class ProjectPrincipal {
   init() {
     const scopedPaths =
       this.paths.size > 0 ? Array.from(this.paths, ([scope, paths]) => ({ scope, paths })) : undefined;
-    const scopedRootDirs =
-      this.rootDirs.size > 0 ? Array.from(this.rootDirs, ([scope, rootDirs]) => ({ scope, rootDirs })) : undefined;
     this.resolveModule = createCustomModuleResolver(
-      { scopedPaths, scopedRootDirs },
+      scopedPaths,
       [...this.compilers.keys()],
       this.toSourceFilePath,
       this.findWorkspacePackageTarget,
@@ -176,24 +167,22 @@ export class ProjectPrincipal {
   }
 
   addEntryPath(filePath: string, options?: { skipExportsAnalysis: boolean }) {
-    if (!isInNodeModules(filePath) && this.hasAcceptedExtension(filePath)) {
-      this.claimedEntryPaths.delete(filePath);
-      this.entryPaths.add(filePath);
-      this.projectPaths.add(filePath);
-      if (options) {
-        if (options.skipExportsAnalysis) {
-          if (!this.includeExportsAnalysis.has(filePath)) this.skipExportsAnalysis.add(filePath);
-        } else {
-          this.includeExportsAnalysis.add(filePath);
-          this.skipExportsAnalysis.delete(filePath);
-        }
-      }
-      this.onPathAdded?.(filePath);
-    }
+    if (!isInNodeModules(filePath) && this.hasAcceptedExtension(filePath)) this.recordEntryPath(filePath, options);
   }
 
-  addEntryPaths(filePaths: Set<string> | string[], options?: { skipExportsAnalysis: boolean }) {
-    for (const filePath of filePaths) this.addEntryPath(filePath, options);
+  recordEntryPath(filePath: string, options?: { skipExportsAnalysis: boolean }) {
+    this.claimedEntryPaths.delete(filePath);
+    this.entryPaths.add(filePath);
+    this.projectPaths.add(filePath);
+    if (options) {
+      if (options.skipExportsAnalysis) {
+        if (!this.includeExportsAnalysis.has(filePath)) this.skipExportsAnalysis.add(filePath);
+      } else {
+        this.includeExportsAnalysis.add(filePath);
+        this.skipExportsAnalysis.delete(filePath);
+      }
+    }
+    this.onPathAdded?.(filePath);
   }
 
   addProgramPath(filePath: string) {
@@ -227,6 +216,7 @@ export class ProjectPrincipal {
   }
 
   removeProjectPath(filePath: string) {
+    this.fileManager.compilersByPath.delete(filePath);
     this.claimedEntryPaths.delete(filePath);
     this.entryPaths.delete(filePath);
     this.projectPaths.delete(filePath);
@@ -368,7 +358,7 @@ export class ProjectPrincipal {
 
     if (options.isFixExports || options.isFixTypes) {
       const ext = extname(filePath);
-      if (!DEFAULT_EXTENSIONS.has(ext) && this.compilers.has(ext)) {
+      if (!DEFAULT_EXTENSIONS.has(ext) && this.fileManager.getCompiler(filePath, ext)) {
         options = { ...options, isFixExports: false, isFixTypes: false };
       }
     }

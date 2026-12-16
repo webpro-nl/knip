@@ -50,6 +50,9 @@ minus `exclude`, `node_modules` and `outDir`) and from the tsconfig files in its
 Implicitly enabled in the [editor extension, MCP server and language server][1]
 when there is no Knip configuration file.
 
+In both modes, Knip uses the workspace tsconfig to find declaration entry files
+(`.d.ts`, `.d.mts` and `.d.cts`).
+
 ### `--tsConfig [file]`
 
 Shortcut: `-t`
@@ -432,13 +435,46 @@ The default exit codes:
 | `1`  | Knip ran successfully, but there is at least one lint issue                                     |
 | `2`  | Knip did not run successfully due to bad input, a plugin config load error or an internal error |
 
+## Suppressions
+
+Read more at [Bulk Suppressions][19].
+
+### `--suppress-all`
+
+Write the suppressions file for the current mode to suppress all currently
+reported issues.
+
+Combine with [scope][20] flags like `--exports` or `--workspace` to suppress
+only part of what Knip reports.
+
+### `--prune-suppressions`
+
+Remove entries that no longer apply from the suppressions file. A regular `knip`
+run reports them but never writes.
+
+### `--suppressions-location`
+
+Path to the suppressions file. The default is `.knip-suppressions.json`,
+`.knip-suppressions.production.json` with `--production`, or
+`.knip-suppressions.strict.json` with `--strict`.
+
+### `--check-suppressions`
+
+Report suppressions that no longer apply and exit with an error code. Useful in
+CI to ensure the file is up-to-date. Writes nothing, like every run other than
+`--suppress-all` and `--prune-suppressions`.
+
+### `--no-suppressions`
+
+Run Knip ignoring any existing suppressions file.
+
 ## Troubleshooting
 
 ### `--debug`
 
 Shortcut: `-d`
 
-Show [debug output][19].
+Show [debug output][21].
 
 ### `--memory`
 
@@ -515,7 +551,7 @@ Total running time: 5s
 - `sum`: the accumulated time of all invocations
 
 This is not yet available in Bun, since it does not support
-`performance.timerify` ([GitHub issue][20]).
+`performance.timerify` ([GitHub issue][22]).
 
 ### `--duration`
 
@@ -545,20 +581,20 @@ Total running time: 12.9s
 
 Trace exports to see where they are imported.
 
-Also see [Trace][21].
+Also see [Trace][23].
 
 ### `--trace-dependency [name]`
 
 Trace package or binary name to see where it's referenced. Implies
-[`--trace`][22].
+[`--trace`][24].
 
 ### `--trace-export [name]`
 
-Trace export name to see where it's imported. Implies [`--trace`][22].
+Trace export name to see where it's imported. Implies [`--trace`][24].
 
 ### `--trace-file [path]`
 
-Trace file to see where its exports are imported. Implies [`--trace`][22].
+Trace file to see where its exports are imported. Implies [`--trace`][24].
 
 [1]: ./integrations.md
 [2]: https://bun.sh
@@ -578,7 +614,9 @@ Trace file to see where its exports are imported. Implies [`--trace`][22].
 [16]: #--reporter-reporter
 [17]: ../features/reporters.md
 [18]: ../features/reporters.md#writing-to-a-file
-[19]: ../guides/troubleshooting.md#debug
-[20]: https://github.com/oven-sh/bun/issues/9271
-[21]: ../guides/troubleshooting.md#trace
-[22]: #--trace
+[19]: ../features/bulk-suppressions.md
+[20]: #scope
+[21]: ../guides/troubleshooting.md#debug
+[22]: https://github.com/oven-sh/bun/issues/9271
+[23]: ../guides/troubleshooting.md#trace
+[24]: #--trace

@@ -2,9 +2,15 @@
   "name": "@fixtures/cross-workspace-inputs",
   "workspaces": [
     "e2e",
-    "components"
+    "components",
+    "docs"
   ],
   "scripts": {
-    "test": "yarn --cwd components vitest -c vitest.components.config.ts"
+    "test": "yarn --cwd components vitest -c vitest.components.config.ts",
+    "test:docs": "cd docs && yarn typecheck && vitest -c vitest.docs.config.ts",
+    "test:e2e": "cd e2e && yarn playwright install firefox"
+  },
+  "devDependencies": {
+    "vitest": "*"
   }
 }

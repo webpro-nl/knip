@@ -1,0 +1,10 @@
+{
+  "name": "@plugins/jest-inline-projects2",
+  "scripts": {
+    "test": "jest"
+  },
+  "devDependencies": {
+    "jest": "*",
+    "jest-runner-eslint": "*"
+  }
+}

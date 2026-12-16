@@ -1,0 +1,7 @@
+{
+  "name": "dist-plugin",
+  "private": true,
+  "executors": "./executors.json",
+  "generators": "./generators.json",
+  "nx-migrations": { "migrations": "./migrations.json" }
+}

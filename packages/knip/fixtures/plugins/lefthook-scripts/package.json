@@ -1,0 +1,10 @@
+{
+  "name": "@plugins/lefthook-scripts",
+  "scripts": {
+    "postinstall": "lefthook install"
+  },
+  "devDependencies": {
+    "lefthook": "*",
+    "tsx": "*"
+  }
+}

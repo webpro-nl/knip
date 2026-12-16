@@ -5,6 +5,7 @@ export default {
   url: 'https://docusaurus.io',
   scripts: ['/js/custom.js', { src: '/js/analytics.js', async: true }, 'https://example.com/external.js', '/js/[variant]/client.js'],
   stylesheets: ['/css/custom.css', { href: '/css/theme.css' }, 'https://example.com/external.css'],
+  clientModules: ['./src/clientModules/route.js'],
   future: {
     experimental_faster: true,
   },

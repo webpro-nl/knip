@@ -13,10 +13,14 @@ test('Support various ways to import modules', async () => {
 
   assert.deepEqual(counters, {
     ...baseCounters,
-    exports: 32,
-    processed: 72,
-    total: 72,
+    exports: 34,
+    processed: 73,
+    total: 73,
   });
+
+  assert.deepEqual(Object.keys(issues.exports['prop-access.ts']), ['unused']);
+  assert.equal(issues.exports['palette.ts'], undefined);
+  assert.deepEqual(Object.keys(issues.exports['default-prop-access.ts']), ['unused']);
 
   assert.deepEqual(Object.keys(issues.exports['promise-all-top-level.ts']), ['unused']);
   assert.deepEqual(Object.keys(issues.exports['promise-all-scoped.ts']), ['unused']);

@@ -4,7 +4,7 @@ import { createCustomModuleResolver } from '../../src/typescript/resolve-module-
 
 test('Resolve workspace source from fallback-array package exports', () => {
   const resolveModule = createCustomModuleResolver(
-    {},
+    undefined,
     [],
     filePath =>
       filePath === '/repo/packages/library/dist/index.js' ? '/repo/packages/library/src/index.ts' : undefined,

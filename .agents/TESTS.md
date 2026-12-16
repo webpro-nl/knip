@@ -17,7 +17,12 @@ the path is explicit, not relative to the test file.
   more than one.
 - Assert `assert.deepEqual(counters, { ...baseCounters, ...expected })`.
   `baseCounters` zeroes every issue type, so assert on `issues.*` only for a
-  non-zero count or a specific identifier.
+  non-zero count or a specific identifier. Leave out empty checks such as
+  `assert.deepEqual(Object.keys(issues.files), [])`: the `counters` assertion
+  already covers them.
+- Give each condition a change adds a case that fails without it. Remove or
+  invert them one at a time: reverting the whole change doesn't show which ones
+  are covered.
 - `counters.total` counts project files and `processed` analyzed files; neither
   counts findings.
 
@@ -71,8 +76,8 @@ round-trip), `util/` & `graph-explorer/` (unit, no fixtures), `session/`.
 - Plugin fixtures live in `fixtures/plugins/<plugin-name>*`.
 - Write readable tests. Cover a new config location with one or a few cases in a
   committed fixture; don't enumerate every supported location, loop over cases
-  or generate config files at test time. Accepted loops are single `[false,
-true]` flags.
+  or generate config files at test time. Accepted loops are single
+  `[false, true]` flags.
 - Use non-default file names in config fields (e.g. `input: 'src/app.ts'`, not
   `'index.ts'` or `'main.ts'`) so the test verifies the plugin resolves them;
   default entry patterns would pick those up regardless.
@@ -86,12 +91,13 @@ true]` flags.
 
 ## Running
 
-`scripts/run-test.js` globs files and hands the list to `bun test` / `node
---test` (`--runtime`, default bun). CLI tests use `src/cli.ts` on bun but
+`scripts/run-test.js` globs files and hands the list to `bun test` /
+`node --test` (`--runtime`, default bun). CLI tests use `src/cli.ts` on bun but
 `dist/cli.js` on node; run `pnpm build` first, since a stale `dist` silently
 reports old behavior. Spawn the CLI only through the `exec` helper in
-`test/cli/`; a hand-rolled `spawnSync` of `src/cli.ts` breaks on the Node 20 CI
-legs. `pnpm build` type-checks `src` only, so type-check changed tests apart.
+`test/helpers/exec.ts`; a hand-rolled `spawnSync` of `src/cli.ts` breaks on the
+Node 20 CI legs. `pnpm build` type-checks `src` only, so type-check changed
+tests apart.
 
 - default → `test/**/*.test.ts`
 - `--smoke` → `test/!(cli|e2e|fix)/**` — everything except the heavy integration

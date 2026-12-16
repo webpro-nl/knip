@@ -1,6 +1,6 @@
 generator client {
-  provider     = "prisma-client"
   output       = "../src/generated/prisma"
+  provider     = "prisma-client"
   engineType   = "client"
   moduleFormat = "esm"
 }
@@ -12,6 +12,18 @@ generator zod {
 
 generator json {
   provider = "prisma-json-types-generator"
+}
+
+generator zodTypes {
+  provider = "npx zod-prisma-types"
+}
+
+generator nestgraphql {
+  provider = "node node_modules/prisma-nestjs-graphql"
+}
+
+generator local {
+  provider = "node ./prisma/generator.js"
 }
 
 datasource db {

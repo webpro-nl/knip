@@ -4,6 +4,7 @@ import type { Compiler, HasDependency, RawCompilers } from '../compilers/types.t
 import type { ParsedCLIArgs } from '../util/cli-arguments.ts';
 import type { Input } from '../util/input.ts';
 import type { Manifest } from '../util/package-json.ts';
+import type { ParsedArgs } from '../util/parse-args.ts';
 import type { Args } from './args.ts';
 import type { RawConfiguration } from './configuration.ts';
 import type { IssueType, SymbolType } from './issues.ts';
@@ -17,7 +18,11 @@ export interface GetInputsFromScriptsOptions extends BaseOptions {
   containingFilePath: string;
   expandedScripts?: Set<string>;
   manifestDir?: string;
+  configArgsByPlugin?: Partial<Record<PluginName, PluginCommand[]>>;
+  isUnknownCwd?: boolean;
 }
+
+export type PluginCommand = { cwd: string; args: ParsedArgs };
 
 export type GetInputsFromScripts<T = GetInputsFromScriptsOptions> = (
   npmScripts: string | string[] | Set<string>,
@@ -127,6 +132,7 @@ interface BaseOptions {
 
 type IsPluginEnabledOptions = {
   cwd: string;
+  rootCwd: string;
   manifest: Manifest;
   dependencies: Set<string>;
   config: WorkspaceConfiguration;
@@ -138,6 +144,7 @@ export type IsPluginEnabled = (options: IsPluginEnabledOptions) => boolean | Pro
 export interface PluginOptions extends BaseOptions {
   pluginName: PluginName;
   config: EnsuredPluginConfiguration;
+  configArgs?: PluginCommand[];
   configFileDir: string;
   configFileName: string;
   configFilePath: string;
@@ -159,9 +166,9 @@ export type ResolveConfig<T = any> = (config: T, options: PluginOptions) => Prom
 
 export type Resolve = (options: PluginOptions) => Promise<Input[]> | Input[];
 
-export type SourceMap = { srcDir: string; outDir: string };
+export type OutDirsMap = { srcDir: string; outDir: string };
 
-interface ResolveSourceMapOptions {
+interface ResolveOutDirsOptions {
   cwd: string;
   manifest: Manifest;
   dependencies: Set<string>;
@@ -169,7 +176,7 @@ interface ResolveSourceMapOptions {
   rootManifest: Manifest | undefined;
 }
 
-export type ResolveSourceMap = (options: ResolveSourceMapOptions) => Promise<SourceMap[]> | SourceMap[];
+export type ResolveOutDirs = (options: ResolveOutDirsOptions) => Promise<OutDirsMap[]> | OutDirsMap[];
 
 export type HandleInput = (input: Input) => string | undefined;
 
@@ -185,16 +192,17 @@ export type ResolveFromAST = (
   options: PluginOptions & {
     readFile: (filePath: string) => string;
   }
-) => Input[];
+) => Input[] | { inputs?: Input[]; isLoadConfig: boolean };
 
 type RegisterCompilersOptions = {
   cwd: string;
   dependencies: Set<string>;
   hasDependency: HasDependency;
   registerCompiler: RegisterCompiler;
+  registerEntryCompiler: RegisterCompiler;
 };
 
-/** Plugin compilers are registered if the plugin is enabled, but might be gated by `hasDependency` */
+/** Called for every plugin that is not disabled, so gate `registerCompiler` on `hasDependency` */
 export type RegisterCompilers = (options: RegisterCompilersOptions) => Promise<void> | void;
 
 export type PluginVisitorContext = {
@@ -243,13 +251,7 @@ export interface Plugin {
   parseConfig?: ParseConfig;
   resolveConfig?: ResolveConfig;
   resolve?: Resolve;
-  /**
-   * Contributes src↔out mappings so knip can rewire files in the emitted output tree back to
-   * their source counterparts (e.g. `package.json#exports` pointing into `dist/`). Runs per
-   * workspace, before any other plugin hook, so it cannot depend on state populated by
-   * `resolveConfig`/`resolveFromAST`/`resolve`.
-   */
-  resolveSourceMap?: ResolveSourceMap;
+  resolveOutDirs?: ResolveOutDirs;
   resolveFromAST?: ResolveFromAST;
   isFilterTransitiveDependencies?: boolean;
   registerCompilers?: RegisterCompilers;

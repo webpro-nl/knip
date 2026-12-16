@@ -79,6 +79,9 @@ export type Args = {
    */
   config?: ConfigArg;
 
+  /** Pass invocations found in package scripts to the plugin's config resolver. */
+  passToConfig?: boolean;
+
   /**
    * Modify or filter arguments before parsing.
    *

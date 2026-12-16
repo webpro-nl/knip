@@ -20,3 +20,33 @@ description = "unused-package"
 depends = ["build"]
 sources = ["scripts/unused.ts"]
 outputs = ["dist/unused.ts"]
+
+[task_templates.typecheck]
+env._.path = "node_modules/.bin"
+run = "type-check"
+
+[tasks.typecheck]
+extends = "typecheck"
+run = []
+
+[task_templates.verify]
+run = "node scripts/unused.ts"
+
+[tasks.verify]
+extends = "verify"
+dir = "{{config_root}}"
+run = "node scripts/check.ts"
+
+[task_templates.setup]
+dir = "tools"
+run_windows = "node setup.ts"
+
+[tasks.setup]
+extends = "setup"
+
+[tasks.setup-root]
+extends = "setup"
+dir = "{{config_root}}"
+
+[task_templates.unused]
+run = "node scripts/unused.ts"

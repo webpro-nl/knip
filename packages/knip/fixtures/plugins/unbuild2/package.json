@@ -1,0 +1,6 @@
+{
+  "name": "@plugins/unbuild2",
+  "devDependencies": {
+    "unbuild": "*"
+  }
+}

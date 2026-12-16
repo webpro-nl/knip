@@ -213,12 +213,13 @@ Output is one line of JSON. Formatted here for readability:
       "dependencies": [{ "name": "lodash" }],
       "unlisted": [{ "name": "rimraf" }]
     }
-  ]
+  ],
+  "suppressed": []
 }
 ```
 
-The top level is an object with a single `issues` array. Each element groups
-every issue found in one file:
+The top level has an `issues` array and a `suppressed` array. Each element
+groups every issue found in one file:
 
 | Field        | Type         | Notes                                               |
 | :----------- | :----------- | :-------------------------------------------------- |
@@ -229,6 +230,10 @@ every issue found in one file:
 Each entry carries a key for **every enabled [issue type][11]**, so the keys are
 the same across entries. An array is empty when that file has no issues of that
 type. Drop a type's key by disabling it with [filters or rules][13].
+
+`suppressed` uses the same shape and holds the issues kept out of `issues` by
+the [suppressions file][14]. It is empty when there is no such file. Use it to
+track how much known debt is left, per file or per issue type.
 
 Issue-type items are objects with position info:
 
@@ -242,13 +247,13 @@ Issue-type items are objects with position info:
 
 See [Issue types][11] for the full set of issue-type keys.
 
-For a typed object instead of JSON to parse, write a [custom reporter][14].
-Coding agents can also call Knip through the [MCP server][15], which returns
+For a typed object instead of JSON to parse, write a [custom reporter][15].
+Coding agents can also call Knip through the [MCP server][16], which returns
 structured results and configuration hints directly.
 
 ### SARIF
 
-The `sarif` reporter emits [SARIF 2.1.0][16] for code-scanning integrations:
+The `sarif` reporter emits [SARIF 2.1.0][17] for code-scanning integrations:
 
 ```sh
 knip --reporter sarif --output-file knip.sarif
@@ -437,6 +442,7 @@ Preprocessors can also be configured in the Knip configuration file:
 [11]: ../reference/issue-types.md
 [12]: ../reference/configuration.md#cycles
 [13]: ./rules-and-filters.md
-[14]: #custom-reporters
-[15]: ../reference/integrations.md
-[16]: https://docs.oasis-open.org/sarif/sarif/v2.1.0/sarif-v2.1.0.html
+[14]: ./bulk-suppressions.md
+[15]: #custom-reporters
+[16]: ../reference/integrations.md
+[17]: https://docs.oasis-open.org/sarif/sarif/v2.1.0/sarif-v2.1.0.html

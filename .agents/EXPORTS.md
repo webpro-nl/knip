@@ -22,8 +22,8 @@ TypeScript version and syntax.
 Knip applies this conservative protection even when its selected `tsconfig.json`
 does not set `declaration: true`. A package may use another build config or
 declaration tool, and consumers may infer the type into their own public
-declarations. Absence from the selected config is not proof that `tsc
---declaration` or another declaration tool can remove the export safely.
+declarations. Absence from the selected config is not proof that
+`tsc --declaration` or another declaration tool can remove the export safely.
 
 ### `isolatedDeclarations` does not make removal safe
 
@@ -115,8 +115,8 @@ crosses the module graph.
 ## Chain collection
 
 The `_collectRefsInType` walker records local identifiers that may affect an
-exported declaration. Its full call shape is `_collectRefsInType(node,
-exportName, signatureOnly, seen, inBody)`.
+exported declaration. Its full call shape is
+`_collectRefsInType(node, exportName, signatureOnly, seen, inBody)`.
 
 ### Seeds
 
@@ -125,10 +125,10 @@ exportName, signatureOnly, seen, inBody)`.
   identifiers with `addRefInExport`.
 - Variables with a type annotation: walk `id.typeAnnotation`, not the
   initializer.
-- Variables without a type annotation: walk the initializer with `signatureOnly
-= hasExplicitFunctionReturnType(init)`.
-- Named, default, and declared functions: walk the function with `signatureOnly
-= hasExplicitFunctionReturnType(decl)`.
+- Variables without a type annotation: walk the initializer with
+  `signatureOnly = hasExplicitFunctionReturnType(init)`.
+- Named, default, and declared functions: walk the function with
+  `signatureOnly = hasExplicitFunctionReturnType(decl)`.
 - Classes: use `signatureOnly = true` so method bodies are skipped.
 - Destructured exports such as `export const { a } = factory()`: walk the
   initializer with `signatureOnly = false`.
@@ -149,8 +149,8 @@ When `_collectRefsInType` sees a `CallExpression`, it defers resolution until
 forward-declared helpers exist in `localDeclarations`. There are two queues:
 
 - `pendingCallRefs` follows a `callee` or argument that is an `Identifier`. It
-  follows arguments only outside a function body, covering `wrap(inner)` and `()
-=> wrap(inner)`.
+  follows arguments only outside a function body, covering `wrap(inner)` and
+  `() => wrap(inner)`.
 - `pendingMemberCallRefs` follows a non-computed `MemberExpression` when its
   object is a local `Identifier` whose declaration contains an
   `ObjectExpression`. Resolution requires the selected property to contain a
@@ -243,10 +243,10 @@ in a block, `Promise.all` destructuring) are local bindings themselves. Their
 `isShadowedIn` ignores ranges that enclose that scope (the binding's own range
 and its ancestors) so only nested bindings shadow it. `setDynamicNamespace`
 pushes the previous entry on `scopedImports`, and `_restoreScopedImports`
-restores it when the scope or arrow function exits, so a static import with
-the same name is visible again after the callback. A top-level binding has no
-scope and is never restored, and neither is a `var` binding, which stays
-visible after its block.
+restores it when the scope or arrow function exits, so a static import with the
+same name is visible again after the callback. A top-level binding has no scope
+and is never restored, and neither is a `var` binding, which stays visible after
+its block.
 
 ## Namespace and enum members
 
@@ -298,8 +298,8 @@ Keep coverage:
 
 Removal coverage:
 
-- `e2e-lib-as-cast-in-body`: body-local `as T`, type assertion, and `satisfies
-T`
+- `e2e-lib-as-cast-in-body`: body-local `as T`, type assertion, and
+  `satisfies T`
 - `e2e-lib-call-arg-in-body`: body-local call argument such as
   `useReducer(reducer, …)`, gated by `!inBody`
 - `e2e-lib-private-helper-param`: a type used only as the private wrapper for a

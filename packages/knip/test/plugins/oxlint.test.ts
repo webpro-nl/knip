@@ -9,10 +9,13 @@ const cwd = resolve('fixtures/plugins/oxlint');
 
 test('Find dependencies with the oxlint plugin', async () => {
   const options = await createOptions({ cwd });
-  const { counters } = await main(options);
+  const { issues, counters } = await main(options);
+
+  assert(issues.devDependencies['package.json']['tsrs']);
 
   assert.deepEqual(counters, {
     ...baseCounters,
+    devDependencies: 1,
     processed: 2,
     total: 2,
   });

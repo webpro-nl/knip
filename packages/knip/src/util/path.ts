@@ -19,7 +19,9 @@ export const toNative = isWin ? path.win32.normalize : (value: string) => value;
 
 export const resolve = path.posix.resolve;
 
-export const resolveCwd = (dir: string) => toPosix(path.resolve(dir));
+export const resolveCwd = isWin
+  ? (dir: string) => toPosix(path.resolve(dir)).replace(/^[a-z]:/, drive => drive.toUpperCase())
+  : (dir: string) => toPosix(path.resolve(dir));
 
 export const relative = (from: string, to: string) => {
   if (to.startsWith(from)) {
@@ -30,6 +32,9 @@ export const relative = (from: string, to: string) => {
   const result = path.relative(from, to);
   return isWin ? toPosix(result) : result || '.';
 };
+
+export const isSameOrAncestor = (ancestor: string, path: string) =>
+  path === ancestor || (path.startsWith(ancestor) && (ancestor.endsWith('/') || path[ancestor.length] === '/'));
 
 export const isInNodeModules = (filePath: string) => filePath.includes('node_modules');
 

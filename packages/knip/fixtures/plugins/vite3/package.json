@@ -4,6 +4,7 @@
     "dev": "vite"
   },
   "devDependencies": {
+    "sass": "*",
     "vite": "*"
   }
 }

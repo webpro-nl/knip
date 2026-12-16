@@ -7,13 +7,13 @@ import { resolve } from '../helpers/resolve.ts';
 
 const cwd = resolve('fixtures/workspaces/entry-files');
 
-test('Use root plugin entry config in workspaces', async () => {
+test('Find stories across workspaces with the Storybook config in the root workspace', async () => {
   const options = await createOptions({ cwd });
   const { counters } = await main(options);
 
   assert.deepEqual(counters, {
     ...baseCounters,
-    total: 4,
-    processed: 4,
+    total: 5,
+    processed: 5,
   });
 });

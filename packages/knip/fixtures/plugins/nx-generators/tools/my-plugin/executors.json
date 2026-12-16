@@ -1,6 +1,6 @@
 {
   "executors": {
-    "bar": { "implementation": "./src/bar/executor" },
+    "bar": { "implementation": "./src/bar/executor", "hasher": "./src/bar/hasher" },
     "batch": { "batchImplementation": "./src/bar/batch-executor#run" },
     "external": "some-other-package:executor"
   }

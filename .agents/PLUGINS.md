@@ -13,6 +13,9 @@ Read the writing-a-plugin docs first:
 - Consider implementing `resolve*` functions for custom plugin-specific needs.
   Leave regular module resolution and tracking imports, exports and external
   dependencies to the core routine.
+- Keep filesystem access, globbing and module resolution out of plugins: return
+  patterns and specifiers as inputs. Core caches them per config file, so a
+  globbed file list goes stale under `--cache`.
 - Keep fixes local to the plugin and its tests. Discuss changes to core modules,
   inputs, import flags, caches before implementing them.
 - Use the existing plugin lifecycle. Do not add core machinery solely to carry
@@ -25,17 +28,27 @@ Read the writing-a-plugin docs first:
   stays with the workspace that returned them; a negated entry pattern reaches
   only the plugin's entry patterns with the same base (`dir`, else the workspace
   directory). `toProject` is workspace-relative and ignores `dir`.
+- A `**/` entry pattern stays out of descendant workspaces, unless it comes from
+  a config file other than `package.json`.
 - Use `toModule` for package-first resolution and `toEntryPath` for file-first
   resolution that ignores missing local files. Both can credit dependencies. Set
   `production: true` for production inputs.
-- Enable a plugin on the tool's package with `hasDependency`. File or manifest
-  checks in `isEnabled` add I/O per workspace; reserve them for tools without a
-  package, such as package managers, mise, Task or CI configs.
+- For a package, `production: true` means the shipped app or library loads it at
+  runtime or bundles it. A package that only runs at build time stays a
+  development input, even where its ecosystem lists it in `dependencies`.
+- List the tool's package in `enablers` and leave out `isEnabled`: core enables
+  the plugin when the workspace lists the package. File or manifest checks in
+  `isEnabled` add I/O per workspace; reserve them for tools without a package,
+  such as package managers, mise, Task or CI configs.
 - Plugins add no dependencies to Knip, including a tool's own config parser. Say
   so early when a contribution needs one.
 - When another plugin already loads the config file, read this tool's section
   from that loaded config instead of loading or parsing the file again (oxlint
   reads Vite+ `lint` from the loaded Vite config).
+- When adding an option, flag or built-in name, read the tool's full list in its
+  source and cover the forms real projects use: the CLI flag for a config option
+  (`oxlint --type-aware` for `options.typeAware`), an older spelling
+  (Stylelint's `--customSyntax`) and the other built-ins next to it.
 - For a drop-in replacement of a tool, re-export the original plugin's `config`
   and `resolveConfig` (see `osls`, `tsrs`), so each tool keeps its own key.
 - Choose the input type from [Inputs][2] and match production relevance to the
@@ -48,6 +61,10 @@ Read the writing-a-plugin docs first:
   the project's (see prettier, metro, webpack).
 - Flag re-derived facts core owns, such as the set of declared dependencies from
   `options.manifest` and `rootManifest`.
+- Cross-workspace cases are core's job. Look up declared packages in the current
+  workspace's manifest only: core credits ancestor workspaces itself, except
+  under `--strict`. For a command that runs elsewhere, set `dir` on its inputs
+  and don't rebuild the tool's project graph.
 
 ## Creating a new plugin
 
@@ -131,8 +148,8 @@ See `tsdown`, `rollup`, `rolldown` for simple `resolveFromAST` examples using
 
 Read [SCRIPT-PARSING.md][4] before changing or reviewing `Plugin.args` or
 command discovery. It covers evidence from real scripts, parsing ownership,
-shell text versus argv, and verification. The [Argument Parsing reference][3]
-describes the available options.
+`getInputsFromScripts` options, shell text versus argv, and verification. The
+[Argument Parsing reference][3] describes the available options.
 
 ## Compilers (`registerCompilers`)
 
@@ -142,6 +159,15 @@ unused) and extracts imports so refs are followed. Built-ins (`src/compilers/`:
 mdx/scss/less/ stylus) auto-enable on a known dependency; plugins gate on
 `hasDependency`. Regex extractors, not parsers. The same scope and tradeoffs
 apply when adding new compilers; read [COMPILERS.md][5] first.
+
+`registerEntryCompiler` registers a compiler that reads entry files only and
+adds no project extension. Core applies it only where the plugin is enabled,
+also through an ancestor workspace, so it needs no gate. A plugin that returns
+HTML pages as entries (Vite, Parcel, webpack, Bun) registers `compilers/html.ts`
+this way. It then compiles every entry with that extension in the workspace,
+whichever plugin or `entry` pattern selected it. Return HTML as entries only for
+pages such a tool serves: a module script in an Eleventy template points into
+Eleventy's output and is reported as unresolved.
 
 ## Visitors (`registerVisitors`)
 
@@ -158,6 +184,22 @@ and module resolution outside AST traversal; discuss unavoidable exceptions
 first. To match calls of an imported API, use `findImportedCalls` from
 `ast-helpers.ts`; matching raw identifiers in source order turns unrelated calls
 into graph facts.
+
+## Source mapping (`resolveOutDirs`)
+
+Core maps `package.json` entry fields and resolved imports from `outDir` back to
+source, using `{ srcDir, outDir }` pairs from `tsconfig.json` and
+`resolveOutDirs`. Implement it only for a build tool whose output directory
+`tsconfig.json` does not describe (`svelte-package`, Embroider `addon-dev`). It
+runs before config files are loaded, so read the tool's options from
+`manifest.scripts`. Don't guess: a pair redirects every `package.json` entry
+under its `outDir`, with or without a source file.
+
+For a literal path into build output, `toEntryPath` prefers the mapped source
+and checks the selected file against `.gitignore`. For `toEntry` patterns,
+return a pattern for the source location (see `oclif`). A literal path in the
+static `entry` and `production` arrays is included even when gitignored; use it
+for generated source files only.
 
 ## Fixtures
 

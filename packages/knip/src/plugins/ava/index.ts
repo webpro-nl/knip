@@ -1,6 +1,5 @@
-import type { IsPluginEnabled, Plugin, ResolveConfig } from '../../types/config.ts';
-import { toEntry } from '../../util/input.ts';
-import { hasDependency } from '../../util/plugin.ts';
+import type { Plugin, ResolveConfig } from '../../types/config.ts';
+import { toDependency, toEntry } from '../../util/input.ts';
 import type { AvaConfig } from './types.ts';
 
 // https://github.com/avajs/ava/blob/main/docs/06-configuration.md
@@ -8,8 +7,6 @@ import type { AvaConfig } from './types.ts';
 const title = 'Ava';
 
 const enablers = ['ava'];
-
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
 
 const config = ['ava.config.{js,cjs,mjs}', 'package.json'];
 
@@ -34,13 +31,14 @@ const resolveConfig: ResolveConfig<AvaConfig> = async (localConfig, options) => 
   const requireArgs = (localConfig.require ?? []).map(require => `--require ${require}`);
   const fakeCommand = `node ${nodeArgs.join(' ')} ${requireArgs.join(' ')}`;
 
-  return files.concat(options.getInputsFromScripts(fakeCommand, { optionalBinaries: true }));
+  const inputs = files.concat(options.getInputsFromScripts(fakeCommand, { optionalBinaries: true }));
+  if (Object.hasOwn(localConfig, 'typescript')) inputs.push(toDependency('@ava/typescript'));
+  return inputs;
 };
 
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   config,
   entry,
   resolveConfig,

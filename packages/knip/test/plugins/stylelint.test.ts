@@ -17,11 +17,12 @@ test('Find dependencies with the stylelint plugin', async () => {
   assert(issues.unresolved['.stylelintrc']['stylelint-order']);
   assert(issues.unresolved['.stylelintrc']['stylelint-config-html/html']);
   assert(issues.unresolved['.stylelintrc']['./myExtendableConfig']);
+  assert(issues.unresolved['.stylelintrc']['stylelint-processor-html']);
 
   assert.deepEqual(counters, {
     ...baseCounters,
     devDependencies: 1,
-    unresolved: 5,
+    unresolved: 6,
     processed: 0,
     total: 0,
   });

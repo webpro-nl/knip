@@ -1,0 +1,7 @@
+{
+  "name": "@plugins/bun-html",
+  "scripts": {
+    "dev": "bun --hot ./dev.html",
+    "build": "bun build ./pages/*.html --outdir dist"
+  }
+}

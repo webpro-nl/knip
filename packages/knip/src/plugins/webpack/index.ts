@@ -1,10 +1,11 @@
 import type { ParsedArgs } from '../../util/parse-args.ts';
 import type { ResolveOptions, RuleSetRule, RuleSetUseItem } from 'webpack';
+import { registerHtmlEntryCompiler } from '../../compilers/html.ts';
 import type { Args } from '../../types/args.ts';
-import type { IsPluginEnabled, Plugin, RegisterVisitors, ResolveConfig } from '../../types/config.ts';
+import type { Plugin, RegisterVisitors, ResolveConfig } from '../../types/config.ts';
 import { type Input, toAlias, toModule, toEntryPath, toDependency } from '../../util/input.ts';
 import { extname, isInternal, join } from '../../util/path.ts';
-import { hasDependency } from '../../util/plugin.ts';
+import { getSpecifiers } from '../../util/plugin.ts';
 import { getDependenciesFromConfig } from '../babel/index.ts';
 import type { BabelConfigObj } from '../babel/types.ts';
 import type { SWCConfig } from '../swc/types.ts';
@@ -15,8 +16,6 @@ import { createRequireContextVisitor } from './visitors/requireContext.ts';
 const title = 'webpack';
 
 const enablers = ['webpack', 'webpack-cli'];
-
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
 
 const config = ['webpack.config.{js,ts,mjs,cjs,mts,cts}'];
 
@@ -53,10 +52,7 @@ const info = {
   issuerLayer: '',
 };
 
-const resolveRuleSetDependencies = (
-  rule: RuleSetRule | undefined | null | false | 0 | '...' | ''
-): (string | Input)[] => {
-  if (!rule || typeof rule === 'string') return [];
+const resolveOwnRuleDependencies = (rule: RuleSetRule): (string | Input)[] => {
   if (typeof rule.use === 'string') return [rule.use];
   let useItem = rule.use ?? rule.loader ?? rule;
   if (typeof useItem === 'function') useItem = useItem(info);
@@ -70,9 +66,18 @@ const resolveRuleSetDependencies = (
     if (hasBabelOptions(item)) {
       return [...resolveUseItem(item), ...getDependenciesFromConfig((item as { options: BabelConfigObj }).options)];
     }
-    if (typeof item !== 'string' && 'oneOf' in item) return item.oneOf?.flatMap(resolveRuleSetDependencies) ?? [];
     return resolveUseItem(item);
   });
+};
+
+const resolveRuleSetDependencies = (
+  rule: RuleSetRule | undefined | null | false | 0 | '...' | ''
+): (string | Input)[] => {
+  if (!rule || typeof rule === 'string') return [];
+  const dependencies = resolveOwnRuleDependencies(rule);
+  for (const nestedRule of rule.oneOf ?? []) dependencies.push(...resolveRuleSetDependencies(nestedRule));
+  for (const nestedRule of rule.rules ?? []) dependencies.push(...resolveRuleSetDependencies(nestedRule));
+  return dependencies;
 };
 
 const isSwcLoader = (loader: string) =>
@@ -81,11 +86,7 @@ const isSwcLoader = (loader: string) =>
 export const getSwcPluginSpecifiers = (options: SWCConfig) => {
   const plugins = options.jsc?.experimental?.plugins;
   if (!Array.isArray(plugins)) return [];
-  return plugins.flatMap(plugin => {
-    if (typeof plugin === 'string') return [plugin];
-    if (Array.isArray(plugin) && typeof plugin[0] === 'string') return [plugin[0]];
-    return [];
-  });
+  return getSpecifiers(plugins);
 };
 
 const resolveSwcPluginDependencies = (use: RuleSetUseItem) => {
@@ -149,13 +150,19 @@ export const findWebpackDependenciesFromConfig: ResolveConfig<WebpackConfig> = a
 
       if (entries.length === 0 && opts.context) entries.push('./src/index');
 
+      const dir = opts.context ? opts.context : cwd;
       for (const entry of entries) {
         if (isInternal(entry) || entry.startsWith('#')) {
-          const dir = opts.context ? opts.context : cwd;
           inputs.add(toEntryPath(entry, { production: isProduction, dir }));
         } else {
           inputs.add(toModule(entry, { production: isProduction }));
         }
+      }
+
+      // https://webpack.js.org/guides/native-html/
+      if (entries.some(entry => entry.endsWith('.html'))) {
+        const roots = (opts.resolve?.roots ?? [dir]).map(root => join(root, '*'));
+        inputs.add(toAlias('/*', roots, { dir }));
       }
 
       const processAlias = (aliases: NonNullable<ResolveOptions['alias']>) => {
@@ -214,9 +221,9 @@ const args: Args = {
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   config,
   resolveConfig,
+  registerCompilers: registerHtmlEntryCompiler,
   registerVisitors,
   isFilterTransitiveDependencies,
   args,

@@ -8,7 +8,7 @@ import type {
   PluginsConfiguration,
   RawConfiguration,
   RawPluginConfiguration,
-  SourceMap,
+  OutDirsMap,
   WorkspaceConfiguration,
 } from './types/config.ts';
 import type { ConfigurationHint } from './types/issues.ts';
@@ -18,11 +18,11 @@ import { arrayify, compact, partition } from './util/array.ts';
 import type { MainOptions } from './util/create-options.ts';
 import { createWorkspaceGraph, type WorkspaceGraph } from './util/create-workspace-graph.ts';
 import { isDirectory, isFile } from './util/fs.ts';
-import { _dirGlob, prependDirToPattern, removeProductionSuffix } from './util/glob.ts';
+import { prependDirToPattern, removeProductionSuffix } from './util/glob.ts';
 import { graphSequencer } from './util/graph-sequencer.ts';
 import { isPluginName } from './util/is-plugin-name.ts';
 import mapWorkspaces from './util/map-workspaces.ts';
-import { join, relative } from './util/path.ts';
+import { dirname, join, relative } from './util/path.ts';
 import { normalizePluginConfig } from './util/plugin.ts';
 import { toRegexOrString } from './util/regex.ts';
 import { ELLIPSIS } from './util/string.ts';
@@ -76,7 +76,7 @@ export type Workspace = {
   manifestPath: string;
   manifestStr: string;
   ignoreMembers: IgnorePatterns;
-  sourceMaps?: SourceMap[];
+  outDirMaps?: OutDirsMap[];
   configKey: string | undefined;
 };
 
@@ -196,7 +196,7 @@ export class ConfigurationChief {
   public async getWorkspaces() {
     this.ignoredWorkspacePatterns = this.getIgnoredWorkspacePatterns();
 
-    this.additionalWorkspaceNames = await this.getAdditionalWorkspaceNames();
+    this.additionalWorkspaceNames = this.getAdditionalWorkspaceNames();
     const workspaceNames = compact([...this.getListedWorkspaces(), ...this.additionalWorkspaceNames]);
 
     const [packages, wsPkgNames] = await mapWorkspaces(this.cwd, [...workspaceNames, '.']);
@@ -263,13 +263,11 @@ export class ConfigurationChief {
     return initialWorkspaces.filter(workspaceName => !ignoreWorkspaces.includes(workspaceName));
   }
 
-  private async getAdditionalWorkspaceNames() {
-    const workspaceKeys = this.getConfiguredWorkspaceKeys();
-    const patterns = workspaceKeys.filter(key => key.includes('*'));
-    const dirs = workspaceKeys.filter(key => !key.includes('*'));
-    const globbedDirs = await _dirGlob({ patterns, cwd: this.cwd });
+  private getAdditionalWorkspaceNames() {
     const isIgnored = picomatch(this.ignoredWorkspacePatterns);
-    return new Set([...dirs, ...globbedDirs].filter(name => name !== ROOT_WORKSPACE_NAME && !isIgnored(name)));
+    // A pattern key is left to mapWorkspaces, which globs it for manifests like the package manager's patterns
+    const isAdditional = (key: string) => key !== ROOT_WORKSPACE_NAME && (key.includes('*') || !isIgnored(key));
+    return new Set(this.getConfiguredWorkspaceKeys().filter(isAdditional));
   }
 
   private getAvailableWorkspaceNames(names: Iterable<string>) {
@@ -378,12 +376,24 @@ export class ConfigurationChief {
     );
   }
 
-  public createIgnoredWorkspaceMatcher(name: string, dir: string) {
-    const ignoredWorkspaces = this.getIgnoredWorkspacesFor(name);
-    if (ignoredWorkspaces.length === 0) return () => false;
+  public createIgnoredWorkspaceMatcher(name: string) {
+    const ignored: string[] = [];
+    const excepted: string[] = [];
+    for (const pattern of this.ignoredWorkspacePatterns) {
+      if (pattern.startsWith('!')) excepted.push(pattern.slice(1));
+      else if (pattern !== name && (name === ROOT_WORKSPACE_NAME || pattern.startsWith(name))) ignored.push(pattern);
+    }
+    if (ignored.length === 0) return () => false;
+    const isIgnored = picomatch(ignored, { dot: true });
+    const isExcepted = picomatch(excepted, { dot: true });
     return (filePath: string) => {
-      const relativePath = filePath.startsWith(dir) ? filePath.slice(dir.length + 1) : filePath;
-      return picomatch.isMatch(relativePath, ignoredWorkspaces);
+      let isMatch = false;
+      for (let dir = dirname(relative(this.cwd, filePath)); dir !== '.' && dir !== '/'; dir = dirname(dir)) {
+        if (isExcepted(dir)) return false;
+        if (isIgnored(dir)) isMatch = true;
+        if (isMatch && this.workspacePackages.has(dir)) break;
+      }
+      return isMatch;
     };
   }
 
@@ -391,10 +401,9 @@ export class ConfigurationChief {
     const descendentWorkspaces = this.getDescendentWorkspaces(name);
     const prefix = `${name}/`;
     const ignoredWorkspaces = this.getIgnoredWorkspacesFor(name);
-    const endMatch = /\/\*{1,2}$|\/$|$/;
-    return [...ignoredWorkspaces, ...descendentWorkspaces]
-      .map(workspaceName => (workspaceName.startsWith(prefix) ? workspaceName.slice(prefix.length) : workspaceName))
-      .map(workspaceName => `!${workspaceName.replace(endMatch, '/**')}`);
+    return [...ignoredWorkspaces, ...descendentWorkspaces].map(
+      workspaceName => `!${workspaceName.startsWith(prefix) ? workspaceName.slice(prefix.length) : workspaceName}`
+    );
   }
 
   public countWorkspacesForConfigKey(configKey: string) {

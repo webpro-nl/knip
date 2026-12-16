@@ -1,0 +1,6 @@
+{
+  "name": "@plugins/vercel-builds-empty",
+  "devDependencies": {
+    "@vercel/node": "*"
+  }
+}

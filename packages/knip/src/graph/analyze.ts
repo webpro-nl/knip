@@ -32,7 +32,6 @@ interface AnalyzeOptions {
   deputy: DependencyDeputy;
   entryPaths: Set<string>;
   graph: ModuleGraph;
-  isGitIgnored: (filePath: string) => boolean;
   streamer: ConsoleStreamer;
   subpathReferences: SubpathReferences;
   unreferencedFiles: Set<string>;
@@ -62,7 +61,6 @@ export const analyze = async ({
   deputy,
   entryPaths,
   graph,
-  isGitIgnored,
   streamer,
   subpathReferences,
   unreferencedFiles,
@@ -120,7 +118,7 @@ export const analyze = async ({
     if (!isEnumMembers && !isNsMembers) return;
     if (exportedItem.members.length === 0) return;
     if (explorer.isEnumerated(filePath, identifier)) return;
-    if (!options.includedIssueTypes.nsTypes && importsForExport.refs.has(identifier)) return;
+    if (!options.includedIssueTypes.nsTypes && importsForExport.refs?.has(identifier)) return;
     if (isEnumMembers && hasStrictlyEnumReferences(importsForExport, identifier)) return;
 
     const issueType: 'enumMembers' | 'namespaceMembers' = isEnumMembers ? 'enumMembers' : 'namespaceMembers';
@@ -412,7 +410,7 @@ export const analyze = async ({
     if (options.isReportFiles) {
       const patterns = collector.getUnusedIgnorePatterns();
       const filePaths = [graph.keys(), unreferencedFiles];
-      const context = { cwd: options.cwd, filePaths, isGitIgnored };
+      const context = { cwd: options.cwd, filePaths };
       for (const hint of getUnusedIgnorePatternHints(patterns, context)) collector.addConfigurationHint(hint);
     }
 

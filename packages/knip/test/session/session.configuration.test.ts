@@ -26,6 +26,46 @@ test('JSON configuration reloads options and refreshes the existing results obje
   assert.equal(session.getResults(), results);
 });
 
+test('a session discovers new files and reloads nested gitignore rules', async t => {
+  const cwd = await setup(t);
+  const session = await createSession(await createOptions({ cwd, isSession: true, args: { cache: true } }));
+  const unused = () => Object.keys(session.getIssues().issues.files).sort();
+  assert.deepEqual(unused(), ['src/first.ts', 'src/second.ts']);
+
+  await writeFile(join(cwd, 'src/third.ts'), 'export {};\n');
+  await writeFile(join(cwd, 'src/.gitignore'), 'first.ts\n');
+  await session.handleFileChanges([{ type: 'added', filePath: 'src/.gitignore' }]);
+  assert.deepEqual(unused(), ['src/second.ts', 'src/third.ts']);
+
+  await writeFile(join(cwd, 'src/.gitignore'), 'second.ts\n');
+  await session.handleFileChanges([{ type: 'modified', filePath: 'src/.gitignore' }]);
+  assert.deepEqual(unused(), ['src/first.ts', 'src/third.ts']);
+});
+
+test('a session reloads Git exclude files created after initialization', async t => {
+  const cwd = await setup(t);
+  await mkdir(join(cwd, '.git/info'), { recursive: true });
+  const session = await createSession(await createOptions({ cwd, isSession: true }));
+  assert.deepEqual(Object.keys(session.getIssues().issues.files).sort(), ['src/first.ts', 'src/second.ts']);
+
+  await writeFile(join(cwd, '.git/info/exclude'), '/src/first.ts\n');
+  await session.handleFileChanges([{ type: 'added', filePath: '.git/info/exclude' }]);
+  assert.deepEqual(Object.keys(session.getIssues().issues.files), ['src/second.ts']);
+});
+
+test('a session reloads when a .gitignore above the cwd changes', async t => {
+  const root = await setup(t);
+  const cwd = join(root, 'app');
+  await cp(resolve('fixtures/session-configuration'), cwd, { recursive: true });
+  await mkdir(join(root, '.git'));
+  const session = await createSession(await createOptions({ cwd, isSession: true }));
+  assert.deepEqual(Object.keys(session.getIssues().issues.files).sort(), ['src/first.ts', 'src/second.ts']);
+
+  await writeFile(join(root, '.gitignore'), '/app/src/first.ts\n');
+  await session.handleFileChanges([{ type: 'added', filePath: '../.gitignore' }]);
+  assert.deepEqual(Object.keys(session.getIssues().issues.files), ['src/second.ts']);
+});
+
 test('a workspace own plugin JSON configuration reloads without restarting the process', async t => {
   const cwd = await setup(t);
   const loadOptions = () =>

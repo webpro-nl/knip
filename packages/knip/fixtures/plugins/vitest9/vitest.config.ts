@@ -53,6 +53,13 @@ export default {
           environment: 'nuxt',
         },
       },
+      {
+        test: {
+          name: 'api',
+          root: 'services/api',
+          setupFiles: ['./src/api.setup.ts'],
+        },
+      },
     ],
     coverage: {
       enabled: false,

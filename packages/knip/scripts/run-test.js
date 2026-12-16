@@ -1,11 +1,12 @@
 #!/usr/bin/env node
 import { spawnSync } from 'node:child_process';
+import { readdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { availableParallelism } from 'node:os';
 // oxlint-disable-next-line no-restricted-imports
-import { dirname, resolve } from 'node:path';
+import { dirname, resolve, sep } from 'node:path';
 import { parseArgs } from 'node:util';
-import { globSync } from 'tinyglobby';
+import picomatch from 'picomatch';
 
 const { values } = parseArgs({
   options: {
@@ -25,7 +26,17 @@ const patterns = values.e2e
     ? ['test/*.test.ts', 'test/!(cli|e2e|fix)/**/*.test.ts']
     : ['test/**/*.test.ts'];
 
-const files = globSync(patterns);
+const include = picomatch(patterns);
+const files = [];
+for (const name of readdirSync('test', { recursive: true })) {
+  const file = `test/${name.split(sep).join('/')}`;
+  if (include(file)) files.push(file);
+}
+if (!values.e2e) {
+  for (const name of readdirSync('../globster/test')) {
+    if (name.endsWith('.test.ts')) files.push(`../globster/test/${name}`);
+  }
+}
 if (files.length === 0) throw new Error('No test files found');
 const concurrency = Math.min(4, availableParallelism());
 

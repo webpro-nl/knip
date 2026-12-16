@@ -1,7 +1,6 @@
-import type { IsPluginEnabled, Plugin, ResolveConfig } from '../../types/config.ts';
+import type { Plugin, ResolveConfig } from '../../types/config.ts';
 import { toModule, toDependency } from '../../util/input.ts';
 import { isInternal } from '../../util/path.ts';
-import { hasDependency } from '../../util/plugin.ts';
 import { getArgumentValues } from './helpers.ts';
 import type { MarkdownlintConfig } from './types.ts';
 
@@ -11,8 +10,6 @@ import type { MarkdownlintConfig } from './types.ts';
 const title = 'markdownlint';
 
 const enablers = ['markdownlint-cli', 'markdownlint-cli2'];
-
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
 
 const isBundled = (specifier: string) =>
   specifier.startsWith('markdownlint/style/') || specifier === 'markdownlint-cli2-formatter-default';
@@ -55,7 +52,6 @@ const resolveConfig: ResolveConfig<MarkdownlintConfig> = (config, options) => {
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   config,
   resolveConfig,
 };

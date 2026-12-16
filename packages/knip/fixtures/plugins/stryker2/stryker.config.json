@@ -1,0 +1,4 @@
+{
+  "testRunner": "command",
+  "plugins": ["@stryker-mutator/*", "./stryker-console-ignorer.js"]
+}

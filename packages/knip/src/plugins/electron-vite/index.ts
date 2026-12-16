@@ -1,8 +1,8 @@
-import type { IsPluginEnabled, Plugin, ResolveConfig } from '../../types/config.ts';
+import { registerHtmlEntryCompiler } from '../../compilers/html.ts';
+import type { Plugin, ResolveConfig } from '../../types/config.ts';
 import { type Input, toEntryPath, toEntry } from '../../util/input.ts';
-import { toAbsolute } from '../../util/path.ts';
-import { hasDependency } from '../../util/plugin.ts';
-import { getHtmlScriptEntries } from '../vite/helpers.ts';
+import { dirname, toAbsolute } from '../../util/path.ts';
+import { toRootAlias } from '../vite/helpers.ts';
 import type { ElectronViteConfig } from './types.ts';
 
 // https://electron-vite.org/config/
@@ -10,8 +10,6 @@ import type { ElectronViteConfig } from './types.ts';
 const title = 'electron-vite';
 
 const enablers = ['electron-vite'];
-
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
 
 const config = ['electron.vite.config.{js,mjs,cjs,ts,mts,cts}'];
 
@@ -48,9 +46,7 @@ const resolveConfig: ResolveConfig<ElectronViteConfig> = async (localConfig, opt
       inputs.push(
         ids.length > 0 ? toEntryPath(resolved, { production: true }) : toEntry(resolved, { production: true })
       );
-      if (name === 'renderer' && resolved.endsWith('.html')) {
-        for (const input of await getHtmlScriptEntries(resolved)) inputs.push(input);
-      }
+      if (name === 'renderer' && resolved.endsWith('.html')) inputs.push(toRootAlias(dirname(resolved)));
     }
   }
 
@@ -60,10 +56,10 @@ const resolveConfig: ResolveConfig<ElectronViteConfig> = async (localConfig, opt
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   config,
   production,
   resolveConfig,
+  registerCompilers: registerHtmlEntryCompiler,
 };
 
 export default plugin;

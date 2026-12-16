@@ -17,4 +17,5 @@ export type OxlintConfig = {
   jsPlugins?: JsPlugin[];
   overrides?: Override[];
   settings?: Settings;
+  options?: { typeAware?: boolean };
 };

@@ -2,6 +2,17 @@ import { defineConfig } from 'vite-plus';
 import { sharedTasks } from './tooling/tasks.ts';
 
 export default defineConfig({
+  pack: [
+    {
+      entry: ['src/library.ts'],
+      deps: {
+        neverBundle: ['external-dep'],
+      },
+    },
+    {
+      entry: { utils: 'src/utils.ts' },
+    },
+  ],
   run: {
     tasks: {
       sprite: {

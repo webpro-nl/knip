@@ -1,0 +1,9 @@
+{
+  "name": "@fixtures/cross-workspace-inputs__docs",
+  "scripts": {
+    "typecheck": "vitest --typecheck"
+  },
+  "devDependencies": {
+    "vitest": "*"
+  }
+}

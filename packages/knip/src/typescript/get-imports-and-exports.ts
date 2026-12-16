@@ -56,6 +56,7 @@ const getImportsAndExports = (
   const skipExports = skipExportsForFile || !options.isReportExports;
   const isDts = filePath.endsWith('.d.ts') || filePath.endsWith('.d.cts') || filePath.endsWith('.d.mts');
   const internal: ImportMap = new Map();
+  const importerPaths = new Set([filePath]);
   const external: Imports = new Set();
   const unresolved: Imports = new Set();
   const programFiles = new Set<string>();
@@ -89,9 +90,9 @@ const getImportsAndExports = (
 
   const addNsMemberRefs = (internalImport: ImportMaps, namespace: string, member: string | string[]) => {
     if (typeof member === 'string') {
-      internalImport.refs.add(`${namespace}.${member}`);
+      (internalImport.refs ??= new Set()).add(`${namespace}.${member}`);
     } else {
-      for (const m of member) internalImport.refs.add(`${namespace}.${m}`);
+      for (const m of member) (internalImport.refs ??= new Set()).add(`${namespace}.${m}`);
     }
   };
 
@@ -123,21 +124,21 @@ const getImportsAndExports = (
 
     if (modifiers & IMPORT_FLAGS.RE_EXPORT) {
       if (isStar && namespace) {
-        addValue(importMaps.reExportNs, namespace, filePath);
+        addValue((importMaps.reExportNs ??= new Map()), namespace, importerPaths);
       } else if (nsOrAlias) {
-        addNsValue(importMaps.reExportAs, identifier, nsOrAlias, filePath);
+        addNsValue((importMaps.reExportAs ??= new Map()), identifier, nsOrAlias, importerPaths);
       } else {
-        addValue(importMaps.reExport, identifier, filePath);
+        addValue((importMaps.reExport ??= new Map()), identifier, importerPaths);
       }
     } else {
       if (nsOrAlias && nsOrAlias !== identifier) {
         if (isStar) {
-          addValue(importMaps.importNs, nsOrAlias, filePath);
+          addValue((importMaps.importNs ??= new Map()), nsOrAlias, importerPaths);
         } else {
-          addNsValue(importMaps.importAs, identifier, nsOrAlias, filePath);
+          addNsValue((importMaps.importAs ??= new Map()), identifier, nsOrAlias, importerPaths);
         }
       } else if (identifier !== IMPORT_STAR) {
-        addValue(importMaps.import, identifier, filePath);
+        addValue((importMaps.import ??= new Map()), identifier, importerPaths);
       }
     }
   };
@@ -394,13 +395,19 @@ const getImportsAndExports = (
           addImport(specifier, IMPORT_STAR, undefined, ns, entry.start, modifiers, pos, jsdocTags, reExportResolved);
         } else if (entry.importName.kind === 'Name') {
           const importedName = entry.importName.name!;
-          const builtinImport = builtinImports?.get(importedName);
-          // Forwarded default entries point at the import's local binding.
-          const sourceName =
-            builtinImport && builtinImport.pos === entry.importName.start ? builtinImport.identifier : importedName;
           const exportedName = entry.exportName.name;
-          const alias = exportedName && exportedName !== sourceName ? exportedName : undefined;
-          addImport(specifier, sourceName, alias, undefined, entry.start, modifiers, pos, undefined, reExportResolved);
+          const alias = exportedName && exportedName !== importedName ? exportedName : undefined;
+          addImport(
+            specifier,
+            importedName,
+            alias,
+            undefined,
+            entry.start,
+            modifiers,
+            pos,
+            undefined,
+            reExportResolved
+          );
         }
         continue;
       }
@@ -422,6 +429,7 @@ const getImportsAndExports = (
 
   const localRefs = _walkAST(result.program, sourceText, filePath, result.module.hasModuleSyntax, {
     lineStarts,
+    importerPaths,
     skipExports,
     options,
     exports,
@@ -464,17 +472,6 @@ const getImportsAndExports = (
     if (builtinImport) {
       item.isReExport = true;
       item.isBindingReExport = true;
-      if (builtinImport.identifier === IMPORT_STAR) {
-        const isTypeOnly = builtinImport.isTypeOnly || item.type === 'type';
-        addImport(
-          builtinImport.specifier,
-          IMPORT_STAR,
-          id,
-          undefined,
-          item.pos,
-          IMPORT_FLAGS.RE_EXPORT | (isTypeOnly ? IMPORT_FLAGS.TYPE_ONLY : IMPORT_FLAGS.NONE)
-        );
-      }
     }
     item.referencedIn = referencedInExport.get(id);
     if (localRefs && shouldCountRefs(ignoreExportsUsedInFile, item.type) && localRefs.has(id)) {

@@ -1,7 +1,7 @@
 import type { Configuration } from 'webpack';
-import type { IsPluginEnabled, Plugin, ResolveConfig } from '../../types/config.ts';
+import type { Plugin, ResolveConfig } from '../../types/config.ts';
+import { arrayify } from '../../util/array.ts';
 import { type Input, toModule, toEntry } from '../../util/input.ts';
-import { hasDependency } from '../../util/plugin.ts';
 import { resolveConfig as resolveRspackConfig } from '../rspack/index.ts';
 import { getSwcPluginSpecifiers } from '../webpack/index.ts';
 import type { AliasChain, RsbuildConfig, RsbuildConfigOrFn } from './types.ts';
@@ -12,12 +12,10 @@ const title = 'Rsbuild';
 
 const enablers = ['@rsbuild/core'];
 
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
-
 const config = ['rsbuild*.config.{mjs,ts,js,cjs,mts,cts}'];
 
 // https://rsbuild.rs/guide/configuration/rsbuild#export-function
-const configParams = [
+export const configParams = [
   { env: 'development', command: 'dev', envMode: 'development' },
   { env: 'production', command: 'build', envMode: 'production' },
 ];
@@ -34,15 +32,14 @@ const getAliases = (chain: AliasChain) => {
   for (const item of [chain].flat()) {
     if (typeof item === 'function') continue;
     for (const key in item) {
-      const targets: string[] = [];
-      for (const target of [item[key]].flat()) if (typeof target === 'string') targets.push(target);
+      const targets = arrayify(item[key]);
       if (targets.length > 0) aliases[key] = targets;
     }
   }
   return aliases;
 };
 
-const resolveConfig: ResolveConfig<RsbuildConfigOrFn> = async (configOrFn, options) => {
+export const resolveConfig: ResolveConfig<RsbuildConfigOrFn> = async (configOrFn, options) => {
   const entries = new Set<string>();
   const inputs: Input[] = [];
 
@@ -129,7 +126,6 @@ const resolveConfig: ResolveConfig<RsbuildConfigOrFn> = async (configOrFn, optio
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   config,
   resolveConfig,
 };

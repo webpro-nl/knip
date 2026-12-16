@@ -19,8 +19,6 @@ export const DTS_EXTENSIONS = ['.d.ts', '.d.mts', '.d.cts'];
 
 export const IS_DTS = /\.d\.(c|m)?ts$/;
 
-export const GLOBAL_IGNORE_PATTERNS: readonly string[] = ['**/node_modules', '.git/!(hooks)'];
-
 export const PUBLIC_TAG = '@public';
 export const INTERNAL_TAG = '@internal';
 export const BETA_TAG = '@beta';

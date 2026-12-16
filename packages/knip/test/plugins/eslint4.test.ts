@@ -9,11 +9,12 @@ const cwd = resolve('fixtures/plugins/eslint4');
 
 test('Find dependencies with the ESLint plugin (flat/4)', async () => {
   const options = await createOptions({ cwd });
-  const { counters } = await main(options);
+  const { counters, hasConfigLoadErrors } = await main(options);
 
+  assert.equal(hasConfigLoadErrors, false);
   assert.deepEqual(counters, {
     ...baseCounters,
-    processed: 2,
-    total: 2,
+    processed: 4,
+    total: 4,
   });
 });

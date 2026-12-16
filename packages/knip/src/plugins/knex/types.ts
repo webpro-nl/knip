@@ -3,9 +3,11 @@ export interface KnexConfig {
   connection?: unknown;
   migrations?: {
     directory?: string | string[];
+    loadExtensions?: string[];
     tableName?: string;
   };
   seeds?: {
     directory?: string | string[];
+    loadExtensions?: string[];
   };
 }

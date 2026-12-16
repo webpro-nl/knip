@@ -18,7 +18,7 @@ test('Find dependencies with the Changesets plugin', async () => {
     ...baseCounters,
     devDependencies: 1,
     unlisted: 1,
-    processed: 0,
-    total: 0,
+    processed: 1,
+    total: 1,
   });
 });

@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
-import type { Compilers } from '../compilers/types.ts';
+import type { Compiler, Compilers } from '../compilers/types.ts';
 import { FOREIGN_FILE_EXTENSIONS } from '../constants.ts';
 import { debugLog } from '../util/debug.ts';
 import { CompilerError, ConfigurationError } from '../util/errors.ts';
@@ -12,6 +12,7 @@ interface SourceFileManagerOptions {
 }
 
 export class SourceFileManager {
+  readonly compilersByPath = new Map<string, Compiler>();
   sourceTextCache = new Map<string, string | Promise<string>>();
   compilers: Compilers;
   private rawContentHashes = new Map<string, string>();
@@ -22,11 +23,15 @@ export class SourceFileManager {
     this.isSession = isSession;
   }
 
+  getCompiler(filePath: string, ext: string) {
+    return this.compilers.get(ext) ?? this.compilersByPath.get(filePath);
+  }
+
   loadSourceText(filePath: string): string | Promise<string> {
     const cachedSourceText = this.sourceTextCache.get(filePath);
     if (cachedSourceText !== undefined) return cachedSourceText;
     const ext = extname(filePath);
-    const compiler = this.compilers.get(ext);
+    const compiler = this.getCompiler(filePath, ext);
     if (FOREIGN_FILE_EXTENSIONS.has(ext) && !compiler) {
       this.sourceTextCache.set(filePath, '');
       return '';

@@ -1,0 +1,10 @@
+[functions.hello-world]
+verify_jwt = false
+
+[functions.mcp-server]
+verify_jwt = false
+entrypoint = "./functions/mcp-server/entry.ts"
+
+[functions.mcp-tools]
+verify_jwt = false
+entrypoint = "./functions/mcp-tools/nested/entry.ts"

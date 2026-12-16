@@ -1,7 +1,7 @@
-import type { IsPluginEnabled, Plugin, Resolve } from '../../types/config.ts';
+import type { Plugin, Resolve } from '../../types/config.ts';
 import { toIgnore } from '../../util/input.ts';
-import { hasDependency } from '../../util/plugin.ts';
 import { toUnconfig } from '../../util/plugin-config.ts';
+import { getIconSetDependencies } from '../unplugin-icons/index.ts';
 
 // https://unocss.dev/guide/config-file
 // https://github.com/unocss/unocss/blob/main/packages/config/src/index.ts
@@ -10,17 +10,18 @@ const title = 'UnoCSS';
 
 const enablers = ['unocss'];
 
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
-
 const entry = [...toUnconfig('uno.config'), ...toUnconfig('unocss.config')];
 
-// `uno.css` is the unprefixed name of the `virtual:uno.css` module https://unocss.dev/integrations/vite
-const resolve: Resolve = () => [toIgnore('uno.css', 'dependencies')];
+const resolve: Resolve = ({ manifest }) => [
+  // `uno.css` is the unprefixed name of the `virtual:uno.css` module https://unocss.dev/integrations/vite
+  toIgnore('uno.css', 'dependencies'),
+  // Icon sets are referenced only by class names like `i-carbon-sun` https://unocss.dev/presets/icons
+  ...getIconSetDependencies(manifest),
+];
 
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   entry,
   resolve,
 };

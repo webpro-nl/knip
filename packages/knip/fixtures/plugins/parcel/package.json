@@ -1,5 +1,12 @@
 {
   "name": "@plugins/parcel",
+  "source": "pages/admin.html",
+  "targets": {
+    "docs": {
+      "source": ["pages/docs/*.html"]
+    },
+    "main": false
+  },
   "scripts": {
     "start": "parcel src/index.html",
     "build": "parcel build src/index.html"

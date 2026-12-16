@@ -18,7 +18,7 @@ test('Use default Vitest test entries when the config has no test key', async ()
   assert.deepEqual(counters, {
     ...baseCounters,
     files: 1,
-    processed: 4,
-    total: 4,
+    processed: 5,
+    total: 5,
   });
 });

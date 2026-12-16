@@ -1,8 +1,7 @@
-import type { IsPluginEnabled, Plugin, ResolveConfig } from '../../types/config.ts';
+import type { Plugin, ResolveConfig } from '../../types/config.ts';
 import type { PackageJson } from '../../types/package-json.ts';
 import { compact } from '../../util/array.ts';
 import { toEntry } from '../../util/input.ts';
-import { hasDependency } from '../../util/plugin.ts';
 import type { RaycastManifest } from './types.ts';
 
 // https://developers.raycast.com/
@@ -10,8 +9,6 @@ import type { RaycastManifest } from './types.ts';
 const title = 'Raycast';
 
 const enablers = ['@raycast/api'];
-
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
 
 const config = ['package.json'];
 
@@ -30,7 +27,6 @@ const resolveConfig: ResolveConfig<RaycastManifest> = async manifest => [
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   config,
   packageJsonPath,
   resolveConfig,

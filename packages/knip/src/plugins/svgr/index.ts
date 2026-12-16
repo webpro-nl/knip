@@ -1,6 +1,6 @@
-import type { IsPluginEnabled, Plugin, ResolveConfig } from '../../types/config.ts';
-import { type Input, toDependency } from '../../util/input.ts';
-import { hasDependency } from '../../util/plugin.ts';
+import type { Args } from '../../types/args.ts';
+import type { Plugin, ResolveConfig } from '../../types/config.ts';
+import { type Input, toDependency, toEntryPath } from '../../util/input.ts';
 import { toCosmiconfig } from '../../util/plugin-config.ts';
 import type { SvgrConfig } from './types.ts';
 
@@ -11,8 +11,6 @@ import type { SvgrConfig } from './types.ts';
 const title = 'SVGR';
 
 const enablers = ['@svgr/cli', '@svgr/core'];
-
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
 
 const config = ['package.json', ...toCosmiconfig('svgr')];
 
@@ -26,12 +24,19 @@ const resolveConfig: ResolveConfig<SvgrConfig> = async config => {
   return inputs;
 };
 
+const args: Args = {
+  binaries: ['svgr'],
+  string: ['template', 'index-template'],
+  resolveInputs: (parsed, { cwd }) =>
+    [parsed.template, parsed['index-template']].filter(Boolean).map(id => toEntryPath(id, { dir: cwd })),
+};
+
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   config,
   resolveConfig,
+  args,
 };
 
 export default plugin;

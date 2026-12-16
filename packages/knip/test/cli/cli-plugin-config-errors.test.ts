@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { copyFile, readdir, readFile, rm } from 'node:fs/promises';
+import { copyFile, readdir, readFile, rename, rm } from 'node:fs/promises';
 import test from 'node:test';
 import { deserialize } from 'node:v8';
 import { join } from '../../src/util/path.ts';
@@ -28,6 +28,7 @@ for (const [value, message] of [
         assert.equal(result.status, 1);
         assert.deepEqual(JSON.parse(result.stdout), {
           issues: [{ file: 'src/unused.ts', files: [{ name: 'src/unused.ts' }] }],
+          suppressed: [],
         });
       } finally {
         await rm(cwd, { recursive: true, force: true });
@@ -58,6 +59,27 @@ const rejections = resolve('fixtures/plugin-config/floating-rejections');
 
 const knownIssues = 'ERROR: Please fix or visit https://knip.dev/reference/known-issues';
 
+test('A Drizzle config with an inherited schema reports runtime load errors', () => {
+  const cwd = resolve('fixtures/plugins/drizzle');
+  const result = exec('knip --no-progress --no-exit-code', { cwd, env: { KNIP_TEST_DRIZZLE_SCHEMA: '' } });
+  assert.equal(result.status, 2);
+  assert.equal(result.stderr, `ERROR: Error loading drizzle-inherited.config.ts (Missing schema path)\n${knownIssues}`);
+});
+
+test('A JavaScript export in a JSON config cannot supply AST inputs or skip loading', async t => {
+  const cwd = await copyFixture('fixtures/plugins/drizzle');
+  t.after(() => rm(cwd, { recursive: true, force: true }));
+  await rename(join(cwd, 'drizzle.config.ts'), join(cwd, 'drizzle-archive.config.json'));
+
+  const result = exec('knip --no-progress --reporter json --include files', { cwd });
+  assert.equal(result.status, 2);
+  assert.match(result.stderr, /^ERROR: Error loading drizzle-archive\.config\.json /m);
+  const unused = JSON.parse(result.stdout)
+    .issues.map(({ file }: { file: string }) => file)
+    .sort();
+  assert.deepEqual(unused, ['history.ts', 'src/archive.ts', 'src/db/schema/nested/posts.ts', 'src/schema.ts']);
+});
+
 skipIfBun('Immediate floating rejection in a config fails the run after reporting', () => {
   const result = exec('knip --no-progress --reporter json --include files --workspace packages/immediate', {
     cwd: rejections,
@@ -69,6 +91,7 @@ skipIfBun('Immediate floating rejection in a config fails the run after reportin
   );
   assert.deepEqual(JSON.parse(result.stdout), {
     issues: [{ file: 'packages/immediate/src/unused.ts', files: [{ name: 'packages/immediate/src/unused.ts' }] }],
+    suppressed: [],
   });
 });
 
@@ -81,7 +104,7 @@ skipIfBun('Late floating rejection in a config fails the run after reporting', (
     result.stderr,
     `ERROR: Unhandled rejection, likely from packages/late/next.config.js (boom)\n${knownIssues}`
   );
-  assert.deepEqual(JSON.parse(result.stdout), { issues: [] });
+  assert.deepEqual(JSON.parse(result.stdout), { issues: [], suppressed: [] });
 });
 
 skipIfBun('Rejection through a shared service started by another config fails the run', () => {

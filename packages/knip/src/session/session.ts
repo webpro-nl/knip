@@ -4,8 +4,6 @@ import { createOptions, type MainOptions } from '../util/create-options.ts';
 import { createPreprocessor, toReporterOptions } from '../util/preprocessor.ts';
 import { clearResolverCache } from '../util/resolve.ts';
 import { clearModuleResolutionCaches } from '../typescript/resolve-module-names.ts';
-import { clearGlobCache } from '../util/glob-cache.ts';
-import { clearGitignoreCache } from '../util/gitignore-cache.ts';
 import { unload } from '../util/loader.ts';
 import type { WatchChange } from '../util/watch.ts';
 import { buildFileDescriptor, type FileDescriptorOptions } from './file-descriptor.ts';
@@ -25,11 +23,10 @@ export interface Session {
 
 export const createSession = async (options: MainOptions): Promise<Session> => {
   const initialize = async (options: MainOptions) => {
-    const { session, results } = await run(options);
+    const { session, results, suppressionsState } = await run(options);
     if (!session) throw new Error('Unable to initialize watch session');
     const preprocess = options.preprocessor.length > 0 ? await createPreprocessor(options.preprocessor) : undefined;
-    const updateResults = async () => {
-      const collected = session.getIssues();
+    const updateResults = async (collected = session.getIssues()) => {
       const data = preprocess
         ? await preprocess({ ...toReporterOptions(options, results), ...structuredClone(collected) })
         : collected;
@@ -37,10 +34,12 @@ export const createSession = async (options: MainOptions): Promise<Session> => {
       results.counters = data.counters;
       results.tagHints = data.tagHints;
       results.configurationHints = data.configurationHints;
+      results.suppressedIssues = data.suppressedIssues ?? results.suppressedIssues;
+      results.suppressedCount = data.suppressedCount ?? 0;
       results.hasConfigLoadErrors = collected.hasConfigLoadErrors;
     };
-    await updateResults();
-    return { session, results, options, updateResults, preprocess };
+    if (preprocess) await updateResults(results);
+    return { session, results, options, updateResults, hasTransformedIssues: Boolean(preprocess || suppressionsState) };
   };
 
   let current = await initialize(options);
@@ -59,8 +58,6 @@ export const createSession = async (options: MainOptions): Promise<Session> => {
       const startTime = performance.now();
       clearResolverCache();
       clearModuleResolutionCaches();
-      clearGlobCache();
-      clearGitignoreCache();
       const { configurationFiles } = current.session;
       if (configurationFiles) unload(configurationFiles.getAffected(changes, current.options.cwd));
       const nextOptions = await createOptions(current.options.createdFrom, true);
@@ -80,7 +77,7 @@ export const createSession = async (options: MainOptions): Promise<Session> => {
       );
       return update;
     },
-    getIssues: () => (current.preprocess ? results : current.session.getIssues()),
+    getIssues: () => (current.hasTransformedIssues ? results : current.session.getIssues()),
     getResults: () => results,
     describeFile: (filePath, opts) =>
       buildFileDescriptor(

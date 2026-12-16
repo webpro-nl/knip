@@ -1,0 +1,13 @@
+{
+  "name": "@plugins/prettier-shared-config",
+  "type": "module",
+  "exports": "./preset.js",
+  "scripts": {
+    "format": "prettier --check ."
+  },
+  "dependencies": {
+    "prettier": "*",
+    "prettier-plugin-tailwindcss": "*"
+  },
+  "prettier": "@plugins/prettier-shared-config"
+}

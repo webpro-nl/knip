@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
-import { renameSync, writeFileSync } from 'node:fs';
+import { appendFileSync, renameSync, writeFileSync } from 'node:fs';
 import { rm } from 'node:fs/promises';
 import test from 'node:test';
 import { setTimeout } from 'node:timers/promises';
@@ -9,8 +9,9 @@ import { copyFixture } from '../helpers/copy-fixture.ts';
 import { cliPath, runtime } from '../helpers/exec.ts';
 import { resolve } from '../helpers/resolve.ts';
 
-test('CLI watch reloads JSON and imported plugin configuration', async t => {
+test('CLI watch refreshes import globs and reloads configuration', async t => {
   const cwd = await copyFixture('fixtures/session-incremental');
+  appendFileSync(join(cwd, 'index.ts'), "import.meta.glob('./page-*.ts');\n");
 
   const child = spawn(runtime, [cliPath, '--watch', '--debug', '--directory', cwd, '--no-exit-code'], {
     cwd: resolve('.'),
@@ -53,7 +54,17 @@ test('CLI watch reloads JSON and imported plugin configuration', async t => {
     renameSync(tmpPath, join(cwd, fileName));
   };
 
+  const unusedPage = /^page-new\.ts *$/m;
+  // If a pass still queued for page-new.ts reads index.ts first, the index.ts event is skipped and prints no report
+  const indexHandled = /Watcher: (?:= index\.ts|\S+ index\.ts[\s\S]*\d+ files \()/;
   await waitForReport(report => report.includes('originalUnused') && report.includes('Unused files'));
+  writeFileSync(join(cwd, 'page-new.ts'), 'export {};\n');
+  await waitForReport(report => report.includes('page-new.ts'));
+  const offset = stdout.length;
+  appendFileSync(join(cwd, 'index.ts'), '\n');
+  await waitForReport(
+    report => indexHandled.test(stdout.slice(offset)) && !unusedPage.test(report) && report.includes('originalUnused')
+  );
   writeFileSync(join(cwd, 'value.ts'), 'export const value = 1;\nexport const changedUnused = 2;\n');
   await waitForReport(report => report.includes('changedUnused') && report.includes('missing-command'));
 

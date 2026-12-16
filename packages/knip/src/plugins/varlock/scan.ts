@@ -5,7 +5,7 @@ import { toModule, toEntryPath, toDependency } from '../../util/input.ts';
 import { isDirectory, isFile, tryRealpath } from '../../util/fs.ts';
 import { getPackageNameFromModuleSpecifier } from '../../util/modules.ts';
 import { dirname, isInternal, join, toAbsolute } from '../../util/path.ts';
-import { isGitIgnored } from '../../util/glob-core.ts';
+import { isGitIgnored } from '../../util/glob.ts';
 import { debugLog } from '../../util/debug.ts';
 import { hasUrlScheme } from '../../util/url.ts';
 import { parseVarlockFile } from './parse.ts';
@@ -35,7 +35,7 @@ export const scanVarlockFiles = (paths: string[], cwd: string) => {
   const visited = new Set<string>();
 
   for (const path of queue) {
-    if (!isFile(path) || isGitIgnored(path)) continue;
+    if (!isFile(path) || isGitIgnored(path, false)) continue;
     const realPath = tryRealpath(path);
     if (visited.has(realPath)) continue;
     visited.add(realPath);

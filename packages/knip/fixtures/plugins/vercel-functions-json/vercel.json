@@ -1,0 +1,5 @@
+{
+  "functions": {
+    "api/hello.js": { "maxDuration": 30, "includeFiles": "templates/**" }
+  }
+}

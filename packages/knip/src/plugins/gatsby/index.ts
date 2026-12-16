@@ -1,7 +1,6 @@
-import type { IsPluginEnabled, Plugin, ResolveConfig } from '../../types/config.ts';
+import type { Plugin, ResolveConfig } from '../../types/config.ts';
 import { toModule, toDependency, toEntry } from '../../util/input.ts';
-import { hasDependency } from '../../util/plugin.ts';
-import type { GatsbyActions, GatsbyConfig, GatsbyNode } from './types.ts';
+import type { GatsbyActions, GatsbyConfig, GatsbyNode, GatsbyPlugin } from './types.ts';
 
 // https://github.com/gatsbyjs/gatsby/blob/master/docs/docs/reference/gatsby-project-structure.md
 // https://github.com/gatsbyjs/gatsby/blob/master/docs/docs/reference/config-files/gatsby-config.md
@@ -9,8 +8,6 @@ import type { GatsbyActions, GatsbyConfig, GatsbyNode } from './types.ts';
 const title = 'Gatsby';
 
 const enablers = ['gatsby', 'gatsby-cli'];
-
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
 
 const config = ['gatsby-{config,node}.{js,mjs,jsx,ts,tsx}', 'plugins/**/gatsby-node.{js,mjs,jsx,ts,tsx}'];
 
@@ -23,14 +20,22 @@ const production = [
   'plugins/**/gatsby-{browser,ssr}.{js,jsx,ts,tsx}',
 ];
 
+const getPluginNames = (plugins: unknown): string[] =>
+  (Array.isArray(plugins) ? (plugins as GatsbyPlugin[]) : []).flatMap(plugin => {
+    if (typeof plugin === 'string') return [plugin];
+    if (!plugin || typeof plugin.resolve !== 'string') return [];
+    const { plugins: subPlugins, gatsbyRemarkPlugins } = plugin.options ?? {};
+    return [plugin.resolve, ...getPluginNames(subPlugins), ...getPluginNames(gatsbyRemarkPlugins)];
+  });
+
 const resolveConfig: ResolveConfig<GatsbyConfig | GatsbyNode> = async (localConfig, options) => {
   const { configFileName } = options;
 
   const entries = production.map(id => toEntry(id, { production: true }));
 
   if (configFileName.includes('gatsby-config')) {
-    const plugins = (localConfig as GatsbyConfig).plugins ?? [];
-    return [...entries, ...plugins.map(plugin => toModule(typeof plugin === 'string' ? plugin : plugin.resolve))];
+    const plugins = getPluginNames((localConfig as GatsbyConfig).plugins);
+    return [...entries, ...plugins.map(id => toModule(id))];
   }
 
   if (configFileName.includes('gatsby-node')) {
@@ -49,7 +54,6 @@ const resolveConfig: ResolveConfig<GatsbyConfig | GatsbyNode> = async (localConf
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   config,
   production,
   resolveConfig,

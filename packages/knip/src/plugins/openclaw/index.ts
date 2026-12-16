@@ -1,6 +1,7 @@
 import type { IsLoadConfig, IsPluginEnabled, Plugin, ResolveConfig, ResolveFromAST } from '../../types/config.ts';
 import { collectPropertyValues } from '../../typescript/ast-helpers.ts';
 import { _parseFile } from '../../typescript/ast-nodes.ts';
+import { arrayify } from '../../util/array.ts';
 import { type Input, toEntryPath, toEntry } from '../../util/input.ts';
 import type { OpenClawManifest } from './types.ts';
 
@@ -15,13 +16,10 @@ const config = ['package.json', 'openclaw.plugin.json'];
 const isLoadConfig: IsLoadConfig = ({ configFileName }) => configFileName === 'package.json';
 
 const toEntries = (value: unknown, dir: string): Input[] =>
-  (Array.isArray(value) ? value : [value]).flatMap(entry =>
-    typeof entry === 'string' ? [toEntryPath(entry, { production: true, dir })] : []
-  );
+  arrayify(value).map(entry => toEntryPath(entry, { production: true, dir }));
 
 const toHookEntries = (value: unknown): Input[] =>
-  (Array.isArray(value) ? value : [value]).flatMap(entry => {
-    if (typeof entry !== 'string') return [];
+  arrayify(value).flatMap(entry => {
     const dir = entry.trim().replace(/\/+$/, '');
     return dir ? [toEntry(`${dir}/{handler,index}.{ts,js}`, { production: true })] : [];
   });

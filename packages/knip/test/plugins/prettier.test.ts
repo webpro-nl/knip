@@ -57,6 +57,18 @@ test('Find dependencies with the Prettier plugin (--config arg with -c check fla
   });
 });
 
+test('Find dependencies with the Prettier plugin (string config to shared config in workspace)', async () => {
+  const cwd = resolve('fixtures/plugins/prettier-shared-config');
+  const options = await createOptions({ cwd });
+  const { counters } = await main(options);
+
+  assert.deepEqual(counters, {
+    ...baseCounters,
+    processed: 1,
+    total: 1,
+  });
+});
+
 test('Find dependencies with the Prettier plugin (.json5 config)', async () => {
   const cwd = resolve('fixtures/plugins/prettier-json5');
   const options = await createOptions({ cwd });

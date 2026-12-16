@@ -1,6 +1,7 @@
 {
   "name": "@plugins/lefthook__app",
   "devDependencies": {
-    "prettier": "*"
+    "prettier": "*",
+    "sort-package-json": "*"
   }
 }

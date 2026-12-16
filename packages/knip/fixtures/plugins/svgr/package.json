@@ -1,11 +1,11 @@
 {
   "name": "@plugins/svgr",
+  "scripts": {
+    "build": "svgr --template svgr/template.js --index-template svgr/index-template.js --out-dir src/icons -- assets"
+  },
   "devDependencies": {
     "@svgr/cli": "*",
     "@svgr/plugin-jsx": "*",
     "@svgr/plugin-svgo": "*"
-  },
-  "scripts": {
-    "build": "svgr"
   }
 }

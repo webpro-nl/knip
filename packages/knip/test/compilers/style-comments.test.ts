@@ -76,3 +76,13 @@ ${directive(realSpecifier)}
     );
   }
 });
+
+test('Ignore stylesheet directives in line comments', () => {
+  for (const { name, compiler, path, directive } of compilers) {
+    if (name === 'Tailwind CSS') continue;
+    const lineComments = `// ${directive('line-comment')}
+.icon { background: url(//cdn.example.org/icon.png); }
+${directive('real')} // ${directive('trailing-comment')}`;
+    assert.equal(compiler(lineComments, path), "import _$0 from 'real';", `${name}: line comments`);
+  }
+});

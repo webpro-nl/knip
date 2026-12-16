@@ -1,6 +1,5 @@
-import type { IsPluginEnabled, Plugin, ResolveConfig } from '../../types/config.ts';
+import type { Plugin, ResolveConfig } from '../../types/config.ts';
 import { toModule } from '../../util/input.ts';
-import { hasDependency } from '../../util/plugin.ts';
 import type { PayloadConfig } from './types.ts';
 
 // https://payloadcms.com/docs/configuration/overview
@@ -8,8 +7,6 @@ import type { PayloadConfig } from './types.ts';
 const title = 'Payload CMS';
 
 const enablers = ['payload'];
-
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
 
 const config = ['payload.config.{js,ts}', 'src/payload.config.{js,ts}'];
 
@@ -37,7 +34,6 @@ const project = ['!migrations/**', '!src/migrations/**', '!payload-types.ts', '!
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   config,
   resolveConfig,
   project,

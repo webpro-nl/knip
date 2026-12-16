@@ -1,11 +1,10 @@
-import type { IsPluginEnabled, Plugin, RegisterCompilers, Resolve, ResolveConfig } from '../../types/config.ts';
+import type { Plugin, RegisterCompilers, Resolve, ResolveConfig } from '../../types/config.ts';
 import { isDirectory } from '../../util/fs.ts';
 import { _syncGlob } from '../../util/glob.ts';
 import type { Input } from '../../util/input.ts';
 import { toAlias, toConfig, toModule, toEntryPath, toDependency, toEntry, toIgnore } from '../../util/input.ts';
 import { loadTSConfig } from '../../util/load-tsconfig.ts';
-import { isInternal, join, toAbsolute } from '../../util/path.ts';
-import { hasDependency } from '../../util/plugin.ts';
+import { isInternal, join, toAbsolute, toPosix } from '../../util/path.ts';
 import {
   buildAutoImportMap,
   collectLocalImportPaths,
@@ -19,8 +18,6 @@ import type { NuxtConfig } from './types.ts';
 const title = 'Nuxt';
 
 const enablers = ['nuxt', 'nuxt-nightly'];
-
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
 
 const config = ['nuxt.config.{js,cjs,mjs,ts,cts,mts}'];
 
@@ -66,7 +63,7 @@ const resolve: Resolve = () => [
 ];
 
 // Nuxt aliases are unavailable until `nuxt prepare` generates `.nuxt/tsconfig.json`.
-const resolveAlias = (specifier: string, srcDir: string, rootDir: string) => {
+export const resolveAlias = (specifier: string, srcDir: string, rootDir: string) => {
   if (specifier.startsWith('~~/') || specifier.startsWith('@@/')) return join(rootDir, specifier.slice(3));
   if (specifier.startsWith('~/') || specifier.startsWith('@/')) return join(srcDir, specifier.slice(2));
   return specifier;
@@ -99,19 +96,20 @@ const addAppEntries = (inputs: Input[], srcDir: string, serverDir: string, confi
   inputs.push(toEntry(join(srcDir, pages(config.dir?.pages)), { production: true }));
   for (const id of plugins(config.dir?.plugins)) inputs.push(toEntry(join(srcDir, id), { production: true }));
   inputs.push(toEntry(join(srcDir, 'components/global/**/*.{vue,jsx,tsx}'), { production: true }));
-  for (const id of server) inputs.push(toEntry(join(dir, serverDir, id), { production: true }));
+  for (const id of server) inputs.push(toEntry(join(serverDir, id), { production: true }));
   inputs.push(toEntry(join(dir, modules), { production: true }));
   if (config.css)
     for (const id of config.css) inputs.push(toEntryPath(resolveAlias(id, srcDir, dir), { production: true }));
 };
 
-const findLayerConfigs = (cwd: string): string[] => _syncGlob({ cwd, patterns: [`layers/*/${config.at(0)}`] });
+const findLayerConfigs = (cwd: string) => _syncGlob({ cwd, patterns: [`layers/*/${config.at(0)}`] });
 
 const definitionFiles = [
   '.nuxt/imports.d.ts',
   '.nuxt/components.d.ts',
   '.nuxt/types/nitro-routes.d.ts',
   '.nuxt/types/nitro-imports.d.ts',
+  '.nuxt/types/server-imports.d.ts',
 ];
 
 const registerCompilers: RegisterCompilers = async ({ cwd, hasDependency, registerCompiler }) => {
@@ -132,7 +130,7 @@ const resolveConfig: ResolveConfig<NuxtConfig> = async (localConfig, options) =>
   const { configFileDir: cwd } = options;
   const hasAppDir = isDirectory(cwd, 'app');
   const srcDir = toAbsolute(localConfig.srcDir ?? (hasAppDir ? join(cwd, 'app') : cwd), cwd);
-  const serverDir = localConfig.serverDir ?? 'server';
+  const serverDir = toAbsolute(toPosix(localConfig.serverDir || 'server'), cwd);
   const inputs: Input[] = [];
 
   const addModule = (id: string) => {
@@ -155,6 +153,14 @@ const resolveConfig: ResolveConfig<NuxtConfig> = async (localConfig, options) =>
     if (typeof src === 'string') inputs.push(toModule(resolveAlias(src, srcDir, cwd), { dir: cwd, production: true }));
   }
 
+  for (const { handler } of localConfig.serverHandlers ?? []) {
+    if (typeof handler !== 'string') continue;
+    const specifier = handler.startsWith('#server/')
+      ? join(serverDir, handler.slice(8))
+      : resolveAlias(handler, srcDir, cwd);
+    inputs.push(toEntryPath(specifier, { production: true }));
+  }
+
   addAppEntries(inputs, srcDir, serverDir, localConfig, cwd);
 
   const sharedDir = toAbsolute(localConfig.dir?.shared ?? 'shared', cwd);
@@ -175,10 +181,13 @@ const resolveConfig: ResolveConfig<NuxtConfig> = async (localConfig, options) =>
   for (const source of toLayerSources(localConfig.extends)) {
     if (remoteSourcePrefixes.some(prefix => source.startsWith(prefix))) continue;
     const target = resolveAlias(source, srcDir, cwd);
-    const resolved = isInternal(target) ? toAbsolute(target, cwd) : target;
-    const configs = _syncGlob({ cwd: resolved, patterns: config });
-    if (configs.length > 0) for (const cfg of configs) inputs.push(toConfig('nuxt', cfg));
-    else inputs.push(isInternal(target) ? toDependency(source) : toDependency(source, { production: true }));
+    if (!isInternal(target)) {
+      inputs.push(toDependency(source, { production: true }));
+      continue;
+    }
+    const configs = _syncGlob({ cwd: toAbsolute(target, cwd), patterns: config });
+    if (configs.size > 0) for (const cfg of configs) inputs.push(toConfig('nuxt', cfg));
+    else inputs.push(toDependency(source));
   }
 
   for (const layerConfig of findLayerConfigs(cwd)) {
@@ -209,7 +218,6 @@ const resolveConfig: ResolveConfig<NuxtConfig> = async (localConfig, options) =>
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   config,
   entry,
   production,

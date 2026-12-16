@@ -3,10 +3,15 @@
   "scripts": {
     "prisma:generate": "prisma generate"
   },
+  "dependencies": {
+    "@prisma/client": "*"
+  },
   "devDependencies": {
     "prisma": "*",
     "prisma-json-types-generator": "*",
     "prisma-zod-generator": "*",
-    "prisma-openapi": "*"
+    "prisma-openapi": "*",
+    "zod-prisma-types": "*",
+    "prisma-nestjs-graphql": "*"
   }
 }

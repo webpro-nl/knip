@@ -1,5 +1,4 @@
 import type { Program } from 'oxc-parser';
-import { blockCommentMatcher, lineCommentMatcher, scriptExtractor } from '../../compilers/compilers.ts';
 import {
   findImportedCalls,
   findProperty,
@@ -8,9 +7,8 @@ import {
   unwrapExpression,
 } from '../../typescript/ast-helpers.ts';
 import { getStringValue } from '../../typescript/ast-nodes.ts';
-import { isFile, loadFile } from '../../util/fs.ts';
-import { type Input, toEntryPath } from '../../util/input.ts';
-import { dirname, isInternal, join, toAbsolute } from '../../util/path.ts';
+import { type Input, toAlias, toEntryPath } from '../../util/input.ts';
+import { isInternal, join, toAbsolute } from '../../util/path.ts';
 import { getDependenciesFromConfig } from '../babel/index.ts';
 import { toProviderInput } from '../mdx/index.ts';
 
@@ -43,62 +41,13 @@ export const getMdxInputs = (program: Program, dir: string): Input[] => {
   return inputs;
 };
 
-const moduleTypePattern = /\btype\s*=\s*["']?module["']?/i;
+export const toRootAlias = (rootDir: string, publicDir?: string): Input =>
+  toAlias('/*', publicDir ? [join(publicDir, '*'), './*'] : ['./*'], { dir: rootDir });
 
-const srcAttrPattern = /\bsrc\s*=\s*["']([^"']+)["']/i;
-
-const importSpecPattern = /\bimport\b(?:\s*\(\s*|(?:[\w$*,{}\s]*\bfrom\b)?\s*)(['"])([^'"]+)\1/g;
-
-const isFilePath = (specifier: string) =>
-  specifier.startsWith('/') || specifier.startsWith('./') || specifier.startsWith('../');
-
-const getScriptSources = (html: string, htmlDir: string, rootDir: string, publicDir?: string): string[] => {
-  const sources: string[] = [];
-  const resolveSource = (src: string) => (src.startsWith('/') ? join(rootDir, src) : toAbsolute(src, htmlDir));
-
-  for (const [, attrs, body] of html.matchAll(scriptExtractor)) {
-    const srcMatch = attrs.match(srcAttrPattern);
-    if (srcMatch) {
-      const src = srcMatch[1].trim();
-      if (!src || /^(?:[\w+.-]+:|\/\/)/.test(src)) continue;
-      if (publicDir && src.startsWith('/')) {
-        const publicPath = join(publicDir, src.split(/[?#]/, 1)[0]);
-        if (publicPath.startsWith(join(publicDir, '/')) && isFile(publicPath)) {
-          sources.push(publicPath);
-          continue;
-        }
-      }
-      if (moduleTypePattern.test(attrs)) sources.push(resolveSource(src));
-      continue;
-    }
-
-    if (moduleTypePattern.test(attrs) && body) {
-      const code = body.replace(blockCommentMatcher, '').replace(lineCommentMatcher, '');
-      for (const importMatch of code.matchAll(importSpecPattern)) {
-        const specifier = importMatch[2];
-        if (isFilePath(specifier)) sources.push(resolveSource(specifier));
-      }
-    }
-  }
-
-  return sources;
-};
-
-export const getHtmlScriptEntries = async (
-  htmlPath: string,
-  rootDir = dirname(htmlPath),
-  publicDir?: string
-): Promise<Input[]> => {
-  if (!isFile(htmlPath)) return [];
-
-  const html = await loadFile(htmlPath);
-  return getScriptSources(html, dirname(htmlPath), rootDir, publicDir).map(src =>
-    toEntryPath(src, { production: true })
-  );
-};
-
-export const getIndexHtmlEntries = (rootDir: string, publicDir?: string): Promise<Input[]> =>
-  getHtmlScriptEntries(join(rootDir, 'index.html'), rootDir, publicDir);
+export const getIndexHtmlInputs = (rootDir: string, publicDir?: string): Input[] => [
+  toEntryPath(join(rootDir, 'index.html'), { production: true }),
+  toRootAlias(rootDir, publicDir),
+];
 
 export const getVitePluginDirs = (program: Program, specifiers: string[], key: string): string[] | undefined => {
   let dirs: string[] | undefined;

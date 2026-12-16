@@ -1,3 +1,10 @@
+type Source = string | string[];
+
+export type ParcelManifest = {
+  source?: Source;
+  targets?: Record<string, false | { source?: Source }>;
+};
+
 export type ParcelConfig = {
   extends?: string | string[];
   resolvers?: string | string[];

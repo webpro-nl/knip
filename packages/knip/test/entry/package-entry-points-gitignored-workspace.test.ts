@@ -20,3 +20,9 @@ test('Exclude ignored workspace package entries after source mapping', async () 
     total: 2,
   });
 });
+
+test('Include files in an ignored workspace when gitignore is disabled', async () => {
+  const options = await createOptions({ cwd, gitignore: false });
+  const { issues } = await main(options);
+  assert('packages/archived/unused.ts' in issues.files);
+});

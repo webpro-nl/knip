@@ -2,7 +2,7 @@ import type { IsPluginEnabled, Plugin, PluginOptions, ResolveConfig } from '../.
 import { arrayify } from '../../util/array.ts';
 import { _glob } from '../../util/glob.ts';
 import { type Input, toConfig, toModule, toDependency, toEntry } from '../../util/input.ts';
-import { extname, isInternal, join, normalize, toAbsolute } from '../../util/path.ts';
+import { extname, isInNodeModules, isInternal, join, normalize, toAbsolute } from '../../util/path.ts';
 import { hasDependency } from '../../util/plugin.ts';
 import { getDependenciesFromConfig } from '../babel/index.ts';
 import type { BabelConfigObj } from '../babel/types.ts';
@@ -31,27 +31,38 @@ const entry = ['**/__tests__/**/*.?(c|m)[jt]s?(x)', '**/?(*.)+(spec|test).?(c|m)
 
 const rootDirRe = /<rootDir>/;
 
+const circusRunners = new Set(['circus', 'jest-circus', 'jest-circus/runner']);
+
 const isBabelJest = (transformer: [string, unknown]): transformer is [string, BabelConfigObj] =>
   transformer[0] === 'babel-jest';
+
+const isTestProject = (project: JestInitialOptions) =>
+  (!project.runner || project.runner === 'jest-runner') &&
+  !project.roots &&
+  !project.testPathIgnorePatterns &&
+  arrayify(project.testMatch).every(pattern => !pattern.startsWith('!'));
+
+const getInlineProjectRootDir = (project: JestInitialOptions, { configFileDir, cwd }: PluginOptions) =>
+  typeof project.rootDir === 'string' && project.rootDir
+    ? toAbsolute(project.rootDir.replace(rootDirRe, configFileDir), cwd)
+    : configFileDir;
 
 const resolveDependencies = async (
   config: JestInitialOptions,
   rootDir: string,
   options: PluginOptions
 ): Promise<Input[]> => {
-  const { configFileDir } = options;
-
   if (config?.preset) {
     const { preset } = config;
     if (isInternal(preset)) {
-      const presetConfigPath = toAbsolute(preset, configFileDir);
+      const presetConfigPath = toAbsolute(preset, rootDir);
       const presetConfig = await resolveExtensibleConfig(presetConfigPath);
       config = Object.assign({}, presetConfig, config);
     }
   }
 
   const presets = (config.preset ? [config.preset] : []).map(preset =>
-    isInternal(preset) ? preset : join(preset, 'jest-preset')
+    isInternal(preset) ? toAbsolute(preset, rootDir) : join(preset, 'jest-preset')
   );
 
   const projects: Input[] = [];
@@ -65,13 +76,21 @@ const resolveDependencies = async (
       // Jest uses glob's `{ windowsPathsNoEscape: true }`, which we don't
       // currently implement.
       const pattern = project.replace(rootDirRe, rootDir);
-      const files = await _glob({ patterns: [pattern, join(pattern, configPattern)], cwd: options.cwd });
+      const files = _glob({ patterns: [pattern, join(pattern, configPattern)], cwd: options.cwd });
       for (const file of files) {
         if (configExtensions.includes(extname(file).slice(1))) projects.push(toConfig('jest', file));
       }
     } else {
-      const dependencies = await resolveDependencies(project, rootDir, options);
-      for (const dependency of dependencies) projects.push(dependency);
+      const dir = getInlineProjectRootDir(project, options);
+      if (project.testMatch && isTestProject(project)) {
+        for (const pattern of arrayify(project.testMatch))
+          projects.push(toEntry(pattern.replace(rootDirRe, dir), { dir }));
+      }
+      const dependencies = await resolveDependencies(project, dir, options);
+      for (const dependency of dependencies) {
+        dependency.specifier = dependency.specifier.replace(rootDirRe, dir);
+        projects.push(dependency);
+      }
     }
   }
 
@@ -79,6 +98,10 @@ const resolveDependencies = async (
     ? [resolveWithPrefix('jest-runner-', typeof config.runner === 'string' ? config.runner : config.runner[0], rootDir)]
     : [];
   const runtime = config.runtime && config.runtime !== 'jest-circus' ? [config.runtime] : [];
+  const testRunner =
+    config.testRunner && !circusRunners.has(config.testRunner)
+      ? [config.testRunner === 'jasmine2' ? 'jest-jasmine2' : config.testRunner]
+      : [];
   const environments: Input[] = [];
   if (config.testEnvironment === 'node') {
     environments.push(toDependency('jest-environment-node', { optional: true }));
@@ -118,12 +141,16 @@ const resolveDependencies = async (
   const testResultsProcessor = config.testResultsProcessor ? [config.testResultsProcessor] : [];
   const snapshotResolver = config.snapshotResolver ? [config.snapshotResolver] : [];
   const snapshotSerializers = config.snapshotSerializers ?? [];
+  const prettierPath = config.prettierPath
+    ? [toModule(config.prettierPath, isInNodeModules(config.prettierPath) ? { optional: true } : undefined)]
+    : [];
+  const dependencyExtractor = config.dependencyExtractor ? [config.dependencyExtractor] : [];
+  const hasteImpl = config.haste?.hasteImplModulePath ? [config.haste.hasteImplModulePath] : [];
   const testSequencer = config.testSequencer
     ? [resolveWithPrefix('jest-sequencer-', config.testSequencer, rootDir)]
     : [];
 
-  const setupFiles = config.setupFiles ?? [];
-  const setupFilesAfterEnv = config.setupFilesAfterEnv ?? [];
+  const setupFiles = [...(config.setupFiles ?? []), ...(config.setupFilesAfterEnv ?? [])];
   const globalSetup = config.globalSetup ? [config.globalSetup] : [];
   const globalTeardown = config.globalTeardown ? [config.globalTeardown] : [];
 
@@ -132,18 +159,21 @@ const resolveDependencies = async (
     ...projects,
     ...runner,
     ...runtime,
+    ...testRunner,
     ...environments,
     ...resolvers,
     ...reporters,
     ...watchPlugins,
-    ...setupFiles,
-    ...setupFilesAfterEnv,
+    ...setupFiles.map(id => (isInternal(id) ? toAbsolute(id, rootDir) : id)),
     ...transform,
     ...moduleNameMapper,
     ...testResultsProcessor,
     ...snapshotResolver,
     ...snapshotSerializers,
     ...testSequencer,
+    ...prettierPath,
+    ...dependencyExtractor,
+    ...hasteImpl,
     ...globalSetup,
     ...globalTeardown,
   ].map(id => (typeof id === 'string' ? toModule(id) : id));

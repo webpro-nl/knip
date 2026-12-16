@@ -17,7 +17,7 @@ test('Find package binaries and entry files in mise TOML tasks', async () => {
     ...baseCounters,
     files: 2,
     devDependencies: 1,
-    processed: 5,
-    total: 5,
+    processed: 7,
+    total: 7,
   });
 });

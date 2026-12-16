@@ -1,44 +1,65 @@
-import type { IsPluginEnabled, Plugin, ResolveConfig } from '../../types/config.ts';
+import type { Args } from '../../types/args.ts';
+import type { Plugin, ResolveConfig } from '../../types/config.ts';
 import { arrayify } from '../../util/array.ts';
 import { type Input, toModule, toEntryPath, toEntry } from '../../util/input.ts';
-import { join, toAbsolute } from '../../util/path.ts';
-import { hasDependency } from '../../util/plugin.ts';
-import type { PlaywrightTestConfig } from './types.ts';
+import { dirname, isSameOrAncestor, join, toAbsolute } from '../../util/path.ts';
+import type { PlaywrightProject, PlaywrightTestConfig } from './types.ts';
 
 // https://playwright.dev/docs/test-configuration
+// https://github.com/microsoft/playwright/blob/3c14ce782706e0a5c474a7034e5eafbd4fe0b7a4/packages/playwright/src/common/config.ts#L308
 
 const title = 'Playwright';
 
 const enablers = ['@playwright/test'];
 
-const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
-
 const config = ['playwright.config.{js,cjs,mjs,ts,cts,mts}'];
 
 export const entry = ['**/*.@(spec|test).?(c|m)[jt]s?(x)'];
 
-const toEntryPatterns = (
-  testMatch: string | RegExp | Array<string | RegExp>,
-  configDir: string,
-  localConfig: PlaywrightTestConfig,
-  rootConfig: PlaywrightTestConfig
-) => {
-  const testDir = localConfig.testDir ?? rootConfig.testDir;
+const toEntryPatterns = (project: PlaywrightProject, rootConfig: PlaywrightTestConfig, configDir: string) => {
+  const testDir = project.testDir ?? rootConfig.testDir;
   const dir = testDir ? toAbsolute(testDir, configDir) : configDir;
-  const patterns = [testMatch].flat().filter((p): p is string => typeof p === 'string');
-  return patterns.map(pattern => toEntry(join(dir, pattern)));
+  const projectPatterns = arrayify(project.testMatch);
+  const rootPatterns = arrayify(rootConfig.testMatch);
+  const patterns = projectPatterns.length ? projectPatterns : rootPatterns.length ? rootPatterns : entry;
+  const inputs: Input[] = [];
+  for (const pattern of patterns) {
+    const id = pattern.startsWith('**/') ? pattern.slice(3) : pattern;
+    inputs.push(toEntry(join(dir, '**', id)));
+    for (let base = dirname(dir); base !== dirname(base); base = dirname(base)) {
+      const specifier = join(base, id);
+      if (isSameOrAncestor(dir, specifier)) inputs.push(toEntry(specifier));
+    }
+  }
+  return inputs;
 };
 
-const builtinReporters = ['dot', 'line', 'list', 'junit', 'html', 'blob', 'json', 'github', 'null'];
+const builtinReporters = [
+  'dot',
+  'line',
+  'list',
+  'junit',
+  'html',
+  'blob',
+  'json',
+  'github',
+  'null',
+  'failures',
+  'perfetto',
+  'coverage',
+];
 
-export const resolveConfig: ResolveConfig<PlaywrightTestConfig> = async (localConfig, options) => {
+export const resolveConfig: ResolveConfig<PlaywrightTestConfig> = (localConfig, options) => {
   const { configFileDir } = options;
 
   const inputs: Input[] = [];
   for (const id of arrayify(localConfig.globalSetup)) inputs.push(toEntryPath(toAbsolute(id, configFileDir)));
   for (const id of arrayify(localConfig.globalTeardown)) inputs.push(toEntryPath(toAbsolute(id, configFileDir)));
 
-  for (const server of [localConfig.webServer].flat()) {
+  const servers = [localConfig.webServer];
+  for (const project of localConfig.projects ?? []) servers.push(project.webServer);
+
+  for (const server of servers.flat()) {
     if (!server?.command) continue;
     const dir = server.cwd ? toAbsolute(server.cwd, configFileDir) : configFileDir;
     for (const input of options.getInputsFromScripts(server.command, {
@@ -50,7 +71,7 @@ export const resolveConfig: ResolveConfig<PlaywrightTestConfig> = async (localCo
     }
   }
 
-  const projects = localConfig.projects ? [localConfig, ...localConfig.projects] : [localConfig];
+  const projects = localConfig.projects ?? [localConfig];
 
   const reporters = [localConfig.reporter].flat().flatMap(reporter => {
     const name = typeof reporter === 'string' ? reporter : reporter?.[0];
@@ -59,21 +80,23 @@ export const resolveConfig: ResolveConfig<PlaywrightTestConfig> = async (localCo
   });
 
   return projects
-    .flatMap(config => toEntryPatterns(config.testMatch ?? entry, configFileDir, config, localConfig))
+    .flatMap(project => toEntryPatterns(project, localConfig, configFileDir))
     .concat(reporters.map(id => toModule(id)))
     .concat(inputs);
 };
 
-const args = {
+const toConfigPath = (id: string) => (/\.[cm]?[jt]s$/.test(id) ? id : `./${join(id, 'playwright.config')}`);
+
+const args: Args = {
   positional: true,
   args: (args: string[]) => args.filter(arg => arg !== 'install' && arg !== 'test'),
-  config: true,
+  alias: { config: ['c'] },
+  config: [['config', toConfigPath]],
 };
 
 const plugin: Plugin = {
   title,
   enablers,
-  isEnabled,
   config,
   entry,
   resolveConfig,
