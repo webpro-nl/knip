@@ -20,6 +20,9 @@ the path is explicit, not relative to the test file.
   non-zero count or a specific identifier. Leave out empty checks such as
   `assert.deepEqual(Object.keys(issues.files), [])`: the `counters` assertion
   already covers them.
+- Give each condition a change adds a case that fails without it. Remove or
+  invert them one at a time: reverting the whole change doesn't show which ones
+  are covered.
 - `counters.total` counts project files and `processed` analyzed files; neither
   counts findings.
 

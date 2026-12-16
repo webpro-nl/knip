@@ -43,6 +43,10 @@ Read the writing-a-plugin docs first:
 - When another plugin already loads the config file, read this tool's section
   from that loaded config instead of loading or parsing the file again (oxlint
   reads Vite+ `lint` from the loaded Vite config).
+- When adding an option, flag or built-in name, read the tool's full list in its
+  source and cover the forms real projects use: the CLI flag for a config option
+  (`oxlint --type-aware` for `options.typeAware`), an older spelling
+  (Stylelint's `--customSyntax`) and the other built-ins next to it.
 - For a drop-in replacement of a tool, re-export the original plugin's `config`
   and `resolveConfig` (see `osls`, `tsrs`), so each tool keeps its own key.
 - Choose the input type from [Inputs][2] and match production relevance to the
