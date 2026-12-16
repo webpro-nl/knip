@@ -1,0 +1,9 @@
+{
+  "name": "@plugins/playwright-config-dir",
+  "scripts": {
+    "test:e2e": "playwright test -c e2e"
+  },
+  "devDependencies": {
+    "@playwright/test": "*"
+  }
+}

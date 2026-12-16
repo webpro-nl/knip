@@ -1,3 +1,4 @@
+import type { Args } from '../../types/args.ts';
 import type { Plugin, ResolveConfig } from '../../types/config.ts';
 import { arrayify } from '../../util/array.ts';
 import { type Input, toModule, toEntryPath, toEntry } from '../../util/input.ts';
@@ -75,10 +76,13 @@ export const resolveConfig: ResolveConfig<PlaywrightTestConfig> = (localConfig, 
     .concat(inputs);
 };
 
-const args = {
+const toConfigPath = (id: string) => (/\.[cm]?[jt]s$/.test(id) ? id : `./${join(id, 'playwright.config')}`);
+
+const args: Args = {
   positional: true,
   args: (args: string[]) => args.filter(arg => arg !== 'install' && arg !== 'test'),
-  config: true,
+  alias: { config: ['c'] },
+  config: [['config', toConfigPath]],
 };
 
 const plugin: Plugin = {
