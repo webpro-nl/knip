@@ -1,9 +1,7 @@
 {
   "name": "@plugins/playwright3",
-  "knip": {
-    "playwright": {
-      "config": ["e2e/playwright.config.ts"]
-    }
+  "scripts": {
+    "test:e2e": "playwright test -c e2e"
   },
   "devDependencies": {
     "@playwright/test": "*"
