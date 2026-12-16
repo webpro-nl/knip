@@ -1,11 +1,21 @@
 {
   "name": "@plugins/postcss",
   "scripts": {
-    "postcss": "postcss"
+    "postcss": "postcss",
+    "build": "postcss --use postcss-pxtorem postcss-nested --no-map -o dist/a.css src/a.css",
+    "build:env": "postcss src/b.css -u postcss-preset-env --use=postcss-import --replace",
+    "build:less": "postcss src/c.less --parser postcss-safe-parser --syntax postcss-less --stringifier postcss-sass -o dist/c.css"
   },
   "devDependencies": {
     "cssnano": "*",
     "postcss": "*",
+    "postcss-import": "*",
+    "postcss-less": "*",
+    "postcss-nested": "*",
+    "postcss-preset-env": "*",
+    "postcss-pxtorem": "*",
+    "postcss-safe-parser": "*",
+    "postcss-sass": "*",
     "postcss-scss": "*",
     "sugarss": "*"
   },
