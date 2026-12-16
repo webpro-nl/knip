@@ -797,13 +797,15 @@ test('getInputsFromScripts (babel-node)', () => {
   t('babel-node --plugins=transform-es2015-modules-commonjs ./node_modules/.bin/karma start', [bin, toBinary('karma'), toModule('babel-plugin-transform-es2015-modules-commonjs')]);
   t('babel-node --config-file=./scripts/babel.config.json --extensions=".ts,.tsx" ./main.ts', [bin, ts, toConfig('babel', './scripts/babel.config.json', { dir: cwd })]);
   t('babel-node --config-file ./babel.node.json ./main.ts', [bin, ts, toConfig('babel', './babel.node.json', { dir: cwd })]);
+  t('babel-node --config-file ./babel.a.json --config-file ./babel.b.json ./main.ts', [bin, ts, toConfig('babel', './babel.b.json', { dir: cwd })]);
   t('babel-node -r dotenv/config -x .ts -- ./main.ts', [bin, ts, toModule('dotenv/config')]);
   t('babel-node --require dotenv/config --extensions .ts ./main.ts', [bin, ts, toModule('dotenv/config')]);
   t('babel-node -o src -i dist ./main.ts', [bin, ts]);
   t('babel-node --only src --ignore dist ./main.ts', [bin, ts]);
   t('babel-node --env-name test --root-mode upward ./main.ts', [bin, ts]);
   t('babel-node --inspect ./main.ts', [bin, ts]);
-  t('babel-node ./main.ts --presets react -r dotenv/config', [bin, ts]);
+  t('babel-node ./main.ts --presets react -r dotenv/config', [bin, ts, toModule('dotenv/config'), toModule('babel-preset-react')]);
+  t('babel-node -- ./main.ts --presets react', [bin, ts]);
 });
 
 test('getInputsFromScripts (ts-node-dev)', () => {
