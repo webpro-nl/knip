@@ -13,7 +13,7 @@ test('Find dependencies with the stylelint plugin (2)', async () => {
 
   assert.deepEqual(counters, {
     ...baseCounters,
-    processed: 6,
-    total: 6,
+    processed: 7,
+    total: 7,
   });
 });
