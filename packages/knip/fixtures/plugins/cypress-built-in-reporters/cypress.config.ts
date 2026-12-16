@@ -7,6 +7,7 @@ export default defineConfig({
   },
   e2e: {
     reporter: 'spec',
+    supportFile: 'cypress/support/setup.ts',
   },
   component: {
     devServer: { framework: 'react', bundler: 'vite' },

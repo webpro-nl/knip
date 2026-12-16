@@ -5,7 +5,6 @@ export default defineConfig({
   reporterOptions: {
     configFile: 'reporter-config.ci.json',
   },
-  e2e: {
-    supportFile: 'cypress/support/e2e.ts',
-  },
+  e2e: {},
+  component: { supportFile: 'cypress/support/component.ts' },
 });
