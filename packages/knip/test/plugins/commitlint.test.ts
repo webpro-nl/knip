@@ -27,12 +27,17 @@ test('Find dependencies with the Commitizen plugin', async () => {
 
   assert(issues.unlisted['package.json']['@commitlint/config-conventional']);
   assert(issues.unlisted['package.json']['commitlint-plugin-tense']);
+  assert(issues.unlisted['package.json']['commitlint-config-angular']);
+  assert(issues.unlisted['package.json']['@commitlint/config-angular']);
+
+  assert(issues.unlisted['config/commitlint.shared.cjs']['@commitlint/config-lerna-scopes']);
+  assert(issues.unlisted['config/commitlint.ci.cjs']['@commitlint/config-nx-scopes']);
+  assert(issues.unlisted['config/commitlint.global.cjs']['@commitlint/config-pnpm-scopes']);
 
   assert.deepEqual(counters, {
     ...baseCounters,
-    devDependencies: 1,
-    unlisted: 13,
-    processed: 3,
-    total: 3,
+    unlisted: 18,
+    processed: 7,
+    total: 7,
   });
 });
