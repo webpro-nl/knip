@@ -58,6 +58,7 @@ const DEFAULT_CONFIG = {
   },
   imports: { enabled: true },
   exports: { enabled: true, contention: { enabled: true } },
+  suppressions: { enabled: true },
 };
 
 /** @param {string} value */
@@ -265,7 +266,11 @@ export class LanguageServer {
         : undefined;
 
       this.connection.console.log('Creating options');
-      const options = await knip.createOptions({ cwd: this.cwd, isSession: true, args: { config: configFilePath } });
+      const options = await knip.createOptions({
+        cwd: this.cwd,
+        isSession: true,
+        args: { config: configFilePath, 'no-suppressions': config.suppressions?.enabled === false },
+      });
       if (revision !== this.revision) return;
       this.rules = options.rules;
 

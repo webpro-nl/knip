@@ -5,9 +5,14 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { NOTIFICATION_MODULE_GRAPH_BUILT, REQUEST_FILE_NODE, REQUEST_RESULTS } from '../src/constants.js';
+import {
+  NOTIFICATION_MODULE_GRAPH_BUILT,
+  REQUEST_FILE_NODE,
+  REQUEST_RESTART,
+  REQUEST_RESULTS,
+} from '../src/constants.js';
 
-const startServer = (cwd, t) => {
+const startServer = (cwd, t, config = {}) => {
   const child = spawn(process.execPath, [fileURLToPath(new URL('../src/cli.js', import.meta.url)), '--stdio'], {
     cwd,
     stdio: ['pipe', 'pipe', 'pipe'],
@@ -34,10 +39,11 @@ const startServer = (cwd, t) => {
       if (buffer.length < header + 4 + length) return;
       const message = JSON.parse(buffer.subarray(header + 4, header + 4 + length).toString());
       buffer = buffer.subarray(header + 4 + length);
-      if (message.method === 'workspace/configuration') send({ id: message.id, result: [{}] });
+      if (message.method === 'workspace/configuration') send({ id: message.id, result: [config] });
       else messages.push(message);
     }
   });
+  /** @param {(message: { id?: number, method?: string, params?: { uri?: string } }) => boolean} predicate */
   const wait = async predicate => {
     const deadline = Date.now() + 15000;
     while (Date.now() < deadline) {
@@ -65,6 +71,26 @@ const startServer = (cwd, t) => {
   };
   return { child, send, wait, request, initialize };
 };
+
+test('disabling suppressions publishes diagnostics for suppressed issues', async (/** @type {test.TestContext} */ t) => {
+  const cwd = fileURLToPath(new URL('../../knip/fixtures/suppressions', import.meta.url));
+  const editor = { severity: 'default', exports: { highlight: {} } };
+  const config = { editor, suppressions: { enabled: true } };
+  const server = startServer(cwd, t, config);
+  await server.initialize();
+  assert.equal((await server.request(REQUEST_RESULTS)).suppressedCount, 5);
+
+  config.suppressions.enabled = false;
+  await server.request(REQUEST_RESTART);
+  assert.equal((await server.request(REQUEST_RESULTS)).suppressedCount, 0);
+  const uri = pathToFileURL(path.join(cwd, 'unused.ts')).href;
+  const message = await server.wait(msg => msg.method === 'textDocument/publishDiagnostics' && msg.params?.uri === uri);
+  assert.equal(message.params.diagnostics[0].message, 'Unused file');
+
+  const olderClient = startServer(cwd, t, { editor });
+  await olderClient.initialize();
+  assert.equal((await olderClient.request(REQUEST_RESULTS)).suppressedCount, 5);
+});
 
 test('source updates refresh descriptors and notify clients with unchanged empty diagnostics', async t => {
   const cwd = realpathSync(mkdtempSync(path.join(tmpdir(), 'knip-ls-graph-update-')));

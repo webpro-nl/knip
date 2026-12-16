@@ -375,6 +375,20 @@
             "description": "Report export contention: ambiguous star re-exports, exports shadowed by an explicit export, and converged (diamond-shaped) re-export paths"
           }
         }
+      },
+      {
+        "id": "suppressions",
+        "title": "Suppressions",
+        "displayName": "Suppressions",
+        "order": 5,
+        "type": "object",
+        "properties": {
+          "knip.suppressions.enabled": {
+            "type": "boolean",
+            "default": true,
+            "description": "Apply the suppressions file. Disable to show suppressed issues as diagnostics."
+          }
+        }
       }
     ]
   },

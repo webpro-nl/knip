@@ -98,6 +98,13 @@ those paths meet and the binding they share.
 
 ### Settings
 
+Search for `knip` in VS Code Settings to configure the extension.
+
+- Adjust diagnostic severity under **Editor**.
+- Show or hide the tree views under **Imports** and **Exports**.
+- Under **Suppressions**, `knip.suppressions.enabled` is on by default. Turn it
+  off and run `Knip: Restart` to show suppressed issues as diagnostics.
+
 ![VS Code Extension Settings][17]
 
 [1]: #vs-code-extension
