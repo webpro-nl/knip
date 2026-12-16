@@ -468,10 +468,11 @@ export const build = timerify(async function build({
     const userEntryPatterns = options.isProduction
       ? worker.getProductionEntryFilePatterns()
       : worker.getEntryFilePatterns();
+    const hasExplicitEntries = config.entry.some(pattern => !isDefaultPattern('entry', pattern));
     const userEntryPaths = _glob({
       ...sharedGlobOptions,
       patterns: userEntryPatterns,
-      gitignore: false,
+      gitignore: !hasExplicitEntries,
       label: 'entry paths',
     });
 
@@ -511,7 +512,6 @@ export const build = timerify(async function build({
       for (const hint of hints) collector.addConfigurationHint(hint);
     }
 
-    const hasExplicitEntries = config.entry.some(pattern => !isDefaultPattern('entry', pattern));
     const entryOptions = hasExplicitEntries ? { skipExportsAnalysis: false } : undefined;
     for (const filePath of productionPaths(userEntryPaths)) addWorkspaceEntry(filePath, entryOptions);
 
