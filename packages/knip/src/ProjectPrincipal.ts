@@ -23,6 +23,7 @@ import { SourceFileManager } from './typescript/SourceFileManager.ts';
 import { compact } from './util/array.ts';
 import type { MainOptions } from './util/create-options.ts';
 import { debugLog } from './util/debug.ts';
+import { isFile } from './util/fs.ts';
 import { getSubpathImport } from './util/modules.ts';
 import { timerify } from './util/Performance.ts';
 import { extname, isInNodeModules, toAbsolute } from './util/path.ts';
@@ -338,7 +339,16 @@ export class ProjectPrincipal {
   private getCachedFile(filePath: string) {
     const cachedFile = this.cache.getCachedFile(filePath);
     const skipExports = this.skipExportsAnalysis.has(filePath) || !this.isReportExports;
-    return cachedFile?.skipExports === skipExports ? copyFileNode(cachedFile) : undefined;
+    if (cachedFile?.skipExports !== skipExports) return undefined;
+    // A cached resolution is stale when its target is gone from disk, e.g. `util.ts` was
+    // moved to `util/index.ts` (or back) while the importing file is unchanged. Re-analyze
+    // the importer so the specifier resolves again. Targets in the current project file
+    // set are known to exist, so an unchanged run needs no extra file system checks for
+    // them; only targets outside the project set are checked on disk.
+    for (const importedFilePath of cachedFile.imports.internal.keys()) {
+      if (!this.projectPaths.has(importedFilePath) && !isFile(importedFilePath)) return undefined;
+    }
+    return copyFileNode(cachedFile);
   }
 
   analyzeSourceFile(
