@@ -8,6 +8,7 @@ minimumReleaseAge: 4320
 minimumReleaseAgeExclude:
   # Platform packages can be published minutes after the typescript version that pins them
   - '@typescript/typescript-*'
+  - '@mdx-js/content-mapper@0.1.0'
 trustPolicy: no-downgrade
 trustPolicyExclude:
   - chokidar@4.0.3
