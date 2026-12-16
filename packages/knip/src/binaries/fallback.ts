@@ -29,7 +29,7 @@ const commandFlagBinaries = new Map([
 ]);
 
 // Binaries with entry at first positional arg
-const positionals = new Set(['babel-node', 'execa', 'jiti']);
+const positionals = new Set(['execa', 'jiti']);
 
 // Binaries where each positional arg is a separate script
 const positionalBinaries = new Set(['concurrently']);

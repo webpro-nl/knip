@@ -2,7 +2,9 @@
   "name": "@plugins/babel",
   "scripts": {
     "build": "babel src -d lib --presets=env,@babel/flow --plugins @babel/plugin-transform-modules-umd --plugins=add-module-exports",
-    "build:native": "babel src -d native --presets react-native --config-file ./babel.prod.json"
+    "build:native": "babel src -d native --presets react-native --config-file ./babel.prod.json",
+    "contract": "babel-node --config-file=./scripts/babel.node.json --extensions=\".ts,.tsx\" scripts/contract.ts",
+    "dev": "babel-node --presets react scripts/server.js"
   },
   "dependencies": {
     "@babel/runtime": "*",
@@ -10,6 +12,7 @@
   },
   "devDependencies": {
     "@babel/cli": "*",
+    "@babel/node": "*",
     "@babel/plugin-syntax-dynamic-import": "*",
     "@babel/plugin-transform-modules-umd": "*",
     "@babel/preset-env": "*",
@@ -19,8 +22,10 @@
     "babel-plugin-add-module-exports": "*",
     "babel-plugin-inline-import": "*",
     "babel-plugin-macros": "*",
+    "babel-plugin-module-resolver": "*",
     "babel-plugin-prismjs": "*",
     "babel-preset-env": "*",
+    "babel-preset-react": "*",
     "babel-preset-react-native": "*",
     "underscore": "*"
   },

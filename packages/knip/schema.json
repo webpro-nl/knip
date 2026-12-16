@@ -471,6 +471,10 @@
           "title": "Babel plugin configuration (https://knip.dev/reference/plugins/babel)",
           "$ref": "#/definitions/plugin"
         },
+        "babel-node": {
+          "title": "babel-node plugin configuration (https://knip.dev/reference/plugins/babel-node)",
+          "$ref": "#/definitions/plugin"
+        },
         "biome": {
           "title": "biome plugin configuration (https://knip.dev/reference/plugins/biome)",
           "$ref": "#/definitions/plugin"

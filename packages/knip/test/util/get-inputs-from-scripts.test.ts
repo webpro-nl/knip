@@ -769,7 +769,7 @@ test('getInputsFromScripts ("positionals")', () => {
   t('ts-node -e "console.log(1)" ./main.ts', [toBinary('ts-node')]);
   t('ts-node -D 7006 ./main.ts', [toBinary('ts-node'), ts]);
   t('ts-node-esm ./main.ts', [toBinary('ts-node-esm'), ts]);
-  t('babel-node --inspect=0.0.0.0 ./main.ts', [toBinary('babel-node'), toModule('./main.ts')]);
+  t('babel-node --inspect=0.0.0.0 ./main.ts', [toBinary('babel-node'), ts]);
   t('esbuild --bundle ./main.ts ./worker.ts --outdir=dist', [toBinary('esbuild'), toEntry('./main.ts', { production: true }), toEntry('./worker.ts', { production: true })]);
   t('esbuild --minify --external:react ./main.ts --outdir=dist', [toBinary('esbuild'), toEntry('./main.ts', { production: true })]);
   t('esbuild --bundle "app/javascript/*.*" --outdir=dist', [toBinary('esbuild'), toEntry('app/javascript/*.*', { production: true })]);
@@ -787,6 +787,23 @@ test('getInputsFromScripts ("positionals")', () => {
   t('npx jiti script.js', [toBinary('jiti', opt), toModule('script.js')]);
   t('npx --yes jiti script.js', [toBinary('jiti', opt), toModule('script.js')]);
   t('npx --no jiti script.js', [toBinary('jiti'), toModule('script.js')]);
+});
+
+test('getInputsFromScripts (babel-node)', () => {
+  const bin = toBinary('babel-node');
+  t('babel-node --presets react,es2015 ./main.ts', [bin, ts, toModule('babel-preset-react'), toModule('babel-preset-es2015')]);
+  t('babel-node -b @babel/preset-env ./main.ts', [bin, ts, toModule('@babel/preset-env')]);
+  t('babel-node -w @babel/plugin-transform-modules-commonjs ./main.ts', [bin, ts, toModule('@babel/plugin-transform-modules-commonjs')]);
+  t('babel-node --plugins=transform-es2015-modules-commonjs ./node_modules/.bin/karma start', [bin, toBinary('karma'), toModule('babel-plugin-transform-es2015-modules-commonjs')]);
+  t('babel-node --config-file=./scripts/babel.config.json --extensions=".ts,.tsx" ./main.ts', [bin, ts, toConfig('babel', './scripts/babel.config.json', { dir: cwd })]);
+  t('babel-node --config-file ./babel.node.json ./main.ts', [bin, ts, toConfig('babel', './babel.node.json', { dir: cwd })]);
+  t('babel-node -r dotenv/config -x .ts -- ./main.ts', [bin, ts, toModule('dotenv/config')]);
+  t('babel-node --require dotenv/config --extensions .ts ./main.ts', [bin, ts, toModule('dotenv/config')]);
+  t('babel-node -o src -i dist ./main.ts', [bin, ts]);
+  t('babel-node --only src --ignore dist ./main.ts', [bin, ts]);
+  t('babel-node --env-name test --root-mode upward ./main.ts', [bin, ts]);
+  t('babel-node --inspect ./main.ts', [bin, ts]);
+  t('babel-node ./main.ts --presets react -r dotenv/config', [bin, ts]);
 });
 
 test('getInputsFromScripts (ts-node-dev)', () => {

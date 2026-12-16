@@ -7,6 +7,7 @@ import { default as astroOgCanvas } from './astro-og-canvas/index.ts';
 import { default as ava } from './ava/index.ts';
 import { default as awsCdk } from './aws-cdk/index.ts';
 import { default as babel } from './babel/index.ts';
+import { default as babelNode } from './babel-node/index.ts';
 import { default as biome } from './biome/index.ts';
 import { default as borp } from './borp/index.ts';
 import { default as buf } from './buf/index.ts';
@@ -233,6 +234,7 @@ export const Plugins = {
   ava,
   'aws-cdk': awsCdk,
   babel,
+  'babel-node': babelNode,
   biome,
   borp,
   buf,

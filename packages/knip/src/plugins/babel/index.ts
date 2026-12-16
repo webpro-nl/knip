@@ -3,6 +3,7 @@ import type { Plugin, ResolveConfig } from '../../types/config.ts';
 import { arrayify, compact } from '../../util/array.ts';
 import { type Input, toConfig, toModule, toDependency } from '../../util/input.ts';
 import { getPackageNameFromSpecifier } from '../../util/modules.ts';
+import type { ParsedArgs } from '../../util/parse-args.ts';
 import { isInNodeModules } from '../../util/path.ts';
 import { getSpecifiers } from '../../util/plugin.ts';
 import { api, resolveName } from './helpers.ts';
@@ -75,11 +76,13 @@ const toList = (value: unknown) =>
     .flatMap(item => item.split(','))
     .filter(Boolean);
 
+export const getDependenciesFromArgs = (parsed: ParsedArgs) =>
+  getDependenciesFromConfig({ presets: toList(parsed.presets), plugins: toList(parsed.plugins) });
+
 const args: Args = {
   config: ['config-file'],
   string: ['presets', 'plugins'],
-  resolveInputs: parsed =>
-    getDependenciesFromConfig({ presets: toList(parsed.presets), plugins: toList(parsed.plugins) }),
+  resolveInputs: getDependenciesFromArgs,
 };
 
 const plugin: Plugin = {
