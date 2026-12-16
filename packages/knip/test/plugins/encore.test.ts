@@ -7,32 +7,26 @@ import { resolve } from '../helpers/resolve.ts';
 
 const cwd = resolve('fixtures/plugins/encore');
 
-const unused = ['encore.gen/clients/site/index.ts', 'monitor/errors.ts'];
-
-test('Find dependencies with the Encore plugin', async () => {
+test('Find entry files with the Encore plugin', async () => {
   const options = await createOptions({ cwd });
   const { issues, counters } = await main(options);
 
-  assert.deepEqual(Object.keys(issues.files).sort(), unused);
-
-  assert.deepEqual(counters, {
-    ...baseCounters,
-    files: 2,
-    processed: 10,
-    total: 10,
-  });
+  assert.deepEqual(Object.keys(issues.files), ['monitor/report.ts']);
+  assert.deepEqual(counters, { ...baseCounters, files: 1, processed: 8, total: 8 });
 });
 
-test('Find dependencies with the Encore plugin (production)', async () => {
+test('Find entry files with the Encore plugin (production)', async () => {
   const options = await createOptions({ cwd, isProduction: true });
   const { issues, counters } = await main(options);
 
-  assert.deepEqual(Object.keys(issues.files).sort(), unused);
+  assert.deepEqual(Object.keys(issues.files), ['monitor/report.ts']);
+  assert.deepEqual(counters, { ...baseCounters, files: 1, processed: 8, total: 8 });
+});
 
-  assert.deepEqual(counters, {
-    ...baseCounters,
-    files: 2,
-    processed: 10,
-    total: 10,
-  });
+test('Keep other generated files out of the Encore project files', async () => {
+  const options = await createOptions({ cwd, gitignore: false });
+  const { issues, counters } = await main(options);
+
+  assert.deepEqual(Object.keys(issues.files), ['monitor/report.ts']);
+  assert.deepEqual(counters, { ...baseCounters, files: 1, processed: 8, total: 8 });
 });
