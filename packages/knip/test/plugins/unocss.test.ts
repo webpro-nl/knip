@@ -16,7 +16,7 @@ test('Find dependencies with the unocss plugin', async () => {
   assert.deepEqual(counters, {
     ...baseCounters,
     unlisted: 1,
-    processed: 2,
-    total: 2,
+    processed: 3,
+    total: 3,
   });
 });
