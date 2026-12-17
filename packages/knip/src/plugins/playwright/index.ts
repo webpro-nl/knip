@@ -96,7 +96,7 @@ const args: Args = {
     const inputs: Input[] = [];
     for (const value of [...arrayify(parsed.reporter), ...arrayify(parsed['add-reporter'])]) {
       for (const id of value.split(',')) {
-        if (id && !builtinReporters.includes(id)) inputs.push(toModule(id, { dir: cwd }));
+        if (!builtinReporters.includes(id)) inputs.push(toModule(id, { dir: cwd }));
       }
     }
     return inputs;
