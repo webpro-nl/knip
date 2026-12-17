@@ -1,4 +1,6 @@
+import type { Args } from '../../types/args.ts';
 import type { Plugin, ResolveConfig } from '../../types/config.ts';
+import { arrayify } from '../../util/array.ts';
 import { type Input, toConfig, toModule, toDependency } from '../../util/input.ts';
 import { isInternal } from '../../util/path.ts';
 import { toCosmiconfig } from '../../util/plugin-config.ts';
@@ -7,6 +9,7 @@ import type { CommitLintConfig } from './types.ts';
 // https://commitlint.js.org
 // https://github.com/conventional-changelog/commitlint#config
 // https://github.com/conventional-changelog/commitlint/blob/master/%40commitlint/load/src/utils/load-config.ts
+// https://github.com/conventional-changelog/commitlint/blob/v21.3.0/%40commitlint/cli/src/cli.ts#L49-L121
 
 const title = 'commitlint';
 
@@ -51,11 +54,23 @@ const resolveConfig: ResolveConfig<CommitLintConfig> = async config => {
   return inputs;
 };
 
+const args: Args = {
+  config: ['config'],
+  alias: { config: ['g'], extends: ['x'], 'parser-preset': ['p'] },
+  resolve: ['format', 'parser-preset'],
+  // `$(npm root -g)/…` extends a globally installed config
+  resolveInputs: parsed =>
+    arrayify(parsed.extends)
+      .filter(id => !id.startsWith('$'))
+      .map(id => (isInternal(id) ? toConfig('commitlint', id) : toDependency(toExtendsSpecifier(id)))),
+};
+
 const plugin: Plugin = {
   title,
   enablers,
   config,
   resolveConfig,
+  args,
 };
 
 export default plugin;

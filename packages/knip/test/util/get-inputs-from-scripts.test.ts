@@ -744,6 +744,15 @@ test('getInputsFromScripts (postcss)', () => {
   t('postcss --u autoprefixer -o ./lib/css/react-redux-toastr.min.css ./lib/css/react-redux-toastr.min.css', [toBinary('postcss'), toModule('autoprefixer')]);
 });
 
+test('getInputsFromScripts (commitlint)', () => {
+  t('commitlint -x @commitlint/config-conventional --edit', [toBinary('commitlint'), toDependency('@commitlint/config-conventional')]);
+  t('commitlint -x angular', [toBinary('commitlint'), toDependency('commitlint-config-angular')]);
+  t('commitlint -g ./config/commitlint.config.cjs --edit $1', [toBinary('commitlint'), toConfig('commitlint', './config/commitlint.config.cjs')]);
+  t('commitlint --format commitlint-format-junit', [toBinary('commitlint'), toModule('commitlint-format-junit')]);
+  t('commitlint -p conventional-changelog-angular -e', [toBinary('commitlint'), toModule('conventional-changelog-angular')]);
+  t('npx --no -- commitlint -x $(npm root -g)/@commitlint/config-conventional --edit', [toBinary('commitlint')]);
+});
+
 test('getInputsFromScripts (tsup)', () => {
   const entry = toEntry('entry-8.ts', { production: true, allowIncludeExports: true });
   t('tsup unused.ts --entry.content=entry-10.ts', [toBinary('tsup'), toEntryPath('entry-10.ts', { dir: cwd, production: true, allowIncludeExports: true })]);
