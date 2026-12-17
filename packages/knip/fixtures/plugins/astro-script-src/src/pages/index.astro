@@ -1,0 +1,15 @@
+---
+const label = 'Ignore <script src="../scripts/unused.ts"> in frontmatter';
+---
+
+<h1>{label}</h1>
+<script src="../scripts/relative.ts"></script>
+<script src='../scripts/single-quoted.ts' />
+{label && <script src="@/scripts/aliased.ts" />}
+<script src="//example.com/remote.js"></script>
+<script src="https://example.com/remote.js"></script>
+<script src="../scripts/module.ts" type="module"></script>
+<script is:inline src="../scripts/inline.ts"></script>
+<script>
+  import '../scripts/imported.ts';
+</script>
