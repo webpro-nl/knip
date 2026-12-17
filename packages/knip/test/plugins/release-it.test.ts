@@ -11,17 +11,16 @@ test('Find dependencies with the Release It plugin', async () => {
   const options = await createOptions({ cwd });
   const { issues, counters } = await main(options);
 
-  assert(issues.devDependencies['package.json']['release-it']);
   assert(issues.unlisted['.release-it.json']['@release-it/bumper']);
   assert(issues.unlisted['.release-it.json']['@release-it/conventional-changelog']);
+  assert(issues.unlisted['config/release-it/beta.cjs']['@release-it/keep-a-changelog']);
   assert(issues.binaries['.release-it.json']['from-hook']);
 
   assert.deepEqual(counters, {
     ...baseCounters,
     binaries: 1,
-    devDependencies: 1,
-    unlisted: 2,
-    processed: 2,
-    total: 2,
+    unlisted: 3,
+    processed: 4,
+    total: 4,
   });
 });
