@@ -753,6 +753,15 @@ test('getInputsFromScripts (commitlint)', () => {
   t('npx --no -- commitlint -x $(npm root -g)/@commitlint/config-conventional --edit', [toBinary('commitlint')]);
 });
 
+test('getInputsFromScripts (release-it)', () => {
+  t('release-it --config=config/release-it/stable.json', [toBinary('release-it'), toConfig('release-it', 'config/release-it/stable.json')]);
+  t('release-it --ci --config release-it.config.js --dry-run', [toBinary('release-it'), toConfig('release-it', 'release-it.config.js')]);
+  t('release-it -c ../../.release-it.json', [toBinary('release-it'), toConfig('release-it', '../../.release-it.json')]);
+  t('release-it -c a.json --config b.json', [toBinary('release-it'), toConfig('release-it', 'a.json'), toConfig('release-it', 'b.json')]);
+  t('release-it --no-config --ci', [toBinary('release-it')]);
+  t('release-it --config', [toBinary('release-it')]);
+});
+
 test('getInputsFromScripts (tsup)', () => {
   const entry = toEntry('entry-8.ts', { production: true, allowIncludeExports: true });
   t('tsup unused.ts --entry.content=entry-10.ts', [toBinary('tsup'), toEntryPath('entry-10.ts', { dir: cwd, production: true, allowIncludeExports: true })]);
