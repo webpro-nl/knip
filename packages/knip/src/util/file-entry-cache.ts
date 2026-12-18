@@ -49,7 +49,10 @@ export class FileEntryCache<T> {
   // An added or removed file can change what imports in unchanged files resolve to
   setPaths(paths: Iterable<string>) {
     const key = createHash('sha1').update(Array.from(paths).sort().join('\n')).digest('hex');
-    if (key !== this.key) this.cache.clear();
+    if (key !== this.key) {
+      this.cache.clear();
+      this.normalizedEntries.clear();
+    }
     this.key = key;
   }
 

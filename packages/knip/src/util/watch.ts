@@ -166,6 +166,7 @@ export const getSessionHandler = (
 
       if (added.size > 0 || deleted.size > 0) {
         graph.clear();
+        principal.cache.setPaths(principal.projectPaths);
         for (const filePath of filePaths) {
           const workspace = chief.findWorkspaceByFilePath(filePath);
           if (workspace) {

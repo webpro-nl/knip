@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { writeFileSync, unlinkSync } from 'node:fs';
-import { appendFile, rm, writeFile } from 'node:fs/promises';
+import { appendFile, copyFile, mkdir, rename, rm, writeFile } from 'node:fs/promises';
 import { test } from 'node:test';
+import { main } from '../../src/index.ts';
 import { createSession } from '../../src/session/session.ts';
 import type { Issues } from '../../src/types/issues.ts';
 import { join } from '../../src/util/path.ts';
@@ -23,6 +24,26 @@ test('a changed importer discovers files added since the session started', async
   await appendFile(join(cwd, 'index.ts'), '\n');
   await session.handleFileChanges([{ type: 'modified', filePath: 'index.ts' }]);
   assert.deepEqual(unused(), ['animals/cat.ts']);
+});
+
+test('a session with a filled cache follows a target that is shadowed and restored', async t => {
+  const cwd = await copyFixture('fixtures/imports/forward-imports');
+  t.after(() => rm(cwd, { recursive: true, force: true }));
+  const index = join(cwd, 'target/index.ts');
+  const target = join(cwd, 'target.ts');
+  await mkdir(join(cwd, 'target'));
+  await rename(target, index);
+  await main(await createOptions({ cwd, args: { cache: true } }));
+  const session = await createSession(await createOptions({ cwd, isSession: true, args: { cache: true } }));
+  const unused = () =>
+    Object.entries(session.getIssues().issues.exports).map(([file, issues]) => [file, ...Object.keys(issues)]);
+  assert.deepEqual(unused(), [['target/index.ts', 'unused']]);
+  await copyFile(index, target);
+  await session.handleFileChanges([{ type: 'added', filePath: 'target.ts' }]);
+  assert.deepEqual(unused(), [['target.ts', 'unused']]);
+  await rm(target);
+  await session.handleFileChanges([{ type: 'deleted', filePath: 'target.ts' }]);
+  assert.deepEqual(unused(), [['target/index.ts', 'unused']]);
 });
 
 const getUnusedFilePaths = (issues: Issues) =>
