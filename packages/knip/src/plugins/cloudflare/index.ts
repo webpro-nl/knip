@@ -4,6 +4,7 @@ import { findImportedCalls, findProperty, getPropertyKey, resolveObjectArg } fro
 import { getStringValue } from '../../typescript/ast-nodes.ts';
 import { type Input, toEntryPath } from '../../util/input.ts';
 
+// https://developers.cloudflare.com/cf/projects/cloudflare-config/
 // https://github.com/cloudflare/cf/blob/fc9d819f5bc4abb1f086e50eb39c833dbf7d45b3/packages/cli/src/lib/project-settings.ts#L27-L46
 // https://github.com/cloudflare/workers-sdk/blob/c813f6802038f4d89d971f2dbeb2458b5db4f09f/packages/config/src/load.ts#L106-L136
 
