@@ -8,12 +8,12 @@ import {
 } from 'oxc-parser';
 import type { Args } from '../../types/args.ts';
 import type { Plugin, Resolve, ResolveConfig, ResolveFromAST } from '../../types/config.ts';
-import { findProperty, getPropertyValues, resolveObjectArg } from '../../typescript/ast-helpers.ts';
+import { findProperty, getPropertyKey, getPropertyValues, resolveObjectArg } from '../../typescript/ast-helpers.ts';
 import { getStringValue } from '../../typescript/ast-nodes.ts';
 import { findFileWithExtensions, isDirectory } from '../../util/fs.ts';
-import { toConfig, toModule, toEntryPath, toEntry } from '../../util/input.ts';
+import { toAlias, toConfig, toModule, toEntryPath, toEntry } from '../../util/input.ts';
 import { getPackageNameFromModuleSpecifier } from '../../util/modules.ts';
-import { dirname, isInNodeModules, isSameOrAncestor, join, toAbsolute } from '../../util/path.ts';
+import { dirname, isInNodeModules, isInternal, isSameOrAncestor, join, toAbsolute } from '../../util/path.ts';
 import { isObject } from '../../util/validation.ts';
 import type { NextConfigModule } from './types.ts';
 
@@ -67,7 +67,8 @@ const production = getEntryFilePatterns();
 const getInputs = (
   pageExtensions: string[],
   loaders: Iterable<string>,
-  aliasTargets: Map<string, boolean>,
+  aliasTargets: Iterable<string>,
+  aliasLists: Map<string, string[]>,
   files: Iterable<string>,
   configFileDir: string
 ) => {
@@ -75,11 +76,12 @@ const getInputs = (
   const patterns = [...getEntryFilePatterns(extensions, configFileDir), 'next-env.d.ts'];
   const inputs = patterns.map(id => toEntry(join(configFileDir, id), { production: true }));
   for (const loader of loaders) inputs.push(toModule(loader));
-  for (const [target, optional] of aliasTargets) {
+  for (const target of aliasTargets) {
     if (target.startsWith('@vercel/turbopack-next/')) continue;
     if (target.includes('*') && !getPackageNameFromModuleSpecifier(target)) continue;
-    inputs.push(toModule(target, { dir: configFileDir, production: true, optional }));
+    inputs.push(toModule(target, { dir: configFileDir, production: true }));
   }
+  for (const [alias, paths] of aliasLists) inputs.push(toAlias(alias, paths, { dir: configFileDir }));
   for (const file of files) inputs.push(toEntryPath(toAbsolute(file, configFileDir), { production: true }));
   return inputs;
 };
@@ -97,14 +99,26 @@ const collectLoaderValues = (value: unknown, loaders: Set<string>) => {
   } else addSpecifier(loaders, value);
 };
 
-const addAliasTarget = (targets: Map<string, boolean>, value: unknown, isFallback: boolean) => {
-  if (typeof value === 'string' && !isInNodeModules(value)) targets.set(value, isFallback);
+// Turbopack tries the entries of a list in order, so local paths become an alias like `resolve.alias` arrays in webpack
+const addAliasListItem = (
+  alias: string | undefined,
+  value: unknown,
+  targets: Set<string>,
+  lists: Map<string, string[]>
+) => {
+  if (alias && typeof value === 'string' && isInternal(value)) lists.set(alias, [...(lists.get(alias) ?? []), value]);
+  else addSpecifier(targets, value);
 };
 
-const collectAliasTargetValues = (value: unknown, targets: Map<string, boolean>, isFallback = false) => {
-  if (Array.isArray(value)) for (const item of value) collectAliasTargetValues(item, targets, true);
-  else if (isObject(value)) collectAliasTargetValues(value.browser, targets);
-  else addAliasTarget(targets, value, isFallback);
+const collectAliasTargetValues = (
+  alias: string,
+  value: unknown,
+  targets: Set<string>,
+  lists: Map<string, string[]>
+) => {
+  if (Array.isArray(value)) for (const item of value) addAliasListItem(alias, item, targets, lists);
+  else if (isObject(value)) collectAliasTargetValues(alias, value.browser, targets, lists);
+  else addSpecifier(targets, value);
 };
 
 const resolveConfig: ResolveConfig<NextConfigModule> = async (localConfig, { configFileDir }) => {
@@ -117,14 +131,15 @@ const resolveConfig: ResolveConfig<NextConfigModule> = async (localConfig, { con
     : [];
   const loaders = new Set<string>();
   for (const rule of Object.values(config?.turbopack?.rules ?? {})) collectLoaderValues(rule, loaders);
-  const aliasTargets = new Map<string, boolean>();
-  for (const target of Object.values(config?.turbopack?.resolveAlias ?? {}))
-    collectAliasTargetValues(target, aliasTargets);
+  const aliasTargets = new Set<string>();
+  const aliasLists = new Map<string, string[]>();
+  for (const [alias, target] of Object.entries(config?.turbopack?.resolveAlias ?? {}))
+    collectAliasTargetValues(alias, target, aliasTargets, aliasLists);
   const files = new Set<string>();
   addSpecifier(files, config?.images?.loaderFile);
   addSpecifier(files, config?.cacheHandler);
   for (const handler of Object.values(config?.cacheHandlers ?? {})) addSpecifier(files, handler);
-  return getInputs(pageExtensions, loaders, aliasTargets, files, configFileDir);
+  return getInputs(pageExtensions, loaders, aliasTargets, aliasLists, files, configFileDir);
 };
 
 const isModuleExports = (node: AssignmentTarget) =>
@@ -172,26 +187,27 @@ const getConfigObject = (program: Program) => {
 const resolveFromAST: ResolveFromAST = (program, { configFileDir }) => {
   const pageExtensions = new Set<string>();
   const loaders = new Set<string>();
-  const aliasTargets = new Map<string, boolean>();
+  const aliasTargets = new Set<string>();
+  const aliasLists = new Map<string, string[]>();
   const files = new Set<string>();
   const config = getConfigObject(program);
   addSpecifier(files, getStringValue(findProperty(findProperty(config, 'images'), 'loaderFile')));
   addSpecifier(files, getStringValue(findProperty(config, 'cacheHandler')));
   for (const handler of getPropertyValues(config, 'cacheHandlers')) addSpecifier(files, handler);
-  const collectAliasTargets = (node: Expression | SpreadElement | null, isFallback = false) => {
+  const collectAliasTargets = (alias: string | undefined, node: Expression | SpreadElement | null) => {
     const target = getStringValue(node);
-    if (target) addAliasTarget(aliasTargets, target, isFallback);
+    if (target) aliasTargets.add(target);
     else if (node?.type === 'ArrayExpression') {
-      for (const element of node.elements) collectAliasTargets(element, true);
+      for (const element of node.elements) addAliasListItem(alias, getStringValue(element), aliasTargets, aliasLists);
     } else if (node?.type === 'ObjectExpression') {
-      collectAliasTargets(findProperty(node, 'browser'));
+      collectAliasTargets(alias, findProperty(node, 'browser'));
     }
   };
   const collectTurbopackAliases = (node: Expression | SpreadElement | null) => {
     const aliases = findProperty(node, 'resolveAlias');
     if (aliases?.type !== 'ObjectExpression') return;
     for (const alias of aliases.properties) {
-      if (alias.type === 'Property') collectAliasTargets(alias.value);
+      if (alias.type === 'Property') collectAliasTargets(getPropertyKey(alias), alias.value);
     }
   };
   const collectLoaders = (node: Expression | SpreadElement | null) => {
@@ -224,7 +240,7 @@ const resolveFromAST: ResolveFromAST = (program, { configFileDir }) => {
   });
   visitor.visit(program);
 
-  return getInputs([...pageExtensions], loaders, aliasTargets, files, configFileDir);
+  return getInputs([...pageExtensions], loaders, aliasTargets, aliasLists, files, configFileDir);
 };
 
 const commands = new Set(['dev', 'build', 'start']);
