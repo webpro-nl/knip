@@ -762,6 +762,18 @@ test('getInputsFromScripts (release-it)', () => {
   t('release-it --config', [toBinary('release-it')]);
 });
 
+test('getInputsFromScripts (ava)', () => {
+  const bin = toBinary('ava');
+  t('ava --config test/ava.integration.config.js', [bin, toConfig('ava', 'test/ava.integration.config.js')]);
+  t('ava --fail-fast --config=ava.e2e.config.js', [bin, toConfig('ava', 'ava.e2e.config.js')]);
+  t('ava --config a.config.js --config b.config.js', [bin, toConfig('ava', 'a.config.js'), toConfig('ava', 'b.config.js')]);
+  t('ava -c 4', [bin]);
+  t('ava --node-arguments="--experimental-loader=@istanbuljs/esm-loader-hook"', [bin, toModule('@istanbuljs/esm-loader-hook')]);
+  t('ava --node-arguments="-r dotenv/config --import tsx"', [bin, toModule('dotenv/config'), toModule('tsx')]);
+  t('ava --node-arguments="--import ./unused.js" --node-arguments="--loader=esmock"', [bin, toModule('esmock')]);
+  t("ava --node-arguments='--expose-gc' test/*.js", [bin]);
+});
+
 test('getInputsFromScripts (tsup)', () => {
   const entry = toEntry('entry-8.ts', { production: true, allowIncludeExports: true });
   t('tsup unused.ts --entry.content=entry-10.ts', [toBinary('tsup'), toEntryPath('entry-10.ts', { dir: cwd, production: true, allowIncludeExports: true })]);
