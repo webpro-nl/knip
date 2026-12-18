@@ -1,4 +1,5 @@
 import { DEFAULT_EXTENSIONS } from '../../constants.ts';
+import type { Args } from '../../types/args.ts';
 import type { Plugin, ResolveConfig } from '../../types/config.ts';
 import { isDirectory } from '../../util/fs.ts';
 import { toDependency, toEntry } from '../../util/input.ts';
@@ -9,6 +10,7 @@ import type { EleventyConfig, EleventyConfigOrFn } from './types.ts';
 
 // https://www.11ty.dev/docs/
 // https://github.com/11ty/eleventy/blob/v3.1.7/src/Data/TemplateData.js#L544-L560
+// https://github.com/11ty/eleventy/blob/v3.1.7/cmd.cjs#L34-L35
 
 const title = 'Eleventy';
 
@@ -19,8 +21,6 @@ const config = ['.eleventy.js', 'eleventy.config.{js,cjs,mjs}'];
 const production = ['posts/**/*.11tydata.{js,cjs,mjs}', '_data/**/*.{js,cjs,mjs}'];
 
 const resolveConfig: ResolveConfig<EleventyConfigOrFn> = async (localConfig, options) => {
-  const { configFileDir } = options;
-
   const dummyUserConfig = new DummyEleventyConfig();
 
   // Eleventy v3 also reads a named `config` export
@@ -41,7 +41,8 @@ const resolveConfig: ResolveConfig<EleventyConfigOrFn> = async (localConfig, opt
   const copiedPackages = new Set<string>();
 
   for (const path of Object.keys(dummyUserConfig.passthroughCopies)) {
-    const isDir = !path.includes('*') && isDirectory(configFileDir, path);
+    // Eleventy resolves passthrough paths from the working directory, not the config file's directory
+    const isDir = !path.includes('*') && isDirectory(options.cwd, path);
     if (isDir) {
       copiedEntries.add(join(path, `**/*.{${exts}}`));
     } else if (!isInNodeModules(path)) {
@@ -65,12 +66,19 @@ const resolveConfig: ResolveConfig<EleventyConfigOrFn> = async (localConfig, opt
     );
 };
 
+const args: Args = {
+  // The package name too, for `npx @11ty/eleventy --config …`
+  binaries: ['eleventy', '@11ty/eleventy'],
+  config: ['config'],
+};
+
 const plugin: Plugin = {
   title,
   enablers,
   config,
   production,
   resolveConfig,
+  args,
 };
 
 export default plugin;
