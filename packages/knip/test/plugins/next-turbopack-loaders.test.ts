@@ -14,14 +14,14 @@ for (const isProduction of [false, true]) {
 
     assert.deepEqual(issues.dependencies, {});
     assert.deepEqual(issues.unresolved, {});
-    assert.deepEqual(Object.keys(issues.files).sort(), ['app/l/image-loader.ts', 'unused-adapter.ts', 'unused.ts']);
+    assert.deepEqual(Object.keys(issues.files).sort(), ['app/l/image-loader.ts', 'unused.ts']);
     if (!isProduction) assert.deepEqual(Object.keys(issues.devDependencies['package.json']), ['unused-loader']);
     assert.deepEqual(counters, {
       ...baseCounters,
       devDependencies: isProduction ? 0 : 1,
-      files: 3,
-      processed: isProduction ? 10 : 12,
-      total: isProduction ? 11 : 12,
+      files: 2,
+      processed: isProduction ? 9 : 11,
+      total: isProduction ? 10 : 11,
     });
   });
 }
