@@ -1,7 +1,6 @@
 import type { Args } from '../../types/args.ts';
 import type { Plugin, ResolveConfig } from '../../types/config.ts';
-import { parseNodeArgs } from '../../binaries/util.ts';
-import { toDependency, toEntry, toModule } from '../../util/input.ts';
+import { toDependency, toEntry } from '../../util/input.ts';
 import type { AvaConfig } from './types.ts';
 
 // https://github.com/avajs/ava/blob/main/docs/06-configuration.md
@@ -44,11 +43,11 @@ const resolveConfig: ResolveConfig<AvaConfig> = async (localConfig, options) => 
 const args: Args = {
   // `-c` is `--concurrency`
   config: ['config'],
-  // AVA keeps the last `--node-arguments` and splits it into arguments
-  resolveInputs: parsed => {
-    const value = [parsed['node-arguments'] ?? ''].flat().at(-1);
-    const { require } = parseNodeArgs(String(value).split(' '));
-    return [require ?? []].flat().map(id => toModule(id));
+  // AVA keeps the last `--node-arguments` and passes them to its workers, like `nodeArguments` in `resolveConfig`
+  string: ['node-arguments'],
+  fromArgs: parsed => {
+    const value = [parsed['node-arguments'] ?? []].flat().at(-1);
+    return value ? `node ${value}` : [];
   },
 };
 
