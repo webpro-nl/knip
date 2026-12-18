@@ -519,6 +519,10 @@
           "title": "Changesets plugin configuration (https://knip.dev/reference/plugins/changesets)",
           "$ref": "#/definitions/plugin"
         },
+        "cloudflare": {
+          "title": "Cloudflare plugin configuration (https://knip.dev/reference/plugins/cloudflare)",
+          "$ref": "#/definitions/plugin"
+        },
         "commitizen": {
           "title": "commitizen plugin configuration (https://knip.dev/reference/plugins/commitizen)",
           "$ref": "#/definitions/plugin"

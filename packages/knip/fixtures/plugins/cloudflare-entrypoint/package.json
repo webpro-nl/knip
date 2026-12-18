@@ -1,0 +1,7 @@
+{
+  "name": "@plugins/cloudflare-entrypoint",
+  "type": "module",
+  "devDependencies": {
+    "cf": "*"
+  }
+}
