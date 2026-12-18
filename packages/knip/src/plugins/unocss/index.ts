@@ -15,6 +15,8 @@ const entry = [...toUnconfig('uno.config'), ...toUnconfig('unocss.config')];
 const resolve: Resolve = ({ manifest }) => [
   // `uno.css` is the unprefixed name of the `virtual:uno.css` module https://unocss.dev/integrations/vite
   toIgnore('uno.css', 'dependencies'),
+  // The layer module `uno:[layer-name].css` is cut to `uno` at the colon https://unocss.dev/config/layers
+  toIgnore('uno', 'dependencies'),
   // Icon sets are referenced only by class names like `i-carbon-sun` https://unocss.dev/presets/icons
   ...getIconSetDependencies(manifest),
 ];
