@@ -5,10 +5,13 @@
   },
   "dependencies": {
     "@config-plugins/detox": "*",
+    "@expo-google-fonts/dm-sans": "*",
+    "@expo-google-fonts/inter": "*",
     "@sentry/react-native": "*",
     "expo": "*",
     "expo-atlas": "*",
     "expo-dev-client": "*",
+    "expo-font": "*",
     "expo-notifications": "*",
     "expo-router": "*",
     "expo-splash-screen": "*",
