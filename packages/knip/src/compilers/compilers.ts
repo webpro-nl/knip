@@ -7,6 +7,10 @@ export const inlineCodeMatcher = /`[^`]+`/g;
 // Tag-attribute scan allows `>` inside quoted attribute values (e.g. Vue `generic="T extends F<X>"`).
 export const scriptExtractor = /<script(?=[\s/>])((?:[^>"']|"[^"]*"|'[^']*')*)(?<!\/)>([\s\S]*?)<\/script>/gi;
 export const styleExtractor = /<style(?![\w-])((?:[^>"']|"[^"]*"|'[^']*')*)>([\s\S]*?)<\/style>/gi;
+// Lightweight extraction: tags inside template attribute values also match, character references in src aren't decoded
+export const srcBlockMatcher =
+  /<!--[\s\S]*?-->|<(script|style)(?=[\s/>])((?:[^>"']|"[^"]*"|'[^']*')*?)(?:\/>|>[\s\S]*?<\/\1\s*>)/g;
+export const attributeMatcher = /([^\s=/>]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+)))?/g;
 const langAttrMatcher = /\blang\s*=\s*["']([^"']+)["']/i;
 const blockCommentMatcher = /\/\*[\s\S]*?\*\//g;
 const lineCommentMatcher = /^[ \t]*\/\/.*$/gm;
@@ -45,6 +49,12 @@ export const scriptBodies: CompilerSync = (text: string) => {
     if (body) scripts.push(body);
   }
   return scripts.join(';\n');
+};
+
+export const getSrc = (attrs: string) => {
+  for (const [, name, double, single, unquoted] of attrs.matchAll(attributeMatcher)) {
+    if (name === 'src') return double ?? single ?? unquoted;
+  }
 };
 
 export const getStyleLang = (attrs: string) => attrs.match(langAttrMatcher)?.[1]?.toLowerCase();

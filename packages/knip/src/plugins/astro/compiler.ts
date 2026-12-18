@@ -1,9 +1,16 @@
-import { frontmatterMatcher, scriptBodies } from '../../compilers/compilers.ts';
+import { attributeMatcher, frontmatterMatcher, scriptBodies, srcBlockMatcher } from '../../compilers/compilers.ts';
 import { stylePreprocessorImports } from '../../compilers/style-preprocessors.ts';
 
 const propsDeclMatcher = /(?:^|[\s;])(?:interface|type)\s+Props\b/;
 
-const bundledScriptSrcMatcher = /<script\s+src\s*=\s*(["'])([^"']+)\1\s*\/?>/gi;
+const getBundledScriptSrc = (attrs: string) => {
+  let src: string | undefined;
+  for (const [, name, double, single, unquoted] of attrs.matchAll(attributeMatcher)) {
+    if (name !== 'src') return;
+    src = double ?? single ?? unquoted;
+  }
+  return src;
+};
 
 const compiler = (text: string, path: string) => {
   let out = '';
@@ -22,8 +29,10 @@ const compiler = (text: string, path: string) => {
   const scriptContent = scriptBodies(template, path);
   if (scriptContent) out = out ? `${out}\n${scriptContent}` : scriptContent;
 
-  for (const [, , src] of template.matchAll(bundledScriptSrcMatcher)) {
-    if (src.startsWith('//')) continue;
+  for (const [, tag, attrs] of template.matchAll(srcBlockMatcher)) {
+    if (tag !== 'script') continue;
+    const src = getBundledScriptSrc(attrs);
+    if (!src || src.startsWith('//')) continue;
     const statement = `import ${JSON.stringify(src)};`;
     out = out ? `${out}\n${statement}` : statement;
   }

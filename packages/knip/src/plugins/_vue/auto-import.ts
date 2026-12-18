@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { type ParseResult, Visitor } from 'oxc-parser';
-import { scriptBodies } from '../../compilers/compilers.ts';
+import { getSrc, scriptBodies, srcBlockMatcher } from '../../compilers/compilers.ts';
 import { stylePreprocessorImports } from '../../compilers/style-preprocessors.ts';
 import { DEFAULT_EXTENSIONS } from '../../constants.ts';
 import { _parseFile } from '../../typescript/ast-nodes.ts';
@@ -260,17 +260,6 @@ const getImportedComponentImports = (maps: AutoImportMaps, names: Set<string>) =
     for (const specifier of maps.componentMap.get(name) ?? []) imports.push(`import '${specifier}';`);
   }
   return imports;
-};
-
-// Lightweight extraction: tags inside template attribute values also match, character references in src aren't decoded
-const srcBlockMatcher =
-  /<!--[\s\S]*?-->|<(script|style)(?=[\s/>])((?:[^>"']|"[^"]*"|'[^']*')*?)(?:\/>|>[\s\S]*?<\/\1\s*>)/g;
-const attributeMatcher = /([^\s=/>]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+)))?/g;
-
-const getSrc = (attrs: string) => {
-  for (const [, name, double, single, unquoted] of attrs.matchAll(attributeMatcher)) {
-    if (name === 'src') return double ?? single ?? unquoted;
-  }
 };
 
 const getSrcImports = (source: string) => {
