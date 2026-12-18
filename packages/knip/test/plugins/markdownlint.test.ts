@@ -14,13 +14,13 @@ test('Find dependencies with the markdownlint plugin', async () => {
   assert.equal(hasConfigLoadErrors, false);
 
   assert(issues.binaries['package.json']['markdownlint']);
-  assert(issues.unlisted['config/wiki.markdownlint.cjs']['rule-package']);
+  assert(issues.unresolved['package.json']['rule-package']);
 
   assert.deepEqual(counters, {
     ...baseCounters,
     binaries: 1,
-    unlisted: 1,
-    processed: 1,
-    total: 1,
+    unresolved: 1,
+    processed: 2,
+    total: 2,
   });
 });
