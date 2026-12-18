@@ -16,8 +16,8 @@ test('Find dependencies with the Playwright plugin', async () => {
   assert.deepEqual(counters, {
     ...baseCounters,
     files: 1,
-    processed: 11,
-    total: 11,
+    processed: 12,
+    total: 12,
   });
 });
 

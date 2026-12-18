@@ -1,7 +1,8 @@
 {
   "name": "@plugins/playwright",
   "scripts": {
-    "test": "playwright test"
+    "test": "playwright test",
+    "test:ci": "playwright test --reporter=list,./cli-reporter.ts"
   },
   "devDependencies": {
     "@playwright/test": "*",

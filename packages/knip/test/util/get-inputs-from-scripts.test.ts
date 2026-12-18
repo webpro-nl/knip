@@ -766,6 +766,10 @@ test('getInputsFromScripts (playwright)', () => {
   t('playwright test --config=tests/e2e/projection-depth.config.ts', [playwright, toConfig('playwright', 'tests/e2e/projection-depth.config.ts')]);
   t('playwright test -c test/e2e', [playwright, toConfig('playwright', './test/e2e/playwright.config')]);
   t('playwright test --config e2e-tests/', [playwright, toConfig('playwright', './e2e-tests/playwright.config')]);
+  t('playwright test --reporter=list,./reporter.ts', [playwright, toModule('./reporter.ts', { dir: cwd })]);
+  t('playwright test --reporter=@org/reporter,line', [playwright, toModule('@org/reporter', { dir: cwd })]);
+  t('playwright test --add-reporter=./reporter.ts', [playwright, toModule('./reporter.ts', { dir: cwd })]);
+  t('playwright test --reporter dot', [playwright]);
 });
 
 test('getInputsFromScripts ("positionals")', () => {
