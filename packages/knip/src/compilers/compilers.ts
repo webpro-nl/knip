@@ -7,6 +7,9 @@ export const inlineCodeMatcher = /`[^`]+`/g;
 // Tag-attribute scan allows `>` inside quoted attribute values (e.g. Vue `generic="T extends F<X>"`).
 export const scriptExtractor = /<script(?=[\s/>])((?:[^>"']|"[^"]*"|'[^']*')*)(?<!\/)>([\s\S]*?)<\/script>/gi;
 export const styleExtractor = /<style(?![\w-])((?:[^>"']|"[^"]*"|'[^']*')*)>([\s\S]*?)<\/style>/gi;
+// Lightweight extraction: tags inside template attribute values also match, character references in src aren't decoded
+export const srcBlockMatcher =
+  /<!--[\s\S]*?-->|<(script|style)(?=[\s/>])((?:[^>"']|"[^"]*"|'[^']*')*?)(?:\/>|>[\s\S]*?<\/\1\s*>)/g;
 const langAttrMatcher = /\blang\s*=\s*["']([^"']+)["']/i;
 const blockCommentMatcher = /\/\*[\s\S]*?\*\//g;
 const lineCommentMatcher = /^[ \t]*\/\/.*$/gm;
