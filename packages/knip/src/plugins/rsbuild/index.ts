@@ -1,12 +1,14 @@
 import type { Configuration } from 'webpack';
+import type { Args } from '../../types/args.ts';
 import type { Plugin, ResolveConfig } from '../../types/config.ts';
 import { arrayify } from '../../util/array.ts';
-import { type Input, toModule, toEntry } from '../../util/input.ts';
+import { type Input, toConfig, toModule, toEntry } from '../../util/input.ts';
 import { resolveConfig as resolveRspackConfig } from '../rspack/index.ts';
 import { getSwcPluginSpecifiers } from '../webpack/index.ts';
 import type { AliasChain, RsbuildConfig, RsbuildConfigOrFn } from './types.ts';
 
 // https://rsbuild.rs/config/
+// https://github.com/web-infra-dev/rsbuild/blob/v2.1.10/packages/core/src/cli/commands.ts
 
 const title = 'Rsbuild';
 
@@ -123,11 +125,22 @@ export const resolveConfig: ResolveConfig<RsbuildConfigOrFn> = async (configOrFn
   return inputs;
 };
 
+// `--config` resolves from `--root`, like the entries in it
+const args: Args = {
+  string: ['config', 'root'],
+  alias: { config: ['c'], root: ['r'] },
+  resolveInputs: (parsed, { cwd }) => {
+    const configFile = arrayify(parsed.config).at(-1);
+    return configFile && !parsed.root ? [toConfig('rsbuild', configFile, { dir: cwd })] : [];
+  },
+};
+
 const plugin: Plugin = {
   title,
   enablers,
   config,
   resolveConfig,
+  args,
 };
 
 export default plugin;
