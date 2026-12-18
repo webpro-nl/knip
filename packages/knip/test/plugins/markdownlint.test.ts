@@ -9,14 +9,18 @@ const cwd = resolve('fixtures/plugins/markdownlint');
 
 test('Find dependencies with the markdownlint plugin', async () => {
   const options = await createOptions({ cwd });
-  const { issues, counters } = await main(options);
+  const { issues, counters, hasConfigLoadErrors } = await main(options);
+
+  assert.equal(hasConfigLoadErrors, false);
 
   assert(issues.binaries['package.json']['markdownlint']);
+  assert(issues.unresolved['package.json']['rule-package']);
 
   assert.deepEqual(counters, {
     ...baseCounters,
     binaries: 1,
-    processed: 0,
-    total: 0,
+    unresolved: 1,
+    processed: 2,
+    total: 2,
   });
 });

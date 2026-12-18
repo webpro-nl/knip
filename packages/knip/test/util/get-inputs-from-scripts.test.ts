@@ -770,6 +770,10 @@ test('getInputsFromScripts (ava)', () => {
   t(`ava --node-arguments="--import './worker setup.mjs'"`, [bin, node, toModule('./worker setup.mjs')]);
 });
 
+test('getInputsFromScripts (markdownlint)', () => {
+  t('npx markdownlint-cli --config .markdownlint.json "**/*.md"', [toBinary('markdownlint-cli', opt), toConfig('markdownlint', '.markdownlint.json')]);
+});
+
 test('getInputsFromScripts (tsup)', () => {
   const entry = toEntry('entry-8.ts', { production: true, allowIncludeExports: true });
   t('tsup unused.ts --entry.content=entry-10.ts', [toBinary('tsup'), toEntryPath('entry-10.ts', { dir: cwd, production: true, allowIncludeExports: true })]);

@@ -1,6 +1,11 @@
 {
   "name": "@plugins/markdownlint",
   "scripts": {
-    "md": "markdownlint \"**/*.md\" --rules rule-package"
+    "md": "markdownlint \"**/*.md\" --rules rule-package",
+    "md:docs": "markdownlint --config .markdownlintrc --rules build/markdownlint-rules/meta-length.cjs src/pages/en",
+    "md:wiki": "markdownlint -c config/wiki.markdownlint.cjs -r markdownlint-rule-emphasis-style docs/"
+  },
+  "devDependencies": {
+    "markdownlint-rule-emphasis-style": "*"
   }
 }

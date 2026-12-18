@@ -1,0 +1,6 @@
+{
+  "line-length": false,
+  "meta-length": {
+    "title_max": 60
+  }
+}
