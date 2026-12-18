@@ -1,0 +1,11 @@
+{
+  "name": "@plugins/astro-check",
+  "type": "module",
+  "dependencies": {
+    "astro": "*"
+  },
+  "devDependencies": {
+    "@astrojs/check": "*",
+    "vite-plus": "*"
+  }
+}

@@ -1,5 +1,5 @@
 import type { Args } from '../../types/args.ts';
-import type { Plugin, RegisterCompilers, Resolve } from '../../types/config.ts';
+import type { Plugin, RegisterCompilers } from '../../types/config.ts';
 import { toConfig, toDependency } from '../../util/input.ts';
 import compiler from './compiler.ts';
 import mdxCompiler from './compiler-mdx.ts';
@@ -21,25 +21,14 @@ const registerCompilers: RegisterCompilers = ({ registerCompiler, hasDependency 
   }
 };
 
-const resolve: Resolve = options => {
-  const { manifest, isProduction } = options;
-  const inputs = [];
-
-  if (
-    !isProduction &&
-    manifest.scripts &&
-    Object.values(manifest.scripts).some(script => /(?<=^|\s)astro(\s|\s.+\s)check(?=\s|$)/.test(script))
-  ) {
-    inputs.push(toDependency('@astrojs/check'));
-  }
-
-  return inputs;
-};
-
 const args: Args = {
   string: ['config', 'root'],
-  resolveInputs: (parsed, { cwd }) =>
-    parsed.config && !parsed.root ? [toConfig('astro', parsed.config, { dir: cwd })] : [],
+  resolveInputs: (parsed, { cwd }) => {
+    const inputs = [];
+    if (parsed.config && !parsed.root) inputs.push(toConfig('astro', parsed.config, { dir: cwd }));
+    if (parsed._[0] === 'check') inputs.push(toDependency('@astrojs/check'));
+    return inputs;
+  },
 };
 
 const plugin: Plugin = {
@@ -50,7 +39,6 @@ const plugin: Plugin = {
   production,
   registerCompilers,
   resolveFromAST,
-  resolve,
   args,
 };
 
