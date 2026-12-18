@@ -2,10 +2,14 @@
   "name": "@plugins/ava",
   "devDependencies": {
     "@ava/typescript": "*",
-    "ava": "*"
+    "ava": "*",
+    "esmock": "*",
+    "tsx": "*"
   },
   "scripts": {
-    "test": "ava"
+    "test": "ava",
+    "test:coverage": "ava --node-arguments=\"--loader=esmock\"",
+    "test:integration": "ava --config test/ava.integration.config.js"
   },
   "ava": {
     "files": [

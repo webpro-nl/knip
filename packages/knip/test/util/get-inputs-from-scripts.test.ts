@@ -762,6 +762,14 @@ test('getInputsFromScripts (release-it)', () => {
   t('release-it --config', [toBinary('release-it')]);
 });
 
+test('getInputsFromScripts (ava)', () => {
+  const bin = toBinary('ava');
+  const node = toBinary('node');
+  t('ava -c 4', [bin]);
+  t('ava --node-arguments="--import ./unused.js" --node-arguments="--loader=esmock"', [bin, node, toModule('esmock')]);
+  t(`ava --node-arguments="--import './worker setup.mjs'"`, [bin, node, toModule('./worker setup.mjs')]);
+});
+
 test('getInputsFromScripts (tsup)', () => {
   const entry = toEntry('entry-8.ts', { production: true, allowIncludeExports: true });
   t('tsup unused.ts --entry.content=entry-10.ts', [toBinary('tsup'), toEntryPath('entry-10.ts', { dir: cwd, production: true, allowIncludeExports: true })]);

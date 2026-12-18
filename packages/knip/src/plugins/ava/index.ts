@@ -1,8 +1,10 @@
+import type { Args } from '../../types/args.ts';
 import type { Plugin, ResolveConfig } from '../../types/config.ts';
 import { toDependency, toEntry } from '../../util/input.ts';
 import type { AvaConfig } from './types.ts';
 
 // https://github.com/avajs/ava/blob/main/docs/06-configuration.md
+// https://github.com/avajs/ava/blob/v8.6.0/lib/cli.js
 
 const title = 'Ava';
 
@@ -31,9 +33,22 @@ const resolveConfig: ResolveConfig<AvaConfig> = async (localConfig, options) => 
   const requireArgs = (localConfig.require ?? []).map(require => `--require ${require}`);
   const fakeCommand = `node ${nodeArgs.join(' ')} ${requireArgs.join(' ')}`;
 
-  const inputs = files.concat(options.getInputsFromScripts(fakeCommand, { optionalBinaries: true }));
+  // Workers run in the project directory, also for a config file elsewhere (`ava --config test/ava.config.js`)
+  const scriptInputs = options.getInputsFromScripts(fakeCommand, { optionalBinaries: true });
+  const inputs = files.concat(scriptInputs.map(input => ({ ...input, dir: input.dir ?? options.cwd })));
   if (Object.hasOwn(localConfig, 'typescript')) inputs.push(toDependency('@ava/typescript'));
   return inputs;
+};
+
+const args: Args = {
+  // `-c` is `--concurrency`
+  config: ['config'],
+  // AVA keeps the last `--node-arguments` and passes them to its workers, like `nodeArguments` in `resolveConfig`
+  string: ['node-arguments'],
+  fromArgs: parsed => {
+    const value = [parsed['node-arguments'] ?? []].flat().at(-1);
+    return value ? `node ${value}` : [];
+  },
 };
 
 const plugin: Plugin = {
@@ -42,6 +57,7 @@ const plugin: Plugin = {
   config,
   entry,
   resolveConfig,
+  args,
 };
 
 export default plugin;
