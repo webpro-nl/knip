@@ -1,5 +1,1 @@
-import { greet } from './greet.ts';
-
-export default {
-  fetch: () => new Response(greet()),
-};
+export default { fetch: () => new Response('staging') };
