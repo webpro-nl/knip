@@ -1,6 +1,7 @@
 {
   "name": "@plugins/markdownlint",
   "scripts": {
-    "md": "markdownlint \"**/*.md\" --rules rule-package"
+    "md": "markdownlint \"**/*.md\" --rules rule-package",
+    "md:wiki": "markdownlint -c config/wiki.markdownlint.cjs docs/"
   }
 }

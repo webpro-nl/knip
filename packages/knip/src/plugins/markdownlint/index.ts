@@ -1,3 +1,4 @@
+import type { Args } from '../../types/args.ts';
 import type { Plugin, ResolveConfig } from '../../types/config.ts';
 import { toModule, toDependency } from '../../util/input.ts';
 import { isInternal } from '../../util/path.ts';
@@ -6,6 +7,8 @@ import type { MarkdownlintConfig } from './types.ts';
 
 // https://github.com/igorshubovych/markdownlint-cli
 // https://github.com/DavidAnson/markdownlint-cli2
+// https://github.com/igorshubovych/markdownlint-cli/blob/v0.50.0/markdownlint.js#L212
+// https://github.com/DavidAnson/markdownlint-cli2/blob/v0.24.2/markdownlint-cli2.mjs#L980-L981
 
 const title = 'markdownlint';
 
@@ -49,11 +52,17 @@ const resolveConfig: ResolveConfig<MarkdownlintConfig> = (config, options) => {
   ];
 };
 
+const args: Args = {
+  binaries: ['markdownlint', 'markdownlint-cli', 'markdownlint-cli2'],
+  config: true,
+};
+
 const plugin: Plugin = {
   title,
   enablers,
   config,
   resolveConfig,
+  args,
 };
 
 export default plugin;

@@ -770,6 +770,16 @@ test('getInputsFromScripts (ava)', () => {
   t(`ava --node-arguments="--import './worker setup.mjs'"`, [bin, node, toModule('./worker setup.mjs')]);
 });
 
+test('getInputsFromScripts (markdownlint)', () => {
+  t('markdownlint -c config/wiki.markdownlint.cjs docs/', [toBinary('markdownlint'), toConfig('markdownlint', 'config/wiki.markdownlint.cjs')]);
+  t('markdownlint --config=.markdownlint-docs.json docs/', [toBinary('markdownlint'), toConfig('markdownlint', '.markdownlint-docs.json')]);
+  t('npx markdownlint-cli --config .markdownlint.json "**/*.md"', [toBinary('markdownlint-cli', opt), toConfig('markdownlint', '.markdownlint.json')]);
+  t('markdownlint-cli2 --fix --config ../.markdownlint.yaml "**/*.md"', [toBinary('markdownlint-cli2'), toConfig('markdownlint', '../.markdownlint.yaml')]);
+  t('markdownlint-cli2 --config a.jsonc --config b.jsonc', [toBinary('markdownlint-cli2'), toConfig('markdownlint', 'a.jsonc'), toConfig('markdownlint', 'b.jsonc')]);
+  t('markdownlint-cli2 --config', [toBinary('markdownlint-cli2')]);
+  t('markdownlint-cli2 "**/*.md" "#node_modules"', [toBinary('markdownlint-cli2')]);
+});
+
 test('getInputsFromScripts (tsup)', () => {
   const entry = toEntry('entry-8.ts', { production: true, allowIncludeExports: true });
   t('tsup unused.ts --entry.content=entry-10.ts', [toBinary('tsup'), toEntryPath('entry-10.ts', { dir: cwd, production: true, allowIncludeExports: true })]);
