@@ -26,8 +26,8 @@ export const ALIAS_TAG = '@alias';
 
 export const DT_SCOPE = '@types';
 
-export const PROTOCOL_VIRTUAL = 'virtual:';
-export const PROTOCOL_CLOUDFLARE = 'cloudflare:';
+// Protocols of built-in and virtual modules; any other protocol names its package (`astro:content`)
+export const PROTOCOLS = new Set(['node', 'virtual', 'cloudflare']);
 
 /**
  * Binaries that are expected to be globally available. The package at

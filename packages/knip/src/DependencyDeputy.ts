@@ -4,7 +4,6 @@ import {
   IGNORE_DEFINITELY_TYPED,
   IGNORED_DEPENDENCIES,
   IGNORED_RUNTIME_DEPENDENCIES,
-  PROTOCOL_CLOUDFLARE,
   ROOT_WORKSPACE_NAME,
 } from './constants.ts';
 import { getDependencyMetaData } from './manifest/index.ts';
@@ -251,7 +250,7 @@ export class DependencyDeputy {
       isDevelopment,
     }: DependencyReferenceOptions
   ): boolean {
-    if (isBuiltin(specifier) || specifier.startsWith(PROTOCOL_CLOUDFLARE)) return true;
+    if (isBuiltin(specifier)) return true;
     if (IGNORED_RUNTIME_DEPENDENCIES.has(packageName)) return true;
 
     // Ignore self-referenced imports

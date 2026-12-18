@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { DT_SCOPE, PROTOCOL_CLOUDFLARE, PROTOCOL_VIRTUAL } from '../constants.ts';
+import { DT_SCOPE, PROTOCOLS } from '../constants.ts';
 import { isAbsolute, isInNodeModules, join, toPosix } from './path.ts';
 
 export const getPackageNameFromModuleSpecifier = (specifier: string) => {
@@ -151,6 +151,11 @@ const NODE_BUILTIN_MODULES = new Set([
 
 export const isBuiltin = (specifier: string) => specifier.startsWith('node:') || NODE_BUILTIN_MODULES.has(specifier);
 
+export const hasProtocol = (specifier: string) => {
+  const colon = specifier.indexOf(':');
+  return colon > 0 && PROTOCOLS.has(specifier.slice(0, colon));
+};
+
 export const isDefinitelyTyped = (packageName: string) => packageName.startsWith(`${DT_SCOPE}/`);
 
 export const getDefinitelyTypedFor = (packageName: string) => {
@@ -176,15 +181,7 @@ const CHAR_QUESTION = 63; // '?'
 
 // Strip `?search` and other proprietary directives from the specifier (e.g. https://webpack.js.org/concepts/loaders/)
 export const sanitizeSpecifier = (specifier: string) => {
-  if (
-    specifier.startsWith('node:') ||
-    specifier.startsWith(PROTOCOL_CLOUDFLARE) ||
-    isAbsolute(specifier) ||
-    specifier.charCodeAt(0) === CHAR_COLON ||
-    specifier.startsWith(PROTOCOL_VIRTUAL)
-  ) {
-    return specifier;
-  }
+  if (isAbsolute(specifier) || specifier.charCodeAt(0) === CHAR_COLON) return specifier;
   const isSubpathImport = specifier.charCodeAt(0) === CHAR_HASH;
   const len = specifier.length;
   let start = 0;
@@ -208,7 +205,9 @@ export const sanitizeSpecifier = (specifier: string) => {
       break;
     }
   }
-  return colon !== -1 && colon < end ? specifier.slice(start, colon) : specifier.slice(start, end);
+  if (colon === -1) return specifier.slice(start, end);
+  const protocol = specifier.slice(start, colon);
+  return PROTOCOLS.has(protocol) ? specifier : protocol;
 };
 
 export const getSubpathImport = (specifier: string) => {

@@ -1,5 +1,5 @@
 import type { ParseResult, Visitor } from 'oxc-parser';
-import { IMPORT_FLAGS, IMPORT_STAR, LOADER_DEFAULT, OPAQUE, PROTOCOL_VIRTUAL, SIDE_EFFECTS } from '../constants.ts';
+import { IMPORT_FLAGS, IMPORT_STAR, LOADER_DEFAULT, OPAQUE, SIDE_EFFECTS } from '../constants.ts';
 import type { GetImportsAndExportsOptions, IgnoreExportsUsedInFile, PluginVisitorContext } from '../types/config.ts';
 import type { IssueSymbol, SymbolType } from '../types/issues.ts';
 import type { Export, FileNode, Import, ImportGlob, ImportMap, ImportMaps, Imports } from '../types/module-graph.ts';
@@ -8,6 +8,7 @@ import {
   getPackageNameFromFilePath,
   getPackageNameFromModuleSpecifier,
   getSubpathImport,
+  hasProtocol,
   isBuiltin,
   isStartsLikePackageName,
   sanitizeSpecifier,
@@ -245,7 +246,7 @@ const getImportsAndExports = (
       }
     } else {
       if (options.skipTypeOnly && modifiers & IMPORT_FLAGS.TYPE_ONLY) return;
-      if (specifier.startsWith(PROTOCOL_VIRTUAL)) return;
+      if (hasProtocol(specifier)) return;
 
       if (modifiers && modifiers & IMPORT_FLAGS.OPTIONAL) {
         programFiles.add(resolve(dirname(filePath), specifier));
