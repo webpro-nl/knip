@@ -23,7 +23,7 @@ export default {
       canvas: './empty-module.ts',
       telemetry: { browser: './browser.ts' },
       adapters: ['./missing-adapter.ts', './adapter.ts', './unused.ts'],
-      pino: 'pino/browser',
+      pino: ['./missing-pino.ts', 'pino/browser'],
       'next-mdx-import-source-file': '@vercel/turbopack-next/mdx-import-source',
       'private-next-root-dir/*': './*',
       'lodash/*': 'lodash-es/*',
