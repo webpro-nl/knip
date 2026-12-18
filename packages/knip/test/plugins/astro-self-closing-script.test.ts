@@ -21,7 +21,7 @@ test('Handle <script> tags in .astro', async () => {
   assert.deepEqual(counters, {
     ...baseCounters,
     files: 4,
-    processed: 11,
-    total: 11,
+    processed: 12,
+    total: 12,
   });
 });
