@@ -16,7 +16,7 @@ test('Find literal entry files with the electron-vite plugin', async () => {
   assert.deepEqual(counters, {
     ...baseCounters,
     files: 1,
-    processed: 7,
-    total: 7,
+    processed: 9,
+    total: 9,
   });
 });

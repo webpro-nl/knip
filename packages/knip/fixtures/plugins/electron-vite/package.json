@@ -1,6 +1,9 @@
 {
   "name": "@plugins/electron-vite",
   "type": "module",
+  "scripts": {
+    "build:utility": "electron-vite build --config config/electron.vite.utility.config.ts"
+  },
   "dependencies": {
     "electron-vite": "*"
   }

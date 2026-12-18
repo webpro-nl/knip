@@ -1,4 +1,5 @@
 import { registerHtmlEntryCompiler } from '../../compilers/html.ts';
+import type { Args } from '../../types/args.ts';
 import type { Plugin, ResolveConfig } from '../../types/config.ts';
 import { type Input, toEntryPath, toEntry } from '../../util/input.ts';
 import { dirname, toAbsolute } from '../../util/path.ts';
@@ -6,6 +7,7 @@ import { toRootAlias } from '../vite/helpers.ts';
 import type { ElectronViteConfig } from './types.ts';
 
 // https://electron-vite.org/config/
+// https://github.com/alex8088/electron-vite/blob/v6.0.0/src/cli.ts
 
 const title = 'electron-vite';
 
@@ -24,7 +26,7 @@ const production = Object.values(defaultEntry);
 const buildEnv = { command: 'build', mode: 'production' };
 
 const resolveConfig: ResolveConfig<ElectronViteConfig> = async (localConfig, options) => {
-  const { configFileDir } = options;
+  const { cwd } = options;
   const config = typeof localConfig === 'function' ? await localConfig(buildEnv) : localConfig;
 
   const inputs: Input[] = [];
@@ -42,7 +44,7 @@ const resolveConfig: ResolveConfig<ElectronViteConfig> = async (localConfig, opt
 
     const patterns = ids.length > 0 ? ids : [defaultEntry[name]];
     for (const id of patterns) {
-      const resolved = toAbsolute(id, configFileDir);
+      const resolved = toAbsolute(id, cwd);
       inputs.push(
         ids.length > 0 ? toEntryPath(resolved, { production: true }) : toEntry(resolved, { production: true })
       );
@@ -53,12 +55,17 @@ const resolveConfig: ResolveConfig<ElectronViteConfig> = async (localConfig, opt
   return inputs;
 };
 
+const args: Args = {
+  config: true,
+};
+
 const plugin: Plugin = {
   title,
   enablers,
   config,
   production,
   resolveConfig,
+  args,
   registerCompilers: registerHtmlEntryCompiler,
 };
 
