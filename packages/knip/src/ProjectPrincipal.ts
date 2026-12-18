@@ -150,6 +150,7 @@ export class ProjectPrincipal {
   }
 
   init() {
+    this.cache.setPaths(this.projectPaths);
     const scopedPaths =
       this.paths.size > 0 ? Array.from(this.paths, ([scope, paths]) => ({ scope, paths })) : undefined;
     this.resolveModule = createCustomModuleResolver(

@@ -3,6 +3,7 @@
  * - https://github.com/jaredwray/cacheable/blob/main/packages/file-entry-cache/README.md
  * - https://github.com/jaredwray/cacheable/blob/main/packages/file-entry-cache/LICENSE
  */
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 // oxlint-disable-next-line no-restricted-imports
 import path from 'node:path';
@@ -36,11 +37,20 @@ export class FileEntryCache<T> {
   filePath: string;
   cache = new Map<string, MetaData<T>>();
   normalizedEntries = new Map<string, FileDescriptor<T>>();
+  private key = '';
   private isDirty = false;
 
   constructor(cacheId: string, _path: string) {
     this.filePath = path.resolve(_path, cacheId);
-    if (isFile(this.filePath)) this.cache = create(this.filePath) ?? this.cache;
+    const stored = isFile(this.filePath) ? create(this.filePath) : undefined;
+    if (Array.isArray(stored)) [this.key, this.cache] = stored;
+  }
+
+  // An added or removed file can change what imports in unchanged files resolve to
+  setPaths(paths: Iterable<string>) {
+    const key = createHash('sha1').update(Array.from(paths).sort().join('\n')).digest('hex');
+    if (key !== this.key) this.cache.clear();
+    this.key = key;
   }
 
   getFileDescriptor(filePath: string): FileDescriptor<T> {
@@ -105,7 +115,7 @@ export class FileEntryCache<T> {
     try {
       const dir = path.dirname(this.filePath);
       if (!isDirectory(dir)) fs.mkdirSync(dir, { recursive: true });
-      fs.writeFileSync(this.filePath, serialize(this.cache));
+      fs.writeFileSync(this.filePath, serialize([this.key, this.cache]));
       this.isDirty = false;
     } catch (_err) {
       debugLog('*', `Error writing cache to ${this.filePath}`);

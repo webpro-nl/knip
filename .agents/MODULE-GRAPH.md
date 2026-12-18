@@ -108,6 +108,7 @@ analyze depends on it being complete by the time build finishes.
 - **Cache short-circuits read+parse** for unchanged files (`CacheConsultant`).
   Warm runs jump straight to the cached `FileNode`; cold and warm timings differ
   a lot, so benchmark warm runs (see [PERFORMANCE.md][perf]).
+  Adding or removing a project file discards the cached nodes.
 - **Analyze never re-parses.** `is-referenced` walks `importedBy` following
   re-export / alias / namespace chains, so a bug in the reverse-index assembly
   surfaces as wrong unused-export results, not a crash.

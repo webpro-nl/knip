@@ -11,6 +11,7 @@ export class CacheConsultant<T> {
   reconcile: () => void = () => {};
   removeEntry: (filePath: string) => void = () => {};
   setFileData: (filePath: string, data: T) => void = () => {};
+  setPaths: (paths: Iterable<string>) => void = () => {};
 
   constructor(name: string, options: MainOptions) {
     if (!options.isCache) return;
@@ -20,6 +21,7 @@ export class CacheConsultant<T> {
     this.reconcile = timerify(this.cache.reconcile.bind(this.cache));
     this.removeEntry = timerify(this.cache.removeEntry.bind(this.cache));
     this.setFileData = this.cache.setFileData.bind(this.cache);
+    this.setPaths = this.cache.setPaths.bind(this.cache);
   }
 
   getCachedFile(filePath: string): T | undefined {

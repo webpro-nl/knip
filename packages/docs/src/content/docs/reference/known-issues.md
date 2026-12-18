@@ -177,8 +177,8 @@ KNIP_DISABLE_RAW_TRANSFER=1 knip
 
 ## Stale cache results
 
-With `--cache`, configuration or path alias changes may leave results stale. An
-import may still be reported as unresolved after the missing file is added.
+With `--cache`, changes to configuration, path aliases, symlinks, gitignored
+files or files outside the `project` patterns may leave results stale.
 
 Run without `--cache` for fresh results, or delete the cache directory
 (`node_modules/.cache/knip` by default, configurable with `--cache-location`)
