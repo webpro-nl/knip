@@ -11,12 +11,12 @@ test('Find literal entry files with the electron-vite plugin', async () => {
   const options = await createOptions({ cwd });
   const { issues, counters } = await main(options);
 
-  assert.deepEqual(Object.keys(issues.files), ['src/preload/v/bridge.ts']);
+  assert.deepEqual(Object.keys(issues.files).sort(), ['src/preload/index.ts', 'src/preload/v/bridge.ts']);
 
   assert.deepEqual(counters, {
     ...baseCounters,
-    files: 1,
-    processed: 7,
-    total: 7,
+    files: 2,
+    processed: 10,
+    total: 10,
   });
 });
