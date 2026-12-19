@@ -32,3 +32,12 @@ test('knip --cycles --reporter cycles (tree output)', () => {
   assert.ok(stdout.indexOf('citrus.ts') < stdout.indexOf('ping.ts'));
   assert.equal(status, 0);
 });
+
+test('knip --cycles (unused cycles.allow entry)', () => {
+  const { stderr, status } = exec('knip --cycles --config allow-cycle-path.json', { cwd });
+  assert.equal(
+    stderr,
+    'Configuration hints (1)\norange.ts → lemon.ts → citrus.ts  Remove from allow-cycle-path.json → cycles.allow'
+  );
+  assert.equal(status, 0);
+});

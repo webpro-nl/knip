@@ -46,14 +46,10 @@ const toCyclePathKey = (path: string[]) => {
 };
 
 const getAllowedCyclePaths = (cycles: CyclesConfig) => {
-  if (!cycles.allow?.length) return;
-  const paths = new Set<string>();
-  for (const path of cycles.allow) if (path.length > 0) paths.add(toCyclePathKey(path));
+  const paths = new Map<string, string[]>();
+  if (cycles.allow) for (const path of cycles.allow) if (path.length > 0) paths.set(toCyclePathKey(path), path);
   return paths;
 };
-
-const isAllowedCycle = (symbols: { symbol: string }[], paths: Set<string> | undefined) =>
-  paths?.has(toCyclePathKey(symbols.map(s => s.symbol))) ?? false;
 
 export const analyze = async ({
   analyzedFiles,
@@ -357,7 +353,7 @@ export const analyze = async ({
 
     if (options.isReportCycles) {
       const cyclesConfig = chief.config.cycles;
-      const allowedCyclePaths = getAllowedCyclePaths(cyclesConfig);
+      const unusedAllowedCyclePaths = getAllowedCyclePaths(cyclesConfig);
       const ignoredFlags = getIgnoredCycleImportFlags(cyclesConfig.dynamicImports ?? false);
       for (const cycle of timerify(explorer.findAllCycles, 'findAllCycles')(ignoredFlags)) {
         const filePath = cycle[0];
@@ -368,9 +364,13 @@ export const analyze = async ({
           const edge = node && getRuntimeImport(node, cycle[index + 1], ignoredFlags);
           return edge ? { symbol: relative(options.cwd, file), ...edge } : { symbol: relative(options.cwd, file) };
         });
-        if (isAllowedCycle(symbols, allowedCyclePaths)) continue;
-        const symbol = symbols.map(s => s.symbol).join(' → ');
+        const files = symbols.map(s => s.symbol);
+        if (unusedAllowedCyclePaths.size > 0 && unusedAllowedCyclePaths.delete(toCyclePathKey(files))) continue;
+        const symbol = files.join(' → ');
         collector.addIssue({ type: 'cycles', filePath, workspace: ws.name, symbol, symbols, fixes: [] });
+      }
+      for (const path of unusedAllowedCyclePaths.values()) {
+        collector.addConfigurationHint({ type: 'cycles.allow', identifier: path.join(' → ') });
       }
     }
 

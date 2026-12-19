@@ -74,12 +74,21 @@ test('Reports circular dependencies when included', async () => {
 
 test('Allows circular dependencies by cycle path in any rotation', async () => {
   const options = await createOptions({ cwd, args: { cycles: true, config: 'allow-cycle-path.json' } });
-  const { issues, counters } = await main(options);
+  const { issues, counters, configurationHints } = await main(options);
 
   assert.equal(issues.cycles['apricot.ts'], undefined);
   assert.equal(issues.cycles['ping.ts']['ping.ts → pong.ts'].symbol, 'ping.ts → pong.ts');
   assert.deepEqual(Object.keys(issues.cycles['citrus.ts']), ['citrus.ts → lemon.ts → orange.ts']);
+  assert.deepEqual(configurationHints, [{ type: 'cycles.allow', identifier: 'orange.ts → lemon.ts → citrus.ts' }]);
   assert.deepEqual(counters, { ...baseCounters, cycles: 5, processed: 23, total: 23 });
+});
+
+test('Does not hint at allowed cycle paths when circular dependencies are not included', async () => {
+  const options = await createOptions({ cwd, args: { config: 'allow-cycle-path.json' } });
+  const { counters, configurationHints } = await main(options);
+
+  assert.deepEqual(configurationHints, []);
+  assert.deepEqual(counters, { ...baseCounters, exports: 1, processed: 23, total: 23 });
 });
 
 test('Includes dynamic import() cycles when cycles.dynamicImports is enabled', async () => {

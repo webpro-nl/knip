@@ -153,6 +153,16 @@ Remove from knip.json → ignoreUnresolved
 
 **Solution**: Remove the entry from the array.
 
+## Unused allowed cycle
+
+An entry in `cycles.allow` did not match any reported circular dependency.
+
+```
+Remove from knip.json → cycles.allow
+```
+
+**Solution**: Remove the entry from the array.
+
 ## Useless patterns
 
 A glob pattern in `entry` or `project` does not match any files.
