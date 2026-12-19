@@ -12,6 +12,7 @@ catalog:
   eslint: ^9.0.0
   fsevents: ^2.3.3
   scheduler: ^0.23.0
+  zod: ^3.0.0
 
 overrides:
   left-pad@^1: 'catalog:'
@@ -21,3 +22,4 @@ overrides:
   eslint-plugin-react>eslint:peer: 'catalog:'
   fsevents:optional: 'catalog:'
   react-dom>scheduler:prod: 'catalog:'
+  'foo> zod:peer ': 'catalog:'

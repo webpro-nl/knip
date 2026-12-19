@@ -106,7 +106,7 @@ export const getOverrideCatalogReferences = (overrides: Record<string, string> |
 
   for (const [selector, version] of Object.entries(overrides)) {
     const delimiterIndex = selector.search(OVERRIDE_DELIMITER);
-    const target = delimiterIndex === -1 ? selector : selector.slice(delimiterIndex + 2);
+    const target = (delimiterIndex === -1 ? selector : selector.slice(delimiterIndex + 2)).trim();
     const packageName = getPackageNameFromModuleSpecifier(target.replace(DEPENDENCY_TYPE_SELECTOR, ''));
     if (!packageName) continue;
     const reference = toCatalogReference(packageName, version);
