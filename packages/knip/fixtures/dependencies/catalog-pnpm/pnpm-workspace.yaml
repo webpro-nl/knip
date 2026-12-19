@@ -9,9 +9,15 @@ catalog:
   ms: ^2.1.3
   bar: ^1.0.0
   kleur: ^4.1.5
+  eslint: ^9.0.0
+  fsevents: ^2.3.3
+  scheduler: ^0.23.0
 
 overrides:
   left-pad@^1: 'catalog:'
   debug>ms: 'catalog:'
   foo>bar@>=1: 'catalog:'
   foo@3 || >=2>kleur: 'catalog:'
+  eslint-plugin-react>eslint:peer: 'catalog:'
+  fsevents:optional: 'catalog:'
+  react-dom>scheduler:prod: 'catalog:'

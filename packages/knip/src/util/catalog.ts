@@ -81,6 +81,7 @@ export const parseCatalog = (container: CatalogContainer) => {
 };
 
 const OVERRIDE_DELIMITER = /[^ |@]>/;
+const DEPENDENCY_TYPE_SELECTOR = /:(?:optional|peer|prod)$/;
 
 const toCatalogReference = (packageName: string, version: unknown): CatalogReference | undefined => {
   if (typeof version !== 'string' || !version.startsWith('catalog:')) return;
@@ -106,7 +107,7 @@ export const getOverrideCatalogReferences = (overrides: Record<string, string> |
   for (const [selector, version] of Object.entries(overrides)) {
     const delimiterIndex = selector.search(OVERRIDE_DELIMITER);
     const target = delimiterIndex === -1 ? selector : selector.slice(delimiterIndex + 2);
-    const packageName = getPackageNameFromModuleSpecifier(target);
+    const packageName = getPackageNameFromModuleSpecifier(target.replace(DEPENDENCY_TYPE_SELECTOR, ''));
     if (!packageName) continue;
     const reference = toCatalogReference(packageName, version);
     if (reference) catalogReferences.push({ ...reference, selector });

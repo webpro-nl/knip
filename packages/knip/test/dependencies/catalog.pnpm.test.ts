@@ -15,6 +15,9 @@ test('Should track referenced default catalog entries', async () => {
   assert(!issues.catalog['pnpm-workspace.yaml']['default.ms']);
   assert(!issues.catalog['pnpm-workspace.yaml']['default.bar']);
   assert(!issues.catalog['pnpm-workspace.yaml']['default.kleur']);
+  assert(!issues.catalog['pnpm-workspace.yaml']['default.eslint']);
+  assert(!issues.catalog['pnpm-workspace.yaml']['default.fsevents']);
+  assert(!issues.catalog['pnpm-workspace.yaml']['default.scheduler']);
 
   assert.deepEqual(counters, {
     ...baseCounters,
