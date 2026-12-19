@@ -29,7 +29,7 @@ const dependencyMatcher = new RegExp(
 
 const candidates = (specifier: string): string[] => {
   const { dir, name } = splitSpec(specifier);
-  const hasExt = name.endsWith('.scss') || name.endsWith('.sass');
+  const hasExt = name.endsWith('.scss') || name.endsWith('.sass') || name.endsWith('.css');
   const bases = hasExt ? [name] : [`${name}.scss`, `${name}.sass`];
   const out: string[] = [];
   for (const base of bases) {

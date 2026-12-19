@@ -302,10 +302,18 @@ const match = (groups: Group[], name: string, isDir: boolean) => {
   }
 };
 
+const isExistingFile = (filePath: string, noFollow: boolean) => {
+  try {
+    return (noFollow ? lstatSync : statSync)(filePath, { throwIfNoEntry: false })?.isFile() ?? false;
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === 'ENOTDIR') return false;
+    throw error;
+  }
+};
+
 const read = (filePath: string, isPresent?: boolean, unreadable?: string[]) => {
   const noFollow = filePath.endsWith('/.gitignore');
-  const probe = noFollow ? lstatSync : statSync;
-  if (!(isPresent ?? probe(filePath, { throwIfNoEntry: false })?.isFile())) return;
+  if (!(isPresent ?? isExistingFile(filePath, noFollow))) return;
   try {
     return readFileSync(filePath, { encoding: 'utf8', flag: noFollow ? constants.O_NOFOLLOW : 'r' });
   } catch {
