@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { main } from '../../src/index.ts';
+import { finalizeConfigurationHints } from '../../src/reporters/util/configuration-hints.ts';
 import baseCounters from '../helpers/baseCounters.ts';
 import { createOptions } from '../helpers/create-options.ts';
 import { resolve } from '../helpers/resolve.ts';
@@ -77,6 +78,30 @@ test('Allows circular dependencies by exact cycle path', async () => {
   assert.equal(issues.cycles['apricot.ts'], undefined);
   assert.equal(issues.cycles['ping.ts']['ping.ts → pong.ts'].symbol, 'ping.ts → pong.ts');
   assert.deepEqual(counters, { ...baseCounters, cycles: 4, processed: 20, total: 20 });
+});
+
+test('Allows circular dependencies in any rotation and hints unused entries', async () => {
+  const options = await createOptions({
+    cwd,
+    args: { cycles: true, config: 'allow-cycle-rotated-and-unused.json' },
+  });
+  const { issues, counters, configurationHints } = await main(options);
+
+  assert.equal(issues.cycles['apricot.ts'], undefined);
+  assert.deepEqual(Object.keys(issues.cycles['citrus.ts']), ['citrus.ts → lemon.ts → orange.ts']);
+  assert.equal(issues.cycles['ping.ts']['ping.ts → pong.ts'].symbol, 'ping.ts → pong.ts');
+  assert.deepEqual(counters, { ...baseCounters, cycles: 3, processed: 20, total: 20 });
+  assert.deepEqual(configurationHints, [
+    { type: 'cycles.allow', identifier: 'citrus.ts → orange.ts → lemon.ts' },
+    { type: 'cycles.allow', identifier: 'missing-a.ts → missing-b.ts' },
+  ]);
+
+  const hints = finalizeConfigurationHints(
+    { issues, counters, configurationHints: [...configurationHints], includedWorkspaceDirs: [] },
+    { cwd, configFilePath: 'allow-cycle-rotated-and-unused.json' }
+  );
+  assert.equal(hints.length, 2);
+  assert.match(hints[0].message, /Remove from .*cycles\.allow/);
 });
 
 test('Includes dynamic import() cycles when cycles.dynamicImports is enabled', async () => {

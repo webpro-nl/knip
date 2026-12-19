@@ -1,0 +1,24 @@
+{
+  "cycles": {
+    "allow": [
+      [
+        "banana.ts",
+        "apricot.ts"
+      ],
+      [
+        "lemon.ts",
+        "lime.ts",
+        "citrus.ts"
+      ],
+      [
+        "citrus.ts",
+        "orange.ts",
+        "lemon.ts"
+      ],
+      [
+        "missing-a.ts",
+        "missing-b.ts"
+      ]
+    ]
+  }
+}
