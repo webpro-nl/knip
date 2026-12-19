@@ -774,6 +774,10 @@ test('getInputsFromScripts (ava)', () => {
   t(`ava --node-arguments="--import './worker setup.mjs'"`, [bin, node, toModule('./worker setup.mjs')]);
 });
 
+test('getInputsFromScripts (rslib)', () => {
+  t('rslib build -r client -c rslib.client.ts', [toBinary('rslib')]);
+});
+
 test('getInputsFromScripts (markdownlint)', () => {
   t('npx markdownlint-cli --config .markdownlint.json "**/*.md"', [toBinary('markdownlint-cli', opt), toConfig('markdownlint', '.markdownlint.json')]);
 });

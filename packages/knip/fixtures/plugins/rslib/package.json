@@ -1,5 +1,9 @@
 {
   "name": "@plugins/rslib",
+  "scripts": {
+    "build:web": "rslib build -c config/rslib.web.ts",
+    "build:node": "rslib --config config/rslib.node.ts"
+  },
   "devDependencies": {
     "@rslib/core": "*"
   }
