@@ -17,8 +17,10 @@ export const findAllCycles = (graph: ModuleGraph, ignoredFlags?: number): Cycle[
   const ids = new Map<string, number>();
   const files: string[] = [];
   const low: number[] = [];
-  const component: number[] = [];
-  const adjacency: number[][] = [];
+  const isActive: boolean[] = [];
+  const successors: Array<number[] | undefined> = [];
+  const predecessors: Array<number[] | undefined> = [];
+  const closesFrom: number[] = [];
   const visitedFrom: number[] = [];
   const parent: number[] = [];
   const stack: number[] = [];
@@ -32,15 +34,25 @@ export const findAllCycles = (graph: ModuleGraph, ignoredFlags?: number): Cycle[
     ids.set(filePath, id);
     files.push(filePath);
     low.push(id);
-    component.push(-1);
-    adjacency.push([]);
+    isActive.push(true);
+    successors.push(undefined);
+    predecessors.push(undefined);
+    closesFrom.push(-1);
     visitedFrom.push(-1);
     parent.push(-1);
     stack.push(id);
     path.push(id);
     const node = graph.get(filePath);
     iterators.push((node ? getRuntimeSuccessors(node, ignoredFlags) : NO_SUCCESSORS).values());
-    return id;
+  };
+
+  const link = (from: number, to: number) => {
+    const outgoing = successors[from];
+    if (outgoing) outgoing.push(to);
+    else successors[from] = [to];
+    const incoming = predecessors[to];
+    if (incoming) incoming.push(from);
+    else predecessors[to] = [from];
   };
 
   const addCycle = (source: number, last: number) => {
@@ -59,26 +71,33 @@ export const findAllCycles = (graph: ModuleGraph, ignoredFlags?: number): Cycle[
     cycles.push(cycle);
   };
 
-  const addCycles = (members: number[], root: number) => {
-    for (const id of members) {
-      const successors: number[] = [];
-      for (const successor of adjacency[id]) if (component[successor] === root) successors.push(successor);
-      adjacency[id] = successors.sort(byFilePath);
-    }
+  const addCycles = (members: number[]) => {
+    for (const id of members) successors[id]?.sort(byFilePath);
 
     for (const source of members) {
+      const origins = predecessors[source];
+      if (!origins) continue;
+      let pending = origins.length;
+      for (const origin of origins) closesFrom[origin] = source;
+      if (closesFrom[source] === source) {
+        addCycle(source, source);
+        pending--;
+      }
+
       const queue = [source];
       visitedFrom[source] = source;
-      for (let head = 0; head < queue.length; head++) {
+      for (let head = 0; pending > 0 && head < queue.length; head++) {
         const id = queue[head];
-        for (const successor of adjacency[id]) {
-          if (successor === source) {
-            addCycle(source, id);
-          } else if (visitedFrom[successor] !== source) {
-            visitedFrom[successor] = source;
-            parent[successor] = id;
-            queue.push(successor);
-          }
+        const outgoing = successors[id];
+        if (!outgoing) continue;
+        for (const successor of outgoing) {
+          if (visitedFrom[successor] === source) continue;
+          visitedFrom[successor] = source;
+          parent[successor] = id;
+          queue.push(successor);
+          if (closesFrom[successor] !== source) continue;
+          addCycle(source, successor);
+          if (--pending === 0) break;
         }
       }
     }
@@ -95,23 +114,31 @@ export const findAllCycles = (graph: ModuleGraph, ignoredFlags?: number): Cycle[
 
       if (!next.done) {
         const known = ids.get(next.value);
-        const successor = known ?? push(next.value);
-        adjacency[id].push(successor);
-        if (known !== undefined && component[known] === -1 && known < low[id]) low[id] = known;
+        if (known === undefined) {
+          push(next.value);
+        } else if (isActive[known]) {
+          link(id, known);
+          if (known < low[id]) low[id] = known;
+        }
         continue;
       }
 
       path.pop();
       iterators.pop();
-      if (path.length > 0) {
-        const caller = path[path.length - 1];
-        if (low[id] < low[caller]) low[caller] = low[id];
-      }
 
-      if (low[id] !== id) continue;
-      const members = stack.splice(stack.lastIndexOf(id));
-      for (const member of members) component[member] = id;
-      if (members.length > 1 || adjacency[id].includes(id)) addCycles(members, id);
+      if (low[id] !== id) {
+        const caller = path[path.length - 1];
+        link(caller, id);
+        if (low[id] < low[caller]) low[caller] = low[id];
+      } else if (stack[stack.length - 1] === id) {
+        stack.pop();
+        isActive[id] = false;
+        if (successors[id]) cycles.push([files[id], files[id]]);
+      } else {
+        const members = stack.splice(stack.lastIndexOf(id));
+        for (const member of members) isActive[member] = false;
+        addCycles(members);
+      }
     }
   }
 
