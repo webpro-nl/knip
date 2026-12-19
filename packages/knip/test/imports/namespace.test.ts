@@ -18,12 +18,14 @@ test('Ignore namespace re-export by entry file', async () => {
   assert(issues.exports['namespace11.ts']['NS11.identifier48']);
   assert(!issues.exports['namespace10.ts'], 'NS10');
   assert(!issues.exports['namespace11-opaque.ts'], 'NS11_OPAQUE');
+  assert(!issues.exports['namespace12.ts'], 'NS12');
+  assert(!issues.exports['namespace13.ts'], 'NS13');
 
   assert.deepEqual(counters, {
     ...baseCounters,
     unlisted: 1,
     exports: 5,
-    processed: 17,
-    total: 17,
+    processed: 19,
+    total: 19,
   });
 });

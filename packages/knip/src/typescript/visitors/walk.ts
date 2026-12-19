@@ -703,7 +703,7 @@ const coreVisitorObject: VisitorObject = {
     if (node.right?.type === 'Identifier') markNamespaceRef(node.right.name, node.right.start, state);
   },
   SpreadElement(node) {
-    if (node.argument?.type === 'Identifier') markNamespaceRef(node.argument.name, node.argument.start, state);
+    if (node.argument?.type === 'Identifier') markNamespaceRef(node.argument.name, node.argument.start, state, true);
   },
   TSQualifiedName(node) {
     const { root, members } = _splitQualifiedName(node);

@@ -14,6 +14,8 @@ import * as NS9 from './namespace9';
 import * as NS10 from './namespace10';
 import * as NS11 from './namespace11';
 import * as NS11_OPAQUE from './namespace11-opaque';
+import * as NS12 from './namespace12';
+import * as NS13 from './namespace13';
 import fn from 'external';
 
 NS.identifier15;
@@ -57,3 +59,7 @@ values.identifier45;
 
 const map = { aliased: NS11, opaque: NS11_OPAQUE };
 map.aliased.identifier47;
+
+const files = [{ fileName: 'header.ts', ...NS12 }];
+
+const mapped = files.map(file => ({ ...file, ...NS13 }));
