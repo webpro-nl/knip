@@ -427,8 +427,9 @@ for (const gitdir of ['directory', 'relative', 'absolute']) {
 }
 
 test('createGitignore: isIgnored does not throw ENOTDIR when an ancestor path is a file', async t => {
-  const dir = await createTree(t, { '.gitignore': '*.log\n', 'style.css': '' });
+  const dir = await createTree(t, { '.gitignore': '*.log\ndist/\n', 'style.css': '' });
   const gitignore = createGitignore(dir);
   assert.equal(gitignore.isIgnored(join(dir, 'style.css/_index.scss')), false);
   assert.equal(gitignore.isIgnored(join(dir, 'style.css/debug.log')), true);
+  assert.equal(gitignore.isIgnored(join(dir, 'style.css/dist')), false);
 });
