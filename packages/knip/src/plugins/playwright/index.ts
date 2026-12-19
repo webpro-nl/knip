@@ -1,5 +1,6 @@
 import type { Args } from '../../types/args.ts';
-import type { Plugin, ResolveConfig } from '../../types/config.ts';
+import type { Plugin, PluginOptions, ResolveConfig, ResolveFromAST } from '../../types/config.ts';
+import { getStaticConfig, type StaticShape } from '../../typescript/ast-helpers.ts';
 import { arrayify } from '../../util/array.ts';
 import { type Input, toModule, toEntryPath, toEntry } from '../../util/input.ts';
 import { dirname, isSameOrAncestor, join, toAbsolute } from '../../util/path.ts';
@@ -49,7 +50,7 @@ const builtinReporters = [
   'coverage',
 ];
 
-export const resolveConfig: ResolveConfig<PlaywrightTestConfig> = (localConfig, options) => {
+const getInputs = (localConfig: PlaywrightTestConfig, options: PluginOptions) => {
   const { configFileDir } = options;
 
   const inputs: Input[] = [];
@@ -85,6 +86,37 @@ export const resolveConfig: ResolveConfig<PlaywrightTestConfig> = (localConfig, 
     .concat(inputs);
 };
 
+export const resolveConfig: ResolveConfig<PlaywrightTestConfig> = (localConfig, options) =>
+  getInputs(localConfig, options);
+
+const webServerShape = { command: true, cwd: true } satisfies StaticShape;
+
+const projectShape = {
+  testDir: true,
+  testMatch: true,
+  webServer: webServerShape,
+} satisfies StaticShape;
+
+const staticShape = {
+  globalSetup: true,
+  globalTeardown: true,
+  testDir: true,
+  testMatch: true,
+  reporter: {},
+  webServer: webServerShape,
+  projects: projectShape,
+} satisfies StaticShape;
+
+const defineConfig = { module: '@playwright/test', name: 'defineConfig' };
+
+const resolveFromAST: ResolveFromAST = (program, options) => {
+  const config: PlaywrightTestConfig | undefined = getStaticConfig(program, staticShape, defineConfig);
+  if (!config || Array.isArray(config) || (config.projects !== undefined && !Array.isArray(config.projects))) {
+    return { isLoadConfig: true };
+  }
+  return { inputs: getInputs(config, options), isLoadConfig: false };
+};
+
 const toConfigPath = (id: string) => (/\.[cm]?[jt]s$/.test(id) ? id : `./${join(id, 'playwright.config')}`);
 
 const args: Args = {
@@ -109,6 +141,7 @@ const plugin: Plugin = {
   config,
   entry,
   resolveConfig,
+  resolveFromAST,
   args,
 };
 
