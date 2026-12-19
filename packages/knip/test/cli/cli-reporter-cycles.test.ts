@@ -8,7 +8,7 @@ const cwd = resolve('fixtures/imports/circular-dependencies');
 test('knip --cycles --reporter cycles (tree output)', () => {
   const { stdout, stderr, status } = exec('knip --cycles --reporter cycles', { cwd });
   assert.equal(stderr, '');
-  assert.match(stdout, /Circular dependencies \(5\)/);
+  assert.match(stdout, /Circular dependencies \(7\)/);
   assert.match(stdout, /^apricot\.ts:1:10$/m);
   assert.match(stdout, /└── import \.\/banana → banana\.ts:1:10$/m);
   assert.match(stdout, /└── import \.\/apricot → apricot\.ts:1:10 ↩$/m);

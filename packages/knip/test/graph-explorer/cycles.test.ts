@@ -343,3 +343,45 @@ test('findAllCycles: detects a self-import as a cycle', () => {
   assert.equal(cycles.length, 1);
   assert.deepEqual(cycles[0], [filePath1, filePath1]);
 });
+
+const to1 = runtimeImport(filePath1, './module-1');
+const to2 = runtimeImport(filePath2, './module-2');
+const to3 = runtimeImport(filePath3, './module-3');
+const to4 = runtimeImport(filePath4, './module-4');
+
+test('findAllCycles: reports every cycle of files that share imports, whatever the import order', () => {
+  const find = (...imports: ReturnType<typeof runtimeImport>[]) => {
+    const graph = createGraph();
+    graph.set(filePath1, node(...imports));
+    graph.set(filePath2, node(to3));
+    graph.set(filePath3, node(to1));
+    return createGraphExplorer(graph, new Set()).findAllCycles().map(key).sort();
+  };
+
+  const expected = [key([filePath1, filePath2, filePath3, filePath1]), key([filePath1, filePath3, filePath1])];
+
+  assert.deepEqual(find(to2, to3), expected);
+  assert.deepEqual(find(to3, to2), expected);
+});
+
+test('findAllCycles: reports the same shortest cycle for an import, whatever the import order', () => {
+  const find = (...imports: ReturnType<typeof runtimeImport>[]) => {
+    const graph = createGraph();
+    graph.set(filePath1, node(to2, to3, to4));
+    graph.set(filePath2, node(...imports));
+    graph.set(filePath3, node(to1, to2));
+    graph.set(filePath4, node(to1, to2));
+    return createGraphExplorer(graph, new Set()).findAllCycles().map(key).sort();
+  };
+
+  const expected = [
+    key([filePath1, filePath2, filePath3, filePath1]),
+    key([filePath1, filePath3, filePath1]),
+    key([filePath1, filePath4, filePath1]),
+    key([filePath2, filePath3, filePath2]),
+    key([filePath2, filePath4, filePath2]),
+  ];
+
+  assert.deepEqual(find(to3, to4), expected);
+  assert.deepEqual(find(to4, to3), expected);
+});

@@ -107,7 +107,7 @@ test('knip --reporter cycles --output-file path replaces a previous report with 
   const outputFile = join(outDir, 'cycles.txt');
   exec(`knip --cycles --reporter cycles --output-file ${outputFile}`, { cwd: cyclesCwd });
 
-  assert.match(await readFile(outputFile, 'utf8'), /Circular dependencies \(5\)/);
+  assert.match(await readFile(outputFile, 'utf8'), /Circular dependencies \(7\)/);
 
   const result = exec(`knip --cycles --reporter cycles --output-file ${outputFile}`, { cwd });
 

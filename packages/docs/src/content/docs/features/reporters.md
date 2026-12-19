@@ -103,8 +103,8 @@ src/i18n/index.ts:1:28
         └── import ../../i18n → src/i18n/index.ts:1:28 ↩
 ```
 
-Knip reports representative cycle paths found while walking the module graph.
-This is not an exhaustive list of every possible simple cycle in a cyclic
+Knip reports the shortest cycle path through each import that is part of a
+cycle. This is not an exhaustive list of every possible simple cycle in a cyclic
 subgraph, because that can produce a noisy and very large report. If the same
 file participates in multiple distinct reported paths, each path is shown
 separately.
