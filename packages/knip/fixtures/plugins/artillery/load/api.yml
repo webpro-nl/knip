@@ -1,0 +1,11 @@
+config:
+  target: http://localhost:3000
+  processor: ./processors/auth.js
+  phases:
+    - duration: 60
+      arrivalRate: 5
+scenarios:
+  - flow:
+      - function: setToken
+      - get:
+          url: /api/health
