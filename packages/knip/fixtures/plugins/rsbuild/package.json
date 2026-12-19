@@ -4,7 +4,8 @@
     "dev": "rsbuild dev --open",
     "build": "rsbuild build",
     "preview": "rsbuild preview",
-    "build:web": "rsbuild build --config config/rsbuild.web.ts"
+    "build:web": "rsbuild build --config config/rsbuild.web.ts",
+    "build:docs": "rsbuild build -c docs/rsbuild.docs.ts"
   },
   "devDependencies": {
     "@rsbuild/core": "*",

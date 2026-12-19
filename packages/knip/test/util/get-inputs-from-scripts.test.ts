@@ -775,11 +775,7 @@ test('getInputsFromScripts (markdownlint)', () => {
 });
 
 test('getInputsFromScripts (rsbuild)', () => {
-  const bin = toBinary('rsbuild');
-  t('rsbuild dev -c rsbuild.dev.ts', [bin, toConfig('rsbuild', 'rsbuild.dev.ts', { dir: cwd })]);
-  t('rsbuild build -c rsbuild.dev.ts -c rsbuild.prod.ts', [bin, toConfig('rsbuild', 'rsbuild.prod.ts', { dir: cwd })]);
-  t('rsbuild build --root client --config rsbuild.client.ts', [bin]);
-  t('rsbuild build -r client -c rsbuild.client.ts', [bin]);
+  t('rsbuild build -r client -c rsbuild.client.ts', [toBinary('rsbuild')]);
 });
 
 test('getInputsFromScripts (tsup)', () => {

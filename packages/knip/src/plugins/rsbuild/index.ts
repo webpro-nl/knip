@@ -3,12 +3,13 @@ import type { Args } from '../../types/args.ts';
 import type { Plugin, ResolveConfig } from '../../types/config.ts';
 import { arrayify } from '../../util/array.ts';
 import { type Input, toConfig, toModule, toEntry } from '../../util/input.ts';
+import { toAbsolute } from '../../util/path.ts';
 import { resolveConfig as resolveRspackConfig } from '../rspack/index.ts';
 import { getSwcPluginSpecifiers } from '../webpack/index.ts';
 import type { AliasChain, RsbuildConfig, RsbuildConfigOrFn } from './types.ts';
 
 // https://rsbuild.rs/config/
-// https://github.com/web-infra-dev/rsbuild/blob/v2.1.10/packages/core/src/cli/commands.ts
+// https://github.com/web-infra-dev/rsbuild/blob/v2.3.10/packages/core/src/cli/commands.ts
 
 const title = 'Rsbuild';
 
@@ -42,8 +43,8 @@ const getAliases = (chain: AliasChain) => {
 };
 
 export const resolveConfig: ResolveConfig<RsbuildConfigOrFn> = async (configOrFn, options) => {
-  const entries = new Set<string>();
   const inputs: Input[] = [];
+  let entries = new Set<string>();
 
   const checkSource = (source: RsbuildConfig['source']) => {
     if (source?.entry) {
@@ -111,7 +112,14 @@ export const resolveConfig: ResolveConfig<RsbuildConfigOrFn> = async (configOrFn
     }
   };
 
+  // Entries resolve from `root`, which resolves from the working directory
+  // https://github.com/web-infra-dev/rsbuild/blob/v2.3.10/packages/core/src/createContext.ts#L197-L199
+  const entriesByRoot = new Map<string | undefined, Set<string>>();
   for (const config of await getConfigs(configOrFn)) {
+    const root = config.root ? toAbsolute(config.root, options.cwd) : undefined;
+    entries = entriesByRoot.get(root) ?? new Set();
+    entriesByRoot.set(root, entries);
+
     await checkConfig(config, config);
 
     if (config.environments) {
@@ -121,7 +129,9 @@ export const resolveConfig: ResolveConfig<RsbuildConfigOrFn> = async (configOrFn
     }
   }
 
-  for (const entry of entries) inputs.push(toEntry(entry, { production: true }));
+  for (const [dir, items] of entriesByRoot) {
+    for (const entry of items) inputs.push(toEntry(entry, dir ? { production: true, dir } : { production: true }));
+  }
   return inputs;
 };
 
@@ -129,10 +139,8 @@ export const resolveConfig: ResolveConfig<RsbuildConfigOrFn> = async (configOrFn
 const args: Args = {
   string: ['config', 'root'],
   alias: { config: ['c'], root: ['r'] },
-  resolveInputs: (parsed, { cwd }) => {
-    const configFile = arrayify(parsed.config).at(-1);
-    return configFile && !parsed.root ? [toConfig('rsbuild', configFile, { dir: cwd })] : [];
-  },
+  resolveInputs: (parsed, { cwd }) =>
+    typeof parsed.config === 'string' && !parsed.root ? [toConfig('rsbuild', parsed.config, { dir: cwd })] : [],
 };
 
 const plugin: Plugin = {
