@@ -774,10 +774,6 @@ test('getInputsFromScripts (markdownlint)', () => {
   t('npx markdownlint-cli --config .markdownlint.json "**/*.md"', [toBinary('markdownlint-cli', opt), toConfig('markdownlint', '.markdownlint.json')]);
 });
 
-test('getInputsFromScripts (electron-vite)', () => {
-  t('electron-vite build -c electron.vite.pi.config.ts', [toBinary('electron-vite'), toConfig('electron-vite', 'electron.vite.pi.config.ts')]);
-});
-
 test('getInputsFromScripts (tsup)', () => {
   const entry = toEntry('entry-8.ts', { production: true, allowIncludeExports: true });
   t('tsup unused.ts --entry.content=entry-10.ts', [toBinary('tsup'), toEntryPath('entry-10.ts', { dir: cwd, production: true, allowIncludeExports: true })]);

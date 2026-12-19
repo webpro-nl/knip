@@ -33,6 +33,7 @@ const resolveConfig: ResolveConfig<ElectronViteConfig> = async (localConfig, opt
 
   for (const name of ['main', 'preload', 'renderer'] as const) {
     let section = config?.[name];
+    if (!section) continue;
     if (typeof section === 'function') section = await section(buildEnv);
 
     const ids: string[] = [];
