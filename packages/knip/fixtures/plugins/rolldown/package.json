@@ -1,5 +1,8 @@
 {
   "name": "@plugins/rolldown",
+  "scripts": {
+    "build:lib": "rolldown --config config/rolldown.lib.ts"
+  },
   "devDependencies": {
     "rolldown": "*"
   }
