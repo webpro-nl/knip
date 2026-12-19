@@ -579,7 +579,6 @@ export const build = timerify(async function build({
     isFixExports: options.isFixUnusedExports,
     isFixTypes: options.isFixUnusedTypes,
     isReportExports: options.isReportExports,
-    skipTypeOnly: options.isStrict,
     tags: options.tags,
   };
 

@@ -213,8 +213,6 @@ const getImportsAndExports = (
         }
 
         if (module.isExternalLibraryImport) {
-          if (options.skipTypeOnly && modifiers & IMPORT_FLAGS.TYPE_ONLY) return;
-
           let sanitizedSpecifier = sanitizeSpecifier(
             isInNodeModules(specifier) ? getPackageNameFromFilePath(specifier) : specifier
           );
@@ -245,7 +243,6 @@ const getImportsAndExports = (
         }
       }
     } else {
-      if (options.skipTypeOnly && modifiers & IMPORT_FLAGS.TYPE_ONLY) return;
       if (hasProtocol(specifier)) return;
 
       if (modifiers && modifiers & IMPORT_FLAGS.OPTIONAL) {

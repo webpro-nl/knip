@@ -71,7 +71,6 @@ export type CyclesConfig = {
 };
 
 export type GetImportsAndExportsOptions = {
-  skipTypeOnly: boolean;
   isFixExports: boolean;
   isFixTypes: boolean;
   isReportExports: boolean;

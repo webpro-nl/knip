@@ -27,7 +27,6 @@ import { _getImportsAndExports } from './get-imports-and-exports.ts';
 import { buildVisitor } from './visitors/walk.ts';
 
 const options: GetImportsAndExportsOptions = {
-  skipTypeOnly: false,
   isFixExports: false,
   isFixTypes: false,
   isReportExports: false,
