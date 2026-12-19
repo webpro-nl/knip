@@ -778,6 +778,10 @@ test('getInputsFromScripts (markdownlint)', () => {
   t('npx markdownlint-cli --config .markdownlint.json "**/*.md"', [toBinary('markdownlint-cli', opt), toConfig('markdownlint', '.markdownlint.json')]);
 });
 
+test('getInputsFromScripts (rsbuild)', () => {
+  t('rsbuild build -r client -c rsbuild.client.ts', [toBinary('rsbuild')]);
+});
+
 test('getInputsFromScripts (tsup)', () => {
   const entry = toEntry('entry-8.ts', { production: true, allowIncludeExports: true });
   t('tsup unused.ts --entry.content=entry-10.ts', [toBinary('tsup'), toEntryPath('entry-10.ts', { dir: cwd, production: true, allowIncludeExports: true })]);

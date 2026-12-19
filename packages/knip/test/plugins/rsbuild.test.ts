@@ -115,8 +115,8 @@ test('Find dependencies with the rsbuild plugin', async () => {
     ...baseCounters,
     binaries: 1,
     unresolved: 1,
-    processed: 14,
-    total: 14,
+    processed: 18,
+    total: 18,
   });
 });
 
@@ -128,7 +128,7 @@ test('Find dependencies with the rsbuild plugin (production)', async () => {
   assert.equal(process.env.NODE_ENV, nodeEnv);
   assert.deepEqual(counters, {
     ...baseCounters,
-    processed: 13,
-    total: 13,
+    processed: 15,
+    total: 15,
   });
 });
