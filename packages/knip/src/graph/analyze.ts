@@ -363,18 +363,21 @@ export const analyze = async ({
       const unusedAllowedCyclePaths = getAllowedCyclePaths(cyclesConfig);
       const ignoredFlags = getIgnoredCycleImportFlags(cyclesConfig.dynamicImports ?? false);
       for (const cycle of timerify(explorer.findAllCycles, 'findAllCycles')(ignoredFlags)) {
-        const filePath = cycle[0];
-        const ws = chief.findWorkspaceByFilePath(filePath);
-        if (!ws) continue;
-        const symbols = cycle.slice(0, -1).map((file, index) => {
+        const edges = cycle.slice(0, -1).map((file, index) => {
           const node = graph.get(file);
           const edge = node && getRuntimeImport(node, cycle[index + 1], ignoredFlags);
           return edge ? { symbol: relative(options.cwd, file), ...edge } : { symbol: relative(options.cwd, file) };
         });
-        const files = symbols.map(s => s.symbol);
+        const files = edges.map(edge => edge.symbol);
         if (unusedAllowedCyclePaths.size > 0 && unusedAllowedCyclePaths.delete(toCyclePathKey(files))) continue;
-        const symbol = files.join(' → ');
-        collector.addIssue({ type: 'cycles', filePath, workspace: ws.name, symbol, symbols, fixes: [] });
+        for (let start = 0; start < edges.length; start++) {
+          const filePath = cycle[start];
+          const ws = chief.findWorkspaceByFilePath(filePath);
+          if (!ws) continue;
+          const symbols = start === 0 ? edges : [...edges.slice(start), ...edges.slice(0, start)];
+          const symbol = symbols.map(s => s.symbol).join(' → ');
+          if (collector.addIssue({ type: 'cycles', filePath, workspace: ws.name, symbol, symbols, fixes: [] })) break;
+        }
       }
       for (const paths of unusedAllowedCyclePaths.values()) {
         for (const path of paths)
