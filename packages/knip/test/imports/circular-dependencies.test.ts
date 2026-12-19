@@ -79,7 +79,10 @@ test('Allows circular dependencies by cycle path in any rotation', async () => {
   assert.equal(issues.cycles['apricot.ts'], undefined);
   assert.equal(issues.cycles['ping.ts']['ping.ts → pong.ts'].symbol, 'ping.ts → pong.ts');
   assert.deepEqual(Object.keys(issues.cycles['citrus.ts']), ['citrus.ts → lemon.ts → orange.ts']);
-  assert.deepEqual(configurationHints, [{ type: 'cycles.allow', identifier: 'orange.ts → lemon.ts → citrus.ts' }]);
+  assert.deepEqual(configurationHints, [
+    { type: 'cycles.allow', identifier: 'orange.ts → lemon.ts → citrus.ts' },
+    { type: 'cycles.allow', identifier: 'citrus.ts → orange.ts → lemon.ts' },
+  ]);
   assert.deepEqual(counters, { ...baseCounters, cycles: 5, processed: 23, total: 23 });
 });
 

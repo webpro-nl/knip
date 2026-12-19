@@ -37,7 +37,7 @@ test('knip --cycles (unused cycles.allow entry)', () => {
   const { stderr, status } = exec('knip --cycles --config allow-cycle-path.json', { cwd });
   assert.equal(
     stderr,
-    'Configuration hints (1)\norange.ts → lemon.ts → citrus.ts  Remove from allow-cycle-path.json → cycles.allow'
+    'Configuration hints (2)\norange.ts → lemon.ts → citrus.ts  Remove from allow-cycle-path.json → cycles.allow\ncitrus.ts → orange.ts → lemon.ts  Remove from allow-cycle-path.json → cycles.allow'
   );
   assert.equal(status, 0);
 });

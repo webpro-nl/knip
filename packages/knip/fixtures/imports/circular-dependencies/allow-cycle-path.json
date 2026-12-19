@@ -3,7 +3,8 @@
     "allow": [
       ["apricot.ts", "banana.ts"],
       ["lime.ts", "citrus.ts", "lemon.ts"],
-      ["orange.ts", "lemon.ts", "citrus.ts"]
+      ["orange.ts", "lemon.ts", "citrus.ts"],
+      ["citrus.ts", "orange.ts", "lemon.ts"]
     ]
   }
 }

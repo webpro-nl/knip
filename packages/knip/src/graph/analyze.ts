@@ -46,8 +46,15 @@ const toCyclePathKey = (path: string[]) => {
 };
 
 const getAllowedCyclePaths = (cycles: CyclesConfig) => {
-  const paths = new Map<string, string[]>();
-  if (cycles.allow) for (const path of cycles.allow) if (path.length > 0) paths.set(toCyclePathKey(path), path);
+  const paths = new Map<string, string[][]>();
+  if (!cycles.allow) return paths;
+  for (const path of cycles.allow) {
+    if (path.length === 0) continue;
+    const key = toCyclePathKey(path);
+    const entries = paths.get(key);
+    if (entries) entries.push(path);
+    else paths.set(key, [path]);
+  }
   return paths;
 };
 
@@ -369,8 +376,9 @@ export const analyze = async ({
         const symbol = files.join(' → ');
         collector.addIssue({ type: 'cycles', filePath, workspace: ws.name, symbol, symbols, fixes: [] });
       }
-      for (const path of unusedAllowedCyclePaths.values()) {
-        collector.addConfigurationHint({ type: 'cycles.allow', identifier: path.join(' → ') });
+      for (const paths of unusedAllowedCyclePaths.values()) {
+        for (const path of paths)
+          collector.addConfigurationHint({ type: 'cycles.allow', identifier: path.join(' → ') });
       }
     }
 
