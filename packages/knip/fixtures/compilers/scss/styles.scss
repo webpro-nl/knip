@@ -13,6 +13,7 @@
 @forward "./mixins";
 @forward "./utils" as util-*;
 @import "./legacy";
+@use "./style.css";
 
 .icon {
   @include fa-icon;

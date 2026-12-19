@@ -52,3 +52,15 @@ import _$6 from './local/_index.sass';
 import _$7 from './local/index.sass';`
   );
 });
+
+test('Keep explicit .css SCSS imports without folder-index candidates', () => {
+  const scss = `@use "./style.css";
+@import "./_reset.css";`;
+
+  assert.equal(
+    compiler(scss, 'styles.scss'),
+    `import _$0 from './style.css';
+import _$1 from './_style.css';
+import _$2 from './_reset.css';`
+  );
+});
