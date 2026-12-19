@@ -27,10 +27,14 @@
   "devDependencies": {
     "@astrojs/markdown-satteri": "0.5.0",
     "@astrojs/ts-content-mapper": "0.2.1",
+    "@mdx-js/content-mapper": "^0.1.0",
     "picocolors": "^1.1.1",
+    "remark-directive": "4.0.0",
+    "remark-frontmatter": "5.0.0",
+    "remark-gfm": "4.0.1",
     "satteri": "0.11.7",
     "starlight-blog": "^0.31.1",
-    "typescript": "7.1.0-beta"
+    "typescript": "7.1.1-rc"
   },
   "engines": {
     "node": ">=22.23.4"

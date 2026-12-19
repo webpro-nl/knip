@@ -10,7 +10,7 @@
       "ignoreDependencies": ["prettier"]
     },
     "packages/docs": {
-      "entry": ["{plugins,scripts}/*.ts"]
+      "entry": ["{plugins,scripts}/*.ts", "src/astro.ts"]
     },
     "packages/mcp-server": {
       "project": ["**!", "!scripts/**!", "!test/fixtures"]

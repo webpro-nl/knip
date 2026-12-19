@@ -38,7 +38,8 @@
     "oxlint": "~1.96.0",
     "release-it": "^21.2.0",
     "remark-cli": "12.0.1",
-    "remark-preset-webpro": "^2.2.2"
+    "remark-preset-webpro": "^2.2.2",
+    "typescript": "7.1.1-rc"
   },
   "prettier": {
     "arrowParens": "avoid",
