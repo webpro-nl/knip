@@ -1,5 +1,9 @@
 {
   "cycles": {
-    "allow": [["apricot.ts", "banana.ts"]]
+    "allow": [
+      ["apricot.ts", "banana.ts"],
+      ["lime.ts", "citrus.ts", "lemon.ts"],
+      ["orange.ts", "lemon.ts", "citrus.ts"]
+    ]
   }
 }

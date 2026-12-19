@@ -86,7 +86,7 @@
           "type": "boolean"
         },
         "allow": {
-          "title": "Allow (accept) specific cycles by exact path, relative to the root and omitting the closing repeat of the first file",
+          "title": "Allow (accept) specific cycles by path, relative to the root, starting at any file of the cycle and omitting the closing repeat of the first file",
           "type": "array",
           "items": {
             "type": "array",

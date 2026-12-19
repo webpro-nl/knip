@@ -40,7 +40,9 @@ interface AnalyzeOptions {
 
 const toCyclePathKey = (path: string[]) => {
   const length = path.length > 1 && path[0] === path[path.length - 1] ? path.length - 1 : path.length;
-  return path.slice(0, length).join('\0');
+  let start = 0;
+  for (let i = 1; i < length; i++) if (path[i] < path[start]) start = i;
+  return [...path.slice(start, length), ...path.slice(0, start)].join('\0');
 };
 
 const getAllowedCyclePaths = (cycles: CyclesConfig) => {
