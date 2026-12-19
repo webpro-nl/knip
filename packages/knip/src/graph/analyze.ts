@@ -38,20 +38,46 @@ interface AnalyzeOptions {
   options: MainOptions;
 }
 
+const stripClosingCycleNode = (path: string[]) =>
+  path.length > 1 && path[0] === path[path.length - 1] ? path.slice(0, -1) : path;
+
 const toCyclePathKey = (path: string[]) => {
-  const length = path.length > 1 && path[0] === path[path.length - 1] ? path.length - 1 : path.length;
-  return path.slice(0, length).join('\0');
+  const nodes = stripClosingCycleNode(path);
+  if (nodes.length <= 1) return nodes.join('\0');
+  let best = 0;
+  for (let i = 1; i < nodes.length; i++) {
+    for (let offset = 0; offset < nodes.length; offset++) {
+      const a = nodes[(i + offset) % nodes.length];
+      const b = nodes[(best + offset) % nodes.length];
+      if (a !== b) {
+        if (a < b) best = i;
+        break;
+      }
+    }
+  }
+  return [...nodes.slice(best), ...nodes.slice(0, best)].join('\0');
 };
 
 const getAllowedCyclePaths = (cycles: CyclesConfig) => {
   if (!cycles.allow?.length) return;
-  const paths = new Set<string>();
-  for (const path of cycles.allow) if (path.length > 0) paths.add(toCyclePathKey(path));
+  const paths = new Map<string, { identifier: string; used: boolean }>();
+  for (const path of cycles.allow) {
+    if (path.length === 0) continue;
+    const key = toCyclePathKey(path);
+    if (!paths.has(key)) paths.set(key, { identifier: stripClosingCycleNode(path).join(' → '), used: false });
+  }
   return paths;
 };
 
-const isAllowedCycle = (symbols: { symbol: string }[], paths: Set<string> | undefined) =>
-  paths?.has(toCyclePathKey(symbols.map(s => s.symbol))) ?? false;
+const isAllowedCycle = (
+  symbols: { symbol: string }[],
+  paths: Map<string, { identifier: string; used: boolean }> | undefined
+) => {
+  const entry = paths?.get(toCyclePathKey(symbols.map(s => s.symbol)));
+  if (!entry) return false;
+  entry.used = true;
+  return true;
+};
 
 export const analyze = async ({
   analyzedFiles,
@@ -369,6 +395,11 @@ export const analyze = async ({
         if (isAllowedCycle(symbols, allowedCyclePaths)) continue;
         const symbol = symbols.map(s => s.symbol).join(' → ');
         collector.addIssue({ type: 'cycles', filePath, workspace: ws.name, symbol, symbols, fixes: [] });
+      }
+      if (allowedCyclePaths) {
+        for (const { identifier, used } of allowedCyclePaths.values()) {
+          if (!used) collector.addConfigurationHint({ type: 'cycles.allow', identifier });
+        }
       }
     }
 

@@ -105,6 +105,7 @@ export type ConfigurationHintType =
   | 'ignoreBinaries'
   | 'ignoreDependencies'
   | 'ignoreUnresolved'
+  | 'cycles.allow'
   | 'workspaces'
   | 'ignoreWorkspaces'
   | 'entry-redundant'
