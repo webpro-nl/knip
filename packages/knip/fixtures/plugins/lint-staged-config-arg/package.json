@@ -1,0 +1,10 @@
+{
+  "name": "@plugins/lint-staged-config-arg",
+  "scripts": {
+    "lint:staged": "lint-staged --config config/lint-staged.config.js",
+    "format:staged": "lint-staged -c config/lintstagedrc.json"
+  },
+  "devDependencies": {
+    "lint-staged": "*"
+  }
+}
