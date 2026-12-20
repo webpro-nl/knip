@@ -786,6 +786,10 @@ test('getInputsFromScripts (rsbuild)', () => {
   t('rsbuild build -r client -c rsbuild.client.ts', [toBinary('rsbuild')]);
 });
 
+test('getInputsFromScripts (hardhat)', () => {
+  t('hardhat --config hardhat-fork.config.ts test', [toBinary('hardhat'), toConfig('hardhat', 'hardhat-fork.config.ts', { dir: cwd })]);
+});
+
 test('getInputsFromScripts (tsup)', () => {
   const entry = toEntry('entry-8.ts', { production: true, allowIncludeExports: true });
   t('tsup unused.ts --entry.content=entry-10.ts', [toBinary('tsup'), toEntryPath('entry-10.ts', { dir: cwd, production: true, allowIncludeExports: true })]);
