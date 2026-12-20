@@ -1,0 +1,11 @@
+{
+  "name": "@plugins/steiger",
+  "private": true,
+  "scripts": {
+    "fsd": "steiger ./src --fail-on-warnings"
+  },
+  "devDependencies": {
+    "@feature-sliced/steiger-plugin": "*",
+    "steiger": "*"
+  }
+}
