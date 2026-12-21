@@ -2,6 +2,7 @@
   "recommendations": [
     "oxc.oxc-vscode",
     "remcohaszing.vscode-mdxlint",
+    "typescriptteam.native-preview",
     "unifiedjs.vscode-remark"
   ]
 }

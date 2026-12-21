@@ -1,5 +1,6 @@
 {
   "js/ts.experimental.useTsgo": true,
+  "mdx.extensions.directive": true,
   "[javascript]": {
     "editor.defaultFormatter": "oxc.oxc-vscode"
   },
