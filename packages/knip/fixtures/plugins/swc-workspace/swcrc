@@ -1,0 +1,11 @@
+{
+  "jsc": {
+    "externalHelpers": true,
+    "experimental": {
+      "plugins": [
+        ["@swc/plugin-emotion", {}],
+        ["@swc/plugin-styled-components", {}]
+      ]
+    }
+  }
+}

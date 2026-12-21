@@ -1,7 +1,11 @@
 {
   "name": "@plugins/swc",
   "scripts": {
-    "build": "swc src -d dist"
+    "build": "swc src -d dist",
+    "build:esm": "swc --config-file config/esm.swcrc ./src -d dist/esm",
+    "build:cjs": "swc --config-file=config/.swcrc-cjs ./src -d dist/cjs",
+    "build:sub:default": "cd sub && swc src -d dist",
+    "build:sub": "cd sub && swc --config-file ../config/sub.swcrc ./src -d dist"
   },
   "dependencies": {
     "@swc/helpers": "*"
@@ -9,6 +13,8 @@
   "devDependencies": {
     "@swc/cli": "*",
     "@swc/core": "*",
+    "@swc/plugin-emotion": "*",
+    "@swc/plugin-loadable-components": "*",
     "@swc/plugin-styled-components": "*"
   }
 }

@@ -1,0 +1,17 @@
+{
+  "jsc": {
+    "externalHelpers": true,
+    "output": {
+      "preamble": "/*
+	ES module build
+*/"
+    },
+    "experimental": {
+      "plugins": [
+        ["@swc/plugin-emotion", {}],
+        ["./plugins/swc_plugin_css_variable.wasm", {}]
+      ]
+    }
+  },
+  "module": { "type": "es6" }
+}

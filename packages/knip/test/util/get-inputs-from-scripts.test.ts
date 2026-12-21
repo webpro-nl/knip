@@ -869,6 +869,22 @@ test('getInputsFromScripts (babel-node)', () => {
   t('babel-node -- ./main.ts --presets react', [bin, ts]);
 });
 
+test('getInputsFromScripts (swc)', () => {
+  const bin = toBinary('swc');
+  const esm = toConfig('swc', 'esm.swcrc', { dir: cwd });
+  const cjs = toConfig('swc', '.swcrc-cjs', { dir: cwd });
+  t('swc --config-file esm.swcrc ./src -d dist/esm', [bin, esm]);
+  t('swc --config-file=.swcrc-cjs ./src -d dist/cjs', [bin, cjs]);
+  t('swcx compile --config-file esm.swcrc src', [toBinary('swcx'), esm]);
+  t('swc --no-swcrc --config-file esm.swcrc src', [bin, esm]);
+  t('swc --config-file esm.swcrc --config-file .swcrc-cjs src', [bin, cjs]);
+  t('swc index.js --config-file abc.json --config-file', [bin, toConfig('swc', 'abc.json', { dir: cwd })]);
+  t('swc --config-file 123 src', [bin, toConfig('swc', '123', { dir: cwd })]);
+  t('swc -C module.type=amd --config module.moduleId=hello src', [bin]);
+  t('swc src --config-file', [bin]);
+  t('swc src --no-config-file', [bin]);
+});
+
 test('getInputsFromScripts (ts-node-dev)', () => {
   t('ts-node-dev ./main.ts', [toBinary('ts-node-dev'), ts]);
   t('ts-node-dev --respawn --transpile-only ./main.ts', [toBinary('ts-node-dev'), ts]);
