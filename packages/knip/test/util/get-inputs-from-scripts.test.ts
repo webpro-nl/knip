@@ -850,6 +850,25 @@ test('getInputsFromScripts (eleventy)', () => {
   t('eleventy --input=src --output=dist --serve', [bin]);
 });
 
+test('getInputsFromScripts (docusaurus)', () => {
+  const bin = toBinary('docusaurus');
+  t('docusaurus build --config docusaurus.embed.config.ts --out-dir build-embed', [bin, toConfig('docusaurus', 'docusaurus.embed.config.ts', { dir: cwd })]);
+  t('docusaurus start --config=docusaurus.docs.config.js', [bin, toConfig('docusaurus', 'docusaurus.docs.config.js', { dir: cwd })]);
+  const siteDirInputs = _getInputsFromScripts('docusaurus build site --config config/docusaurus.custom.config.js', {
+    cwd,
+    rootCwd: cwd,
+    manifest: toManifest(),
+    rootManifest: undefined,
+    getManifest: () => undefined,
+    containingFilePath,
+  });
+  assert.deepEqual(siteDirInputs, [bin, toConfig('docusaurus', 'config/docusaurus.custom.config.js', { dir: join(cwd, 'site') })]);
+  t('docusaurus swizzle theme component site --config config/docusaurus.swizzle.config.js', [bin, toConfig('docusaurus', 'config/docusaurus.swizzle.config.js', { dir: join(cwd, 'site') })]);
+  t('docusaurus build --config a.config.js --config b.config.js', [bin, toConfig('docusaurus', 'b.config.js', { dir: cwd })]);
+  t('docusaurus build -c docusaurus.config.js', [bin]);
+  t('docusaurus build --config', [bin]);
+});
+
 test('getInputsFromScripts (babel-node)', () => {
   const bin = toBinary('babel-node');
   t('babel-node --presets react,es2015 ./main.ts', [bin, ts, toModule('babel-preset-react'), toModule('babel-preset-es2015')]);

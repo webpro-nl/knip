@@ -1,10 +1,14 @@
+import type { Args } from '../../types/args.ts';
 import type { Plugin, Resolve, ResolveConfig } from '../../types/config.ts';
+import { arrayify } from '../../util/array.ts';
 import { type Input, toAlias, toConfig, toEntryPath, toDependency, toIgnore, toEntry } from '../../util/input.ts';
 import { join, toAbsolute } from '../../util/path.ts';
 import { CORE_CLIENT_API, resolveConfigItems } from './helpers.ts';
 import type { DocusaurusConfig } from './types.ts';
 
 // https://docusaurus.io/docs/configuration
+// https://github.com/facebook/docusaurus/blob/v3.10.2/packages/docusaurus/src/commands/cli.ts
+// https://github.com/facebook/docusaurus/blob/v3.10.2/packages/docusaurus/src/server/config.ts
 
 const title = 'Docusaurus';
 
@@ -68,6 +72,27 @@ const resolveConfig: ResolveConfig<DocusaurusConfig> = async (config, options) =
   ];
 };
 
+// Position of `[siteDir]` among each command's positionals
+const siteDirPositionals = new Map<string, number>([
+  ['build', 0],
+  ['deploy', 0],
+  ['serve', 0],
+  ['start', 0],
+  ['swizzle', 2],
+  ['write-translations', 0],
+]);
+
+const args: Args = {
+  string: ['config'],
+  resolveInputs: (parsed, { cwd }) => {
+    const config = arrayify(parsed.config).at(-1);
+    const position = siteDirPositionals.get(parsed._[0]);
+    if (!config || position === undefined) return [];
+    const siteDir = parsed._[position + 1];
+    return [toConfig('docusaurus', config, { dir: toAbsolute(siteDir ?? '.', cwd) })];
+  },
+};
+
 const plugin: Plugin = {
   title,
   enablers,
@@ -75,6 +100,7 @@ const plugin: Plugin = {
   production,
   resolve,
   resolveConfig,
+  args,
 };
 
 export default plugin;
