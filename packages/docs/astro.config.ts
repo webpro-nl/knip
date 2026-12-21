@@ -6,6 +6,11 @@ import { defineConfig } from 'astro/config';
 import { fixInternalLinks } from './plugins/fixInternalLinks.ts';
 import { transformDirectives } from './plugins/transformDirectives.ts';
 
+declare module 'astro/jsx-runtime' {
+  // @ts-expect-error Remove once withastro/astro#19101 is released
+  export function Fragment(): any;
+}
+
 const setForeground = (theme: ExpressiveCodeTheme, scope: string, value: string) => {
   const settings = theme.settings.find(setting => setting.scope?.includes(scope));
   if (settings) settings.settings.foreground = value;
