@@ -1,7 +1,8 @@
-import { readdir, readdirSync, realpathSync, statSync, type Dirent } from 'node:fs';
 import picomatch from 'picomatch';
 import { createGitignore, type Gitignore, type GitignoreDir, type GlobExclude } from './gitignore.ts';
 import { dirname, isAbsolute, isSameOrAncestor, join, normalizeDirectory, relative, toPosix } from './path.ts';
+import type { Dirent, GlobsterHost } from './host.ts';
+import * as Fs from 'fs';
 
 type ListingFilter = Gitignore | GlobExclude;
 type VisibleListings = Map<string, { node?: GitignoreDir; entries: Dirent[] }>;
@@ -24,12 +25,13 @@ export interface GlobOptions {
   followSymbolicLinks?: boolean;
   caseSensitiveMatch?: boolean;
   inputs?: GlobInputs;
+  fs?: GlobsterHost;
 }
 
 const isGitignoreFile = (entry: Dirent) => entry.name === '.gitignore' && entry.isFile();
 const child = (dir: string, name: string) => (dir.endsWith('/') ? dir + name : `${dir}/${name}`);
 const relativeChild = (dir: string, name: string) => (dir ? `${dir}/${name}` : name);
-const realpath = (path: string) => toPosix(realpathSync(path));
+const realpath = (path: string, fs: GlobsterHost) => toPosix(fs.realpathSync(path));
 
 type Start = { dir: string; rel: string; real: string };
 
@@ -159,11 +161,11 @@ export class GlobWalker {
     return match;
   }
 
-  private read(dir: string, real: string) {
+  private read(dir: string, real: string, fs: GlobsterHost) {
     let read = this.reads.get(real);
     if (!read) {
       read = new Promise(resolve =>
-        readdir(dir, { withFileTypes: true }, (error, entries) => {
+        fs.readdir(dir, { withFileTypes: true }, (error, entries) => {
           if (!error) this.listings.set(real, entries);
           this.reads.delete(real);
           resolve();
@@ -196,6 +198,7 @@ export class GlobWalker {
       followSymbolicLinks = true,
       caseSensitiveMatch = true,
       inputs,
+      fs = Fs,
     } = options;
     const nocase = !caseSensitiveMatch;
     const exclude = typeof options.exclude === 'function' ? options.exclude : undefined;
@@ -269,7 +272,7 @@ export class GlobWalker {
       let entries = this.listings.get(real);
       if (!entries) {
         try {
-          entries = readdirSync(dir, { withFileTypes: true });
+          entries = fs.readdirSync(dir, { withFileTypes: true });
         } catch {
           if (inputs) inputs.readError = true;
           return [];
@@ -311,7 +314,7 @@ export class GlobWalker {
               if ((followSymbolicLinks || startingDirectory) && !gitignore?.isIgnored(dir, true)) {
                 let real = dir;
                 try {
-                  real = realpath(dir);
+                  real = realpath(dir, fs);
                 } catch {}
                 starts.push({ dir, rel, real });
               }
@@ -343,7 +346,7 @@ export class GlobWalker {
             if (this.listings.has(real)) visit(dir, relDir, real, links);
             else list(dir, real);
           };
-          deferred.push(this.read(dir, real).then(next));
+          deferred.push(this.read(dir, real, fs).then(next));
           return;
         }
         let realDir: string | undefined;
@@ -358,10 +361,10 @@ export class GlobWalker {
             if (!followSymbolicLinks) continue;
             try {
               const full = child(dir, name);
-              const target = realpath(full);
-              realDir ??= realpath(dir);
+              const target = realpath(full, fs);
+              realDir ??= realpath(dir, fs);
               if (links?.has(target) || isSameOrAncestor(target, realDir)) continue;
-              const stat = statSync(full, { throwIfNoEntry: false });
+              const stat = fs.statSync(full, { throwIfNoEntry: false });
               if (!stat) continue;
               isDir = stat.isDirectory();
               isFile = stat.isFile();
@@ -386,7 +389,7 @@ export class GlobWalker {
       for (const start of starts) {
         if (onlyDirectories && group.patterns.includes('.') && !ignore?.('', '.')) {
           inputs?.directories.add(start.dir);
-          if (statSync(start.dir, { throwIfNoEntry: false })?.isDirectory()) found.add(absolute ? start.dir : '.');
+          if (fs.statSync(start.dir, { throwIfNoEntry: false })?.isDirectory()) found.add(absolute ? start.dir : '.');
         }
         visit(start.dir, start.rel, start.real);
       }
@@ -401,8 +404,8 @@ export class GlobWalker {
 type StandaloneGlobOptions = Omit<GlobOptions, 'gitignore'> & { gitignore?: boolean | Gitignore };
 
 const toWalkerOptions = (options: StandaloneGlobOptions): GlobOptions => {
-  const { gitignore } = options;
-  return { ...options, gitignore: gitignore === true ? createGitignore(options.cwd) : gitignore || undefined };
+  const { gitignore, fs } = options;
+  return { ...options, gitignore: gitignore === true ? createGitignore(options.cwd, {}, fs) : gitignore || undefined };
 };
 
 export const globSync = (patterns: string[], options: StandaloneGlobOptions) =>
