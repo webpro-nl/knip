@@ -1,0 +1,13 @@
+{
+  "name": "@plugins/prisma-generated-client",
+  "main": "src/server.ts",
+  "scripts": {
+    "generate": "prisma generate"
+  },
+  "dependencies": {
+    "@prisma/client": "*"
+  },
+  "devDependencies": {
+    "prisma": "*"
+  }
+}

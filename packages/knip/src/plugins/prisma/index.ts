@@ -1,8 +1,8 @@
 import type { ParsedArgs } from '../../util/parse-args.ts';
 import type { Args } from '../../types/args.ts';
-import type { Plugin, RegisterCompilers, ResolveConfig } from '../../types/config.ts';
+import type { Plugin, RegisterCompilers, Resolve, ResolveConfig } from '../../types/config.ts';
 import { isDirectory } from '../../util/fs.ts';
-import { type Input, toEntryPath, toEntry } from '../../util/input.ts';
+import { type Input, toDependency, toEntryPath, toEntry } from '../../util/input.ts';
 import { join, toAbsolute } from '../../util/path.ts';
 import compileSchema from './compiler.ts';
 import type { PrismaConfig } from './types.ts';
@@ -53,6 +53,9 @@ const resolveConfig: ResolveConfig<PrismaConfig> = async (config, options) => {
   return inputs;
 };
 
+const resolve: Resolve = ({ isProduction }) =>
+  isProduction ? [toDependency('@prisma/client', { production: true, optional: true })] : [];
+
 const registerCompilers: RegisterCompilers = ({ registerCompiler, hasDependency, dependencies }) => {
   if (hasDependency('prisma')) {
     const hasPrismaClient = dependencies.has('@prisma/client');
@@ -77,6 +80,7 @@ const plugin: Plugin = {
   entry,
   config,
   args,
+  resolve,
   resolveConfig,
   registerCompilers,
 };

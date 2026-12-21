@@ -7,12 +7,15 @@ import { resolve } from '../helpers/resolve.ts';
 
 const cwd = resolve('fixtures/plugins/prisma2');
 
-test('Find default entries with the Prisma plugin', async () => {
+test('Find default entries and an unused @prisma/client with the Prisma plugin', async () => {
   const options = await createOptions({ cwd });
-  const { counters } = await main(options);
+  const { issues, counters } = await main(options);
+
+  assert(issues.dependencies['package.json']['@prisma/client']);
 
   assert.deepEqual(counters, {
     ...baseCounters,
+    dependencies: 1,
     processed: 2,
     total: 2,
   });

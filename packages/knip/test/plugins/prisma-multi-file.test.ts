@@ -7,13 +7,15 @@ import { resolve } from '../helpers/resolve.ts';
 
 const cwd = resolve('fixtures/plugins/prisma-multi-file');
 
-test('Find the multi-file schema relative to the Prisma config file', async () => {
-  const options = await createOptions({ cwd });
-  const { counters } = await main(options);
+for (const isProduction of [false, true]) {
+  test(`Find the multi-file schema relative to the Prisma config file (isProduction: ${isProduction})`, async () => {
+    const options = await createOptions({ cwd, isProduction });
+    const { counters } = await main(options);
 
-  assert.deepEqual(counters, {
-    ...baseCounters,
-    processed: 2,
-    total: 2,
+    assert.deepEqual(counters, {
+      ...baseCounters,
+      processed: isProduction ? 0 : 2,
+      total: isProduction ? 0 : 2,
+    });
   });
-});
+}
