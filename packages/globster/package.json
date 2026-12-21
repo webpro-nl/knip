@@ -47,7 +47,7 @@
     "@types/node": "^26.6.12",
     "@types/picomatch": "^4.0.3",
     "tsx": "^4.23.15",
-    "typescript": "7.1.1-rc"
+    "typescript": "7.1.2"
   },
   "engines": {
     "node": "^20.19.0 || >=22.12.0"

@@ -1,7 +1,6 @@
 {
   "extends": "astro/tsconfigs/strict",
   "compilerOptions": {
-    "allowJs": true,
     "jsxImportSource": "astro"
   },
   "contentMappers": [
