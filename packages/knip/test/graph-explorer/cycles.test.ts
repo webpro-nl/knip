@@ -385,3 +385,13 @@ test('findAllCycles: reports the same shortest cycle for an import, whatever the
   assert.deepEqual(find(to3, to4), expected);
   assert.deepEqual(find(to4, to3), expected);
 });
+
+test('findAllCycles: reports a self-import once, next to the other cycles of its file', () => {
+  const graph = createGraph();
+  graph.set(filePath1, node(to1, to2));
+  graph.set(filePath2, node(to1));
+
+  const cycles = createGraphExplorer(graph, new Set()).findAllCycles().map(key).sort();
+
+  assert.deepEqual(cycles, [key([filePath1, filePath1]), key([filePath1, filePath2, filePath1])]);
+});
