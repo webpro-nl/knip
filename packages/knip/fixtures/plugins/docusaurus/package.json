@@ -13,6 +13,7 @@
     "@docusaurus/plugin-content-pages": "*",
     "@docusaurus/plugin-sitemap": "*",
     "@docusaurus/preset-classic": "*",
+    "@docusaurus/theme-live-codeblock": "*",
     "@docusaurus/theme-mermaid": "*",
     "@easyops-cn/docusaurus-search-local": "*",
     "@mdx-js/react": "*",

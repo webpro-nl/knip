@@ -1,6 +1,6 @@
 export default {
   title: 'Website',
   url: 'https://docusaurus.io',
-  clientModules: ['./website-client-module.js'],
+  themes: ['@docusaurus/theme-live-codeblock'],
   presets: [],
 };
