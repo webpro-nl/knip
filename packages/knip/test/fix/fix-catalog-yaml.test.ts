@@ -25,12 +25,16 @@ test('Fix catalog entries (pnpm-workspace.yaml)', async () => {
 catalog:
   react: ^18.0.0
 
+  # utils
+
 catalogs:
   frontend:
     vue: ^3.0.0
     "@nu/xt": ^3.0.0
   backend:
     '@ex/press': ^4.18.0
+
+# server
   tools: { prettier: ^3.0.0 }
 
 overrides:
