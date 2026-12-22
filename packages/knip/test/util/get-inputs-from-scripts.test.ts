@@ -691,6 +691,9 @@ test('getInputsFromScripts (yarn)', () => {
   t('yarn run program', [], pkgScripts);
   t('yarn program', [], pkgScripts);
   t('yarn node ./script.js', [toBinary('node'), js]);
+  t('yarn node -r ./require.js ./script.js', [toBinary('node'), js, req]);
+  t('yarn node --import tsx ./main.ts', [toBinary('node'), ts, toModule('tsx')]);
+  t('yarn node --enable-source-maps ./script.js', [toBinary('node'), js]);
   t('yarn --mode skip-build', []);
   t('yarn --silent program', [toBinary('program')]);
   t('yarn -s run program', [toBinary('program', opt)]);
