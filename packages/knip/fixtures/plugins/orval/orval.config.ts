@@ -1,6 +1,25 @@
 import { defineConfig } from 'orval';
 
 export default defineConfig({
+  admin: {
+    output: {
+      workspace: 'src/admin',
+      target: 'gen/index.ts',
+      override: {
+        mcp: {
+          server: {
+            path: './src/mcp-server.ts',
+            name: 'createServer',
+          },
+        },
+        mutator: {
+          path: 'http-client.ts',
+          name: 'httpClient',
+        },
+      },
+    },
+    input: './admin.yaml',
+  },
   petstore: {
     output: {
       target: 'src/petstore.ts',
