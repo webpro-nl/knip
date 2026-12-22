@@ -1,3 +1,4 @@
+import type { Args } from '../../types/args.ts';
 import type { Plugin } from '../../types/config.ts';
 import { toC12config } from '../../util/plugin-config.ts';
 
@@ -9,10 +10,18 @@ const enablers = ['@hey-api/openapi-ts'];
 
 const entry = ['package.json', ...toC12config('openapi-ts')];
 
+const args: Args = {
+  // The package name too, for `npx @hey-api/openapi-ts -f …`
+  binaries: ['openapi-ts', '@hey-api/openapi-ts'],
+  config: ['file'],
+  alias: { file: ['f'] },
+};
+
 const plugin: Plugin = {
   title,
   enablers,
   entry,
+  args,
 };
 
 export default plugin;
