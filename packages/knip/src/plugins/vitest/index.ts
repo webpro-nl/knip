@@ -13,7 +13,7 @@ import { resolveExtendedConfig } from '../oxlint/index.ts';
 import { getPackInputs, getTaskInputs } from '../vite-plus/index.ts';
 import { getConfigEnvs } from '../vite/config-env.ts';
 import { getIndexHtmlInputs, toRootAlias } from '../vite/helpers.ts';
-import { getAliasInputs, getExternalReporters, toEnvDependency } from './helpers.ts';
+import { getAliasInputs, getExternalReporters, getScssAdditionalDataInputs, toEnvDependency } from './helpers.ts';
 import type {
   AliasOptions,
   ConfigEnv,
@@ -262,6 +262,7 @@ export const resolveConfig: ResolveConfig<ViteConfigOrFn | VitestWorkspaceConfig
     }
 
     if (cfg.resolve?.alias) addAliases(cfg.resolve.alias);
+    for (const input of getScssAdditionalDataInputs(cfg, options.cwd)) inputs.add(input);
     const ssrExternal = cfg.ssr?.external;
     if (Array.isArray(ssrExternal)) {
       for (const dependency of ssrExternal) {

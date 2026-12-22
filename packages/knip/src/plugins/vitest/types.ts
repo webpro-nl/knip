@@ -88,6 +88,11 @@ export interface ViteConfig extends VitestConfig, VitePlusConfig, EnvironmentOpt
   resolve?: EnvironmentResolveOptions & {
     alias?: AliasOptions;
   };
+  css?: {
+    preprocessorOptions?: {
+      scss?: { additionalData?: unknown; loadPaths?: string[] };
+    };
+  };
 }
 
 export interface ConfigEnv {
