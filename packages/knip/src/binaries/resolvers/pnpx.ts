@@ -14,8 +14,8 @@ const toDependencyInputs = (packageSpecifier: string) => {
 
 const parseOptions = {
   isStorePositions: true,
-  boolean: ['silent'],
-  alias: { package: 'p', 'shell-mode': 'c', dir: 'C' },
+  boolean: ['silent', 'workspace-root'],
+  alias: { package: 'p', 'shell-mode': 'c', dir: 'C', 'workspace-root': 'w' },
 };
 
 export const resolveDlx = (words: Word[], options: BinaryResolverOptions) => {
