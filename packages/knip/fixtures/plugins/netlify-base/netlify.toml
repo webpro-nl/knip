@@ -5,6 +5,13 @@
 [dev]
   command = "node ./scripts/dev.js"
 
+[context.production]
+  command = "node ./scripts/production.js"
+
+[context.deploy-preview]
+  base = "preview"
+  command = "node ./scripts/preview.js"
+
 [functions]
   directory = "functions-legacy"
   external_node_modules = ["top-dep"]

@@ -10,6 +10,7 @@ import type { NetlifyConfig } from './types.ts';
 // https://docs.netlify.com/functions/get-started/
 // https://github.com/netlify/build/blob/dee2dd2fb2773192e3cf4a0c75edecf0a661eaed/packages/edge-bundler/node/finder.ts
 // https://github.com/netlify/build/blob/d5f4f4b6b9dc08bb3b9641b0e547c46d9c045662/packages/build/src/plugins_core/build_command.js
+// https://github.com/netlify/build/blob/804b1b322d51066412b0ecfc9858cd35aa8b516e/packages/config/src/context.ts
 
 const title = 'Netlify';
 
@@ -56,21 +57,31 @@ const toPluginInput = (id: string, dir: string) => {
 };
 
 const resolveConfig: ResolveConfig<NetlifyConfig> = async (localConfig, options) => {
-  const base = normalizeBase(localConfig.build?.base);
-  const dir = base
-    ? options.configFileDir.endsWith(`/${base}`)
-      ? options.configFileDir
-      : toAbsolute(base, options.rootCwd)
-    : options.cwd;
+  const toDir = (value: string | undefined) => {
+    const base = normalizeBase(value);
+    return base
+      ? options.configFileDir.endsWith(`/${base}`)
+        ? options.configFileDir
+        : toAbsolute(base, options.rootCwd)
+      : options.cwd;
+  };
+  const dir = toDir(localConfig.build?.base);
   const functionsDir = normalizePath(
     localConfig.functions?.directory ?? localConfig.build?.functions ?? NETLIFY_FUNCTIONS_DIR
   );
   const edgeDir = normalizePath(localConfig.build?.edge_functions ?? NETLIFY_EDGE_FUNCTIONS_DIR);
-  const inputs = [localConfig.build?.command, localConfig.dev?.command].flatMap(script =>
+  const commands: [string | undefined, string][] = [
+    [localConfig.build?.command, dir],
+    [localConfig.dev?.command, dir],
+  ];
+  for (const context of Object.values(localConfig.context ?? {})) {
+    commands.push([context.command, toDir(context.base ?? localConfig.build?.base)]);
+  }
+  const inputs = commands.flatMap(([script, cwd]) =>
     script
       ? options
-          .getInputsFromScripts(script, { optionalBinaries: true, cwd: dir })
-          .map(input => ({ ...input, dir: input.dir ?? dir }))
+          .getInputsFromScripts(script, { optionalBinaries: true, cwd })
+          .map(input => ({ ...input, dir: input.dir ?? cwd }))
       : []
   );
   return [

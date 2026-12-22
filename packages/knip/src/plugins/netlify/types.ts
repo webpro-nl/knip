@@ -17,6 +17,7 @@ export type FunctionsConfig = {
 
 export type NetlifyConfig = {
   build?: BuildConfig;
+  context?: Record<string, BuildConfig>;
   dev?: {
     command?: string;
   };
