@@ -95,7 +95,7 @@ test('Does not hint at allowed cycle paths when circular dependencies are not in
   assert.deepEqual(counters, { ...baseCounters, exports: 1, processed: 23, total: 23 });
 });
 
-test('Reports circular dependencies of an ignored file in the next file of the cycle', async () => {
+test('Reports a cycle in its first file that is not ignored, unless all its files are ignored', async () => {
   const options = await createOptions({ cwd, args: { cycles: true, config: 'ignore-cycle-file.json' } });
   const { issues, counters } = await main(options);
 
@@ -104,7 +104,9 @@ test('Reports circular dependencies of an ignored file in the next file of the c
     'lemon.ts → lime.ts → citrus.ts',
     'lemon.ts → orange.ts → citrus.ts',
   ]);
-  assert.deepEqual(counters, { ...baseCounters, cycles: 7, processed: 23, total: 23 });
+  assert.equal(issues.cycles['ping.ts'], undefined);
+  assert.equal(issues.cycles['pong.ts'], undefined);
+  assert.deepEqual(counters, { ...baseCounters, cycles: 6, processed: 23, total: 23 });
 });
 
 test('Includes dynamic import() cycles when cycles.dynamicImports is enabled', async () => {

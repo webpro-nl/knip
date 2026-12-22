@@ -370,14 +370,20 @@ export const analyze = async ({
         });
         const files = edges.map(edge => edge.symbol);
         if (unusedAllowedCyclePaths.size > 0 && unusedAllowedCyclePaths.delete(toCyclePathKey(files))) continue;
-        for (let start = 0; start < edges.length; start++) {
-          const filePath = cycle[start];
-          const ws = chief.findWorkspaceByFilePath(filePath);
-          if (!ws) continue;
-          const symbols = start === 0 ? edges : [...edges.slice(start), ...edges.slice(0, start)];
-          const symbol = symbols.map(s => s.symbol).join(' → ');
-          if (collector.addIssue({ type: 'cycles', filePath, workspace: ws.name, symbol, symbols, fixes: [] })) break;
+        let owner = 0;
+        let workspace: Workspace | undefined;
+        for (let i = 0; i < files.length; i++) {
+          if (workspace && files[owner] < files[i]) continue;
+          const ws = chief.findWorkspaceByFilePath(cycle[i]);
+          if (!ws || collector.isIgnored(files[i], 'cycles')) continue;
+          owner = i;
+          workspace = ws;
         }
+        if (!workspace) continue;
+        const filePath = cycle[owner];
+        const symbols = [...edges.slice(owner), ...edges.slice(0, owner)];
+        const symbol = symbols.map(s => s.symbol).join(' → ');
+        collector.addIssue({ type: 'cycles', filePath, workspace: workspace.name, symbol, symbols, fixes: [] });
       }
       for (const paths of unusedAllowedCyclePaths.values()) {
         for (const path of paths)

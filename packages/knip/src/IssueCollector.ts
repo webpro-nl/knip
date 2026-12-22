@@ -137,6 +137,14 @@ export class IssueCollector {
     return matcher(relativePath);
   }
 
+  isIgnored(relativePath: string, issueType: IssueType) {
+    if (this.isMatch(relativePath)) {
+      this.markUsedPatterns(relativePath, this.unusedIgnorePatterns);
+      return true;
+    }
+    return this.shouldIgnoreIssue(relativePath, issueType);
+  }
+
   addFileCounts({ processed, unused }: { processed: number; unused: number }) {
     this.counters.processed += processed;
     this.counters.total += processed + unused;
@@ -173,11 +181,7 @@ export class IssueCollector {
   addIssue(issue: Issue) {
     if (!this.workspaceFilter(issue.filePath)) return;
     const key = relative(this.cwd, issue.filePath);
-    if (this.isMatch(key)) {
-      this.markUsedPatterns(key, this.unusedIgnorePatterns);
-      return;
-    }
-    if (this.shouldIgnoreIssue(key, issue.type)) return;
+    if (this.isIgnored(key, issue.type)) return;
     if (this.rules[issue.type] === 'off') return;
     issue.severity = this.rules[issue.type];
     const issues = this.issues[issue.type];
