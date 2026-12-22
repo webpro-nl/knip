@@ -1,7 +1,9 @@
 {
   "name": "@plugins/nest",
   "scripts": {
-    "start": "nest start"
+    "start": "nest start",
+    "worker": "nest start --config nest-cli.worker.json --watch",
+    "cron": "nest build -c configs/nest-cli.cron.json"
   },
   "dependencies": {
     "@nestjs/common": "*",

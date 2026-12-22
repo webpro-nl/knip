@@ -774,6 +774,11 @@ test('getInputsFromScripts (ava)', () => {
   t(`ava --node-arguments="--import './worker setup.mjs'"`, [bin, node, toModule('./worker setup.mjs')]);
 });
 
+test('getInputsFromScripts (nest)', () => {
+  t('nest start -c a.json --config nest-cli.worker.json', [toBinary('nest'), toConfig('nest', 'nest-cli.worker.json')]);
+  t('nest generate -c @nestjs/schematics service users', [toBinary('nest')]);
+});
+
 test('getInputsFromScripts (rslib)', () => {
   t('rslib build -r client -c rslib.client.ts', [toBinary('rslib')]);
 });
