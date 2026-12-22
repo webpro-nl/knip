@@ -4,6 +4,11 @@
     "start": "pm2 start ecosystem.config.json"
   },
   "devDependencies": {
-    "pm2": "*"
+    "dotenv": "*",
+    "esbuild-register": "*",
+    "pm2": "*",
+    "ts-node": "*",
+    "tsconfig-paths": "*",
+    "tsx": "*"
   }
 }

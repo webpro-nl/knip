@@ -1,7 +1,11 @@
-import type { Plugin, ResolveConfig } from '../../types/config.ts';
+import type { Plugin, PluginOptions, ResolveConfig } from '../../types/config.ts';
 import { type Input, toEntryPath } from '../../util/input.ts';
 import { extname, isAbsolute, join } from '../../util/path.ts';
 import type { PM2Application, PM2Config } from './types.ts';
+
+// https://pm2.keymetrics.io/docs/usage/application-declaration/
+// https://github.com/Unitech/pm2/blob/v7.1.4/lib/API/schema.json
+// https://github.com/Unitech/pm2/blob/v7.1.4/lib/God/ForkMode.js
 
 const title = 'pm2';
 
@@ -9,28 +13,35 @@ const enablers = ['pm2'];
 
 const config = ['pm2.config.{json,js,cjs,mjs}', 'ecosystem.config.{json,js,cjs,mjs}'];
 
-const addApplicationEntry = (application: PM2Application, entries: Input[], cwd: string) => {
+const addApplicationInputs = (application: PM2Application, inputs: Input[], options: PluginOptions) => {
+  const { cwd } = options;
   const dir = application.cwd && !isAbsolute(application.cwd) ? join(cwd, application.cwd) : cwd;
   const { script } = application;
-  if (script && (script.includes('/') || extname(script))) entries.push(toEntryPath(script, { dir }));
+  if (script && (script.includes('/') || extname(script))) inputs.push(toEntryPath(script, { dir }));
+
+  const interpreter = application.exec_interpreter || application.interpreter || 'node';
+  const args = [application.node_args || application.interpreter_args || []].flat();
+  const command = [interpreter, ...args].join(' ');
+  for (const input of options.getInputsFromScripts(command, { optionalBinaries: true }))
+    inputs.push({ ...input, dir: input.dir ?? dir });
 };
 
-const resolveConfig: ResolveConfig<PM2Config> = (config, { cwd }) => {
-  const entries: Input[] = [];
+const resolveConfig: ResolveConfig<PM2Config> = (config, options) => {
+  const inputs: Input[] = [];
 
   if (Array.isArray(config)) {
-    for (const application of config) addApplicationEntry(application, entries, cwd);
-    return entries;
+    for (const application of config) addApplicationInputs(application, inputs, options);
+    return inputs;
   }
 
-  addApplicationEntry(config, entries, cwd);
+  addApplicationInputs(config, inputs, options);
 
-  if (!config.apps) return entries;
+  if (!config.apps) return inputs;
 
   const applications = Array.isArray(config.apps) ? config.apps : [config.apps];
-  for (const application of applications) addApplicationEntry(application, entries, cwd);
+  for (const application of applications) addApplicationInputs(application, inputs, options);
 
-  return entries;
+  return inputs;
 };
 
 const plugin: Plugin = {

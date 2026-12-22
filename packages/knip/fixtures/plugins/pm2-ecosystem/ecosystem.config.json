@@ -29,6 +29,25 @@
       "name": "web",
       "script": "npm",
       "args": "start"
+    },
+    {
+      "name": "mailer",
+      "script": "src/mailer.ts",
+      "interpreter": "node",
+      "interpreter_args": "--import tsx"
+    },
+    {
+      "name": "events",
+      "script": "src/events.ts",
+      "exec_interpreter": "ts-node",
+      "node_args": ["-r", "tsconfig-paths/register"]
+    },
+    {
+      "name": "metrics",
+      "cwd": "apps/metrics",
+      "script": "./server.js",
+      "interpreter": "node@24.12.0",
+      "node_args": "--import ./instrumentation.js -r dotenv/config"
     }
   ]
 }
