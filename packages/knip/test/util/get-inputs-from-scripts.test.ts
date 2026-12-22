@@ -468,6 +468,14 @@ test('getInputsFromScripts (bun)', () => {
   t('bun --silent custom-tool build', [toBinary('bun'), toBinary('custom-tool')]);
   t('bun --preload ./require.js custom-tool build', [toBinary('bun'), toBinary('custom-tool')]);
   t('bun --preload tsx tsx ./main.ts', [toBinary('bun'), toBinary('tsx'), ts]);
+  t('bun --preload=./require.js test', [toBinary('bun'), toEntry('**/*{.,_}{test,spec}.{js,jsx,ts,tsx,mjs,cjs,mts,cts}'), req]);
+  t('bun --cwd=packages/lib -r=./require.js test', [toBinary('bun'), toEntry('**/*{.,_}{test,spec}.{js,jsx,ts,tsx,mjs,cjs,mts,cts}', { dir: join(cwd, 'packages/lib') }), toModule('./require.js', { dir: join(cwd, 'packages/lib') })]);
+  t('bun test -r ./require.js', [toBinary('bun'), toEntry('**/*{.,_}{test,spec}.{js,jsx,ts,tsx,mjs,cjs,mts,cts}'), req]);
+  t('bun --preload ./require.js ./main.ts', [toBinary('bun'), toEntryPath(join(cwd, 'main.ts'), opt), req]);
+  t('bun --require ./require.js run ./main.ts', [toBinary('bun'), toEntryPath(join(cwd, 'main.ts'), opt), req]);
+  t('bun run --import ./require.js ./main.ts', [toBinary('bun'), toEntryPath(join(cwd, 'main.ts'), opt), req]);
+  t('bun --cwd dir --preload ./require.js index.js', [toBinary('bun'), toEntryPath(join(cwd, 'dir/index.js'), opt), toModule('./require.js', { dir: join(cwd, 'dir') })]);
+  t('bun ./main.ts --preload ./require.js', [toBinary('bun'), toEntryPath(join(cwd, 'main.ts'), opt)]);
   t('bun --cwd packages/x dev', [toBinary('bun')]);
   t('bun custom-tool --cwd packages/x build', [toBinary('bun'), toBinary('custom-tool')]);
 });

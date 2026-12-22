@@ -76,6 +76,7 @@ const resolve: Resolve = options => {
 const args: Args = {
   boolean: ['coverage'],
   string: ['timeout', 'rerun-each', 'preload'],
+  alias: { preload: ['r', 'require', 'import'] },
   resolveInputs: parsed => {
     const inputs: Input[] = [];
     for (const id of parsed._.length === 0 ? [pattern] : parsed._.map(toPattern)) inputs.push(toEntry(id));
