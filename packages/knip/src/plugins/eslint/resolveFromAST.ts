@@ -1,11 +1,19 @@
 import type { Expression, ObjectExpression, Program, SpreadElement } from 'oxc-parser';
 import { Visitor } from 'oxc-parser';
-import { type Input, toModule, toDependency } from '../../util/input.ts';
-import { findProperty, getPropertyKey, getStringValues, unwrapExpression } from '../../typescript/ast-helpers.ts';
+import type { PluginOptions } from '../../types/config.ts';
+import { type ConfigInput, type Input, toModule, toDependency } from '../../util/input.ts';
+import {
+  findProperty,
+  getImportMap,
+  getPropertyKey,
+  getPropertyValues,
+  getStringValues,
+  unwrapExpression,
+} from '../../typescript/ast-helpers.ts';
 import { getStringValue } from '../../typescript/ast-nodes.ts';
 import { isInternal } from '../../util/path.ts';
 import { getDependenciesFromConfig } from '../babel/index.ts';
-import { type ImportSettingKind, importSettingKinds, toParser } from './helpers.ts';
+import { type ImportSettingKind, getInputsDeprecated, importSettingKinds, toParser } from './helpers.ts';
 
 const isParserObjectExpression = (node: ObjectExpression) => {
   for (const prop of node.properties) {
@@ -85,7 +93,46 @@ export const isFlatConfigExport = (program: Program) => {
   return false;
 };
 
-export const getInputsFromFlatConfigAST = (program: Program): Input[] => [
+const getInputsFromFlatCompatAST = (program: Program, options: PluginOptions): (Input | ConfigInput)[] => {
+  const classNames = new Set<string>();
+  for (const [name, path] of getImportMap(program)) if (path === '@eslint/eslintrc') classNames.add(name);
+  if (classNames.size === 0) return [];
+
+  const instances = new Set<string>();
+  const config: { extends: string[]; plugins: string[] } = { extends: [], plugins: [] };
+
+  const visitor = new Visitor({
+    VariableDeclarator(node) {
+      const init = node.init;
+      if (node.id.type === 'Identifier' && init && init.type === 'NewExpression' && init.callee.type === 'Identifier') {
+        if (classNames.has(init.callee.name)) instances.add(node.id.name);
+      }
+    },
+    CallExpression(node) {
+      const callee = node.callee;
+      if (callee.type !== 'MemberExpression' || callee.object.type !== 'Identifier') return;
+      if (!instances.has(callee.object.name) || callee.property.type !== 'Identifier') return;
+      const method = callee.property.name;
+      if (method === 'extends' || method === 'plugins') {
+        for (const arg of node.arguments) {
+          const value = getStringValue(arg);
+          if (value) config[method].push(value);
+        }
+      } else if (method === 'config') {
+        const arg = node.arguments[0];
+        for (const value of getPropertyValues(arg, 'extends')) config.extends.push(value);
+        for (const value of getPropertyValues(arg, 'plugins')) config.plugins.push(value);
+      }
+    },
+  });
+  visitor.visit(program);
+
+  if (config.extends.length === 0 && config.plugins.length === 0) return [];
+  return getInputsDeprecated(config, options);
+};
+
+export const getInputsFromFlatConfigAST = (program: Program, options: PluginOptions): (Input | ConfigInput)[] => [
   ...getInputsFromSettingsAST(program),
+  ...getInputsFromFlatCompatAST(program, options),
   toDependency('eslint-import-resolver-typescript', { optional: true }),
 ];

@@ -30,7 +30,7 @@ export const getInputs = (
   return compact(dependencies).map(id => toModule(id, { optional: true }));
 };
 
-const getInputsDeprecated = (
+export const getInputsDeprecated = (
   config: ESLintConfigDeprecated | OverrideConfigDeprecated,
   options: PluginOptions
 ): (Input | ConfigInput)[] => {

@@ -22,7 +22,7 @@ const isLoadConfig: IsLoadConfig = options => !isFlatConfig(options);
 const resolveConfig: ResolveConfig<XOConfig> = (config, options) => getInputs(config, options);
 
 const resolveFromAST: ResolveFromAST = (program, options) =>
-  isFlatConfig(options) ? getInputsFromFlatConfigAST(program) : [];
+  isFlatConfig(options) ? getInputsFromFlatConfigAST(program, options) : [];
 
 const plugin: Plugin = {
   title,
