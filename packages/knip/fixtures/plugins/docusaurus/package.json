@@ -4,7 +4,7 @@
     "docusaurus": "docusaurus",
     "start": "docusaurus start",
     "build": "docusaurus build",
-    "build:embed": "docusaurus build --config docusaurus.embed.config.js",
+    "build:embed": "docusaurus build --config config/docusaurus.embed.config.js",
     "start:website": "docusaurus start website --config config/docusaurus.site.config.js"
   },
   "dependencies": {
