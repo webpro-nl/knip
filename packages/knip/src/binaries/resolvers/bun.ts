@@ -1,6 +1,7 @@
+import type { Word } from 'unbash';
 import parseArgs from '../../util/parse-args.ts';
 import type { BinaryResolver } from '../../types/config.ts';
-import { toAlias, toBinary, toEntry, toEntryPath } from '../../util/input.ts';
+import { toAlias, toBinary, toEntry, toEntryPath, toModule } from '../../util/input.ts';
 import { isAbsolute, join } from '../../util/path.ts';
 import { _resolveSync } from '../../util/resolve.ts';
 import { resolve as resolvePlugin } from '../plugins.ts';
@@ -58,6 +59,13 @@ const commands = new Set([
   'x',
 ]);
 
+const toPreloads = (words: Word[], dir?: string) => {
+  const { preload } = parseArgs(words, { string: ['preload'], alias: { preload: ['r', 'require', 'import'] } });
+  const inputs = [];
+  for (const specifier of [preload ?? []].flat()) inputs.push(toModule(specifier, dir ? { dir } : {}));
+  return inputs;
+};
+
 export const resolve: BinaryResolver = (_binary, words, options) => {
   const binary = toCommandBinary(_binary, options);
   const parsed = parseArgs(words, {
@@ -93,6 +101,7 @@ export const resolve: BinaryResolver = (_binary, words, options) => {
   }
   if (command === 'test') {
     const [, ...inputs] = resolvePlugin('bun', words.slice(parsed.positionalIndices![0] + 1), options);
+    inputs.push(...toPreloads(words.slice(0, parsed.positionalIndices![0])));
     if (parsed.cwd) for (const input of inputs) input.dir ??= join(cwd, parsed.cwd);
     return [binary, ...inputs];
   }
@@ -102,9 +111,12 @@ export const resolve: BinaryResolver = (_binary, words, options) => {
   if (!filePath) return [binary];
   const _cwd = parsed.cwd ? join(cwd, parsed.cwd) : cwd;
   const resolved = _resolveSync(isAbsolute(filePath) ? filePath : join(_cwd, filePath), _cwd);
-  if (resolved) return [binary, toEntryPath(resolved, { optional: true })];
-
   const dir = parsed.cwd ? join(cwd, parsed.cwd) : undefined;
+  if (resolved) {
+    const preloads = toPreloads(words.slice(0, parsed.positionalIndices![command === 'run' ? 1 : 0]), dir);
+    return [binary, toEntryPath(resolved, { optional: true }), ...preloads];
+  }
+
   const opts = dir ? { cwd: dir } : {};
   if (command !== 'run') return [binary, ...fromArgs(dir ? words : words.slice(parsed.positionalIndices![0]), opts)];
 
