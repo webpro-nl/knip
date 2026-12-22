@@ -18,6 +18,21 @@ test('Find dependencies with the Vite plugin', async () => {
   assert.deepEqual(counters, {
     ...baseCounters,
     files: 1,
+    processed: 11,
+    total: 11,
+  });
+});
+
+test('Find dependencies with the Vite plugin (production)', async () => {
+  const options = await createOptions({ cwd, isProduction: true });
+  const { issues, counters } = await main(options);
+
+  assert.deepEqual(Object.keys(issues.files), ['src/styles/unused.scss']);
+
+  assert.deepEqual(counters, {
+    ...baseCounters,
+    dependencies: 5,
+    files: 1,
     processed: 9,
     total: 9,
   });

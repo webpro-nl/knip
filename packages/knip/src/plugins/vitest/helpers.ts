@@ -1,6 +1,7 @@
+import { getImportSpecifiers } from '../../compilers/scss.ts';
 import { arrayify } from '../../util/array.ts';
-import { type Input, toAlias, toDependency } from '../../util/input.ts';
-import { join } from '../../util/path.ts';
+import { type Input, toAlias, toDependency, toModule } from '../../util/input.ts';
+import { join, toAbsolute } from '../../util/path.ts';
 import { getSpecifiers } from '../../util/plugin.ts';
 import type { AliasOptions, ViteConfig } from './types.ts';
 
@@ -70,6 +71,30 @@ export const getAliasInputs = (aliasOptions: AliasOptions, cwd: string): Input[]
     const prefixes = arrayify(value);
     if (alias.length > 1) inputs.push(toAlias(alias, prefixes, { dir: cwd }));
     inputs.push(toAlias(addStar(alias), prefixes.map(addStar), { dir: cwd }));
+  }
+  return inputs;
+};
+
+export const getScssAdditionalDataInputs = (config: ViteConfig, cwd: string): Input[] => {
+  const scss = config.css?.preprocessorOptions?.scss;
+  const additionalData = scss?.additionalData;
+  if (typeof additionalData !== 'string') return [];
+  const inputs: Input[] = [];
+  const aliases = config.resolve?.alias ? getAliasEntries(config.resolve.alias) : [];
+  for (const specifier of getImportSpecifiers(additionalData)) {
+    if (specifier.startsWith('.')) {
+      for (const dir of scss?.loadPaths ?? [])
+        inputs.push(toModule(specifier, { dir: toAbsolute(dir, cwd), optional: true, production: true }));
+      continue;
+    }
+    let resolved = specifier;
+    for (const [alias, value] of aliases) {
+      if (specifier.startsWith(`${alias}/`)) {
+        resolved = value + specifier.slice(alias.length);
+        break;
+      }
+    }
+    inputs.push(toModule(resolved, { dir: cwd, optional: true, production: true }));
   }
   return inputs;
 };
