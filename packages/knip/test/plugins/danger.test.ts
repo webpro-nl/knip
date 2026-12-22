@@ -9,11 +9,14 @@ const cwd = resolve('fixtures/plugins/danger');
 
 test('Find dependencies with the danger plugin', async () => {
   const options = await createOptions({ cwd });
-  const { counters } = await main(options);
+  const { issues, counters } = await main(options);
+
+  assert('danger/draft.ts' in issues.files);
 
   assert.deepEqual(counters, {
     ...baseCounters,
-    processed: 3,
-    total: 3,
+    files: 1,
+    processed: 7,
+    total: 7,
   });
 });
