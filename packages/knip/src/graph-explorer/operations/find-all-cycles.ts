@@ -7,9 +7,9 @@ const NO_SUCCESSORS = new Set<string>();
 /**
  * Find the shortest cycle through each import between `files`, the files of one strongly connected component.
  *
- * Breadth-first search from each file, until every file that imports it is reached. Imports are followed in path
- * order, so which cycles are found does not depend on the order of files or imports. A cycle starts at its first
- * file in `files`. A file that imports itself is left to the caller.
+ * Breadth-first search from each file, until every file that imports it is reached. Files are sorted and imports
+ * followed in path order, so the result does not depend on the order of files or imports. A cycle starts at its
+ * first file in path order. A file that imports itself is left to the caller.
  */
 const findShortestCycles = (files: string[], getSuccessors: (filePath: string) => Set<string>) => {
   const cycles: Cycle[] = [];
@@ -22,6 +22,8 @@ const findShortestCycles = (files: string[], getSuccessors: (filePath: string) =
   const parent = new Int32Array(size);
   const reachedFrom = new Int32Array(size).fill(-1);
   const closesFrom = new Int32Array(size).fill(-1);
+
+  files.sort();
 
   for (let i = 0; i < size; i++) {
     indices.set(files[i], i);
@@ -36,7 +38,7 @@ const findShortestCycles = (files: string[], getSuccessors: (filePath: string) =
       successors[i].push(successor);
       predecessors[successor].push(i);
     }
-    successors[i].sort((a, b) => (files[a] < files[b] ? -1 : 1));
+    successors[i].sort((a, b) => a - b);
   }
 
   const addCycle = (source: number, last: number) => {
@@ -82,8 +84,8 @@ const findShortestCycles = (files: string[], getSuccessors: (filePath: string) =
  * Find circular dependencies across the entire module graph.
  *
  * Tarjan's strongly connected components over the runtime imports not in `ignoredFlags`, then the shortest cycle
- * through each import of a component. Every import on a cycle is part of at least one reported cycle, and which
- * cycles are reported depends on the imports only, not on the order of files or imports.
+ * through each import of a component. Every import on a cycle is part of at least one reported cycle. Which cycles
+ * are reported and where each starts depends on the imports only, not on the order of files or imports.
  *
  * `low` is the earliest visited file that a file can reach, and Infinity once its component is complete.
  */

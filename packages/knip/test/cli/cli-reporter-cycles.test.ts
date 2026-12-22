@@ -24,8 +24,9 @@ test('knip --cycles --reporter cycles (tree output)', () => {
   assert.match(stdout, /^ping\.ts:1:10$/m);
   assert.match(stdout, /└── import \.\/pong → pong\.ts:1:10$/m);
   assert.match(stdout, /└── import \.\/ping → ping\.ts:1:10 ↩$/m);
-  assert.match(stdout, /^yin\.ts:1:10$/m);
-  assert.match(stdout, /└── namespace import \.\/yin → yin\.ts:1:10 ↩$/m);
+  assert.match(stdout, /^yang\.ts:1:13$/m);
+  assert.match(stdout, /└── namespace import \.\/yin → yin\.ts:1:10$/m);
+  assert.match(stdout, /└── import \.\/yang → yang\.ts:1:13 ↩$/m);
   assert.doesNotMatch(stdout, /zucchini\.ts/);
   assert.doesNotMatch(stdout, /model\.ts|format\.ts/);
   assert.ok(stdout.indexOf('apricot.ts') < stdout.indexOf('ping.ts'));

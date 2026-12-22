@@ -386,6 +386,17 @@ test('findAllCycles: reports the same shortest cycle for an import, whatever the
   assert.deepEqual(find(to4, to3), expected);
 });
 
+test('findAllCycles: starts a cycle at its first file in path order, whatever the file order', () => {
+  const graph = createGraph();
+  graph.set(filePath3, node(to1));
+  graph.set(filePath2, node(to3));
+  graph.set(filePath1, node(to2));
+
+  const cycles = createGraphExplorer(graph, new Set()).findAllCycles();
+
+  assert.deepEqual(cycles, [[filePath1, filePath2, filePath3, filePath1]]);
+});
+
 test('findAllCycles: reports a self-import once, next to the other cycles of its file', () => {
   const graph = createGraph();
   graph.set(filePath1, node(to1, to2));

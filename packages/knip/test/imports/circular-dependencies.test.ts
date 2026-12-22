@@ -59,7 +59,8 @@ test('Reports circular dependencies when included', async () => {
 
   assert.deepEqual(Object.keys(issues.cycles['dawn.ts']).sort(), ['dawn.ts → dusk.ts', 'dawn.ts → noon.ts → dusk.ts']);
 
-  assert.deepEqual(Object.keys(issues.cycles['yin.ts']), ['yin.ts → yang.ts']);
+  assert.deepEqual(Object.keys(issues.cycles['yang.ts']), ['yang.ts → yin.ts']);
+  assert.equal(issues.cycles['yin.ts'], undefined);
   assert.equal(issues.cycles['format.ts'], undefined);
   assert.equal(issues.cycles['model.ts'], undefined);
 
@@ -67,7 +68,7 @@ test('Reports circular dependencies when included', async () => {
     .flatMap(issuesByFile => Object.values(issuesByFile))
     .find(issue => issue.symbol.includes('zucchini.ts') && issue.symbol.includes('zoodle.ts'));
   assert.equal(dynamicIssue, undefined);
-  assert.equal(issues.cycles['squash.ts'], undefined);
+  assert.equal(issues.cycles['noodle.ts'], undefined);
 
   assert.deepEqual(counters, { ...baseCounters, cycles: 7, processed: 23, total: 23 });
 });
@@ -116,7 +117,7 @@ test('Includes dynamic import() cycles when cycles.dynamicImports is enabled', a
 
   assert.ok(dynamicIssue);
   assert.ok(dynamicIssue.symbols?.some(s => s.kind === 'dynamicImport'));
-  assert.deepEqual(Object.keys(issues.cycles['squash.ts']), ['squash.ts → noodle.ts']);
+  assert.deepEqual(Object.keys(issues.cycles['noodle.ts']), ['noodle.ts → squash.ts']);
   assert.deepEqual(counters, { ...baseCounters, cycles: 9, processed: 23, total: 23 });
 });
 
