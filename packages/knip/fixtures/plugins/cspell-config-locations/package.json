@@ -1,8 +1,12 @@
 {
   "name": "@plugins/cspell-config-locations",
   "devDependencies": {
+    "@cspell/dict-go": "*",
     "@cspell/dict-node": "*",
     "@cspell/dict-typescript": "*",
     "cspell": "*"
+  },
+  "scripts": {
+    "spellcheck": "cspell --config cspell-ci.json --no-progress src"
   }
 }
