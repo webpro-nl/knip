@@ -1,5 +1,10 @@
 {
   "name": "@plugins/danger",
+  "scripts": {
+    "danger:ci": "danger ci --dangerfile danger/ci.ts --failOnErrors",
+    "danger:local": "danger local -d ./danger/local.ts --base main",
+    "danger:pr": "danger pr https://github.com/danger/danger-js/pull/1 -d danger/draft.ts -d danger/pr.ts"
+  },
   "devDependencies": {
     "danger": "*"
   }
