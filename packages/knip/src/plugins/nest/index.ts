@@ -7,6 +7,7 @@ import type { NestConfig } from './types.ts';
 
 // https://docs.nestjs.com
 // https://github.com/nestjs/nest-cli/blob/12.1.0/commands/start.command.ts
+// https://github.com/nestjs/nest-cli/blob/12.1.0/actions/start.action.ts
 
 const title = 'Nest';
 
@@ -18,10 +19,12 @@ const resolveConfig: ResolveConfig<NestConfig> = async (config, options) => {
   const inputs: Input[] = config?.collection ? [toDependency(config.collection)] : [];
   const entryFile = config?.entryFile ?? 'main';
   inputs.push(toEntry(join(options.cwd, config?.sourceRoot ?? 'src', `${entryFile}.{js,ts}`), { production: true }));
+  inputs.push(toEntry(join(options.cwd, `${entryFile}.{js,ts}`), { production: true }));
   for (const project of Object.values(config?.projects ?? {})) {
     if (project.type === 'library' || !project.sourceRoot) continue;
-    const pattern = join(options.configFileDir, project.sourceRoot, `${project.entryFile ?? entryFile}.{js,ts}`);
-    inputs.push(toEntry(pattern, { production: true }));
+    const pattern = `${project.entryFile ?? entryFile}.{js,ts}`;
+    inputs.push(toEntry(join(options.configFileDir, project.sourceRoot, pattern), { production: true }));
+    inputs.push(toEntry(join(options.cwd, pattern), { production: true }));
   }
   return inputs;
 };
