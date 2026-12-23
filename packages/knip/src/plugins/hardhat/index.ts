@@ -3,7 +3,7 @@ import type { Args } from '../../types/args.ts';
 import type { Plugin, Resolve, ResolveFromAST } from '../../types/config.ts';
 import { findProperty } from '../../typescript/ast-helpers.ts';
 import { getStringValue } from '../../typescript/ast-nodes.ts';
-import { toConfig, toDependency, toEntry } from '../../util/input.ts';
+import { toDependency, toEntry } from '../../util/input.ts';
 import { join } from '../../util/path.ts';
 
 // https://hardhat.org/docs
@@ -34,13 +34,13 @@ const resolveFromAST: ResolveFromAST = (program, options) => {
   const dirs = new Set(
     dir ? [dir] : ['mocha', 'nodejs'].map(runner => getStringValue(findProperty(tests, runner)) ?? 'test')
   );
-  return Array.from(dirs, dir => toEntry(join(options.configFileDir, dir, testFiles)));
+  // Hardhat 2 resolves from the config file, Hardhat 3 from the closest package.json
+  const roots = new Set([options.configFileDir, options.cwd]);
+  return Array.from(roots).flatMap(root => Array.from(dirs, dir => toEntry(join(root, dir, testFiles))));
 };
 
 const args: Args = {
-  string: ['config'],
-  resolveInputs: (parsed, { cwd }) =>
-    typeof parsed.config === 'string' ? [toConfig('hardhat', parsed.config, { dir: cwd })] : [],
+  config: ['config'],
 };
 
 const plugin: Plugin = {

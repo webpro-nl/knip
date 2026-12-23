@@ -1,9 +1,0 @@
-{
-  "name": "@plugins/hardhat-config-arg",
-  "scripts": {
-    "test:fork": "hardhat --config hardhat-fork.config.js test"
-  },
-  "devDependencies": {
-    "hardhat": "*"
-  }
-}
