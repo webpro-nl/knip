@@ -3,6 +3,9 @@
   "private": true,
   "main": "index.js",
   "types": "index.d.ts",
+  "dependencies": {
+    "yaml": "*"
+  },
   "devDependencies": {
     "ambient-shim": "*"
   }

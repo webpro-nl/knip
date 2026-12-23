@@ -171,6 +171,10 @@ export const createPublishedTypeDependencyAnalyzer = () => {
         continue;
       }
 
+      for (const path of file.imports.programFiles) {
+        if (IS_DTS.test(path) && isInWorkspace(path, workspace.dir)) files.add(path);
+      }
+
       for (const _import of file.imports.unresolved) {
         const specifier = sanitizeSpecifier(_import.specifier);
         const packageName = isStartsLikePackageName(specifier)

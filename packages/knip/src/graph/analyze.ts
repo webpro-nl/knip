@@ -324,7 +324,7 @@ export const analyze = async ({
                 isTypeOnly: extImport.isTypeOnly,
                 isDevelopment:
                   options.isStrict &&
-                  !!(extImport.modifiers & IMPORT_FLAGS.TYPE_ONLY) &&
+                  extImport.isTypeOnly &&
                   (extImport.filePath === undefined || isInNodeModules(extImport.filePath)),
                 isResolved: extImport.filePath !== undefined,
                 isCaught: !!(extImport.modifiers & IMPORT_FLAGS.CAUGHT),
