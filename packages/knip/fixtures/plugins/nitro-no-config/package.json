@@ -1,0 +1,6 @@
+{
+  "name": "@plugins/nitro-no-config",
+  "devDependencies": {
+    "nitro": "*"
+  }
+}
