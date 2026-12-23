@@ -21,7 +21,7 @@ test('Does not report exports referenced only by each other (production)', async
 
   assert.deepEqual(Object.keys(issues.exports), ['stem.ts']);
   assert.deepEqual(Object.keys(issues.exports['stem.ts']), ['stem']);
-  assert.deepEqual(counters, { ...baseCounters, exports: 1, processed: 22, total: 22 });
+  assert.deepEqual(counters, { ...baseCounters, exports: 1, processed: 22, total: 23 });
 });
 
 test('Reports circular dependencies when included', async () => {

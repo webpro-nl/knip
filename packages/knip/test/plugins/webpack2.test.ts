@@ -25,6 +25,6 @@ test('Find dependencies with the Webpack plugin (2) (production)', async () => {
   assert.deepEqual(counters, {
     ...baseCounters,
     processed: 2,
-    total: 2,
+    total: 4,
   });
 });

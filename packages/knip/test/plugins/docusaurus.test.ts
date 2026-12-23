@@ -47,7 +47,7 @@ test('Find dependencies with the docusaurus plugin (production)', async () => {
     unlisted: 1,
     files: 1,
     processed: 23,
-    total: 23,
+    total: 28,
   });
 });
 

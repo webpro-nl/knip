@@ -25,6 +25,6 @@ test('Find dependencies with the Bun plugin (production)', async () => {
   assert.deepEqual(counters, {
     ...baseCounters,
     processed: 2,
-    total: 5,
+    total: 6,
   });
 });

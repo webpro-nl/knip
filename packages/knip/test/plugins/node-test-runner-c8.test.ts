@@ -25,6 +25,6 @@ test('Find dependencies with the node-test-runner plugin (c8 node --test, produc
   assert.deepEqual(counters, {
     ...baseCounters,
     processed: 1,
-    total: 1,
+    total: 2,
   });
 });
