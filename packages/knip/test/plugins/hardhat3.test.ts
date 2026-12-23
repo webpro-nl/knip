@@ -13,7 +13,7 @@ test('Find dependencies with the Hardhat plugin (paths.tests string)', async () 
 
   assert.deepEqual(counters, {
     ...baseCounters,
-    processed: 2,
-    total: 2,
+    processed: 4,
+    total: 4,
   });
 });

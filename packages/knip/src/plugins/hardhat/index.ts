@@ -1,4 +1,5 @@
 import { Visitor } from 'oxc-parser';
+import type { Args } from '../../types/args.ts';
 import type { Plugin, Resolve, ResolveFromAST } from '../../types/config.ts';
 import { findProperty } from '../../typescript/ast-helpers.ts';
 import { getStringValue } from '../../typescript/ast-nodes.ts';
@@ -6,6 +7,7 @@ import { toDependency, toEntry } from '../../util/input.ts';
 import { join } from '../../util/path.ts';
 
 // https://hardhat.org/docs
+// https://github.com/NomicFoundation/hardhat/blob/hardhat%403.25.0/packages/hardhat/src/internal/builtin-global-options.ts
 
 const title = 'Hardhat';
 
@@ -32,7 +34,13 @@ const resolveFromAST: ResolveFromAST = (program, options) => {
   const dirs = new Set(
     dir ? [dir] : ['mocha', 'nodejs'].map(runner => getStringValue(findProperty(tests, runner)) ?? 'test')
   );
-  return Array.from(dirs, dir => toEntry(join(options.configFileDir, dir, testFiles)));
+  // Hardhat 2 resolves from the config file, Hardhat 3 from the closest package.json
+  const roots = new Set([options.configFileDir, options.cwd]);
+  return Array.from(roots).flatMap(root => Array.from(dirs, dir => toEntry(join(root, dir, testFiles))));
+};
+
+const args: Args = {
+  config: ['config'],
 };
 
 const plugin: Plugin = {
@@ -42,6 +50,7 @@ const plugin: Plugin = {
   entry,
   resolve,
   resolveFromAST,
+  args,
 };
 
 export default plugin;
