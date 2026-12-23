@@ -163,6 +163,7 @@ export type PluginName =
   | 'sst'
   | 'starlight'
   | 'start-server-and-test'
+  | 'steiger'
   | 'stencil'
   | 'storybook'
   | 'stryker'
@@ -391,6 +392,7 @@ export const pluginNames = [
   'sst',
   'starlight',
   'start-server-and-test',
+  'steiger',
   'stencil',
   'storybook',
   'stryker',
