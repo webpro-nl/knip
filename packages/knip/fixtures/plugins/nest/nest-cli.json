@@ -17,6 +17,12 @@
       "root": "apps/api",
       "sourceRoot": "apps/api/src"
     },
+    "jobs": {
+      "type": "application",
+      "root": "apps/jobs",
+      "entryFile": "apps/jobs/src/scheduler",
+      "sourceRoot": "apps/jobs/src"
+    },
     "shared": {
       "type": "library",
       "root": "libs/shared",
