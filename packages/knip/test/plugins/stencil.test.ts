@@ -31,7 +31,7 @@ test('Find literal global entries and credit @Component with the Stencil plugin'
     binaries: 1,
     files: 2,
     exports: 1,
-    processed: 20,
-    total: 20,
+    processed: 23,
+    total: 23,
   });
 });
