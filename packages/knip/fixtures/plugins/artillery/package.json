@@ -1,0 +1,12 @@
+{
+  "name": "@plugins/artillery",
+  "scripts": {
+    "load:browser": "ARTILLERY_TS_TARGET=cjs artillery run --env-file .env --output report.json -- ./load/browser.ts",
+    "load:api": "artillery run -q -c load/common.yml load/api.yml"
+  },
+  "devDependencies": {
+    "artillery": "*",
+    "artillery-engine-playwright": "*",
+    "artillery-plugin-fake-data": "*"
+  }
+}
