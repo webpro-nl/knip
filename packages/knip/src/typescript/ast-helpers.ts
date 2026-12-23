@@ -240,7 +240,13 @@ const isRequireCall = (node: any, module: string) =>
   node.callee.name === 'require' &&
   getStringValue(node.arguments[0]) === module;
 
-const isImportedAs = (program: Program, module: string, name: string, localName: string) => {
+/** The value of a literal expression, holding only the properties in `shape`; `undefined` if any part isn't static */
+export const getStaticShapeValue = (expression: any, shape: StaticShape) => {
+  const value = getStaticValue(expression, shape);
+  if (value !== NOT_STATIC) return value;
+};
+
+export const isImportedAs = (program: Program, module: string, name: string, localName: string) => {
   for (const node of program.body) {
     if (node.type === 'ImportDeclaration') {
       if (node.source.value !== module || node.importKind === 'type') continue;

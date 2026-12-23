@@ -7,7 +7,7 @@ import { resolve } from '../helpers/resolve.ts';
 
 const cwd = resolve('fixtures/plugins/eslint11');
 
-test('Find Babel plugins and presets in parser options of ESLint flat config', async () => {
+test('Find Babel plugins and presets in parser options and FlatCompat calls of ESLint flat config', async () => {
   const options = await createOptions({ cwd });
   const { issues, counters } = await main(options);
 
@@ -16,7 +16,7 @@ test('Find Babel plugins and presets in parser options of ESLint flat config', a
   assert.deepEqual(counters, {
     ...baseCounters,
     unresolved: 1,
-    processed: 1,
-    total: 1,
+    processed: 2,
+    total: 2,
   });
 });

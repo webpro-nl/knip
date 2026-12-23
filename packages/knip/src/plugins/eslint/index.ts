@@ -41,8 +41,8 @@ const isLoadConfig: IsLoadConfig = ({ configFileName, manifest }, dependencies) 
 const resolveConfig: ResolveConfig<ESLintConfigDeprecated> = (localConfig, options) => getInputs(localConfig, options);
 
 const resolveFromAST: ResolveFromAST = (program, options) => {
-  if (isFlatConfig(options.configFileName)) return getInputsFromFlatConfigAST(program, options);
-  if (isFlatConfigExport(program)) return { inputs: getInputsFromFlatConfigAST(program, options), isLoadConfig: false };
+  if (isFlatConfig(options.configFileName)) return getInputsFromFlatConfigAST(program);
+  if (isFlatConfigExport(program)) return { inputs: getInputsFromFlatConfigAST(program), isLoadConfig: false };
   return [];
 };
 

@@ -1,19 +1,26 @@
 import type { Expression, ObjectExpression, Program, SpreadElement } from 'oxc-parser';
 import { Visitor } from 'oxc-parser';
-import type { PluginOptions } from '../../types/config.ts';
 import { type ConfigInput, type Input, toModule, toDependency } from '../../util/input.ts';
 import {
   findProperty,
-  getImportMap,
   getPropertyKey,
-  getPropertyValues,
+  getStaticShapeValue,
   getStringValues,
+  isImportedAs,
+  type StaticShape,
   unwrapExpression,
 } from '../../typescript/ast-helpers.ts';
 import { getStringValue } from '../../typescript/ast-nodes.ts';
 import { isInternal } from '../../util/path.ts';
 import { getDependenciesFromConfig } from '../babel/index.ts';
 import { type ImportSettingKind, getInputsDeprecated, importSettingKinds, toParser } from './helpers.ts';
+
+const eslintrcShape: StaticShape = {
+  extends: true,
+  plugins: true,
+  parser: true,
+  overrides: { extends: true, plugins: true, parser: true },
+};
 
 const isParserObjectExpression = (node: ObjectExpression) => {
   for (const prop of node.properties) {
@@ -24,8 +31,9 @@ const isParserObjectExpression = (node: ObjectExpression) => {
   return false;
 };
 
-const getInputsFromSettingsAST = (program: Program): Input[] => {
-  const inputs: Input[] = [];
+const getInputsFromSettingsAST = (program: Program): (Input | ConfigInput)[] => {
+  const inputs: (Input | ConfigInput)[] = [];
+  const flatCompats = new Set<string>();
 
   const addResolver = (kind: ImportSettingKind, resolver: string | undefined) => {
     if (!resolver || resolver === 'node' || isInternal(resolver)) return;
@@ -51,6 +59,29 @@ const getInputsFromSettingsAST = (program: Program): Input[] => {
   };
 
   const visitor = new Visitor({
+    VariableDeclarator(node) {
+      const { id, init } = node;
+      if (id.type !== 'Identifier' || !init || init.type !== 'NewExpression' || init.callee.type !== 'Identifier')
+        return;
+      if (isImportedAs(program, '@eslint/eslintrc', 'FlatCompat', init.callee.name)) flatCompats.add(id.name);
+    },
+    CallExpression(node) {
+      const { callee } = node;
+      if (callee.type !== 'MemberExpression' || callee.computed || callee.object.type !== 'Identifier') return;
+      if (!flatCompats.has(callee.object.name)) return;
+      const method = callee.property.name;
+      if (method === 'extends' || method === 'plugins') {
+        const specifiers: string[] = [];
+        for (const arg of node.arguments) {
+          const value = getStringValue(arg);
+          if (value) specifiers.push(value);
+        }
+        for (const input of getInputsDeprecated({ [method]: specifiers })) inputs.push(input);
+      } else if (method === 'config') {
+        const config = getStaticShapeValue(node.arguments[0], eslintrcShape);
+        if (config) for (const input of getInputsDeprecated(config)) inputs.push(input);
+      }
+    },
     ObjectExpression(node) {
       const settingsNode = findProperty(node, 'settings');
       if (settingsNode?.type === 'ObjectExpression') {
@@ -93,46 +124,7 @@ export const isFlatConfigExport = (program: Program) => {
   return false;
 };
 
-const getInputsFromFlatCompatAST = (program: Program, options: PluginOptions): (Input | ConfigInput)[] => {
-  const classNames = new Set<string>();
-  for (const [name, path] of getImportMap(program)) if (path === '@eslint/eslintrc') classNames.add(name);
-  if (classNames.size === 0) return [];
-
-  const instances = new Set<string>();
-  const config: { extends: string[]; plugins: string[] } = { extends: [], plugins: [] };
-
-  const visitor = new Visitor({
-    VariableDeclarator(node) {
-      const init = node.init;
-      if (node.id.type === 'Identifier' && init && init.type === 'NewExpression' && init.callee.type === 'Identifier') {
-        if (classNames.has(init.callee.name)) instances.add(node.id.name);
-      }
-    },
-    CallExpression(node) {
-      const callee = node.callee;
-      if (callee.type !== 'MemberExpression' || callee.object.type !== 'Identifier') return;
-      if (!instances.has(callee.object.name) || callee.property.type !== 'Identifier') return;
-      const method = callee.property.name;
-      if (method === 'extends' || method === 'plugins') {
-        for (const arg of node.arguments) {
-          const value = getStringValue(arg);
-          if (value) config[method].push(value);
-        }
-      } else if (method === 'config') {
-        const arg = node.arguments[0];
-        for (const value of getPropertyValues(arg, 'extends')) config.extends.push(value);
-        for (const value of getPropertyValues(arg, 'plugins')) config.plugins.push(value);
-      }
-    },
-  });
-  visitor.visit(program);
-
-  if (config.extends.length === 0 && config.plugins.length === 0) return [];
-  return getInputsDeprecated(config, options);
-};
-
-export const getInputsFromFlatConfigAST = (program: Program, options: PluginOptions): (Input | ConfigInput)[] => [
+export const getInputsFromFlatConfigAST = (program: Program): (Input | ConfigInput)[] => [
   ...getInputsFromSettingsAST(program),
-  ...getInputsFromFlatCompatAST(program, options),
   toDependency('eslint-import-resolver-typescript', { optional: true }),
 ];
