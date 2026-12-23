@@ -5,6 +5,12 @@
 [dev]
   command = "node ./scripts/dev.js"
 
+[context.production]
+  command = "node ./scripts/production.js"
+
+[[context.production.plugins]]
+  package = "@netlify/plugin-sitemap"
+
 [functions]
   directory = "functions-legacy"
   external_node_modules = ["top-dep"]

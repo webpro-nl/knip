@@ -105,8 +105,8 @@ test('Find dependencies with the Netlify plugin using a base directory', async (
     files: 1,
     devDependencies: 1,
     unlisted: 1,
-    processed: 9,
-    total: 9,
+    processed: 10,
+    total: 10,
   });
 });
 

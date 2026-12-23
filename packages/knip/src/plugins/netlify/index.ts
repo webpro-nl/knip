@@ -10,6 +10,7 @@ import type { NetlifyConfig } from './types.ts';
 // https://docs.netlify.com/functions/get-started/
 // https://github.com/netlify/build/blob/dee2dd2fb2773192e3cf4a0c75edecf0a661eaed/packages/edge-bundler/node/finder.ts
 // https://github.com/netlify/build/blob/d5f4f4b6b9dc08bb3b9641b0e547c46d9c045662/packages/build/src/plugins_core/build_command.js
+// https://github.com/netlify/build/blob/804b1b322d51066412b0ecfc9858cd35aa8b516e/packages/config/src/context.ts
 
 const title = 'Netlify';
 
@@ -66,10 +67,11 @@ const resolveConfig: ResolveConfig<NetlifyConfig> = async (localConfig, options)
     localConfig.functions?.directory ?? localConfig.build?.functions ?? NETLIFY_FUNCTIONS_DIR
   );
   const edgeDir = normalizePath(localConfig.build?.edge_functions ?? NETLIFY_EDGE_FUNCTIONS_DIR);
-  const inputs = [localConfig.build?.command, localConfig.dev?.command].flatMap(script =>
-    script
+  const contexts = Object.values(localConfig.context ?? {});
+  const inputs = [localConfig.build, localConfig.dev, ...contexts].flatMap(section =>
+    section?.command
       ? options
-          .getInputsFromScripts(script, { optionalBinaries: true, cwd: dir })
+          .getInputsFromScripts(section.command, { optionalBinaries: true, cwd: dir })
           .map(input => ({ ...input, dir: input.dir ?? dir }))
       : []
   );
@@ -87,7 +89,9 @@ const resolveConfig: ResolveConfig<NetlifyConfig> = async (localConfig, options)
     ...(localConfig.server?.includedFiles ?? [])
       .filter(file => !file.startsWith('!'))
       .map(file => toEntry(normalizePath(file), { production: true, dir })),
-    ...(localConfig.plugins ?? []).map(plugin => toPluginInput(plugin.package, dir)),
+    ...[localConfig, ...contexts]
+      .flatMap(section => section.plugins ?? [])
+      .map(plugin => toPluginInput(plugin.package, dir)),
     ...extractFunctionsConfigProperty(localConfig.functions || {}, 'external_node_modules').map(id =>
       toDependency(id, { production: true, dir })
     ),
