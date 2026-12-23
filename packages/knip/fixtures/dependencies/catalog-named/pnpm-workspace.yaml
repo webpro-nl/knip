@@ -3,6 +3,8 @@ packages:
 
 catalog:
   react: ^18.0.0
+
+  # utils
   lodash: ^4.17.21
 
 catalogs:
@@ -11,8 +13,14 @@ catalogs:
     "@nu/xt": ^3.0.0
   backend:
     '@ex/press': ^4.18.0
+
+# server
     fastify: ^4.0.0
   tools: { prettier: ^3.0.0 }
+  legacy:
+    react: ^17.0.0
+
+    vue: ^2.7.0
 
 overrides:
   '@nu/xt@^3': 'catalog:frontend'

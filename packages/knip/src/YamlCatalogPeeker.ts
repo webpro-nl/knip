@@ -8,6 +8,8 @@ function matchesKey(line: string, indent: string, key: string) {
   );
 }
 
+const BLANK_OR_COMMENT = /^\s*(#|$)/;
+
 export class YamlCatalogPeeker {
   private lines: string[] = [];
   private sections: Record<string, number> = {};
@@ -44,6 +46,7 @@ export class YamlCatalogPeeker {
     if (isDefault) {
       for (let i = startLine + 1; i < this.lines.length; i++) {
         const line = this.lines[i];
+        if (BLANK_OR_COMMENT.test(line)) continue;
         if (!line.startsWith('  ')) break;
         if (matchesKey(line, '  ', symbol)) {
           return { line: i + 1, col: line.indexOf(symbol) + 1 };
@@ -53,6 +56,7 @@ export class YamlCatalogPeeker {
       let inTargetCatalog = false;
       for (let i = startLine + 1; i < this.lines.length; i++) {
         const line = this.lines[i];
+        if (BLANK_OR_COMMENT.test(line)) continue;
         if (!line.startsWith('  ')) break;
 
         if (matchesKey(line, '  ', parentSymbol)) {
@@ -78,6 +82,7 @@ export class YamlCatalogPeeker {
 
     for (let i = startLine + 1; i < this.lines.length; i++) {
       const line = this.lines[i];
+      if (BLANK_OR_COMMENT.test(line)) continue;
       if (!line.startsWith('  ')) break;
       if (matchesKey(line, '  ', selector)) return { line: i + 1, col: line.indexOf(selector) + 1 };
     }

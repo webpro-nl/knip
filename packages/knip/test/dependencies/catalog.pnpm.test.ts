@@ -40,7 +40,7 @@ test('Should track referenced named catalog entries', async () => {
 
   assert.deepEqual(counters, {
     ...baseCounters,
-    catalog: 3,
+    catalog: 5,
     processed: 1,
     total: 1,
   });
@@ -60,7 +60,7 @@ test('Should report unused entries and unresolved references independently', asy
   assert.deepEqual({ line: defaultReference.line, col: defaultReference.col }, { line: 4, col: 6 });
   assert.deepEqual({ line: namedReference.line, col: namedReference.col }, { line: 5, col: 6 });
   assert.deepEqual({ line: packageOverrideReference.line, col: packageOverrideReference.col }, { line: 9, col: 8 });
-  assert.deepEqual({ line: overrideReference.line, col: overrideReference.col }, { line: 12, col: 3 });
+  assert.deepEqual({ line: overrideReference.line, col: overrideReference.col }, { line: 14, col: 3 });
 
   assert.deepEqual(counters, {
     ...baseCounters,

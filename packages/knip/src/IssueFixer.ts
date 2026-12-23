@@ -1,6 +1,6 @@
 import { readFile, rm, writeFile } from 'node:fs/promises';
 import type { Fixes } from './types/exports.ts';
-import type { Counters, Issue, Issues, IssueType } from './types/issues.ts';
+import type { Counters, Issues, IssueType } from './types/issues.ts';
 import { DEFAULT_CATALOG } from './util/catalog.ts';
 import type { MainOptions } from './util/create-options.ts';
 import { debugLogArray, debugLogObject } from './util/debug.ts';
@@ -145,15 +145,29 @@ class IssueFixer {
       if (['.yml', '.yaml'].includes(extname(filePath))) {
         const absFilePath = join(this.options.cwd, filePath);
         const fileContent = await readFile(absFilePath, 'utf-8');
-        const issuesForFile = Object.values(issues.catalog[filePath]);
-        const takeLine = (issue: Issue) => issue.fixes.map(fix => fix[0]);
-        const remove = new Set(issuesForFile.flatMap(takeLine));
+        const lines = fileContent.split('\n');
+        const catalogs = this.options.catalog.find(source => source.filePath === absFilePath)?.catalogs;
+        const remaining = new Map<string, number>();
+        const remove = new Set<number>();
+
+        for (const issue of Object.values(issues.catalog[filePath])) {
+          const line = issue.fixes[0]?.[0];
+          if (!line) continue;
+          issue.isFixed = true;
+          const name = issue.parentSymbol;
+          if (name && name !== DEFAULT_CATALOG) {
+            const count = remaining.get(name) ?? Object.keys(catalogs?.[name] ?? {}).length;
+            if (count === 1) {
+              lines[line - 1] = lines[line - 1].replace(/\S.*/, '{}');
+              continue;
+            }
+            remaining.set(name, count - 1);
+          }
+          remove.add(line);
+        }
+
         const keep = (_: string, i: number) => !remove.has(i + 1);
-
-        await writeFile(absFilePath, fileContent.split('\n').filter(keep).join('\n'));
-
-        for (const issue of issuesForFile) if (issue.fixes.length > 0) issue.isFixed = true;
-
+        await writeFile(absFilePath, lines.filter(keep).join('\n'));
         touchedFiles.add(filePath);
       } else {
         const absFilePath = join(this.options.cwd, filePath);
