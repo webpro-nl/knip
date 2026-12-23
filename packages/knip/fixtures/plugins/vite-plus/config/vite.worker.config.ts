@@ -1,7 +1,5 @@
 import { defineConfig } from 'vite-plus';
 
-export default defineConfig({
-  build: {
-    lib: { entry: 'src/worker.ts' },
-  },
-});
+export default defineConfig(({ mode }) => ({
+  build: mode === 'worker' ? { lib: { entry: 'src/worker.ts' } } : {},
+}));
