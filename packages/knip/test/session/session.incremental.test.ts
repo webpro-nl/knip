@@ -208,6 +208,20 @@ test('subpath references of files that leave the graph are released', async t =>
   await assertFresh(session, options, false);
 });
 
+test('a session credits dependencies when a gitignored file is first imported', async t => {
+  const cwd = await setup(t, 'imports/gitignored-generated');
+  const entry = join(cwd, 'index.ts');
+  await writeFile(entry, '');
+  const options = await createOptions({ cwd, isSession: true });
+  const session = await createSession(options);
+  assert(session.getIssues().issues.dependencies['package.json']['@protobuf-ts/runtime']);
+
+  await writeFile(entry, "import './message.prebuilt.js';\n");
+  await session.handleFileChanges([{ type: 'modified', filePath: 'index.ts' }]);
+  assert.deepEqual(Object.keys(session.getIssues().issues.dependencies['package.json']), ['kleur']);
+  await assertFresh(session, options);
+});
+
 test('subpath references from files outside the project are collected in sessions', async t => {
   const cwd = await setup(t, 'session-subpaths');
   const options = await createOptions({ cwd, isSession: true, args: { config: 'knip.bridge.json' } });

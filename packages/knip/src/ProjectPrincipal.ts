@@ -86,6 +86,7 @@ export class ProjectPrincipal {
   resolvedFiles = new Set<string>();
   deletedFiles = new Set<string>();
   private onPathAdded: ((filePath: string) => void) | undefined;
+  private onNonProjectSpecifier: ((specifier: string, filePath: string) => void) | undefined;
 
   constructor(
     options: MainOptions,
@@ -233,8 +234,9 @@ export class ProjectPrincipal {
       sourceText: string,
       cachedFile?: FileNode
     ) => Iterable<string> | undefined,
-    onSpecifier: (specifier: string, filePath: string) => void
+    onNonProjectSpecifier: (specifier: string, filePath: string) => void
   ) {
+    this.onNonProjectSpecifier = onNonProjectSpecifier;
     this.resolvedFiles.clear();
     const visited = new Set(this.entryPaths);
     for (const filePath of this.programPaths) visited.add(filePath);
@@ -282,7 +284,7 @@ export class ProjectPrincipal {
           if (internalPaths) for (const p of internalPaths) enqueue(p);
         } else {
           for (const specifier of extractSpecifiers(result, sourceText, filePath)) {
-            onSpecifier(specifier, filePath);
+            onNonProjectSpecifier(specifier, filePath);
             const resolved = this.resolveSpecifier(specifier, filePath);
             if (resolved && !isInNodeModules(resolved)) enqueue(resolved);
           }
@@ -296,7 +298,7 @@ export class ProjectPrincipal {
   }
 
   async getUsedResolvedFiles(
-    onSpecifier: (specifier: string, filePath: string, importedFilePath: string | undefined) => void
+    onProjectSpecifier: (specifier: string, filePath: string, importedFilePath: string | undefined) => void
   ) {
     this.resolvedFiles.clear();
     const visited = new Set([...this.entryPaths, ...this.programPaths]);
@@ -313,7 +315,8 @@ export class ProjectPrincipal {
         const isProjectPath = this.projectPaths.has(filePath);
         for (const specifier of extractSpecifiers(result, sourceText, filePath)) {
           const resolved = this.resolveSpecifier(specifier, filePath);
-          onSpecifier(specifier, filePath, isProjectPath ? resolved : undefined);
+          if (isProjectPath) onProjectSpecifier(specifier, filePath, resolved);
+          else this.onNonProjectSpecifier?.(specifier, filePath);
           if (resolved && !isInNodeModules(resolved)) visited.add(resolved);
         }
       }
