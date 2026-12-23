@@ -1,11 +1,6 @@
 {
   "jsc": {
     "externalHelpers": true,
-    "output": {
-      "preamble": "/*
-	ES module build
-*/"
-    },
     "experimental": {
       "plugins": [
         ["@swc/plugin-emotion", {}],

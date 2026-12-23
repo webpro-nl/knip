@@ -3,9 +3,7 @@
   "scripts": {
     "build": "swc src -d dist",
     "build:esm": "swc --config-file config/esm.swcrc ./src -d dist/esm",
-    "build:cjs": "swc --config-file=config/.swcrc-cjs ./src -d dist/cjs",
-    "build:sub:default": "cd sub && swc src -d dist",
-    "build:sub": "cd sub && swc --config-file ../config/sub.swcrc ./src -d dist"
+    "build:cjs": "swcx compile --config-file=config/.swcrc-cjs ./src -d dist/cjs"
   },
   "dependencies": {
     "@swc/helpers": "*"

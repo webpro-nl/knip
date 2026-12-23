@@ -1,6 +1,6 @@
-﻿{
+{
   // CommonJS build
-  "module": { "type": 'commonjs' },
+  "module": { "type": "commonjs" },
   "jsc": {
     "experimental": {
       "plugins": [
