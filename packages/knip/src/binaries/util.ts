@@ -2,6 +2,10 @@ import type { Word } from 'unbash';
 import parseArgs, { type ParsedArgs } from '../util/parse-args.ts';
 import type { BinaryResolverOptions, GetInputsFromScriptsOptions, ScriptArg } from '../types/config.ts';
 import { type Input, toBinary } from '../util/input.ts';
+import { dirname } from '../util/path.ts';
+
+export const getDirOption = ({ cwd, containingFilePath }: GetInputsFromScriptsOptions) =>
+  cwd && dirname(containingFilePath) !== cwd ? { dir: cwd } : {};
 
 export const toCommandBinary = (
   binary: string,

@@ -6,7 +6,6 @@ import type { BinaryResolver, GetScriptCommands, ScriptArg, ScriptCommand } from
 import { compact } from '../util/array.ts';
 import { type Input, toBinary, toConfig, toModule, toEntryPath, toEntry } from '../util/input.ts';
 import { extractBinary, isInNodeModulesBin } from '../util/modules.ts';
-import { dirname } from '../util/path.ts';
 import { collectCommands, getCommandWords } from '../util/scripts.ts';
 import {
   getEnvAssignmentCount,
@@ -16,7 +15,7 @@ import {
   shellSpawningBinaries,
   spawningBinaries,
 } from './fallback.ts';
-import { isGlobLike, nodeLoadersArgs, toCommandBinary, toShellAssignment, toWordArgs } from './util.ts';
+import { getDirOption, isGlobLike, nodeLoadersArgs, toCommandBinary, toShellAssignment, toWordArgs } from './util.ts';
 
 export const isWrapper = (binary: string) => !!pluginArgsMap.get(binary)?.[1].fromArgs || isFallbackWrapper(binary);
 
@@ -131,13 +130,12 @@ export const getScriptCommands: GetScriptCommands = (script, cwd = process.cwd()
 };
 
 export const resolve: BinaryResolver = (binary, words, options) => {
-  const { cwd, fromArgs, containingFilePath, manifest } = options;
+  const { cwd, fromArgs, manifest } = options;
   const [pluginName, pluginArgs] = pluginArgsMap.get(binary) ?? [];
 
   if (!pluginArgs) return fallbackResolve(binary, words, options);
 
-  const inputOpts = {};
-  if (cwd && dirname(containingFilePath) !== cwd) Object.assign(inputOpts, { dir: cwd });
+  const inputOpts = getDirOption(options);
 
   const args = toArgs(pluginArgs, words);
   const parsed = parse(pluginArgs, args);
