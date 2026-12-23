@@ -17,7 +17,7 @@ import type { Export, ExportMember, ImportMaps, ModuleGraph } from '../types/mod
 import { shouldCountRefs } from '../typescript/ast-nodes.ts';
 import type { MainOptions } from '../util/create-options.ts';
 import { getPackageNameFromModuleSpecifier } from '../util/modules.ts';
-import { relative } from '../util/path.ts';
+import { isInNodeModules, relative } from '../util/path.ts';
 import { perfObserver, timerify } from '../util/Performance.ts';
 import { findMatch } from '../util/regex.ts';
 import { getShouldIgnoreHandler, getShouldIgnoreTagHandler, hasTag, isAlwaysIgnored } from '../util/tag.ts';
@@ -322,6 +322,10 @@ export const analyze = async ({
               deputy.maybeAddReferencedExternalDependency(ws, packageName, {
                 specifier: extImport.specifier,
                 isTypeOnly: extImport.isTypeOnly,
+                isDevelopment:
+                  options.isStrict &&
+                  !!(extImport.modifiers & IMPORT_FLAGS.TYPE_ONLY) &&
+                  (extImport.filePath === undefined || isInNodeModules(extImport.filePath)),
                 isResolved: extImport.filePath !== undefined,
                 isCaught: !!(extImport.modifiers & IMPORT_FLAGS.CAUGHT),
               });
