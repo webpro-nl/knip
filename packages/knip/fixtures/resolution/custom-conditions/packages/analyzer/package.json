@@ -20,6 +20,9 @@
     }
   },
   "imports": {
+    "#metadata": {
+      "types": "./src/metadata.d.ts"
+    },
     "#formats/*": {
       "monorepo": "./src/*.format.ts",
       "default": "./dist/*.format.js"

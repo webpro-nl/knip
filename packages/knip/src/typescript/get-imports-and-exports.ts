@@ -30,6 +30,7 @@ import { _walkAST, type LocalImport, type LocalImportRef } from './visitors/walk
 
 interface AddInternalImportOptions {
   specifier: string;
+  isTypeOnly: boolean;
   identifier: string | undefined;
   alias: string | undefined;
   namespace: string | undefined;
@@ -112,7 +113,7 @@ const getImportsAndExports = (
       pos: opts.pos,
       line: opts.line,
       col: opts.col,
-      isTypeOnly: isDts || !!(modifiers & IMPORT_FLAGS.TYPE_ONLY),
+      isTypeOnly: opts.isTypeOnly,
       modifiers,
       jsDocTags: undefined,
     });
@@ -156,6 +157,7 @@ const getImportsAndExports = (
     preResolvedModule?: ResolvedModule | undefined
   ) => {
     if (!specifier) return;
+    const isTypeOnly = isDts || !!(modifiers & IMPORT_FLAGS.TYPE_ONLY);
     if (isBuiltin(specifier)) {
       const { line, col } = getLineAndCol(lineStarts, pos);
       const _import: Import = {
@@ -166,7 +168,7 @@ const getImportsAndExports = (
         pos,
         line,
         col,
-        isTypeOnly: isDts || !!(modifiers & IMPORT_FLAGS.TYPE_ONLY),
+        isTypeOnly,
         modifiers,
         jsDocTags,
       };
@@ -174,7 +176,8 @@ const getImportsAndExports = (
       return _import;
     }
 
-    const module = preResolvedModule ?? resolveModule(specifier, filePath);
+    const resolved = preResolvedModule ?? resolveModule(specifier, filePath);
+    const module = resolved?.isDeclarationOnly && !isTypeOnly ? undefined : resolved;
 
     const subpathImport = getSubpathImport(specifier);
     if (subpathImport) {
@@ -205,6 +208,7 @@ const getImportsAndExports = (
             namespace,
             filePath: resolvedFileName,
             specifier,
+            isTypeOnly,
             pos,
             line,
             col,
@@ -236,7 +240,7 @@ const getImportsAndExports = (
             pos: ePos,
             line,
             col,
-            isTypeOnly: isDts || !!(modifiers & IMPORT_FLAGS.TYPE_ONLY),
+            isTypeOnly,
             modifiers,
             jsDocTags,
           });
@@ -261,7 +265,7 @@ const getImportsAndExports = (
           pos: uPos,
           line,
           col,
-          isTypeOnly: isDts || !!(modifiers & IMPORT_FLAGS.TYPE_ONLY),
+          isTypeOnly,
           modifiers,
           jsDocTags: undefined,
         });

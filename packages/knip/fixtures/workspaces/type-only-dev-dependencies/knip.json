@@ -1,5 +1,8 @@
 {
   "workspaces": {
+    "packages/schema": {
+      "includeEntryExports": true
+    },
     "packages/*": {
       "entry": "index.ts!",
       "project": "index.ts!"

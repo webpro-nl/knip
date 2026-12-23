@@ -199,19 +199,21 @@ export function createCustomModuleResolver(
     const workspaceTarget = findWorkspacePackageTarget?.(specifier, containingFile);
     if (workspaceTarget) {
       const target = expandPackageTarget(pickStringTarget(workspaceTarget.target), workspaceTarget.patternMatch);
-      if (target) {
-        const targetPath = toPackagePath(workspaceTarget.dir, target);
-        const sourcePath = targetPath && toSourceFilePath(targetPath, sourceExtensions);
-        if (sourcePath) return toResult(specifier, containingFile, sourcePath);
-      }
+      const targetPath = target && toPackagePath(workspaceTarget.dir, target);
+      const sourcePath = targetPath && toSourceFilePath(targetPath, sourceExtensions);
+      if (sourcePath) return toResult(specifier, containingFile, sourcePath);
 
-      for (const targetPath of getPackageTargetPaths(
+      for (const path of getPackageTargetPaths(
         workspaceTarget.target,
         workspaceTarget.dir,
         workspaceTarget.patternMatch,
         false
       )) {
-        if (isModuleFile(targetPath)) return toResult(specifier, containingFile, targetPath);
+        if (isModuleFile(path)) return toResult(specifier, containingFile, path);
+      }
+
+      if (targetPath && IS_DTS.test(targetPath) && isFile(targetPath)) {
+        return { resolvedFileName: targetPath, isExternalLibraryImport: false, isDeclarationOnly: true };
       }
     }
 

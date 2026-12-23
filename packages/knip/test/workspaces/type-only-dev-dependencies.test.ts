@@ -13,8 +13,8 @@ test('Type-only workspace dependencies are not flagged in default mode', async (
 
   assert.deepEqual(counters, {
     ...baseCounters,
-    processed: 4,
-    total: 4,
+    processed: 5,
+    total: 5,
   });
 });
 
@@ -24,8 +24,8 @@ test('Type-only workspace dependencies are not flagged in production mode', asyn
 
   assert.deepEqual(counters, {
     ...baseCounters,
-    processed: 4,
-    total: 4,
+    processed: 5,
+    total: 5,
   });
 });
 
@@ -45,7 +45,7 @@ test('Require type-only dependencies in the importing workspace in strict mode',
   assert.deepEqual(counters, {
     ...baseCounters,
     unlisted: 2,
-    processed: 4,
-    total: 4,
+    processed: 5,
+    total: 5,
   });
 });
