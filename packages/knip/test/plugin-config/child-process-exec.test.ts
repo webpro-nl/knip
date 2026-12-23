@@ -67,6 +67,9 @@ test('Reference binaries and entry files in node:child_process calls', async () 
   assert(!('scripts/exec-path-hook.js' in issues.files));
   assert(!('scripts/exec-path.js' in issues.files));
 
+  // execPath of another object is not the node executable
+  assert(!issues.unresolved['index.ts']['other-hook']);
+
   // dynamic command and a non-child_process `.exec` are not referenced
   assert(!binaries.kiwi);
   assert(!binaries.banana);

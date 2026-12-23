@@ -69,6 +69,10 @@ spawn('node', ['--title', 'my app', 'scripts/after-unsafe.js']);
 // process.execPath is the node executable
 spawn(process.execPath, ['--import', './scripts/exec-path-hook.js', 'scripts/exec-path.js']);
 
+// execPath of another object is not
+const runner = { execPath: 'echo' };
+spawn(runner.execPath, ['--import', 'other-hook']);
+
 // not referenced: dynamic command, and a non-child_process `.exec`
 const dynamic = 'kiwi';
 execSync(dynamic);
