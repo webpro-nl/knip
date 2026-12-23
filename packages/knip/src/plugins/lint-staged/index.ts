@@ -1,9 +1,11 @@
+import type { Args } from '../../types/args.ts';
 import type { Plugin, ResolveConfig } from '../../types/config.ts';
 import { arrayify } from '../../util/array.ts';
 import type { Input } from '../../util/input.ts';
 import type { Entry, LintStagedConfig } from './types.ts';
 
 // https://github.com/okonet/lint-staged
+// https://github.com/lint-staged/lint-staged/blob/v17.7.1/lib/cli.js
 
 const title = 'lint-staged';
 
@@ -42,11 +44,16 @@ const resolveConfig: ResolveConfig<LintStagedConfig> = async (config, options) =
   return Array.from(inputs);
 };
 
+const args: Args = {
+  config: true,
+};
+
 const plugin: Plugin = {
   title,
   enablers,
   config,
   resolveConfig,
+  args,
 };
 
 export default plugin;
