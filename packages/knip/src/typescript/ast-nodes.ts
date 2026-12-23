@@ -487,7 +487,7 @@ export function extractEnumMembers(
   getJSDocTags: (start: number) => Set<string>
 ): ExportMember[] {
   if (!decl.body?.members) return [];
-  const members = decl.body.members.map((member: TSEnumMember) => {
+  const members = decl.body.members.map((member: TSEnumMember, index, enumMembers) => {
     const name =
       member.id.type === 'Identifier'
         ? member.id.name
@@ -498,9 +498,12 @@ export function extractEnumMembers(
           : '';
     const pos = member.id.start;
     const { line, col } = getLineAndCol(lineStarts, pos);
-    const fix: Fix = options.isFixExports
-      ? [member.start, member.end, FIX_FLAGS.OBJECT_BINDING | FIX_FLAGS.WITH_NEWLINE]
-      : undefined;
+    // Removing a member changes the value of a next member without initializer
+    const isFixable = enumMembers[index + 1]?.initializer !== null;
+    const fix: Fix =
+      options.isFixExports && isFixable
+        ? [member.start, member.end, FIX_FLAGS.OBJECT_BINDING | FIX_FLAGS.WITH_NEWLINE]
+        : undefined;
     const jsDocTags = getJSDocTags(member.start);
     return {
       identifier: name,

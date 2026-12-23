@@ -252,6 +252,18 @@ export enum Directions {
 }
 ```
 
+If the next member has no initializer, the unused member is not removed:
+
+```ts title="file.ts"
+export enum Status {
+  Draft, // unused, not removed
+  Active,
+}
+```
+
+Reason: without `Draft`, the value of `Status.Active` would change from `1` to
+`0`.
+
 ### CommonJS
 
 Knip supports CommonJS and removes unused exports:

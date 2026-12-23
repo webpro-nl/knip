@@ -15,6 +15,9 @@ test('Fix enum and namespace members', async () => {
   assert(issues.enumMembers['enums.ts']['Directions.North']);
   assert(issues.enumMembers['enums.ts']['Directions.South']);
   assert(issues.enumMembers['enums.ts']['Directions.West']);
+  assert(!issues.enumMembers['enums.ts']['Status.Draft'].isFixed);
+  assert(issues.enumMembers['enums.ts']['Status.Paused'].isFixed);
+  assert(issues.enumMembers['enums.ts']['Status.Deleted'].isFixed);
   assert.equal(
     await readFile(join(cwd, 'enums.ts'), 'utf8'),
     `export enum Directions {
@@ -23,6 +26,12 @@ test('Fix enum and namespace members', async () => {
 
 export enum Fruits {
   apple = 'apple',
+  }
+
+export enum Status {
+  Draft,
+  Active,
+  Archived = 10,
   }
 `
   );
@@ -96,6 +105,6 @@ export namespace Shapes {
 `
   );
 
-  assert.equal(counters.enumMembers, 0);
+  assert.equal(counters.enumMembers, 1);
   assert.equal(counters.namespaceMembers, 3);
 });
