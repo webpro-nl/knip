@@ -14,6 +14,7 @@ test('Fix catalog entries (pnpm-workspace.yaml)', async () => {
   assert(issues.catalog['pnpm-workspace.yaml']['default.lodash'].isFixed);
   assert(!issues.catalog['pnpm-workspace.yaml']['frontend.@nu/xt']);
   assert(issues.catalog['pnpm-workspace.yaml']['backend.fastify'].isFixed);
+  assert(issues.catalog['pnpm-workspace.yaml']['legacy.vue'].isFixed);
   assert(!issues.catalog['pnpm-workspace.yaml']['tools.prettier'].isFixed);
   assert.equal(counters.catalog, 1);
 
@@ -36,6 +37,9 @@ catalogs:
 
 # server
   tools: { prettier: ^3.0.0 }
+  legacy:
+
+    {}
 
 overrides:
   '@nu/xt@^3': 'catalog:frontend'

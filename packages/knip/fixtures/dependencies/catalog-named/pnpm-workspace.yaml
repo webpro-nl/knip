@@ -17,6 +17,10 @@ catalogs:
 # server
     fastify: ^4.0.0
   tools: { prettier: ^3.0.0 }
+  legacy:
+    react: ^17.0.0
+
+    vue: ^2.7.0
 
 overrides:
   '@nu/xt@^3': 'catalog:frontend'
