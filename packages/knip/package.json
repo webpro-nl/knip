@@ -95,8 +95,8 @@
     "generate-plugin-defs": "node ./scripts/generate-plugin-defs.js && (oxfmt src/plugins/index.ts src/types/PluginNames.ts || true)"
   },
   "dependencies": {
-    "formatly": "^0.12.3",
-    "get-tsconfig": "4.14.7",
+    "formatly": "^0.14.0",
+    "get-tsconfig": "4.14.8",
     "globster": "workspace:^",
     "jiti": "^2.7.0",
     "oxc-parser": "^0.162.0",
@@ -109,7 +109,7 @@
   },
   "devDependencies": {
     "@jest/types": "^30.5.1",
-    "@types/bun": "^1.4.5",
+    "@types/bun": "^1.5.0",
     "@types/node": "^26.6.12",
     "@types/picomatch": "^4.0.3",
     "codeclimate-types": "^0.3.1",
