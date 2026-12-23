@@ -262,7 +262,7 @@ const providedModules = ['client-only', 'server-only'];
 const resolve: Resolve = ({ configArgs, config, cwd, rootCwd, manifest }) => {
   const inputs: Input[] = [];
   for (const id of providedModules) {
-    if (!manifest.dependencies?.[id] && !manifest.devDependencies?.[id]) inputs.push(toIgnore(id, 'unlisted'));
+    if (!manifest.allDependencies.has(id)) inputs.push(toIgnore(id, 'unlisted'));
   }
   if (!configArgs || config.entry) return inputs;
   const dirs = new Set<string>();
