@@ -3,7 +3,10 @@
   "scripts": {
     "start": "nest start",
     "worker": "nest start --config configs/nest-cli.worker.json --watch",
-    "cron": "nest build -c configs/nest-cli.cron.json"
+    "cron": "nest build -c configs/nest-cli.cron.json",
+    "repl": "nest start --watch --entryFile repl",
+    "seed": "nest start --entryFile scripts/seed.js",
+    "report": "nest start --config configs/nest-cli.jobs.json --entryFile report"
   },
   "dependencies": {
     "@nestjs/common": "*",
