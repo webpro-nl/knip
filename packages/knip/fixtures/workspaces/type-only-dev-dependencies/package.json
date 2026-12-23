@@ -1,4 +1,7 @@
 {
   "name": "@fixtures/workspaces-type-only-dev-dependencies",
-  "private": true
+  "private": true,
+  "devDependencies": {
+    "yaml": "*"
+  }
 }
