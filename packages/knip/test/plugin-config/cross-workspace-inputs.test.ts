@@ -9,12 +9,16 @@ const cwd = resolve('fixtures/plugin-config/cross-workspace-inputs');
 
 test('Assign binaries, dependencies and configuration files to the correct workspace', async () => {
   const options = await createOptions({ cwd });
-  const { counters } = await main(options);
+  const { issues, counters } = await main(options);
+
+  assert.deepEqual(Object.keys(issues.files), ['docs/test/add.test.ts']);
+  assert(!issues.unlisted?.['docs/vitest.docs.config.ts']?.['vitest-sonar-reporter']);
 
   assert.deepEqual(counters, {
     ...baseCounters,
-    processed: 4,
-    total: 4,
+    files: 1,
+    processed: 9,
+    total: 9,
   });
 });
 
@@ -23,7 +27,8 @@ test('Assign binaries, dependencies and configuration files to the correct works
   const { counters } = await main(options);
   assert.deepEqual(counters, {
     ...baseCounters,
-    processed: 0,
-    total: 0,
+    files: 3,
+    processed: 3,
+    total: 3,
   });
 });

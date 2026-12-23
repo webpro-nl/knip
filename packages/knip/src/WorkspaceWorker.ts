@@ -68,6 +68,11 @@ const nullConfig: EnsuredPluginConfiguration = { config: null, entry: null, proj
 
 const noop = () => {};
 
+const hasNonManifestConfig = (paths: Iterable<string>) => {
+  for (const path of paths) if (basename(path) !== 'package.json') return true;
+  return false;
+};
+
 /**
  * - Determines enabled plugins
  * - Hands out workspace and plugin glob patterns
@@ -445,30 +450,12 @@ export class WorkspaceWorker {
         getInputsFromScripts: createGetInputsFromScripts(containingFilePath),
       };
 
-      const parseConfigFile = (configFilePath: string) => {
-        if (parsedConfigCache.has(configFilePath)) return parsedConfigCache.get(configFilePath);
-        const sourceText = this.readRawFile(configFilePath);
-        const parsed = sourceText ? _parseFile(configFilePath, sourceText) : undefined;
-        parsedConfigCache.set(configFilePath, parsed);
-        return parsed;
-      };
-
-      const isSkippedConfigFile = (configFilePath: string) => {
-        if (!plugin.resolveConfig || plugin.parseConfig || basename(configFilePath) === 'package.json') return false;
-        const parsed = parseConfigFile(configFilePath);
-        return !!parsed && isExternalReExportsOnly(parsed);
-      };
-
-      const hasLoadableConfigFile = [...configFilePaths].some(
-        configFilePath => basename(configFilePath) !== 'package.json' && !isSkippedConfigFile(configFilePath)
-      );
-
       if (config.entry) {
         const entryOptions = isProduction && plugin.production?.length ? { production: true } : undefined;
         for (const id of config.entry) inputs.push(toEntry(id, entryOptions));
       } else if (
         (!plugin.resolveConfig && !plugin.resolveFromAST) ||
-        (!hasLoadableConfigFile &&
+        (!hasNonManifestConfig(configFilePaths) &&
           (!this.configFilesMap.get(wsName)?.get(pluginName) ||
             this.configFilesMap.get(wsName)?.get(pluginName)?.size === 0))
       ) {
@@ -498,7 +485,13 @@ export class WorkspaceWorker {
 
         let parsed: ReturnType<typeof _parseFile> | undefined;
         if (!isManifest && (!plugin.parseConfig || plugin.resolveFromAST)) {
-          parsed = parseConfigFile(configFilePath);
+          if (parsedConfigCache.has(configFilePath)) {
+            parsed = parsedConfigCache.get(configFilePath);
+          } else {
+            const sourceText = this.readRawFile(configFilePath);
+            parsed = sourceText ? _parseFile(configFilePath, sourceText) : undefined;
+            parsedConfigCache.set(configFilePath, parsed);
+          }
         }
 
         const resolveOpts = {
@@ -523,7 +516,8 @@ export class WorkspaceWorker {
         }
 
         if (plugin.resolveConfig && isLoadConfig) {
-          if (!plugin.parseConfig && parsed && isExternalReExportsOnly(parsed)) {
+          const isExternalReExportsConfig = !plugin.parseConfig && !!parsed && isExternalReExportsOnly(parsed);
+          if (isExternalReExportsConfig && !plugin.entry && !plugin.production) {
             cache.resolveConfig = [];
           }
 
@@ -538,7 +532,7 @@ export class WorkspaceWorker {
                   return localConfig ? await resolveConfig(localConfig, resolveOpts) : undefined;
                 });
                 if (inputs) {
-                  if (plugin.isFilterTransitiveDependencies && !isManifest) {
+                  if ((plugin.isFilterTransitiveDependencies || isExternalReExportsConfig) && !isManifest) {
                     filterTransitiveDependencies(inputs, configFilePath, this.readRawFile);
                   }
                   for (const input of inputs) addInput(input, configFilePath);
