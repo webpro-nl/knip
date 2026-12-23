@@ -90,3 +90,9 @@ test('Find nearest workspace by file path', async () => {
   assert.equal(find(`${cwd}/L-1-1-sibling/index.ts`), '.');
   assert.equal(find(`${cwd}-sibling/index.ts`), undefined);
 });
+
+test('Stop at an unselected nested workspace', async () => {
+  const chief = new ConfigurationChief(await createOptions({ cwd, workspace: 'L-1-1' }));
+  await chief.getWorkspaces();
+  assert.equal(chief.findWorkspaceByFilePath(`${cwd}/L-1-1/L-1-2/index.ts`), undefined);
+});

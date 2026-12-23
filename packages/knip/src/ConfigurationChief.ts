@@ -114,7 +114,6 @@ export class ConfigurationChief {
   availableWorkspaceNames: string[] = [];
   availableWorkspacePkgNames = new Set<string>();
   workspaceAliasNames = new Set<string>();
-  availableWorkspaceDirs = new Set<string>();
   workspaceGraph: WorkspaceGraph = new Map();
   private workspaceByFileCache = new Map<string, Workspace | undefined>();
 
@@ -204,13 +203,8 @@ export class ConfigurationChief {
     for (const pkg of packages.values()) for (const alias of pkg.aliases.keys()) this.workspaceAliasNames.add(alias);
 
     this.availableWorkspaceNames = this.getAvailableWorkspaceNames(packages.keys());
+    this.availableWorkspaceNames.sort(byPathDepth).reverse();
     this.availableWorkspacePkgNames = wsPkgNames;
-    this.availableWorkspaceDirs = new Set(
-      this.availableWorkspaceNames
-        .sort(byPathDepth)
-        .reverse()
-        .map(dir => join(this.cwd, dir))
-    );
 
     this.workspaceGraph = createWorkspaceGraph(this.cwd, this.availableWorkspaceNames, wsPkgNames, packages);
 
@@ -528,7 +522,7 @@ export class ConfigurationChief {
     let workspace: Workspace | undefined;
     for (let end = filePath.lastIndexOf('/'); end > 0; end = filePath.lastIndexOf('/', end - 1)) {
       const dir = filePath.slice(0, end);
-      if (this.availableWorkspaceDirs.has(dir)) {
+      if (this.workspaceGraph.has(dir)) {
         workspace = this.workspacesByDir.get(dir);
         break;
       }
