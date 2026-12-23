@@ -1,6 +1,7 @@
-import { constants, lstatSync, readFileSync, statSync } from 'node:fs';
+import * as Fs from 'node:fs';
 import type { GlobInputs } from './glob-walker.ts';
 import { isSameOrAncestor, join, normalizeDirectory, parentOf, rootOf, toAbsolute, toPosix } from './path.ts';
+import { O_NOFOLLOW, type GlobsterHost } from './host.ts';
 
 type Segment = {
   isGlobstar: boolean;
@@ -302,19 +303,19 @@ const match = (groups: Group[], name: string, isDir: boolean) => {
   }
 };
 
-const probe = (path: string, noFollow: boolean) => {
+const probe = (path: string, noFollow: boolean, fs: GlobsterHost) => {
   try {
-    return (noFollow ? lstatSync : statSync)(path, { throwIfNoEntry: false });
+    return (noFollow ? fs.lstatSync : fs.statSync)(path, { throwIfNoEntry: false });
   } catch (error) {
     if (!(error instanceof Error && 'code' in error && error.code === 'ENOTDIR')) throw error;
   }
 };
 
-const read = (filePath: string, isPresent?: boolean, unreadable?: string[]) => {
+const read = (filePath: string, fs: GlobsterHost, isPresent?: boolean, unreadable?: string[]) => {
   const noFollow = filePath.endsWith('/.gitignore');
-  if (!(isPresent ?? probe(filePath, noFollow)?.isFile())) return;
+  if (!(isPresent ?? probe(filePath, noFollow, fs)?.isFile())) return;
   try {
-    return readFileSync(filePath, { encoding: 'utf8', flag: noFollow ? constants.O_NOFOLLOW : 'r' });
+    return fs.readFileSync(filePath, { encoding: 'utf8', flag: noFollow ? O_NOFOLLOW : 'r' });
   } catch {
     unreadable?.push(filePath);
   }
@@ -359,16 +360,16 @@ class Directory {
   }
 }
 
-const findGitRoot = (cwd: string, metadataPaths: string[], found?: Set<string>) => {
+const findGitRoot = (cwd: string, metadataPaths: string[], fs: GlobsterHost, found?: Set<string>) => {
   const rootLength = rootOf(cwd).length;
   for (let dir = cwd; ;) {
     const dotGit = `${dir}/.git`;
     metadataPaths.push(dotGit);
-    const stat = statSync(dotGit, { throwIfNoEntry: false });
+    const stat = fs.statSync(dotGit, { throwIfNoEntry: false });
     if (stat?.isDirectory() || stat?.isFile()) found?.add(dotGit);
     if (stat?.isDirectory()) return { root: dir, gitDir: dotGit };
     if (stat?.isFile()) {
-      const gitdir = /^gitdir:\s*(.+)$/m.exec(readFileSync(dotGit, 'utf8'))?.[1].trim();
+      const gitdir = /^gitdir:\s*(.+)$/m.exec(fs.readFileSync(dotGit, 'utf8'))?.[1].trim();
       return { root: dir, gitDir: gitdir ? toAbsolute(toPosix(gitdir), dir) : undefined };
     }
     const parent = parentOf(dir, rootLength);
@@ -377,18 +378,18 @@ const findGitRoot = (cwd: string, metadataPaths: string[], found?: Set<string>) 
   }
 };
 
-export const getGitRoot = (dir: string) => findGitRoot(normalizeDirectory(dir), []).root;
+export const getGitRoot = (dir: string, fs: GlobsterHost = Fs) => findGitRoot(normalizeDirectory(dir), [], fs).root;
 
-const getExcludePath = (gitDir: string, metadataPaths: string[], found: Set<string>) => {
+const getExcludePath = (gitDir: string, metadataPaths: string[], found: Set<string>, fs: GlobsterHost) => {
   const commonDirPath = `${gitDir}/commondir`;
-  const commonDir = read(commonDirPath)?.trim();
+  const commonDir = read(commonDirPath, fs)?.trim();
   if (commonDir !== undefined) found.add(commonDirPath);
   const excludePath = `${commonDir ? toAbsolute(toPosix(commonDir), gitDir) : gitDir}/info/exclude`;
   metadataPaths.push(commonDirPath, excludePath);
   return excludePath;
 };
 
-type Options = { exclude?: GlobExclude; hasGitignore?: (dir: string) => boolean | undefined };
+export type GitignoreOptions = { exclude?: GlobExclude; hasGitignore?: (dir: string) => boolean | undefined };
 
 export interface Gitignore {
   readonly root: string;
@@ -397,14 +398,18 @@ export interface Gitignore {
   collectInputs(inputs: GlobInputs, dirs: Iterable<GitignoreDir>): void;
 }
 
-export const createGitignore = (directory: string, options: Options = {}): Gitignore => {
+export const createGitignore = (
+  directory: string,
+  options: GitignoreOptions = {},
+  fs: GlobsterHost = Fs
+): Gitignore => {
   const cwd = normalizeDirectory(directory);
   const { exclude } = options;
   const metadataPaths: string[] = [];
   const found = new Set<string>();
   const unreadable: string[] = [];
-  const { root, gitDir } = findGitRoot(cwd, metadataPaths, found);
-  const excludePath = gitDir && getExcludePath(gitDir, metadataPaths, found);
+  const { root, gitDir } = findGitRoot(cwd, metadataPaths, fs, found);
+  const excludePath = gitDir && getExcludePath(gitDir, metadataPaths, found, fs);
   const rootPrefix = root.endsWith('/') ? root : `${root}/`;
   const rootLength = rootOf(root).length;
   const nodes = new Map<string, Directory>();
@@ -433,7 +438,7 @@ export const createGitignore = (directory: string, options: Options = {}): Gitig
     const ruleFiles: string[] = [];
     const rules: Rule[] = [];
     const add = (filePath: string, isPresent?: boolean) => {
-      const content = read(filePath, isPresent, unreadable);
+      const content = read(filePath, fs, isPresent, unreadable);
       if (content === undefined) return;
       found.add(filePath);
       ruleFiles.push(filePath);
@@ -458,7 +463,7 @@ export const createGitignore = (directory: string, options: Options = {}): Gitig
         node = new Directory(path, parent, true, EMPTY, exclude, []);
       else {
         const filePath = hasGitignore !== false ? `${path}/.gitignore` : undefined;
-        const content = filePath && read(filePath, hasGitignore, unreadable);
+        const content = filePath && read(filePath, fs, hasGitignore, unreadable);
         const rules = extend(parent.rules, name, content === undefined ? [] : parse(content));
         const ruleFiles = filePath && content !== undefined ? [filePath] : [];
         node = new Directory(path, parent, false, rules, exclude, ruleFiles);
@@ -473,7 +478,7 @@ export const createGitignore = (directory: string, options: Options = {}): Gitig
     const name = path.slice(path.lastIndexOf('/') + 1);
     let ignored = node.isIgnored(name, isDir ?? false);
     if (isDir === undefined && ignored !== node.isIgnored(name, true))
-      ignored = probe(path, true)?.isDirectory() ? !ignored : ignored;
+      ignored = probe(path, true, fs)?.isDirectory() ? !ignored : ignored;
     return ignored && !isSameOrAncestor(path, cwd);
   };
 
