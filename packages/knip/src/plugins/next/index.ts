@@ -11,7 +11,7 @@ import type { Plugin, Resolve, ResolveConfig, ResolveFromAST } from '../../types
 import { findProperty, getPropertyKey, getPropertyValues, resolveObjectArg } from '../../typescript/ast-helpers.ts';
 import { getStringValue } from '../../typescript/ast-nodes.ts';
 import { findFileWithExtensions, isDirectory } from '../../util/fs.ts';
-import { toAlias, toConfig, toModule, toEntryPath, toEntry } from '../../util/input.ts';
+import { type Input, toAlias, toConfig, toIgnore, toModule, toEntryPath, toEntry } from '../../util/input.ts';
 import { getPackageNameFromModuleSpecifier } from '../../util/modules.ts';
 import { dirname, isInNodeModules, isInternal, isSameOrAncestor, join, toAbsolute } from '../../util/path.ts';
 import { isObject } from '../../util/validation.ts';
@@ -256,14 +256,20 @@ const useDefaultEntries = (dir: string, rootCwd: string) => {
   return false;
 };
 
-const resolve: Resolve = ({ configArgs, config, cwd, rootCwd }) => {
-  if (!configArgs || config.entry) return [];
+// https://nextjs.org/docs/app/getting-started/server-and-client-components#preventing-environment-poisoning
+const providedModules = ['client-only', 'server-only'];
+
+const resolve: Resolve = ({ configArgs, config, cwd, rootCwd, manifest }) => {
+  const inputs: Input[] = [];
+  for (const id of providedModules) {
+    if (!manifest.dependencies?.[id] && !manifest.devDependencies?.[id]) inputs.push(toIgnore(id, 'unlisted'));
+  }
+  if (!configArgs || config.entry) return inputs;
   const dirs = new Set<string>();
   for (const command of configArgs) {
     const dir = getProjectDir(command.args._);
     if (dir) dirs.add(toAbsolute(dir, command.cwd));
   }
-  const inputs = [];
   for (const dir of dirs) {
     if (dir === cwd || !isDirectory(dir) || !useDefaultEntries(dir, rootCwd)) continue;
     for (const id of getEntryFilePatterns(undefined, dir)) inputs.push(toEntry(id, { dir, production: true }));

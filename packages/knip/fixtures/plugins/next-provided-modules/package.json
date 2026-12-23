@@ -1,0 +1,10 @@
+{
+  "name": "@plugins/next-provided-modules",
+  "scripts": {
+    "build": "next build"
+  },
+  "dependencies": {
+    "next": "*",
+    "server-only": "*"
+  }
+}
