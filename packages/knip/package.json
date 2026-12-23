@@ -99,7 +99,7 @@
     "get-tsconfig": "4.14.7",
     "globster": "workspace:^",
     "jiti": "^2.7.0",
-    "oxc-parser": "^0.162.0",
+    "oxc-parser": "^0.164.0",
     "oxc-resolver": "11.25.0",
     "picomatch": "^4.0.7",
     "smol-toml": "^1.9.1",
