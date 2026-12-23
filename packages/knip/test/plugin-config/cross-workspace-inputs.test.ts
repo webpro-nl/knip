@@ -29,6 +29,6 @@ test('Assign binaries, dependencies and configuration files to the correct works
     ...baseCounters,
     files: 3,
     processed: 3,
-    total: 3,
+    total: 9,
   });
 });

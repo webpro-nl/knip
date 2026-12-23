@@ -455,13 +455,11 @@ export const build = timerify(async function build({
         }
       }
     }
+    const isDevelopmentPath = (path: string) => developmentMatchers.some(match => match(relative(options.cwd, path)));
     const productionPaths = (paths: ReadonlySet<string>) => {
       if (!developmentMatchers.length) return paths;
       const selected: string[] = [];
-      for (const path of paths) {
-        const relativePath = relative(options.cwd, path);
-        if (!developmentMatchers.some(match => match(relativePath))) selected.push(path);
-      }
+      for (const path of paths) if (!isDevelopmentPath(path)) selected.push(path);
       return selected;
     };
 
@@ -560,7 +558,10 @@ export const build = timerify(async function build({
         for (const hint of hints) collector.addConfigurationHint(hint);
       }
 
-      for (const projectPath of productionPaths(projectPaths)) principal.addProjectPath(projectPath);
+      for (const projectPath of projectPaths) {
+        if (isDevelopmentPath(projectPath)) collector.addReferencedFile(projectPath);
+        principal.addProjectPath(projectPath);
+      }
     }
 
     worker.onDispose();

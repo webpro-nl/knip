@@ -32,6 +32,25 @@ test('Exclude test files matched by package entry points (production)', async ()
     ...baseCounters,
     exports: 2,
     processed: 2,
-    total: 2,
+    total: 3,
+  });
+});
+
+test('Exclude test files of a test script matched by package entry points (production)', async () => {
+  const options = await createOptions({
+    cwd: resolve('fixtures/entry/package-entry-points-test-script'),
+    isProduction: true,
+    isIncludeEntryExports: true,
+  });
+  const { issues, counters } = await main(options);
+
+  assert(issues.exports['src/index.ts']['total']);
+  assert(issues.exports['src/math.ts']?.['subtract']);
+
+  assert.deepEqual(counters, {
+    ...baseCounters,
+    exports: 2,
+    processed: 2,
+    total: 3,
   });
 });

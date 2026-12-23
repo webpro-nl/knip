@@ -116,6 +116,6 @@ test('Find dependencies with the rsbuild plugin (production)', async () => {
   assert.deepEqual(counters, {
     ...baseCounters,
     processed: 15,
-    total: 15,
+    total: 17,
   });
 });

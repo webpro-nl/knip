@@ -30,7 +30,7 @@ for (const isProduction of [false, true]) {
       unlisted: 1,
       exports: 1,
       processed: isProduction ? 21 : 26,
-      total: isProduction ? 21 : 26,
+      total: 26,
     });
   });
 }
@@ -55,7 +55,7 @@ test('Credit Ember addons in devDependencies as development dependencies', async
   const cwd = resolve('fixtures/plugins/ember-classic');
   const { counters, issues } = await main(await createOptions({ cwd, isProduction: true, isStrict: true }));
   assert.deepEqual(Object.keys(issues.unlisted['package.json'] ?? {}), []);
-  assert.deepEqual(counters, { ...baseCounters, files: 3, unlisted: 3, processed: 11, total: 11 });
+  assert.deepEqual(counters, { ...baseCounters, files: 3, unlisted: 3, processed: 11, total: 23 });
 });
 
 test('Find Ember v1 addon entries, dummy app and blueprints', async () => {

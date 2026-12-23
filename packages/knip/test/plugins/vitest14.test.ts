@@ -18,7 +18,7 @@ for (const isProduction of [false, true]) {
       ...baseCounters,
       files: 2,
       processed: isProduction ? 6 : 7,
-      total: isProduction ? 6 : 7,
+      total: 7,
     });
   });
 }

@@ -28,7 +28,7 @@ test('Find dependencies with the Sanity plugin (production)', async () => {
     ...baseCounters,
     dependencies: 1,
     processed: 2,
-    total: 2,
+    total: 3,
   });
 });
 

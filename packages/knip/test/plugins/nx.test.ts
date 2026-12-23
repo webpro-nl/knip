@@ -54,6 +54,6 @@ test('Find dependencies with the Nx plugin (production)', async () => {
     ...baseCounters,
     files: 2,
     processed: 9,
-    total: 14,
+    total: 18,
   });
 });

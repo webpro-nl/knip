@@ -14,7 +14,7 @@ test('Should not see the msw files in issues', async () => {
   assert.deepEqual(counters, {
     ...baseCounters,
     files: 4,
-    total: 4,
+    total: 6,
     processed: 4,
   });
 });

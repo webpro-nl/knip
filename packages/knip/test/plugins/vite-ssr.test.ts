@@ -31,6 +31,6 @@ test('Keep Vite build.ssr and --ssr CLI entries in production mode', async () =>
     ...baseCounters,
     files: 1,
     processed: 5,
-    total: 5,
+    total: 6,
   });
 });

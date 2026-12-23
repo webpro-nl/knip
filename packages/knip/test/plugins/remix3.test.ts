@@ -14,6 +14,6 @@ test('Do not enable Remix plugin for Remix 3 standalone packages', async () => {
   assert.deepEqual(counters, {
     ...baseCounters,
     processed: 1,
-    total: 1,
+    total: 2,
   });
 });
