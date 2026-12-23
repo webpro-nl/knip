@@ -118,7 +118,7 @@ export class ConfigurationChief {
   private availableWorkspaceDirsWithSlash: string[] = [];
   workspaceGraph: WorkspaceGraph = new Map();
   private workspaceByFileCache = new Map<string, Workspace | undefined>();
-  private sortedConfigKeys: string[] | undefined;
+  private configKeyMatchers: Array<{ key: string; isMatch: (name: string) => boolean }> | undefined;
   private configKeyByWorkspace = new Map<string, string | undefined>();
 
   constructor(options: MainOptions) {
@@ -425,8 +425,11 @@ export class ConfigurationChief {
 
   private getConfigKeyForWorkspace(workspaceName: string) {
     if (!this.configKeyByWorkspace.has(workspaceName)) {
-      this.sortedConfigKeys ??= this.getConfiguredWorkspaceKeys().sort(byPathDepth).reverse();
-      const key = this.sortedConfigKeys.find(pattern => picomatch.isMatch(workspaceName, pattern));
+      this.configKeyMatchers ??= this.getConfiguredWorkspaceKeys()
+        .sort(byPathDepth)
+        .reverse()
+        .map(key => ({ key, isMatch: picomatch(key) }));
+      const key = this.configKeyMatchers.find(({ isMatch }) => isMatch(workspaceName))?.key;
       this.configKeyByWorkspace.set(workspaceName, key);
     }
     return this.configKeyByWorkspace.get(workspaceName);
