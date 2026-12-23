@@ -33,11 +33,13 @@ test('Find entry files with the pm2 plugin from ecosystem config', async () => {
   assert(!('src/server.js' in issues.files));
   assert(!('src/scheduler.js' in issues.files));
   assert.deepEqual(Object.keys(issues.files).sort(), ['dist/queue.js', 'src/unused.js']);
+  assert.deepEqual(Object.keys(issues.devDependencies['package.json']), ['esbuild-register']);
 
   assert.deepEqual(counters, {
     ...baseCounters,
     files: 2,
-    processed: 9,
-    total: 9,
+    devDependencies: 1,
+    processed: 13,
+    total: 13,
   });
 });
