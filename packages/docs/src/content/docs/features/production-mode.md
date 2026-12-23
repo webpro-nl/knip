@@ -79,16 +79,15 @@ production mode.
 
 ## Strict Mode
 
-In production mode, only `dependencies` (not `devDependencies`) are considered
-when finding unused or unlisted dependencies.
+Production mode checks `dependencies` for unused packages. It also checks
+`devDependencies` when looking for unlisted packages.
 
-Additionally, the `--strict` flag can be added to:
+With `--strict`, Knip checks each workspace against its own `package.json` and
+reports unused required `peerDependencies`.
 
-- Verify isolation: workspaces should use strictly their own `dependencies`
-- Include required `peerDependencies` when finding unused or unlisted
-  dependencies
-- [Distinguish development-only type imports from types exposed to package
-  consumers][3]
+Packages needed at runtime or by your [published declarations][3] belong in
+`dependencies` or required `peerDependencies`. For types used only in source,
+`devDependencies` is enough.
 
 ```sh
 knip --production --strict

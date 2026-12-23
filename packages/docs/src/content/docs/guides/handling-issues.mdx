@@ -605,19 +605,28 @@ obsolete respectively.
 
 #### Production types
 
-In [strict mode][55], a dependency used only in type-only source imports can
-live in `devDependencies`. If the dependency is exposed through the package's
-built declaration files, it is production usage and must instead be listed in
-`dependencies` or required `peerDependencies`.
+Both `--production` and [`--strict`][55] report unlisted dependencies and
+unresolved paths in type-only imports.
+
+Suppose `packages/app` uses `import type { Document } from 'yaml'` and nothing
+else in the project uses `yaml`.
+
+| Where you list `yaml`  | `--production`      | `--strict`          |
+| ---------------------- | ------------------- | ------------------- |
+| Nowhere                | Unlisted dependency | Unlisted dependency |
+| Root `devDependencies` | No issue            | Unlisted dependency |
+| App `devDependencies`  | No issue            | No issue            |
+| App `dependencies`     | No issue            | Unused dependency   |
+
+If your package's published declarations reference the dependency, list it in `dependencies` or required `peerDependencies` instead.
 
 Knip finds this public type graph by following existing declaration files
 exposed through `main`, `types`, `typings`, `exports`, and `typesVersions`. If
 pnpm `publishConfig` overrides those manifest fields, Knip uses their published
 values.
 
-Private workspaces and packages using `publishConfig.directory` are not
-analyzed. Knip only follows existing declaration output and does not guess from
-source imports.
+Build your declarations before running Knip. Knip skips the declaration check
+for private workspaces and packages using `publishConfig.directory`.
 
 ### Unlisted dependencies
 

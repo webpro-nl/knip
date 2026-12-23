@@ -35,7 +35,7 @@ Also see [related tooling][2].
 | [Rules][22]                  | Exclude or focus on specific issue types                              |
 | [Script parser][23]          | Shell scripts and `package.json` contain entry paths and dependencies |
 | [Source mapping][24]         | Map `dist` files back to `src` files                                  |
-| [Strict mode][25]            | Use `--strict` to tighten and lint only production `dependencies`     |
+| [Strict mode][25]            | Use `--strict` to check each workspace's own dependencies             |
 | [Trace][26]                  | Trace exports to find where they are used                             |
 | [Watch mode][27]             | Use `--watch` for live updates of unused files and exports            |
 | [Workspace][28]              | Use `--workspace` to filter workspaces in a monorepo                  |
