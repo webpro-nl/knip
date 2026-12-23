@@ -8,9 +8,8 @@
 [context.production]
   command = "node ./scripts/production.js"
 
-[context.deploy-preview]
-  base = "preview"
-  command = "node ./scripts/preview.js"
+[[context.production.plugins]]
+  package = "@netlify/plugin-sitemap"
 
 [functions]
   directory = "functions-legacy"

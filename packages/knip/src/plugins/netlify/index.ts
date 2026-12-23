@@ -57,31 +57,22 @@ const toPluginInput = (id: string, dir: string) => {
 };
 
 const resolveConfig: ResolveConfig<NetlifyConfig> = async (localConfig, options) => {
-  const toDir = (value: string | undefined) => {
-    const base = normalizeBase(value);
-    return base
-      ? options.configFileDir.endsWith(`/${base}`)
-        ? options.configFileDir
-        : toAbsolute(base, options.rootCwd)
-      : options.cwd;
-  };
-  const dir = toDir(localConfig.build?.base);
+  const base = normalizeBase(localConfig.build?.base);
+  const dir = base
+    ? options.configFileDir.endsWith(`/${base}`)
+      ? options.configFileDir
+      : toAbsolute(base, options.rootCwd)
+    : options.cwd;
   const functionsDir = normalizePath(
     localConfig.functions?.directory ?? localConfig.build?.functions ?? NETLIFY_FUNCTIONS_DIR
   );
   const edgeDir = normalizePath(localConfig.build?.edge_functions ?? NETLIFY_EDGE_FUNCTIONS_DIR);
-  const commands: [string | undefined, string][] = [
-    [localConfig.build?.command, dir],
-    [localConfig.dev?.command, dir],
-  ];
-  for (const context of Object.values(localConfig.context ?? {})) {
-    commands.push([context.command, toDir(context.base ?? localConfig.build?.base)]);
-  }
-  const inputs = commands.flatMap(([script, cwd]) =>
-    script
+  const contexts = Object.values(localConfig.context ?? {});
+  const inputs = [localConfig.build, localConfig.dev, ...contexts].flatMap(section =>
+    section?.command
       ? options
-          .getInputsFromScripts(script, { optionalBinaries: true, cwd })
-          .map(input => ({ ...input, dir: input.dir ?? cwd }))
+          .getInputsFromScripts(section.command, { optionalBinaries: true, cwd: dir })
+          .map(input => ({ ...input, dir: input.dir ?? dir }))
       : []
   );
   return [
@@ -98,7 +89,9 @@ const resolveConfig: ResolveConfig<NetlifyConfig> = async (localConfig, options)
     ...(localConfig.server?.includedFiles ?? [])
       .filter(file => !file.startsWith('!'))
       .map(file => toEntry(normalizePath(file), { production: true, dir })),
-    ...(localConfig.plugins ?? []).map(plugin => toPluginInput(plugin.package, dir)),
+    ...[localConfig, ...contexts]
+      .flatMap(section => section.plugins ?? [])
+      .map(plugin => toPluginInput(plugin.package, dir)),
     ...extractFunctionsConfigProperty(localConfig.functions || {}, 'external_node_modules').map(id =>
       toDependency(id, { production: true, dir })
     ),

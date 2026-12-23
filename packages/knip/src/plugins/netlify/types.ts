@@ -15,15 +15,22 @@ export type FunctionsConfig = {
   included_files?: string[];
 };
 
+type PluginConfig = {
+  package: string;
+};
+
+type ContextConfig = {
+  command?: string;
+  plugins?: PluginConfig[];
+};
+
 export type NetlifyConfig = {
   build?: BuildConfig;
-  context?: Record<string, BuildConfig>;
+  context?: Record<string, ContextConfig>;
   dev?: {
     command?: string;
   };
   functions?: FunctionsConfig;
-  plugins?: {
-    package: string;
-  }[];
+  plugins?: PluginConfig[];
   server?: ServerConfig;
 };
