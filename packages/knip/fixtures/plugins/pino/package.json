@@ -9,6 +9,8 @@
     "pino-loki": "*",
     "pino-mongodb": "*",
     "pino-pretty": "*",
+    "pino-roll": "*",
+    "pino-seq": "*",
     "pino-socket": "*",
     "pino-syslog": "*"
   }

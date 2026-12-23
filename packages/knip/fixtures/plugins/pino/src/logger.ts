@@ -43,6 +43,10 @@ pino({
   },
 });
 
+pino({
+  transport: process.env.NODE_ENV === 'production' ? { target: 'pino-seq' } : { target: 'pino-roll' },
+});
+
 // TODO support ref
 const transports = [
   { target: 'pino/file', options: { destination: 1 } },

@@ -1,4 +1,4 @@
-import type { ObjectExpression } from 'oxc-parser';
+import type { Expression, ObjectExpression } from 'oxc-parser';
 import { IMPORT_FLAGS } from '../../../constants.ts';
 import type { PluginVisitorContext, PluginVisitorObject } from '../../../types/config.ts';
 import { getStringValue, isStringLiteral } from '../../../typescript/ast-nodes.ts';
@@ -12,6 +12,14 @@ export function createPinoTransportVisitor(ctx: PluginVisitorContext): PluginVis
 
   const addTarget = (specifier: string, pos: number) => {
     ctx.addImport(specifier, pos, isInternal(specifier) ? IMPORT_FLAGS.ENTRY : IMPORT_FLAGS.NONE);
+  };
+
+  const collectTransport = (node: Expression) => {
+    if (node.type === 'ObjectExpression') collectTargets(node);
+    else if (node.type === 'ConditionalExpression') {
+      collectTransport(node.consequent);
+      collectTransport(node.alternate);
+    }
   };
 
   const collectTargets = (obj: ObjectExpression) => {
@@ -85,10 +93,9 @@ export function createPinoTransportVisitor(ctx: PluginVisitorContext): PluginVis
             prop.type === 'Property' &&
             !prop.computed &&
             prop.key.type === 'Identifier' &&
-            prop.key.name === 'transport' &&
-            prop.value.type === 'ObjectExpression'
+            prop.key.name === 'transport'
           ) {
-            collectTargets(prop.value);
+            collectTransport(prop.value);
           }
         }
       }
