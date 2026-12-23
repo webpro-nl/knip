@@ -4,6 +4,7 @@
     "typecheck": "vitest --typecheck"
   },
   "devDependencies": {
+    "@org/vitest-config": "*",
     "vitest": "*"
   }
 }
