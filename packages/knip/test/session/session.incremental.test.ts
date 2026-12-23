@@ -51,6 +51,23 @@ test('body edits retain reachability and match fresh ordered issues and counters
   await assertFresh(session, options);
 });
 
+test('Keep imports of an edited unused file out of the graph when unused files are not reported', async t => {
+  const cwd = await setup(t);
+  await writeFile(
+    join(cwd, 'orphan.ts'),
+    "import { originalUnused } from './value.ts'; console.log(originalUnused);\n"
+  );
+  const options = await createOptions({ cwd, isSession: true, includedIssueTypes: ['exports'] });
+  const session = await createSession(options);
+  await writeFile(
+    join(cwd, 'orphan.ts'),
+    "import { originalUnused } from './value.ts'; console.log(originalUnused, 1);\n"
+  );
+  await session.handleFileChanges([{ type: 'modified', filePath: 'orphan.ts' }]);
+  assert(session.getIssues().issues.exports['value.ts']?.originalUnused);
+  await assertFresh(session, options);
+});
+
 test('namespace usage changes invalidate cached references', async t => {
   const cwd = await setup(t, 'namespaces/namespace-enumerated');
   const options = await createOptions({ cwd, isSession: true });

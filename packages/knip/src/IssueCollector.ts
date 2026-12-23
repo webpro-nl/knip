@@ -219,14 +219,9 @@ export class IssueCollector {
   }
 
   purge() {
-    const unusedFiles = new Set<string>();
-    for (const issues of Object.values(this.issues.files)) {
-      for (const issue of Object.values(issues)) unusedFiles.add(issue.filePath);
-    }
     this.issues = initIssues();
     this.counters = initCounters();
     this.tagHints.clear();
-    return unusedFiles;
   }
 
   getIssues() {
