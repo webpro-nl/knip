@@ -110,6 +110,7 @@ export type PluginName =
   | 'oclif'
   | 'openapi-ts'
   | 'openclaw'
+  | 'opennext'
   | 'orval'
   | 'osls'
   | 'oxc-node'
@@ -339,6 +340,7 @@ export const pluginNames = [
   'oclif',
   'openapi-ts',
   'openclaw',
+  'opennext',
   'orval',
   'osls',
   'oxc-node',

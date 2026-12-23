@@ -1,0 +1,9 @@
+{
+  "name": "@plugins/opennext3",
+  "scripts": {
+    "build:open-next": "open-next build --config-path infra/open-next.config.ts"
+  },
+  "devDependencies": {
+    "@opennextjs/aws": "*"
+  }
+}
