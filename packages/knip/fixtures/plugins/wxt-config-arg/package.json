@@ -1,0 +1,12 @@
+{
+  "name": "@plugins/wxt-config-arg",
+  "scripts": {
+    "build": "wxt build --config config/wxt.prod.config.ts",
+    "dev": "wxt -c config/wxt.dev.config.ts"
+  },
+  "dependencies": {
+    "wxt": "*",
+    "@wxt-dev/module-react": "*",
+    "wxt-module-console-forward": "*"
+  }
+}

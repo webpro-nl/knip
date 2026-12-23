@@ -22,3 +22,18 @@ test('Find configured entrypoints, app config and modules with the wxt plugin', 
     total: 8,
   });
 });
+
+test('Find dependencies with the wxt plugin (--config and -c)', async () => {
+  const cwd = resolve('fixtures/plugins/wxt-config-arg');
+  const options = await createOptions({ cwd });
+  const { issues, counters } = await main(options);
+
+  assert.deepEqual(issues.files, {});
+  assert.deepEqual(issues.dependencies, {});
+
+  assert.deepEqual(counters, {
+    ...baseCounters,
+    processed: 2,
+    total: 2,
+  });
+});
