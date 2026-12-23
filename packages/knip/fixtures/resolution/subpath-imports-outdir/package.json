@@ -5,7 +5,8 @@
     ".": {
       "types": "./dist/src/index.d.ts",
       "default": "./dist/src/index.js"
-    }
+    },
+    "./browser": "./dist/browser.js"
   },
   "imports": {
     "#src/*": "./dist/src/*"

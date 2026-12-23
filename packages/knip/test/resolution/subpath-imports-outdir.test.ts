@@ -7,7 +7,7 @@ import { resolve } from '../helpers/resolve.ts';
 
 const cwd = resolve('fixtures/resolution/subpath-imports-outdir');
 
-test('Resolve subpath imports to outDir with rootDir="."', async () => {
+test('Resolve subpath imports under dist/src and a package entry under dist without an explicit rootDir', async () => {
   const options = await createOptions({ cwd });
   const { counters, configurationHints } = await main(options);
 
@@ -16,7 +16,7 @@ test('Resolve subpath imports to outDir with rootDir="."', async () => {
 
   assert.deepEqual(counters, {
     ...baseCounters,
-    processed: 3,
-    total: 3,
+    processed: 4,
+    total: 4,
   });
 });
