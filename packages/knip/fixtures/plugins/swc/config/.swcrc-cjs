@@ -1,0 +1,11 @@
+{
+  // CommonJS build
+  "module": { "type": "commonjs" },
+  "jsc": {
+    "experimental": {
+      "plugins": [
+        ["@swc/plugin-loadable-components", {}],
+      ]
+    }
+  }
+}

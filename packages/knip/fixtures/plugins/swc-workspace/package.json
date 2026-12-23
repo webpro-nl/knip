@@ -1,0 +1,7 @@
+{
+  "name": "@plugins/swc-workspace",
+  "workspaces": ["app"],
+  "devDependencies": {
+    "@swc/plugin-styled-components": "*"
+  }
+}
