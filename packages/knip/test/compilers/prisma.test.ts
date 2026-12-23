@@ -34,7 +34,7 @@ test('Credit @prisma/client through the imported gitignored client in production
   options.parsedConfig.entry = ['src/db.ts!'];
   const { counters } = await main(options);
 
-  assert.deepEqual(counters, { ...baseCounters, files: 1, processed: 2, total: 2 });
+  assert.deepEqual(counters, { ...baseCounters, files: 1, processed: 2, total: 3 });
 });
 
 test('Credit a declared @prisma/client for the prisma-client-js generator', () => {
