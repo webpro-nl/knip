@@ -438,9 +438,9 @@ Set `dynamicImports` to include dynamic `import()` edges, which are excluded by
 default (a dynamic import defers evaluation, so it does not cause the
 initialization hazard cycles are meant to catch).
 
-Use `allow` to accept specific cycles by path while keeping other `cycles` issues
-enabled. Path entries are relative to the project root, start at any file of the
-cycle and omit the closing repeat of the first file.
+Use `allow` to accept specific cycles by path while keeping other `cycles`
+issues enabled. Path entries are relative to the project root, start at any file
+of the cycle and omit the closing repeat of the first file.
 
 ```json title="knip.json"
 {

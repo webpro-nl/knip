@@ -168,8 +168,8 @@ This marks the `eslint` and `boxen` binaries as referenced. An inline
 `path.join(__dirname, …)` argument to `spawn`, `execFile` or `fork` is added as
 an entry file instead.
 
-`process.execPath` is read as `node`, so `spawn(process.execPath, ['worker.js'])`
-adds `worker.js` as an entry file.
+`process.execPath` is read as `node`, so
+`spawn(process.execPath, ['worker.js'])` adds `worker.js` as an entry file.
 
 ### nano-spawn
 
