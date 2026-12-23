@@ -5,6 +5,7 @@ import type { StrykerConfig } from './types.ts';
 
 // https://stryker-mutator.io/docs/stryker-js/config-file/
 // https://github.com/stryker-mutator/stryker-js/blob/v10.1.1/packages/vitest-runner/src/vitest-test-runner.ts#L207-L208
+// https://github.com/stryker-mutator/stryker-js/blob/v10.1.1/packages/jest-runner/src/config-loaders/custom-jest-config-loader.ts#L49-L53
 
 const title = 'Stryker';
 
@@ -25,6 +26,7 @@ const resolveConfig: ResolveConfig<StrykerConfig> = (localConfig, options) => {
   const inputs = [...runners, ...checkers].map(id => toDependency(id)).concat(plugins.map(id => toModule(id)));
   if (localConfig.vitest?.configFile)
     inputs.push(toConfig('vitest', localConfig.vitest.configFile, { dir: options.cwd }));
+  if (localConfig.jest?.configFile) inputs.push(toConfig('jest', localConfig.jest.configFile, { dir: options.cwd }));
   return inputs;
 };
 
