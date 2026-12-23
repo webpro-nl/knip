@@ -618,7 +618,9 @@ else in the project uses `yaml`.
 | App `devDependencies`  | No issue            | No issue            |
 | App `dependencies`     | No issue            | Unused dependency   |
 
-If your package's published declarations reference the dependency, list it in `dependencies` or required `peerDependencies` instead.
+Knip treats all imports in declaration files as type-only. If your published
+declarations reference a package, list it in `dependencies` or required
+`peerDependencies`.
 
 Knip finds this public type graph by following existing declaration files
 exposed through `main`, `types`, `typings`, `exports`, and `typesVersions`. If
@@ -632,6 +634,8 @@ for private workspaces and packages using `publishConfig.directory`.
 
 This means that a dependency is referenced directly in source code or
 configuration, but not listed in `package.json`.
+
+For modules declared locally with `declare module`, see [ambient modules][55b].
 
 An unlisted dependency is usually a transitive dependency that's imported or
 referenced directly. The dependency is installed (since it's a dependency of
@@ -758,3 +762,4 @@ issue on GitHub. It'll make Knip better for everyone!
 [57]: ../features/monorepos-and-workspaces.md#filter-workspaces
 [58]: ../guides/issue-reproduction.md
 [40b]: ../reference/cli.md#--include-entry-exports
+[55b]: ../reference/known-issues.md#ambient-modules
