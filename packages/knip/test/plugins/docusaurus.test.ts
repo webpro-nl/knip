@@ -58,7 +58,7 @@ test('Resolve paths in a custom Docusaurus config from the workspace without a m
     siteDir,
     join(siteDir, 'config/docusaurus.site.config.js')
   );
-  assert.deepEqual(fromLoad.slice(-2), [
+  assert.deepEqual(fromLoad?.slice(-2), [
     toEntryPath(join(siteDir, 'static/js/website.js'), { production: true }),
     toEntryPath(join(siteDir, 'src/clientModules/route.js'), { production: true }),
   ]);
