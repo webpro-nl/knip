@@ -16,7 +16,7 @@ test('Find dependencies with the nest plugin', async () => {
   assert.deepEqual(counters, {
     ...baseCounters,
     exports: 1,
-    processed: 12,
-    total: 12,
+    processed: 15,
+    total: 15,
   });
 });

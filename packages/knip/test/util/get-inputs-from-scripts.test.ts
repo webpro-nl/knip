@@ -800,6 +800,7 @@ test('getInputsFromScripts (ava)', () => {
 
 test('getInputsFromScripts (nest)', () => {
   t('nest start -c a.json --config nest-cli.worker.json', [toBinary('nest'), toConfig('nest', 'nest-cli.worker.json')]);
+  t('nest start --entryFile main --entryFile worker', [toBinary('nest'), toEntryPath(join(cwd, 'src/worker')), toEntryPath(join(cwd, 'worker'))]);
   t('nest generate -c @nestjs/schematics service users', [toBinary('nest')]);
 });
 

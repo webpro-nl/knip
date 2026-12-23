@@ -1,7 +1,8 @@
 import type { Args } from '../../types/args.ts';
 import type { Plugin, ResolveConfig } from '../../types/config.ts';
 import { arrayify } from '../../util/array.ts';
-import { type Input, toConfig, toDependency, toEntry } from '../../util/input.ts';
+import { type Input, toConfig, toDependency, toEntry, toEntryPath } from '../../util/input.ts';
+import type { ParsedArgs } from '../../util/parse-args.ts';
 import { join } from '../../util/path.ts';
 import type { NestConfig } from './types.ts';
 
@@ -15,10 +16,13 @@ const enablers = [/^@nestjs\/.*/];
 
 const config = ['nest-cli.json', '.nestcli.json', '.nest-cli.json', 'nest.json'];
 
+const getEntryFile = (args: ParsedArgs) => arrayify(args.entryFile).at(-1);
+
 const resolveConfig: ResolveConfig<NestConfig> = async (config, options) => {
   const inputs: Input[] = config?.collection ? [toDependency(config.collection)] : [];
   const entryFile = config?.entryFile ?? 'main';
-  inputs.push(toEntry(join(options.cwd, config?.sourceRoot ?? 'src', `${entryFile}.{js,ts}`), { production: true }));
+  const sourceRoot = config?.sourceRoot ?? 'src';
+  inputs.push(toEntry(join(options.cwd, sourceRoot, `${entryFile}.{js,ts}`), { production: true }));
   inputs.push(toEntry(join(options.cwd, `${entryFile}.{js,ts}`), { production: true }));
   for (const project of Object.values(config?.projects ?? {})) {
     if (project.type === 'library' || !project.sourceRoot) continue;
@@ -26,16 +30,24 @@ const resolveConfig: ResolveConfig<NestConfig> = async (config, options) => {
     inputs.push(toEntry(join(options.configFileDir, project.sourceRoot, pattern), { production: true }));
     inputs.push(toEntry(join(options.cwd, pattern), { production: true }));
   }
+  for (const { args } of options.configArgs ?? []) {
+    const entryFile = getEntryFile(args);
+    if (entryFile) inputs.push(toEntryPath(join(options.cwd, sourceRoot, entryFile)));
+  }
   return inputs;
 };
 
 const args: Args = {
   string: ['config'],
   alias: { config: ['c'] },
-  resolveInputs: parsed => {
+  passToConfig: true,
+  resolveInputs: (parsed, { cwd }) => {
     if (parsed._[0] !== 'start' && parsed._[0] !== 'build') return [];
     const configFile = arrayify(parsed.config).at(-1);
-    return configFile ? [toConfig('nest', configFile)] : [];
+    const entryFile = getEntryFile(parsed);
+    const inputs: Input[] = configFile ? [toConfig('nest', configFile)] : [];
+    if (entryFile) inputs.push(toEntryPath(join(cwd, 'src', entryFile)), toEntryPath(join(cwd, entryFile)));
+    return inputs;
   },
 };
 
