@@ -548,6 +548,13 @@ test('getInputsFromScripts (vp)', () => {
   t('vp pack --watch src', [toBinary('vp')]);
   t('vp pack --config custom.ts', [toBinary('vp')]);
   t('vp --filter app pack src/index.ts', [toBinary('vp')]);
+  t('vp test -c vitest.e2e.config.ts --coverage', [toBinary('vp'), toConfig('vitest', 'vitest.e2e.config.ts'), toDependency('@vitest/coverage-v8', opt)]);
+  t('vp dev --config vite.demo.config.ts', [toBinary('vp'), toConfig('vite', 'vite.demo.config.ts')]);
+  t('vp build --ssr src/entry-server.ts', [toBinary('vp'), toEntryPath('src/entry-server.ts', { dir: cwd, production: true })]);
+  t('vp preview -c vite.demo.config.ts', [toBinary('vp'), toConfig('vite', 'vite.demo.config.ts')]);
+  t('vp fmt -c oxfmt.sdk.config.ts .', [toBinary('vp'), toConfig('oxfmt', 'oxfmt.sdk.config.ts')]);
+  t('vp lint -c oxlint.sdk.config.ts ./src', [toBinary('vp'), toConfig('oxlint', 'oxlint.sdk.config.ts')]);
+  t('vp -C packages/app build --config vite.demo.config.ts', [toBinary('vp')]);
 });
 
 test('getInputsFromScripts (pnpm)', () => {

@@ -1,7 +1,10 @@
 {
   "name": "@plugins/vite-plus",
   "scripts": {
-    "pack": "vp pack src/bin.ts"
+    "build:worker": "vp build --config config/vite.worker.config.ts --mode worker",
+    "fmt": "vp fmt -c config/oxfmt.sdk.config.ts",
+    "pack": "vp pack src/bin.ts",
+    "test:e2e": "vp test run --config vitest.e2e.config.ts"
   },
   "dependencies": {
     "external-dep": "*"

@@ -16,7 +16,7 @@ test('Vite, vitest and vite-plus plugins are enabled with vite-plus dependency',
   assert.ok(enabledPlugins['.'].includes('vite-plus'));
 });
 
-test('Resolve pack, run.tasks, staged and vp pack scripts from the vite-plus config', async () => {
+test('Resolve pack, run.tasks, staged and vp scripts from the vite-plus config', async () => {
   const options = await createOptions({ cwd });
   const { issues, counters } = await main(options);
 
@@ -30,7 +30,7 @@ test('Resolve pack, run.tasks, staged and vp pack scripts from the vite-plus con
 
   assert.deepEqual(counters, {
     ...baseCounters,
-    processed: 10,
-    total: 10,
+    processed: 15,
+    total: 15,
   });
 });

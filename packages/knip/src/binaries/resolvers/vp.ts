@@ -6,6 +6,16 @@ import { toAbsolute } from '../../util/path.ts';
 import { resolve as resolvePlugin } from '../plugins.ts';
 import { toCommandBinary } from '../util.ts';
 
+// https://github.com/voidzero-dev/vite-plus/blob/v1.11.1/packages/cli/binding/src/cli/resolver.rs
+const tools = new Map([
+  ['build', 'vite'],
+  ['dev', 'vite'],
+  ['fmt', 'oxfmt'],
+  ['lint', 'oxlint'],
+  ['preview', 'vite'],
+  ['test', 'vitest'],
+]);
+
 const parseOptions = {
   isStorePositions: true,
   string: ['filter'],
@@ -40,6 +50,12 @@ export const resolve: BinaryResolver = (_binary, _words, options) => {
   if (!C && words[0]?.value === 'pack') {
     const [, ...inputs] = resolvePlugin('tsdown', words.slice(1), options);
     return [binary, ...inputs.filter(input => !isConfig(input))];
+  }
+
+  const tool = C ? undefined : tools.get(words[0]?.value);
+  if (tool) {
+    const [, ...inputs] = resolvePlugin(tool, words, options);
+    return [binary, ...inputs];
   }
 
   const parsed = parseArgs(words, parseOptions);
