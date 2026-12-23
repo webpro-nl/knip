@@ -12,6 +12,8 @@ test('Built-in compiler for Prisma schema', async () => {
   const options = await createOptions({ cwd });
   const { issues, counters } = await main(options);
 
+  assert('src/db.ts' in issues.files);
+  assert(issues.dependencies['package.json']['@prisma/client']);
   assert(issues.devDependencies['package.json']['prisma-openapi']);
 
   // Known false positive: Prisma runs generator commands from its working directory, Knip resolves them from the schema directory.
@@ -19,19 +21,26 @@ test('Built-in compiler for Prisma schema', async () => {
 
   assert.deepEqual(counters, {
     ...baseCounters,
+    dependencies: 1,
     devDependencies: 1,
-    files: 1,
-    processed: 2,
-    total: 2,
+    files: 2,
+    processed: 3,
+    total: 3,
   });
 });
 
-for (const provider of ['prisma-client', 'prisma-client-js']) {
-  test(`Credit a declared @prisma/client for the ${provider} generator`, () => {
-    const schema = `generator node {
-  provider = "${provider}"
+test('Credit @prisma/client through the imported gitignored client in production', async () => {
+  const options = await createOptions({ cwd, isProduction: true });
+  options.parsedConfig.entry = ['src/db.ts!'];
+  const { counters } = await main(options);
+
+  assert.deepEqual(counters, { ...baseCounters, files: 1, processed: 2, total: 2 });
+});
+
+test('Credit a declared @prisma/client for the prisma-client-js generator', () => {
+  const schema = `generator node {
+  provider = "prisma-client-js"
 }`;
-    assert.equal(compiler(schema, true), "import '@prisma/client';");
-    assert.equal(compiler(schema, false), '');
-  });
-}
+  assert.equal(compiler(schema, true), "import '@prisma/client';");
+  assert.equal(compiler(schema, false), '');
+});
