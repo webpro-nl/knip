@@ -19,7 +19,7 @@ const title = 'Nx';
 
 const enablers = ['nx', /^@nrwl\//, /^@nx\//];
 
-const config = ['nx.json', 'project.json', '{apps,libs}/**/project.json', 'package.json'];
+const config = ['nx.json', '**/project.json', 'package.json'];
 
 const angularBuilderPackages = new Set([
   '@angular-devkit/build-angular',
