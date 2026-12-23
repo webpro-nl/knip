@@ -1,7 +1,9 @@
 {
   "name": "@plugins/svgo",
   "scripts": {
-    "svgo": "svgo --folder icons"
+    "svgo": "svgo --folder icons",
+    "svgo:custom": "svgo --config config/svgo.custom.config.mjs -f icons",
+    "svgo:brand": "svgo --config=config/svgo.brand.config.cjs -f icons"
   },
   "dependencies": {
     "svgo": "*"
