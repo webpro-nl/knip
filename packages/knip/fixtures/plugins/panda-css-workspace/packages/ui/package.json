@@ -1,0 +1,9 @@
+{
+  "name": "@panda-css/ui",
+  "exports": {
+    "./panda/*": "./dist/panda/*"
+  },
+  "scripts": {
+    "build": "panda lib"
+  }
+}
