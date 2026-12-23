@@ -4,7 +4,7 @@ import type { BinaryResolver, ScriptArg } from '../types/config.ts';
 import { compact } from '../util/array.ts';
 import { toModule, toEntry } from '../util/input.ts';
 import { isValidBinary } from '../util/modules.ts';
-import { isAbsolute } from '../util/path.ts';
+import { dirname, isAbsolute } from '../util/path.ts';
 import { argsFrom, isEnvAssignment, toCommandBinary } from './util.ts';
 
 // Generic fallbacks for basic handling of binaries that don't have a plugin nor a custom resolver
@@ -79,11 +79,12 @@ export const getWrappedScripts = (binary: string, words: Word[]): ScriptArg[][] 
     : [];
 
 export const resolve: BinaryResolver = (binary, words, options) => {
-  const { fromArgs } = options;
+  const { cwd, fromArgs, containingFilePath } = options;
   const parsed = parse(binary, words);
+  const inputOpts = cwd && dirname(containingFilePath) !== cwd ? { dir: cwd } : undefined;
   const bin =
     binary.startsWith('.') || (binary.includes('/') && !isAbsolute(binary))
-      ? toEntry(binary)
+      ? toEntry(binary, inputOpts)
       : isValidBinary(binary)
         ? toCommandBinary(binary, options)
         : undefined;

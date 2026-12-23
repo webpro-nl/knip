@@ -25,7 +25,17 @@ const ts = toEntryPath('./main.ts', opt);
 const req = toModule('./require.js');
 
 type Manifest = ReturnType<typeof toManifest>;
-type T = (script: string | string[], dependencies: Input[], options?: { cwd?: string; manifest?: Manifest; getManifest?: (dir: string) => Manifest | undefined }) => void;
+type T = (
+  script: string | string[],
+  dependencies: Input[],
+  options?: {
+    cwd?: string;
+    containingFilePath?: string;
+    manifestDir?: string;
+    manifest?: Manifest;
+    getManifest?: (dir: string) => Manifest | undefined;
+  }
+) => void;
 const t: T = (script, dependencies = [], options = { cwd }) =>
   assert.deepEqual(
     _getInputsFromScripts(script, {
@@ -718,6 +728,15 @@ test('getInputsFromScripts (yarn)', () => {
   t('yarn program -- node script.js', [toBinary('node'), toEntryPath('script.js', opt)], pkgScripts);
   t('yarn with-env src/main.ts', [toBinary('node'), toEntryPath('src/main.ts', opt), toModule('tsx')], withEnv);
   t('yarn run with-env src/main.ts', [toBinary('node'), toEntryPath('src/main.ts', opt), toModule('tsx')], withEnv);
+  const localScript = createManifest({ scripts: { lint: './scripts/lint.sh' } });
+  const fromSubdir = {
+    cwd: join(cwd, 'scripts'),
+    containingFilePath: join(cwd, 'scripts/run.ts'),
+    manifestDir: cwd,
+    manifest: localScript,
+  };
+  t('yarn lint --fix', [toEntry('./scripts/lint.sh', { dir: cwd })], fromSubdir);
+  t('yarn lint --fix', [toEntry('./scripts/lint.sh')], { cwd, manifest: localScript });
 });
 
 test('getInputsFromScripts (yarn dlx)', () => {
