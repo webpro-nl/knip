@@ -1,19 +1,12 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { hasStrictlyNsReferences } from '../../src/graph-explorer/operations/has-strictly-ns-references.ts';
-import type { ImportMaps, ModuleGraph } from '../../src/types/module-graph.ts';
+import type { ModuleGraph } from '../../src/types/module-graph.ts';
+import { createImports } from '../../src/util/module-graph.ts';
 
 const map: ModuleGraph = new Map();
 
-const base: ImportMaps = {
-  refs: new Set(),
-  import: new Map(),
-  importAs: new Map(),
-  importNs: new Map(),
-  reExport: new Map(),
-  reExportAs: new Map(),
-  reExportNs: new Map(),
-};
+const base = createImports();
 
 const filePath = 'test.ts';
 const id = 'id';

@@ -4,9 +4,11 @@ import { main } from '../../src/index.ts';
 import openclaw from '../../src/plugins/openclaw/index.ts';
 import baseCounters from '../helpers/baseCounters.ts';
 import { createOptions } from '../helpers/create-options.ts';
+import { createIsEnabledOptions } from '../helpers/plugin-options.ts';
 import { resolve } from '../helpers/resolve.ts';
 
 const cwd = resolve('fixtures/plugins/openclaw');
+const sdkCwd = resolve('fixtures/plugins/openclaw-sdk-only');
 
 test('Treat public OpenClaw package entries as production entries', async () => {
   const options = await createOptions({ cwd, isProduction: true, isStrict: true });
@@ -71,15 +73,7 @@ test('Enable from OpenClaw package metadata', async () => {
     { openclaw: { runtimeExtensions: ['./dist/index.js'] } },
     { openclaw: { runtimeSetupEntry: './dist/setup-entry.js' } },
   ]) {
-    assert.equal(
-      await isEnabled({
-        config: {},
-        cwd: resolve('fixtures/plugins/openclaw-sdk-only'),
-        dependencies: new Set(),
-        manifest,
-      }),
-      true
-    );
+    assert.equal(await isEnabled(createIsEnabledOptions(sdkCwd, manifest)), true);
   }
 });
 
@@ -87,13 +81,6 @@ test('Do not enable from the private OpenClaw SDK dependency', async () => {
   const isEnabled = openclaw.isEnabled;
   assert(isEnabled);
 
-  assert.equal(
-    await isEnabled({
-      config: {},
-      cwd: resolve('fixtures/plugins/openclaw-sdk-only'),
-      dependencies: new Set(['@openclaw/plugin-sdk']),
-      manifest: {},
-    }),
-    false
-  );
+  const options = createIsEnabledOptions(sdkCwd, { dependencies: { '@openclaw/plugin-sdk': '*' } });
+  assert.equal(await isEnabled(options), false);
 });
