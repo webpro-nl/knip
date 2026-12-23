@@ -28,10 +28,13 @@ const registerVisitors: RegisterVisitors = ({ ctx, registerVisitor }) => {
   registerVisitor(createComponentStyleUrlsVisitor(ctx, isStencilSpecifier));
 };
 
+const args = { config: true };
+
 const plugin: Plugin = {
   title,
   enablers,
   config,
+  args,
   entry,
   production,
   resolveFromAST,

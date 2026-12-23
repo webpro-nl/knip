@@ -1,9 +1,14 @@
 {
   "name": "@plugins/stencil",
+  "scripts": {
+    "build:staging": "stencil build --config stencil-staging.config.ts",
+    "build:demo": "stencil build -c demo/stencil.config.ts"
+  },
   "dependencies": {
     "@stencil/core": "*"
   },
   "devDependencies": {
+    "@stencil/react-output-target": "*",
     "@stencil/sass": "*"
   }
 }
