@@ -3,6 +3,7 @@
   "devDependencies": {
     "@types/oh-my-preserved-types": "*",
     "@types/oh-my-types": "*",
+    "@types/single-quoted": "*",
     "happy-dom": "*",
     "jest-environment-jsdom": "*",
     "preact": "*",

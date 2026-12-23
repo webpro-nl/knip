@@ -5,7 +5,7 @@ const jsDocImportRe = /import\(\s*['"]([^'"]+)['"]\s*\)(?:\.(\w+))?/g;
 const jsDocTypeTagRe =
   /@(?:type|typedef|callback|param|arg|argument|property|prop|returns?|yields?|throws?|exception|this|extends|augments|implements|enum|template|satisfies|const|constant|member|var|namespace|module)\b/;
 const jsxImportSourceRe = /@jsxImportSource\s+(\S+)/;
-const referenceRe = /\s*<reference\s+(types|path)\s*=\s*"([^"]+)"[^/]*\/>/;
+const referenceRe = /^\/\s*<reference\s+(types|path)\s*=\s*(['"])(.+?)\2[^/]*\/>/;
 const envPragmaRe = /@(vitest|jest)-environment\s+([@\w./-]+)/g;
 const jsDocImportTag = '@import';
 const jsDocParseOptions = { sourceType: 'module' as const };
@@ -145,22 +145,22 @@ export const extractImportsFromComments = (
       addImport(jsxMatch[1], undefined, undefined, undefined, comment.start, IMPORT_FLAGS.TYPE_ONLY);
     }
 
-    if (comment.end <= firstStmtStart) {
-      envPragmaRe.lastIndex = 0;
-      while ((results = envPragmaRe.exec(text)) !== null) {
-        const id = resolveEnvironmentPragma(results[1], results[2]);
-        if (!id) continue;
-        const isLocal = id.startsWith('.') || id.startsWith('/');
-        const modifiers = isLocal ? IMPORT_FLAGS.ENTRY : IMPORT_FLAGS.NONE;
-        addImport(id, undefined, undefined, undefined, comment.start + results.index, modifiers);
-      }
+    if (comment.end > firstStmtStart) continue;
+
+    envPragmaRe.lastIndex = 0;
+    while ((results = envPragmaRe.exec(text)) !== null) {
+      const id = resolveEnvironmentPragma(results[1], results[2]);
+      if (!id) continue;
+      const isLocal = id.startsWith('.') || id.startsWith('/');
+      const modifiers = isLocal ? IMPORT_FLAGS.ENTRY : IMPORT_FLAGS.NONE;
+      addImport(id, undefined, undefined, undefined, comment.start + results.index, modifiers);
     }
 
     if (comment.type === 'Line') {
-      const refMatch = comment.value.match(referenceRe);
+      const refMatch = text.match(referenceRe);
       if (refMatch) {
         const flags = IMPORT_FLAGS.TYPE_ONLY | (refMatch[1] === 'path' ? IMPORT_FLAGS.OPTIONAL : 0);
-        addImport(refMatch[2], undefined, undefined, undefined, comment.start, flags);
+        addImport(refMatch[3], undefined, undefined, undefined, comment.start, flags);
       }
     }
   }
