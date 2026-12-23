@@ -21,8 +21,8 @@ test('Find dependencies, literal script entries and client modules with the docu
     ...baseCounters,
     unlisted: 3,
     files: 1,
-    processed: 19,
-    total: 19,
+    processed: 22,
+    total: 22,
   });
 });
 
@@ -31,6 +31,7 @@ test('Find dependencies with the docusaurus plugin (production)', async () => {
   const { issues, counters } = await main(options);
 
   assert(!issues.dependencies['package.json']['@docusaurus/theme-mermaid']);
+  assert(!issues.dependencies['package.json']['@docusaurus/theme-live-codeblock']);
   assert(!issues.dependencies['package.json']['@docusaurus/preset-classic']);
   assert(!issues.dependencies['package.json']['@easyops-cn/docusaurus-search-local']);
   assert(issues.dependencies['package.json']['@docusaurus/plugin-sitemap']);
@@ -42,7 +43,7 @@ test('Find dependencies with the docusaurus plugin (production)', async () => {
     dependencies: 8,
     unlisted: 1,
     files: 1,
-    processed: 16,
-    total: 16,
+    processed: 17,
+    total: 17,
   });
 });

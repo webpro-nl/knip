@@ -874,6 +874,20 @@ test('getInputsFromScripts (eleventy)', () => {
   t('eleventy --input=src --output=dist --serve', [bin]);
 });
 
+test('getInputsFromScripts (docusaurus)', () => {
+  const bin = toBinary('docusaurus');
+  const swizzleInputs = _getInputsFromScripts('docusaurus swizzle theme component site --config config/docusaurus.swizzle.config.js', {
+    cwd,
+    rootCwd: cwd,
+    manifest: toManifest(),
+    rootManifest: undefined,
+    getManifest: () => undefined,
+    containingFilePath,
+  });
+  assert.deepEqual(swizzleInputs, [bin, toConfig('docusaurus', 'config/docusaurus.swizzle.config.js', { dir: join(cwd, 'site') })]);
+  t('docusaurus build --config a.config.js --config b.config.js', [bin, toConfig('docusaurus', 'b.config.js', { dir: cwd })]);
+});
+
 test('getInputsFromScripts (babel-node)', () => {
   const bin = toBinary('babel-node');
   t('babel-node --presets react,es2015 ./main.ts', [bin, ts, toModule('babel-preset-react'), toModule('babel-preset-es2015')]);
