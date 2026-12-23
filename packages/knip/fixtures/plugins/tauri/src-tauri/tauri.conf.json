@@ -4,7 +4,7 @@
   "build": {
     "beforeDevCommand": "vite",
     "beforeBuildCommand": { "script": "vite build" },
-    "beforeBundleCommand": { "script": "node crush.js", "cwd": "ui" },
+    "beforeBundleCommand": { "script": "node crush.js", "cwd": "../ui" },
     "frontendDist": "../dist"
   }
 }
