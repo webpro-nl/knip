@@ -1,0 +1,6 @@
+{
+  "build": {
+    "beforeBuildCommand": "vite build --mode staging",
+    "beforeBundleCommand": { "script": "node stamp.js", "cwd": "ui" }
+  }
+}

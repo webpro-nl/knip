@@ -9,12 +9,16 @@ const cwd = resolve('fixtures/plugins/tauri');
 
 test('Find dependencies with the tauri plugin', async () => {
   const options = await createOptions({ cwd });
-  const { counters } = await main(options);
+  const { counters, issues } = await main(options);
+
+  // The config file selected by `tauri build --config` in package.json scripts is read like tauri.conf.json:
+  assert(!('src-tauri/tauri.staging.conf.json' in issues.files));
+  assert(!('ui/stamp.js' in issues.files));
 
   assert.deepEqual(counters, {
     ...baseCounters,
-    processed: 1,
-    total: 1,
+    processed: 2,
+    total: 2,
   });
 });
 

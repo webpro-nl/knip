@@ -40,10 +40,13 @@ const resolveConfig: ResolveConfig<TauriConfig> = async (localConfig, options) =
   return inputs;
 };
 
+const args = { config: true };
+
 const plugin: Plugin = {
   title,
   enablers,
   config,
+  args,
   resolveConfig,
 };
 
