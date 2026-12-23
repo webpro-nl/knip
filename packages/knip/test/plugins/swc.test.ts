@@ -15,7 +15,7 @@ test('Resolve SWC plugins from the working directory', async () => {
   assert.deepEqual(fromLoad, [
     toDependency('@swc/helpers', { dir: cwd, production: true }),
     toDependency('@swc/plugin-emotion', { dir: cwd }),
-    toModule('./plugins/swc_plugin_css_variable.wasm', { dir: cwd }),
+    toModule('./swc_plugin_css_variable.wasm', { dir: cwd }),
   ]);
 });
 

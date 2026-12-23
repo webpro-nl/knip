@@ -8,7 +8,7 @@
           {}
         ],
         [
-          "./plugins/swc_plugin_css_variable.wasm",
+          "./swc_plugin_css_variable.wasm",
           {}
         ]
       ]
