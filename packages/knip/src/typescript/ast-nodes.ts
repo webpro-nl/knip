@@ -100,9 +100,15 @@ export const getScriptFromArg = (arg: any): string | undefined =>
 
 const SAFE_SCRIPT_ARG = /^[\w@.,:/=+~-]+$/;
 
+const isExecPath = (node: any): boolean =>
+  node?.type === 'MemberExpression' &&
+  !node.computed &&
+  node.object.type === 'Identifier' &&
+  node.object.name === 'process' &&
+  node.property.name === 'execPath';
+
 export const getSafeScriptFromArgs = (executable: any, argsArray: any): string | undefined => {
-  if (!isStringLiteral(executable)) return undefined;
-  const value = getStringValue(executable);
+  const value = isExecPath(executable) ? 'node' : getStringValue(executable);
   if (!value || !SAFE_SCRIPT_ARG.test(value)) return undefined;
   const parts = [value];
   if (argsArray?.type === 'ArrayExpression') {

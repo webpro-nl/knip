@@ -63,6 +63,13 @@ test('Reference binaries and entry files in node:child_process calls', async () 
   assert(!('scripts/after-value.js' in issues.files));
   assert(!('scripts/after-unsafe.js' in issues.files));
 
+  // process.execPath is the node executable, so its hook and file are entry files
+  assert(!('scripts/exec-path-hook.js' in issues.files));
+  assert(!('scripts/exec-path.js' in issues.files));
+
+  // execPath of another object is not the node executable
+  assert(!issues.unresolved['index.ts']['other-hook']);
+
   // dynamic command and a non-child_process `.exec` are not referenced
   assert(!binaries.kiwi);
   assert(!binaries.banana);
@@ -76,8 +83,8 @@ test('Reference binaries and entry files in node:child_process calls', async () 
     ...baseCounters,
     binaries: 23,
     unresolved: 1,
-    processed: 9,
-    total: 9,
+    processed: 11,
+    total: 11,
   });
 });
 
@@ -92,7 +99,7 @@ test('Reference binaries and entry files in node:child_process calls (production
     ...baseCounters,
     binaries: 23,
     unresolved: 1,
-    processed: 9,
-    total: 9,
+    processed: 11,
+    total: 11,
   });
 });

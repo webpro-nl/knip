@@ -168,6 +168,9 @@ This marks the `eslint` and `boxen` binaries as referenced. An inline
 `path.join(__dirname, …)` argument to `spawn`, `execFile` or `fork` is added as
 an entry file instead.
 
+`process.execPath` is read as `node`, so `spawn(process.execPath, ['worker.js'])`
+adds `worker.js` as an entry file.
+
 ### nano-spawn
 
 If `nano-spawn` is imported in source code, Knip parses the executable and its
