@@ -26,6 +26,7 @@ export interface Issue {
   line?: number;
   col?: number;
   fixes: Fixes;
+  isFixable?: boolean;
   isFixed?: boolean;
 }
 

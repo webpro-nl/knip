@@ -100,6 +100,10 @@ Rinse and repeat!
 
 ### 3. Unused dependencies
 
+`--strict --fix` keeps packages needed by [type-only imports][4] in
+`package.json`. If only your source code needs their types, move them to
+`devDependencies`.
+
 Verify changes in `package.json` and update dependencies using your package
 manager.
 
@@ -302,7 +306,7 @@ Unused dependencies are removed from `package.json`:
 
 ### Catalog entries
 
-Unused [catalog][4] entries are removed from `pnpm-workspace.yaml`:
+Unused [catalog][5] entries are removed from `pnpm-workspace.yaml`:
 
 ```diff title="pnpm-workspace.yaml"
  packages:
@@ -328,4 +332,5 @@ Operations that auto-fix does not (yet) perform and why:
 [1]: ../reference/issue-types.md
 [2]: https://github.com/JoshuaKGoldberg/formatly
 [3]: https://github.com/webpro-nl/remove-unused-vars
-[4]: https://pnpm.io/catalogs
+[4]: ../guides/handling-issues.mdx#production-types
+[5]: https://pnpm.io/catalogs

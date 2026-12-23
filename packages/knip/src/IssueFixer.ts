@@ -114,21 +114,26 @@ class IssueFixer {
     for (const filePath of filePaths) {
       const absFilePath = join(this.options.cwd, filePath);
       const pkg = await load(absFilePath);
+      let changed = false;
 
       const removeDependencies = (key: 'dependencies' | 'devDependencies') => {
         const deps = pkg[key];
-        if (!deps || !(filePath in issues[key])) return;
-        for (const dependency of Object.keys(issues[key][filePath])) {
+        const issueMap = issues[key][filePath];
+        if (!deps || !issueMap) return;
+        for (const dependency in issueMap) {
+          const issue = issueMap[dependency];
+          if (issue.isFixable === false) continue;
           delete deps[dependency];
-          issues[key][filePath][dependency].isFixed = true;
+          issue.isFixed = true;
+          changed = true;
         }
       };
 
       removeDependencies('dependencies');
       removeDependencies('devDependencies');
 
+      if (!changed) continue;
       await save(absFilePath, pkg);
-
       touchedFiles.add(absFilePath);
     }
 

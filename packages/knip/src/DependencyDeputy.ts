@@ -70,6 +70,7 @@ export class DependencyDeputy {
   isProduction;
   isStrict;
   isReportDependencies;
+  private readonly protectTypeDependencies;
   _manifests: WorkspaceManifests = new Map();
   workspacePkgNames: Set<string> = new Set();
   referencedDependencies: Map<string, Set<string>>;
@@ -78,10 +79,11 @@ export class DependencyDeputy {
   hasTypesIncluded: Map<string, Set<string>>;
   rootIgnores: WorkspaceIgnores | undefined;
 
-  constructor({ isProduction, isStrict, isReportDependencies }: MainOptions) {
+  constructor({ isProduction, isStrict, isReportDependencies, isFix, isFixDependencies }: MainOptions) {
     this.isProduction = isProduction;
     this.isStrict = isStrict;
     this.isReportDependencies = isReportDependencies;
+    this.protectTypeDependencies = isStrict && isFix && isFixDependencies;
     this.referencedDependencies = new Map();
     this.hostDependencies = new Map();
     this.installedBinaries = new Map();
@@ -217,8 +219,12 @@ export class DependencyDeputy {
     this.referencedDependencies.get(workspaceName)?.add(packageName);
   }
 
-  private addReference(workspaceName: string, packageName: string, isDevelopment?: boolean) {
+  private addReference(workspaceName: string, packageName: string, isDevelopment?: boolean, isTypeOnly?: boolean) {
     if (!this.isProduction || !isDevelopment) this.addReferencedDependency(workspaceName, packageName);
+    else if (isTypeOnly && this.protectTypeDependencies) {
+      const manifest = this._manifests.get(workspaceName);
+      if (manifest) (manifest.typeReferences ??= new Set()).add(packageName);
+    }
   }
 
   setHostDependencies(workspaceName: string, hostDependencies: HostDependencies) {
@@ -270,10 +276,10 @@ export class DependencyDeputy {
       typesPackageName && workspaceNames.find(name => this.isInDependencies(name, typesPackageName, isDevOrTypeOnly));
 
     if (closestWorkspaceNameForTypes && !this.hasTypesIncluded.get(closestWorkspaceNameForTypes)?.has(packageName))
-      this.addReference(closestWorkspaceNameForTypes, typesPackageName, isDevelopment);
+      this.addReference(closestWorkspaceNameForTypes, typesPackageName, isDevelopment, isTypeOnly);
 
     if (closestWorkspaceName) {
-      this.addReference(closestWorkspaceName, packageName, isDevelopment);
+      this.addReference(closestWorkspaceName, packageName, isDevelopment, isTypeOnly);
       return true;
     }
     if (closestWorkspaceNameForTypes && isTypeOnly) return true;
@@ -359,7 +365,8 @@ export class DependencyDeputy {
     const devDependencyIssues: Issue[] = [];
     const optionalPeerDependencyIssues: Issue[] = [];
 
-    for (const [workspace, { manifestPath: filePath, manifestStr }] of this._manifests) {
+    for (const [workspace, manifest] of this._manifests) {
+      const { manifestPath: filePath, manifestStr } = manifest;
       const referencedDependencies = this.referencedDependencies.get(workspace);
       const hasTypesIncluded = this.hasTypesIncluded.get(workspace);
       const peeker = new PackagePeeker(manifestStr);
@@ -406,10 +413,10 @@ export class DependencyDeputy {
       for (const symbol of this.getProductionDependencies(workspace).filter(isNotReferencedDependency)) {
         const position =
           peeker.getPropertyLocation('dependencies', symbol) ?? peeker.getPropertyLocation('peerDependencies', symbol);
-        dependencyIssues.push({ type: 'dependencies', workspace, filePath, symbol, fixes: [], ...position });
+        const issue: Issue = { type: 'dependencies', workspace, filePath, symbol, fixes: [], ...position };
+        if (manifest.typeReferences?.has(symbol)) issue.isFixable = false;
+        dependencyIssues.push(issue);
       }
-
-      const manifest = this._manifests.get(workspace)!;
 
       for (const symbol of this.getDevDependencies(workspace)) {
         if (!manifest.dependencies.includes(symbol) && !isNotReferencedDependency(symbol)) continue;
