@@ -14,7 +14,7 @@ import {
   sanitizeSpecifier,
 } from '../util/modules.ts';
 import { timerify } from '../util/Performance.ts';
-import { dirname, isInNodeModules, resolve } from '../util/path.ts';
+import { dirname, isInNodeModules, toAbsolute } from '../util/path.ts';
 import { shouldIgnore } from '../util/tag.ts';
 import { extractImportsFromComments } from './comments.ts';
 import {
@@ -250,7 +250,7 @@ const getImportsAndExports = (
       if (hasProtocol(specifier)) return;
 
       if (modifiers && modifiers & IMPORT_FLAGS.OPTIONAL) {
-        programFiles.add(resolve(dirname(filePath), specifier));
+        programFiles.add(toAbsolute(specifier, dirname(filePath)));
         return;
       }
 
