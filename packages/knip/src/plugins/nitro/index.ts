@@ -6,6 +6,10 @@ import { isInternal, join, toAbsolute } from '../../util/path.ts';
 import { resolveAlias } from '../nuxt/index.ts';
 import type { NitroConfig } from './types.ts';
 
+// https://nitro.build/config
+// https://github.com/nitrojs/nitro/blob/v3.0.261221-rc/src/config/resolvers/paths.ts
+// https://github.com/nitrojs/nitro/blob/v3.0.261221-rc/src/scan.ts
+
 const title = 'Nitro';
 
 const enablers = ['nitropack', 'nitro'];
@@ -18,6 +22,7 @@ const production = [
   'routes/**/*.ts',
   'middleware/**/*.ts',
   'plugins/**/*.ts',
+  'tasks/**/*.ts',
   '.nitro/types/*.d.ts',
 ];
 
@@ -34,7 +39,9 @@ const setup = async () => {
 const resolve: Resolve = () => [toIgnore('^#nitro-internal-', 'unresolved')];
 
 const resolveConfig: ResolveConfig<NitroConfig> = async (localConfig, options) => {
-  const srcDir = localConfig.srcDir ?? '.';
+  // Nitro 3 renamed `srcDir` to `serverDir`
+  const serverDir = localConfig.serverDir === true ? 'server' : localConfig.serverDir;
+  const srcDir = serverDir || (localConfig.srcDir ?? '.');
   const rootDir = options.configFileDir;
   const srcDirPath = toAbsolute(srcDir, rootDir);
 
@@ -45,16 +52,22 @@ const resolveConfig: ResolveConfig<NitroConfig> = async (localConfig, options) =
   for (const id of arrayify(localConfig.errorHandler)) handlerEntries.push(toFileEntry(id, rootDir));
   for (const id of arrayify(localConfig.handlers?.map(handler => handler.handler)))
     handlerEntries.push(toFileEntry(id, rootDir));
-  for (const id of arrayify(localConfig.plugins)) handlerEntries.push(toFileEntry(id, srcDirPath));
+  // Nitro 2 resolves plugins from `srcDir`, Nitro 3 from the root directory
+  for (const id of arrayify(localConfig.plugins))
+    handlerEntries.push(toFileEntry(id, srcDirPath), toFileEntry(id, rootDir));
+
+  const serverEntry = typeof localConfig.serverEntry === 'string' ? localConfig.serverEntry : 'server.{js,mjs,ts}';
 
   const patterns = [
     toEntry('.nitro/types/*.d.ts', { production: true }),
+    toEntry(toAbsolute(serverEntry, rootDir), { production: true }),
     ...[
-      typeof localConfig.serverEntry === 'string' ? localConfig.serverEntry : 'server.{js,mjs,ts}',
+      serverEntry,
       join(typeof localConfig.apiDir === 'string' ? localConfig.apiDir : 'api', '**/*.ts'),
       join(typeof localConfig.routesDir === 'string' ? localConfig.routesDir : 'routes', '**/*.ts'),
       'middleware/**/*.ts',
       'plugins/**/*.ts',
+      'tasks/**/*.ts',
     ].map(pattern => toEntry(join(srcDir, pattern), { production: true })),
   ];
 

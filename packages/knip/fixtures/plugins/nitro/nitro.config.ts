@@ -8,5 +8,5 @@ export default defineNitroConfig({
   modules: ['./modules/my-module.ts'],
   errorHandler: ['~/error'],
   handlers: [{ route: '/health', handler: './handlers/health' }],
-  plugins: ['~~/shared/logger.ts'],
+  plugins: ['~~/shared/logger.ts', './telemetry/tracing.ts'],
 });

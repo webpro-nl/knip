@@ -1,5 +1,6 @@
 export interface NitroConfig {
   srcDir?: string;
+  serverDir?: string | boolean;
   apiDir?: string;
   routesDir?: string;
   serverEntry?: string;

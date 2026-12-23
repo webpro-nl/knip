@@ -16,7 +16,55 @@ test('Find dependencies with the nitro plugin', async () => {
   assert.deepEqual(counters, {
     ...baseCounters,
     exports: 1,
-    processed: 7,
-    total: 7,
+    processed: 9,
+    total: 9,
+  });
+});
+
+test('Find entries in serverDir, and plugins and serverEntry from the root directory (nitro)', async () => {
+  const cwd = resolve('fixtures/plugins/nitro-server-dir');
+  const options = await createOptions({ cwd });
+  const { counters } = await main(options);
+
+  assert.deepEqual(counters, {
+    ...baseCounters,
+    processed: 4,
+    total: 4,
+  });
+});
+
+test('Find plugins with serverDir: false (nitro)', async () => {
+  const cwd = resolve('fixtures/plugins/nitro-server-dir-false');
+  const options = await createOptions({ cwd });
+  const { counters } = await main(options);
+
+  assert.deepEqual(counters, {
+    ...baseCounters,
+    processed: 2,
+    total: 2,
+  });
+});
+
+test('Find tasks without a config file (nitro)', async () => {
+  const cwd = resolve('fixtures/plugins/nitro-no-config');
+  const options = await createOptions({ cwd });
+  const { counters } = await main(options);
+
+  assert.deepEqual(counters, {
+    ...baseCounters,
+    processed: 1,
+    total: 1,
+  });
+});
+
+test('Find entries in server and the default server entry in the root directory with serverDir: true (nitro)', async () => {
+  const cwd = resolve('fixtures/plugins/nitro-server-dir-true');
+  const options = await createOptions({ cwd });
+  const { counters } = await main(options);
+
+  assert.deepEqual(counters, {
+    ...baseCounters,
+    processed: 3,
+    total: 3,
   });
 });
