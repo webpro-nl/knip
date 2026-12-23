@@ -21,12 +21,17 @@ test('Find literal global entries and credit @Component with the Stencil plugin'
   assert('src/components/unused.scss' in issues.files);
   assert.deepEqual(Object.keys(issues.files).sort(), ['src/components/unused.scss', 'src/v/global.ts']);
 
+  // The config file selected by `stencil build --config` in package.json scripts is parsed like stencil.config.ts:
+  assert(!('stencil-staging.config.ts' in issues.files));
+  assert(!issues.devDependencies['package.json']?.['@stencil/react-output-target']);
+
   // `*.spec`/`*.e2e` test files and `testing.setupFilesAfterEnv` setup are entries, not unused files (files: 0):
   assert.deepEqual(counters, {
     ...baseCounters,
+    binaries: 1,
     files: 2,
     exports: 1,
-    processed: 19,
-    total: 19,
+    processed: 20,
+    total: 20,
   });
 });
