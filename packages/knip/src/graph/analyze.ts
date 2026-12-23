@@ -183,6 +183,7 @@ export const analyze = async ({
           }
 
           const importsForExport = file.importedBy;
+          const declarationSources = isEntry ? subpathReferences.declarationSources.get(filePath) : undefined;
 
           for (const [identifier, exportedItem] of exportItems) {
             // Skip exports tagged @public/@beta/@alias entirely (no refs check)
@@ -276,6 +277,9 @@ export const analyze = async ({
               isIgnored ||
               exportedItem.hasRefsInFile ||
               exportedItem.isRegistered ||
+              declarationSources?.some(
+                source => explorer.isReferenced(source, identifier, { traverseEntries: true })[0]
+              ) ||
               isReferencedInUsedExport(exportedItem, filePath, isIncludeEntryExports, ignoreExportsUsedInFile) ||
               (hasStrictlyNsRefs &&
                 ((!options.includedIssueTypes.nsTypes && isType) || !(options.includedIssueTypes.nsExports || isType)))

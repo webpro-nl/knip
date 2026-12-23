@@ -160,6 +160,19 @@ test('workspace package subpath targets stay entry files after unrelated topolog
   await assertFresh(session, options);
 });
 
+test('Keep declaration references when another workspace changes its imports', async t => {
+  const cwd = await setup(t, 'resolution/subpath-exports-unused');
+  const options = await createOptions({ cwd, isSession: true, isIncludeEntryExports: true });
+  const session = await createSession(options);
+  const filePath = 'packages/other/index.js';
+
+  await writeFile(join(cwd, filePath), "import { index } from 'lib-alias';\nconsole.log(index);\n");
+  await session.handleFileChanges([{ type: 'modified', filePath }]);
+  const { issues } = session.getIssues();
+  assert.deepEqual(Object.keys(issues.types['packages/lib/feature.d.ts']), ['Unused']);
+  await assertFresh(session, options, false);
+});
+
 test('subpath targets stay entry files while a script references them', async t => {
   const cwd = await setup(t, 'session-subpaths');
   const options = await createOptions({ cwd, isSession: true, args: { config: 'knip.script.json' } });

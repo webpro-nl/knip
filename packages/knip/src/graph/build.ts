@@ -657,7 +657,7 @@ export const build = timerify(async function build({
         const isWorkspace = chief.isWorkspacePackageName(packageName);
         if (isWorkspace || wsDependencies.has(packageName)) {
           file.imports.external.add({ ..._import, specifier: packageName });
-          if (isWorkspace) subpathReferences.add(_import.specifier, filePath);
+          if (isWorkspace) subpathReferences.add(_import.specifier, filePath, _import.filePath);
         }
       }
 

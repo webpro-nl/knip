@@ -1,5 +1,5 @@
 import type { ConfigurationChief, Workspace } from '../ConfigurationChief.ts';
-import { DEFAULT_EXTENSIONS } from '../constants.ts';
+import { DEFAULT_EXTENSIONS, IS_DTS } from '../constants.ts';
 import { PackagePeeker } from '../PackagePeeker.ts';
 import type { ProjectPrincipal } from '../ProjectPrincipal.ts';
 import type { Issue } from '../types/issues.ts';
@@ -30,6 +30,7 @@ export class SubpathReferences {
   private inputs = new Map<string, InputReference[]>();
   private seen = new Set<string>();
   private referenced = new Map<string, Set<string>>();
+  readonly declarationSources = new Map<string, string[]>();
 
   constructor({ chief, principal, workspaces, findWorkspacePackageTarget }: SubpathReferencesOptions) {
     this.chief = chief;
@@ -64,11 +65,22 @@ export class SubpathReferences {
     const subpaths = this.referenced.get(target.name);
     if (subpaths) subpaths.add(target.subpath);
     else this.referenced.set(target.name, new Set([target.subpath]));
-    const skipFilePath = target.patternMatch === undefined ? undefined : importedFilePath;
+    const skipFilePath = target.patternMatch !== undefined && specifier.startsWith('#') ? importedFilePath : undefined;
     for (const targetPath of getPackageTargetPaths(target.target, target.dir, target.patternMatch, true)) {
       const filePath =
         this.principal.toSourceFilePath(targetPath, this.extensions) ?? (isFile(targetPath) ? targetPath : undefined);
-      if (filePath && filePath !== skipFilePath && !isGitIgnored(filePath)) this.principal.claimEntryPath(filePath);
+      if (!filePath || filePath === skipFilePath || isGitIgnored(filePath)) continue;
+      this.principal.claimEntryPath(filePath);
+      if (
+        importedFilePath &&
+        importedFilePath !== filePath &&
+        IS_DTS.test(filePath) &&
+        this.chief.workspacesByDir.get(target.dir)?.config.isIncludeEntryExports
+      ) {
+        const sources = this.declarationSources.get(filePath);
+        if (!sources) this.declarationSources.set(filePath, [importedFilePath]);
+        else if (!sources.includes(importedFilePath)) sources.push(importedFilePath);
+      }
     }
   }
 
@@ -81,6 +93,7 @@ export class SubpathReferences {
     this.extensions = [...DEFAULT_EXTENSIONS, ...this.principal.compilers.keys()];
     this.seen.clear();
     this.referenced.clear();
+    this.declarationSources.clear();
     this.principal.releaseEntryClaims();
     for (const references of this.inputs.values()) {
       for (const [specifier, containingFilePath] of references) this.add(specifier, containingFilePath);
