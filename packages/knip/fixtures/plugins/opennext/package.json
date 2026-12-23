@@ -1,0 +1,9 @@
+{
+  "name": "@plugins/opennext",
+  "scripts": {
+    "deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy"
+  },
+  "devDependencies": {
+    "@opennextjs/cloudflare": "*"
+  }
+}

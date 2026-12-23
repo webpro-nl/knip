@@ -879,6 +879,10 @@
           "title": "openclaw plugin configuration (https://knip.dev/reference/plugins/openclaw)",
           "$ref": "#/definitions/plugin"
         },
+        "opennext": {
+          "title": "opennext plugin configuration (https://knip.dev/reference/plugins/opennext)",
+          "$ref": "#/definitions/plugin"
+        },
         "orval": {
           "title": "orval plugin configuration (https://knip.dev/reference/plugins/orval)",
           "$ref": "#/definitions/plugin"

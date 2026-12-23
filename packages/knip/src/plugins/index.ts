@@ -109,6 +109,7 @@ import { default as nyc } from './nyc/index.ts';
 import { default as oclif } from './oclif/index.ts';
 import { default as openapiTs } from './openapi-ts/index.ts';
 import { default as openclaw } from './openclaw/index.ts';
+import { default as opennext } from './opennext/index.ts';
 import { default as orval } from './orval/index.ts';
 import { default as osls } from './osls/index.ts';
 import { default as oxcNode } from './oxc-node/index.ts';
@@ -338,6 +339,7 @@ export const Plugins = {
   oclif,
   'openapi-ts': openapiTs,
   openclaw,
+  opennext,
   orval,
   osls,
   'oxc-node': oxcNode,
