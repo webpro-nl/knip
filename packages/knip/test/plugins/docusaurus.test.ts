@@ -1,9 +1,12 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { main } from '../../src/index.ts';
+import { toEntryPath } from '../../src/util/input.ts';
+import { join } from '../../src/util/path.ts';
 import baseCounters from '../helpers/baseCounters.ts';
 import { createOptions } from '../helpers/create-options.ts';
 import { resolve } from '../helpers/resolve.ts';
+import { resolveConfigInputs } from '../helpers/resolve-config-inputs.ts';
 
 const cwd = resolve('fixtures/plugins/docusaurus');
 
@@ -21,8 +24,8 @@ test('Find dependencies, literal script entries and client modules with the docu
     ...baseCounters,
     unlisted: 3,
     files: 1,
-    processed: 22,
-    total: 22,
+    processed: 30,
+    total: 30,
   });
 });
 
@@ -43,7 +46,20 @@ test('Find dependencies with the docusaurus plugin (production)', async () => {
     dependencies: 8,
     unlisted: 1,
     files: 1,
-    processed: 17,
-    total: 17,
+    processed: 23,
+    total: 23,
   });
+});
+
+test('Resolve paths in a custom Docusaurus config from the workspace without a matching script', async () => {
+  const siteDir = join(cwd, 'website');
+  const { fromLoad } = await resolveConfigInputs(
+    'docusaurus',
+    siteDir,
+    join(siteDir, 'config/docusaurus.site.config.js')
+  );
+  assert.deepEqual(fromLoad.slice(-2), [
+    toEntryPath(join(siteDir, 'static/js/website.js'), { production: true }),
+    toEntryPath(join(siteDir, 'src/clientModules/route.js'), { production: true }),
+  ]);
 });

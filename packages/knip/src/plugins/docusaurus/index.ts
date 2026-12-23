@@ -1,5 +1,5 @@
 import type { Args } from '../../types/args.ts';
-import type { Plugin, Resolve, ResolveConfig } from '../../types/config.ts';
+import type { Plugin, PluginCommand, PluginOptions, ResolveConfig } from '../../types/config.ts';
 import { arrayify } from '../../util/array.ts';
 import { type Input, toAlias, toConfig, toEntryPath, toDependency, toIgnore, toEntry } from '../../util/input.ts';
 import { join, toAbsolute } from '../../util/path.ts';
@@ -23,8 +23,31 @@ const production = [
   'versioned_docs/**/*.{mdx,jsx,tsx}',
 ];
 
-// https://docusaurus.io/docs/babel
-const resolve: Resolve = () => [toConfig('babel', 'babel.config')];
+// Position of `[siteDir]` among each command's positionals
+const siteDirPositionals = new Map<string, number>([
+  ['build', 0],
+  ['deploy', 0],
+  ['serve', 0],
+  ['start', 0],
+  ['swizzle', 2],
+  ['write-translations', 0],
+]);
+
+const toSite = ({ args, cwd }: PluginCommand) => {
+  const position = siteDirPositionals.get(args._[0]);
+  if (position === undefined) return;
+  const dir = toAbsolute(args._[position + 1] ?? '.', cwd);
+  return { dir, config: arrayify(args.config).at(-1) };
+};
+
+const getSiteDir = ({ configArgs = [], cwd, configFileDir, configFileName, configFilePath }: PluginOptions) => {
+  for (const command of configArgs) {
+    const site = toSite(command);
+    if (site?.config && toAbsolute(site.config, site.dir) === configFilePath) return site.dir;
+  }
+  // Without `--config`, the config file is in the site directory
+  return configFileName.startsWith('docusaurus.config.') ? configFileDir : cwd;
+};
 
 const resolveStaticAssets = (items: DocusaurusConfig['scripts'] | DocusaurusConfig['stylesheets'], cwd: string) => {
   const entries: Input[] = [];
@@ -37,18 +60,21 @@ const resolveStaticAssets = (items: DocusaurusConfig['scripts'] | DocusaurusConf
 };
 
 const resolveConfig: ResolveConfig<DocusaurusConfig> = async (config, options) => {
-  const themes = await resolveConfigItems(config.themes ?? [], 'theme', options);
-  const plugins = await resolveConfigItems(config.plugins ?? [], 'plugin', options);
-  const presets = await resolveConfigItems(config.presets ?? [], 'preset', options);
+  const siteDir = getSiteDir(options);
+  const themes = await resolveConfigItems(config.themes ?? [], 'theme', options, siteDir);
+  const plugins = await resolveConfigItems(config.plugins ?? [], 'plugin', options, siteDir);
+  const presets = await resolveConfigItems(config.presets ?? [], 'preset', options, siteDir);
 
-  const scripts = resolveStaticAssets(config.scripts ?? [], options.cwd);
-  const stylesheets = resolveStaticAssets(config.stylesheets ?? [], options.cwd);
+  const scripts = resolveStaticAssets(config.scripts ?? [], siteDir);
+  const stylesheets = resolveStaticAssets(config.stylesheets ?? [], siteDir);
   const clientModules = (config.clientModules ?? []).map(id =>
-    toEntryPath(toAbsolute(id, options.configFileDir), { production: true })
+    toEntryPath(toAbsolute(id, siteDir), { production: true })
   );
 
   return [
-    toAlias('@site/*', './*'),
+    toAlias('@site/*', './*', { dir: siteDir }),
+    // https://docusaurus.io/docs/babel
+    toConfig('babel', 'babel.config', { dir: siteDir }),
     toDependency('@docusaurus/module-type-aliases', { optional: true }),
     // Ignore aliases for components of any theme https://docusaurus.io/docs/advanced/client#theme-aliases
     toIgnore('(@theme|@theme-init|@theme-original)/*', 'dependencies'),
@@ -58,7 +84,7 @@ const resolveConfig: ResolveConfig<DocusaurusConfig> = async (config, options) =
     toIgnore('@generated/.*', 'dependencies'),
     // https://docusaurus.io/blog/releases/3.8
     ...(config.future?.experimental_faster ? [toDependency('@docusaurus/faster')] : []),
-    ...production.map(id => toEntry(id, { production: true })),
+    ...production.map(id => toEntry(id, { production: true, dir: siteDir })),
     ...themes,
     ...plugins,
     ...presets,
@@ -68,24 +94,12 @@ const resolveConfig: ResolveConfig<DocusaurusConfig> = async (config, options) =
   ];
 };
 
-// Position of `[siteDir]` among each command's positionals
-const siteDirPositionals = new Map<string, number>([
-  ['build', 0],
-  ['deploy', 0],
-  ['serve', 0],
-  ['start', 0],
-  ['swizzle', 2],
-  ['write-translations', 0],
-]);
-
 const args: Args = {
   string: ['config'],
+  passToConfig: true,
   resolveInputs: (parsed, { cwd }) => {
-    const config = arrayify(parsed.config).at(-1);
-    const position = siteDirPositionals.get(parsed._[0]);
-    if (!config || position === undefined) return [];
-    const siteDir = parsed._[position + 1];
-    return [toConfig('docusaurus', config, { dir: toAbsolute(siteDir ?? '.', cwd) })];
+    const site = toSite({ args: parsed, cwd });
+    return site ? [toConfig('docusaurus', site.config ?? 'docusaurus.config', { dir: site.dir })] : [];
   },
 };
 
@@ -94,7 +108,6 @@ const plugin: Plugin = {
   enablers,
   config,
   production,
-  resolve,
   resolveConfig,
   args,
 };
