@@ -2,7 +2,7 @@ import type { Args } from '../../types/args.ts';
 import type { Plugin, ResolveConfig } from '../../types/config.ts';
 import { arrayify } from '../../util/array.ts';
 import { type Input, toModule, toEntryPath, toEntry } from '../../util/input.ts';
-import { dirname, isSameOrAncestor, join, toAbsolute } from '../../util/path.ts';
+import { dirname, isAbsolute, isInNodeModules, isSameOrAncestor, join, toAbsolute } from '../../util/path.ts';
 import type { PlaywrightProject, PlaywrightTestConfig } from './types.ts';
 
 // https://playwright.dev/docs/test-configuration
@@ -81,7 +81,7 @@ export const resolveConfig: ResolveConfig<PlaywrightTestConfig> = (localConfig, 
 
   return projects
     .flatMap(project => toEntryPatterns(project, localConfig, configFileDir))
-    .concat(reporters.map(id => toModule(id)))
+    .concat(reporters.map(id => toModule(id, { optional: isAbsolute(id) && isInNodeModules(id) })))
     .concat(inputs);
 };
 

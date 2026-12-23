@@ -1,7 +1,8 @@
+import { join } from 'node:path';
 import type { PlaywrightTestConfig } from '@playwright/test';
 
 const config: PlaywrightTestConfig = {
-  reporter: [['./esmodule-reporter.mts']],
+  reporter: [[join(import.meta.dirname, 'esmodule-reporter.mts')]],
 };
 
 export default config;
