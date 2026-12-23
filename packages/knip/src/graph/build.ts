@@ -747,7 +747,14 @@ export const build = timerify(async function build({
       }
       return paths;
     },
-    (specifier, filePath) => subpathReferences.add(specifier, filePath)
+    (specifier, filePath) => {
+      subpathReferences.add(specifier, filePath);
+      if (!options.isReportDependencies) return;
+      const packageName = getPackageNameFromModuleSpecifier(specifier);
+      if (!packageName || !isGitIgnored(filePath)) return;
+      const workspace = chief.findWorkspaceByFilePath(filePath);
+      if (workspace) deputy.maybeAddReferencedExternalDependency(workspace, packageName, { specifier });
+    }
   );
 
   for (const filePath of principal.getUnreferencedFiles()) {
