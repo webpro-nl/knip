@@ -1,7 +1,7 @@
 import type { Args } from '../../types/args.ts';
 import type { Plugin, ResolveConfig } from '../../types/config.ts';
 import { arrayify } from '../../util/array.ts';
-import { type Input, toConfig } from '../../util/input.ts';
+import type { Input } from '../../util/input.ts';
 import type { Entry, LintStagedConfig } from './types.ts';
 
 // https://github.com/okonet/lint-staged
@@ -44,14 +44,8 @@ const resolveConfig: ResolveConfig<LintStagedConfig> = async (config, options) =
   return Array.from(inputs);
 };
 
-// `--config -` reads the config from stdin
 const args: Args = {
-  string: ['config'],
-  alias: { config: ['c'] },
-  resolveInputs: (parsed, { cwd }) =>
-    typeof parsed.config === 'string' && parsed.config !== '-'
-      ? [toConfig('lint-staged', parsed.config, { dir: cwd })]
-      : [],
+  config: true,
 };
 
 const plugin: Plugin = {
