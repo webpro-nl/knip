@@ -352,7 +352,7 @@ const tagMatcher = /<([a-zA-Z][\w.-]*)/g;
 const fencedCodeMatcher = /(`{3,}|~{3,})[\s\S]*?^[ \t]*\1/gm;
 const inlineCodeMatcher = /`[^`\n]*`/g;
 
-const stripCode = (md: string) => md.replace(fencedCodeMatcher, '').replace(inlineCodeMatcher, '');
+export const stripCode = (md: string) => md.replace(fencedCodeMatcher, '').replace(inlineCodeMatcher, '');
 
 const compileMarkdown = (source: string, path: string, maps: AutoImportMaps) => {
   const code = stripCode(source);

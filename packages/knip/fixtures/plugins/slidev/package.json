@@ -1,0 +1,20 @@
+{
+  "name": "@plugins/slidev",
+  "private": true,
+  "scripts": {
+    "dev": "slidev --open",
+    "export:harvest": "slidev export -c talks/harvest/deck.md"
+  },
+  "dependencies": {
+    "@slidev/cli": "*",
+    "@slidev/theme-seriph": "*",
+    "canvas-confetti": "*",
+    "dayjs": "*",
+    "floating-vue": "*",
+    "slidev-addon-excalidraw": "*"
+  },
+  "devDependencies": {
+    "@iconify-json/carbon": "*",
+    "vite-plugin-inspect": "*"
+  }
+}
