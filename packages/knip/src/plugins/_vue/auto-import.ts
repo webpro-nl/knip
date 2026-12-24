@@ -354,7 +354,7 @@ const compileTs = (source: string, path: string, maps: AutoImportMaps) => {
 const tagMatcher = /<([a-zA-Z][\w.-]*)/g;
 const inlineCodeMatcher = /`[^`\n]*`/g;
 
-const stripCode = (md: string) => md.replace(fencedCodeBlockMatcher, '').replace(inlineCodeMatcher, '');
+export const stripCode = (md: string) => md.replace(fencedCodeBlockMatcher, '').replace(inlineCodeMatcher, '');
 
 const compileMarkdown = (source: string, path: string, maps: AutoImportMaps) => {
   const code = stripCode(source);
