@@ -107,6 +107,7 @@ const findLayerConfigs = (cwd: string) => _syncGlob({ cwd, patterns: [`layers/*/
 const definitionFiles = [
   '.nuxt/imports.d.ts',
   '.nuxt/components.d.ts',
+  '.nuxt/types/components.d.ts',
   '.nuxt/types/nitro-routes.d.ts',
   '.nuxt/types/nitro-imports.d.ts',
   '.nuxt/types/server-imports.d.ts',
