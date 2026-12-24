@@ -34,6 +34,7 @@ const commands = new Set([
   'init',
   'install',
   'link',
+  'lint',
   'list',
   'login',
   'logout',
