@@ -70,7 +70,20 @@ export const resolve: BinaryResolver = (_binary, words, options) => {
   const binary = toCommandBinary(_binary, options);
   const parsed = parseArgs(words, {
     string: ['cwd'],
-    boolean: ['bun', 'hot', 'if-present', 'minify', 'production', 'silent', 'smol', 'watch'],
+    boolean: [
+      'bun',
+      'bytecode',
+      'compile',
+      'hot',
+      'if-present',
+      'minify',
+      'production',
+      'silent',
+      'smol',
+      'sourcemap',
+      'splitting',
+      'watch',
+    ],
     alias: { bun: 'b' },
     isStorePositions: true,
   });
@@ -90,13 +103,13 @@ export const resolve: BinaryResolver = (_binary, words, options) => {
     return [binary, ...(expandScript(command, argsAfter(words, command), manifest.scripts, options) ?? [])];
   }
   if (command === 'build') {
-    // https://bun.com/docs/bundler/html-static
+    // https://bun.com/docs/bundler#entrypoints
     const dir = parsed.cwd ? join(cwd, parsed.cwd) : cwd;
+    const ids = parsed._.slice(1);
     const inputs = [binary];
-    for (const id of parsed._) {
-      if (id.endsWith('.html')) inputs.push((isGlobLike(id) ? toEntry : toEntryPath)(id, { dir, production: true }));
-    }
-    if (inputs.length > 1) inputs.push(toAlias('/*', ['./*'], { dir }));
+    for (const id of ids) inputs.push((isGlobLike(id) ? toEntry : toEntryPath)(id, { dir, production: true }));
+    // https://bun.com/docs/bundler/html-static
+    if (ids.some(id => id.endsWith('.html'))) inputs.push(toAlias('/*', ['./*'], { dir }));
     return inputs;
   }
   if (command === 'test') {
