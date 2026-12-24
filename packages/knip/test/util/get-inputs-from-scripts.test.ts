@@ -1130,6 +1130,7 @@ test('getInputsFromScripts (advanced bash syntax)', () => {
   t('until curl -s localhost:3000; do sleep 1; done', [toBinary('curl'), toBinary('sleep')]);
   t('coproc eslint .', [toBinary('eslint')]);
   t('#!/bin/sh\n. "$(dirname "$0")/_/husky.sh"\nnpx lint-staged', [toBinary('dirname'), toBinary('lint-staged', opt)]);
+  t('pnpm lint-staged\r\nnode ./script.js\r\n', [toBinary('lint-staged'), toBinary('node'), js]);
   t(`for S in "s"; do\n\tnpx rc@0.6.0\n\tnpx @scope/rc@0.6.0\ndone`, [toDependency('rc', opt), toDependency('@scope/rc', opt)]);
   t('curl', [], forwardedArgs);
   t('program -- mvn exec:java -Dexec.args="-g -f"', [], forwardedArgs);
