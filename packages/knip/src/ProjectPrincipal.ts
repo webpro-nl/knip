@@ -186,6 +186,10 @@ export class ProjectPrincipal {
     this.onPathAdded?.(filePath);
   }
 
+  markSkipExportsAnalysis(filePath: string) {
+    if (!this.includeExportsAnalysis.has(filePath)) this.skipExportsAnalysis.add(filePath);
+  }
+
   addProgramPath(filePath: string) {
     if (!isInNodeModules(filePath) && this.hasAcceptedExtension(filePath)) {
       this.programPaths.add(filePath);
