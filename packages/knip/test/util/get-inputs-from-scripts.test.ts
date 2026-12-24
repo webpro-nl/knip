@@ -653,6 +653,10 @@ test('getInputsFromScripts (pnpm)', () => {
   t('pnpm login --registry https://registry.npmjs.org', []);
   t('pnpm logout', []);
   t('pnpm token list', []);
+  t('pnpm change check', []);
+  t('pnpm dist-tag add pkg@1.0.0 next', []);
+  t('pnpm deprecate pkg@1.0.0 "Use v2"', []);
+  t('pnpm undeprecate pkg@1.0.0', []);
   t('pnpm recursive run program', [], pkgScripts);
   t('pnpm multi run program', [], pkgScripts);
   t('pnpm m run program', [], pkgScripts);
