@@ -16,8 +16,8 @@ test('Resolve literal handler module stems with the Serverless Framework plugin'
 
   assert.deepEqual(counters, {
     ...baseCounters,
-    processed: 3,
-    total: 3,
+    processed: 5,
+    total: 5,
   });
   assert(!issues.files['function/handler.js']);
 });
