@@ -145,10 +145,12 @@ export const collectLocalImportPaths = (filePath: string, result: ParseResult) =
 export function buildAutoImportMap(filePath: string, result: ParseResult, maps: AutoImportMaps, isComponents: boolean) {
   const dir = dirname(filePath);
 
-  const importTypes: { start: number; end: number; specifier: string }[] = [];
+  const importTypes: { start: number; end: number; specifier: string; qualifier?: string }[] = [];
   const collectVisitor = new Visitor({
     TSImportType(node) {
-      importTypes.push({ start: node.start, end: node.end, specifier: node.source.value });
+      const q = node.qualifier;
+      const qualifier = q && q.type === 'Identifier' ? q.name : undefined;
+      importTypes.push({ start: node.start, end: node.end, specifier: node.source.value, qualifier });
     },
   });
   collectVisitor.visit(result.program);
@@ -156,6 +158,7 @@ export function buildAutoImportMap(filePath: string, result: ParseResult, maps: 
   const addEntry = (name: string, start: number, end: number) => {
     const importType = importTypes.find(it => it.start >= start && it.end <= end);
     if (!importType || !isLocalSpecifier(importType.specifier)) return;
+    if (isComponents && name.startsWith('Lazy') && importType.qualifier === name) return;
     const absSpecifier = resolveModule(importType.specifier, filePath) ?? join(dir, importType.specifier);
     if (isComponents) {
       const components = maps.componentMap.get(name);
