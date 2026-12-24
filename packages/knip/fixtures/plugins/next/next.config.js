@@ -8,6 +8,12 @@ module.exports = phase => {
     pageExtensions: ['ts', 'tsx'],
     images: { loader: 'custom', loaderFile: './image-loader.js' },
     cacheHandler: './cache-handler.js',
+    experimental: {
+      turbo: {
+        rules: { '*.svg': { loaders: ['@svgr/webpack'], as: '*.js' } },
+        resolveAlias: { canvas: './empty-module.js' },
+      },
+    },
     ...config,
   };
 };
