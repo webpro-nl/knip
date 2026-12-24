@@ -10,4 +10,7 @@ export type BunfigConfig = {
   test?: {
     preload?: Specifiers;
   };
+  lint?: {
+    plugins?: (string | { name?: string; specifier: string })[];
+  };
 };
