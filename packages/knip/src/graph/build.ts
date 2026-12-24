@@ -441,6 +441,7 @@ export const build = timerify(async function build({
     }
 
     const developmentMatchers: Array<(filePath: string) => boolean> = [];
+    const skipExportsMatchers: Array<(filePath: string) => boolean> = [];
     if (options.isProduction) {
       const toPattern = (pattern: string) => {
         const id = removeProductionSuffix(pattern);
@@ -451,11 +452,15 @@ export const build = timerify(async function build({
           const [excluded, included] = partition(patterns, pattern => pattern.startsWith('!'));
           if (included.length === 0) continue;
           const ignore = expandIgnorePatterns(excluded.map(pattern => removeProductionSuffix(pattern.slice(1))));
-          developmentMatchers.push(picomatch(included.map(toPattern), { ignore: ignore.map(toPattern), dot: true }));
+          const matcher = picomatch(included.map(toPattern), { ignore: ignore.map(toPattern), dot: true });
+          developmentMatchers.push(matcher);
+          if (map === entryPatternsSkipExports || map === productionPatternsSkipExports)
+            skipExportsMatchers.push(matcher);
         }
       }
     }
     const isDevelopmentPath = (path: string) => developmentMatchers.some(match => match(relative(options.cwd, path)));
+    const isSkipExportsPath = (path: string) => skipExportsMatchers.some(match => match(relative(options.cwd, path)));
     const productionPaths = (paths: ReadonlySet<string>) => {
       if (!developmentMatchers.length) return paths;
       const selected: string[] = [];
@@ -560,6 +565,7 @@ export const build = timerify(async function build({
 
       for (const projectPath of projectPaths) {
         if (isDevelopmentPath(projectPath)) collector.addReferencedFile(projectPath);
+        if (isSkipExportsPath(projectPath)) principal.markSkipExportsAnalysis(projectPath);
         principal.addProjectPath(projectPath);
       }
     }
