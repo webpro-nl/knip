@@ -1,7 +1,7 @@
 import { readFile, rm, writeFile } from 'node:fs/promises';
 import type { Fixes } from './types/exports.ts';
 import type { Counters, Issues, IssueType } from './types/issues.ts';
-import { DEFAULT_CATALOG } from './util/catalog.ts';
+import { DEFAULT_CATALOG, getCatalogPackages } from './util/catalog.ts';
 import type { MainOptions } from './util/create-options.ts';
 import { debugLogArray, debugLogObject } from './util/debug.ts';
 import { load, save } from './util/package-json.ts';
@@ -182,8 +182,9 @@ class IssueFixer {
 
         for (const [key, issue] of Object.entries(issues.catalog[filePath])) {
           if (issue.parentSymbol === DEFAULT_CATALOG) {
-            if (catalog) {
-              delete catalog[issue.symbol];
+            const packages = getCatalogPackages(catalog);
+            if (packages) {
+              delete packages[issue.symbol];
               issues.catalog[filePath][key].isFixed = true;
             }
           } else {

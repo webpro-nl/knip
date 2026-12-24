@@ -4,6 +4,7 @@ import { isFile } from './fs.ts';
 import { _load } from './loader.ts';
 import { getPackageNameFromModuleSpecifier } from './modules.ts';
 import { basename, join } from './path.ts';
+import { isObject } from './validation.ts';
 
 export const DEFAULT_CATALOG = 'default';
 
@@ -56,8 +57,16 @@ export const getCatalogContainer = async (
   return { filePath, catalog, catalogs, overrides: pnpmWorkspace?.overrides };
 };
 
+export const getCatalogPackages = (catalog: unknown) => {
+  if (!isObject(catalog)) return;
+  const entries = catalog.entries;
+  if (isObject(entries)) return entries;
+  return catalog;
+};
+
 const extractEntries = (catalog: unknown): string[] => {
-  if (catalog && typeof catalog === 'object') return Object.keys(catalog).map(entry => `${DEFAULT_CATALOG}:${entry}`);
+  const packages = getCatalogPackages(catalog);
+  if (packages) return Object.keys(packages).map(entry => `${DEFAULT_CATALOG}:${entry}`);
   return [];
 };
 
