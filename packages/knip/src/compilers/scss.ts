@@ -41,18 +41,17 @@ const candidates = (specifier: string): string[] => {
   return out;
 };
 
-export const compiler: CompilerSync = text => {
+export const getImportSpecifiers = (text: string): string[] => {
   if (!text.includes('@use') && !text.includes('@import') && !text.includes('@forward') && !text.includes('url('))
-    return '';
+    return [];
   const out: string[] = [];
-  let i = 0;
   let match: RegExpExecArray | null;
   dependencyMatcher.lastIndex = 0;
   while ((match = dependencyMatcher.exec(text))) {
     const url = match[3] ?? match[4];
     if (url !== undefined) {
       const spec = getUrlSpecifier(url);
-      if (spec) out.push(`import _$${i++} from '${spec}';`);
+      if (spec) out.push(spec);
       continue;
     }
     let spec = match[2];
@@ -62,12 +61,16 @@ export const compiler: CompilerSync = text => {
       spec = spec.slice(1);
       isBare = true;
     }
-    if (isBare) {
-      out.push(`import _$${i++} from '${spec}';`);
-    } else {
-      for (const s of candidates(spec)) out.push(`import _$${i++} from '${s}';`);
-    }
+    if (isBare) out.push(spec);
+    else for (const s of candidates(spec)) out.push(s);
   }
+  return out;
+};
+
+export const compiler: CompilerSync = text => {
+  const out: string[] = [];
+  let i = 0;
+  for (const spec of getImportSpecifiers(text)) out.push(`import _$${i++} from '${spec}';`);
   return out.join('\n');
 };
 
