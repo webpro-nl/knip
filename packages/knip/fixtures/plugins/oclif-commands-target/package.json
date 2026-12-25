@@ -1,0 +1,11 @@
+{
+  "name": "@plugins/oclif-commands-target",
+  "workspaces": ["packages/*"],
+  "dependencies": {
+    "@oclif/core": "*"
+  },
+  "oclif": {
+    "bin": "mycli",
+    "commands": "./dist/cli/commands"
+  }
+}
