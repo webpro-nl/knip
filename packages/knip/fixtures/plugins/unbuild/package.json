@@ -1,5 +1,8 @@
 {
   "name": "@plugins/unbuild",
+  "scripts": {
+    "build:browser": "unbuild --config config/build.browser.config.ts"
+  },
   "dependencies": {
     "defu": "*"
   },

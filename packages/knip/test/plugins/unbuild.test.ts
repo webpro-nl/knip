@@ -21,8 +21,8 @@ test('Find dependencies with the unbuild plugin', async () => {
   assert.deepEqual(counters, {
     ...baseCounters,
     files: 2,
-    processed: 9,
-    total: 9,
+    processed: 11,
+    total: 11,
   });
 });
 
@@ -33,8 +33,8 @@ test('Find dependencies of files in mkdist directories with the unbuild plugin (
   assert.deepEqual(counters, {
     ...baseCounters,
     files: 2,
-    processed: 7,
-    total: 7,
+    processed: 8,
+    total: 9,
   });
 });
 
