@@ -3,7 +3,7 @@ import type { SubpathReferences } from '../graph/SubpathReferences.ts';
 import { invalidateCache } from '../graph-explorer/cache.ts';
 import type { CollectorIssues, IssueCollector } from '../IssueCollector.ts';
 import type { ProjectPrincipal } from '../ProjectPrincipal.ts';
-import type { ConfigurationFiles } from '../session/configuration.ts';
+import { type ConfigurationFiles, SessionConfigurationChangedError } from '../session/configuration.ts';
 import { getFileTopology, hasSameTopology, isIncrementalFile } from '../session/incremental.ts';
 import type { ModuleGraph } from '../types/module-graph.ts';
 import type { ApplyResult } from '../types/suppressions.ts';
@@ -120,6 +120,11 @@ export const getSessionHandler = (
     }
 
     if (!hasRelevantChanges || (added.size === 0 && deleted.size === 0 && modified.size === 0)) return;
+
+    for (const filePath of [...added, ...deleted]) {
+      if (!entryPaths.has(filePath) && configurationFiles?.isEntryPath(filePath))
+        throw new SessionConfigurationChangedError(toRelative(filePath, options.cwd));
+    }
 
     let incremental = added.size === 0 && deleted.size === 0;
     if (incremental) {

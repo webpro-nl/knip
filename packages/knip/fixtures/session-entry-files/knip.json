@@ -1,0 +1,12 @@
+{
+  "workspaces": {
+    ".": {
+      "entry": ["index.ts!", "pages/**/*.ts!", "tools/*.ts", "!pages/_*.ts", "!pages/drafts"],
+      "project": ["**/*.{js,ts}!"]
+    },
+    "packages/client": {
+      "entry": ["routes/*.ts"],
+      "project": ["**/*.ts"]
+    }
+  }
+}
