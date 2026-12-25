@@ -1,5 +1,6 @@
 import type { Args } from '../../types/args.ts';
-import type { Plugin, ResolveConfig } from '../../types/config.ts';
+import type { Plugin, PluginOptions, ResolveConfig, ResolveFromAST } from '../../types/config.ts';
+import { getStaticConfig, type StaticShape } from '../../typescript/ast-helpers.ts';
 import { arrayify } from '../../util/array.ts';
 import { type Input, toModule, toEntryPath, toEntry } from '../../util/input.ts';
 import { dirname, isAbsolute, isInNodeModules, isSameOrAncestor, join, toAbsolute } from '../../util/path.ts';
@@ -49,7 +50,7 @@ const builtinReporters = [
   'coverage',
 ];
 
-export const resolveConfig: ResolveConfig<PlaywrightTestConfig> = (localConfig, options) => {
+const getInputs = (localConfig: PlaywrightTestConfig, options: PluginOptions) => {
   const { configFileDir } = options;
 
   const inputs: Input[] = [];
@@ -85,6 +86,66 @@ export const resolveConfig: ResolveConfig<PlaywrightTestConfig> = (localConfig, 
     .concat(inputs);
 };
 
+export const resolveConfig: ResolveConfig<PlaywrightTestConfig> = getInputs;
+
+const webServerShape = { command: true, cwd: true } satisfies StaticShape;
+
+const staticShape = {
+  testDir: true,
+  testMatch: true,
+  globalSetup: true,
+  globalTeardown: true,
+  reporter: {},
+  webServer: webServerShape,
+  projects: { testDir: true, testMatch: true, webServer: webServerShape },
+} satisfies StaticShape;
+
+const defineConfig = { module: '@playwright/test', name: 'defineConfig' };
+
+const isObject = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
+
+const isStrings = (value: unknown) =>
+  value === undefined || typeof value === 'string' || (Array.isArray(value) && value.every(v => typeof v === 'string'));
+
+const isWebServer = (value: unknown) =>
+  value === undefined ||
+  [value]
+    .flat()
+    .every(
+      s =>
+        isObject(s) &&
+        (s.command === undefined || typeof s.command === 'string') &&
+        (s.cwd === undefined || typeof s.cwd === 'string')
+    );
+
+const isStaticConfig = (config: unknown): config is PlaywrightTestConfig =>
+  isObject(config) &&
+  (config.testDir === undefined || typeof config.testDir === 'string') &&
+  isStrings(config.testMatch) &&
+  isStrings(config.globalSetup) &&
+  isStrings(config.globalTeardown) &&
+  (config.reporter === undefined ||
+    typeof config.reporter === 'string' ||
+    (Array.isArray(config.reporter) &&
+      config.reporter.every(r => typeof r === 'string' || (Array.isArray(r) && typeof r[0] === 'string')))) &&
+  isWebServer(config.webServer) &&
+  (config.projects === undefined ||
+    (Array.isArray(config.projects) &&
+      config.projects.every(
+        p =>
+          isObject(p) &&
+          (p.testDir === undefined || typeof p.testDir === 'string') &&
+          isStrings(p.testMatch) &&
+          isWebServer(p.webServer)
+      )));
+
+const resolveFromAST: ResolveFromAST = (program, options) => {
+  const config = getStaticConfig(program, staticShape, defineConfig);
+  if (!isStaticConfig(config)) return { isLoadConfig: true };
+  return { inputs: getInputs(config, options), isLoadConfig: false };
+};
+
 const toConfigPath = (id: string) => (/\.[cm]?[jt]s$/.test(id) ? id : `./${join(id, 'playwright.config')}`);
 
 const args: Args = {
@@ -109,6 +170,7 @@ const plugin: Plugin = {
   config,
   entry,
   resolveConfig,
+  resolveFromAST,
   args,
 };
 
