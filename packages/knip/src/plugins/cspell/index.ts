@@ -24,8 +24,13 @@ const config = [
   '.config/cspell.{yaml,yml}',
 ];
 
-const resolveConfig: ResolveConfig<CSpellConfig> = config => {
-  return [config?.import ?? []].flat().map(id => toModule(id));
+const resolveConfig: ResolveConfig<CSpellConfig> = (config, options) => {
+  const imports = [config?.import ?? []].flat();
+  const reporters = (config?.reporters ?? []).map(reporter => (Array.isArray(reporter) ? reporter[0] : reporter));
+  return [
+    ...imports.map(id => toModule(id)),
+    ...reporters.filter(id => id !== 'default').map(id => toModule(id, { dir: options.cwd })),
+  ];
 };
 
 const args = { config: true };

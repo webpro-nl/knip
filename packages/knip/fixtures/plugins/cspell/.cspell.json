@@ -1,3 +1,4 @@
 {
-  "import": ["@cspell/dict-cryptocurrencies/cspell-ext.json"]
+  "import": ["@cspell/dict-cryptocurrencies/cspell-ext.json"],
+  "reporters": ["default", "./reporter.js", ["@cspell/cspell-json-reporter", { "outFile": "cspell.json" }]]
 }

@@ -19,7 +19,7 @@ test('Find dependencies with the Cspell plugin', async () => {
     ...baseCounters,
     devDependencies: 1,
     unlisted: 2,
-    processed: 0,
-    total: 0,
+    processed: 1,
+    total: 1,
   });
 });

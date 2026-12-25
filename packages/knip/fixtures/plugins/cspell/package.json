@@ -1,6 +1,7 @@
 {
   "name": "@plugins/cspell",
   "devDependencies": {
+    "@cspell/cspell-json-reporter": "*",
     "@cspell/dict-typescript": "*",
     "cspell": "*"
   },
