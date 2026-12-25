@@ -59,6 +59,8 @@ export type DocusaurusConfig = {
   clientModules?: string[];
   future?: {
     experimental_faster?: boolean | { [key: string]: unknown };
+    faster?: boolean | { [key: string]: unknown };
+    v4?: boolean | { fasterByDefault?: boolean; [key: string]: unknown };
     [key: string]: unknown;
   };
 };
