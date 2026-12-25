@@ -1,3 +1,4 @@
+import type { Args } from '../../types/args.ts';
 import type { IsPluginEnabled, Plugin, PluginOptions, ResolveConfig } from '../../types/config.ts';
 import { arrayify } from '../../util/array.ts';
 import { _glob } from '../../util/glob.ts';
@@ -6,11 +7,12 @@ import { extname, isInNodeModules, isInternal, join, normalize, toAbsolute } fro
 import { hasDependency } from '../../util/plugin.ts';
 import { getDependenciesFromConfig } from '../babel/index.ts';
 import type { BabelConfigObj } from '../babel/types.ts';
-import { getReportersDependencies, resolveExtensibleConfig, resolveWithPrefix } from './helpers.ts';
+import { builtinReporters, getReportersDependencies, resolveExtensibleConfig, resolveWithPrefix } from './helpers.ts';
 import type { JestConfig, JestInitialOptions } from './types.ts';
 import { createJestMockVisitor } from './visitors/mock.ts';
 
 // https://jestjs.io/docs/configuration
+// https://github.com/jestjs/jest/blob/v30.5.2/packages/jest-cli/src/args.ts
 
 const title = 'Jest';
 
@@ -46,6 +48,13 @@ const getInlineProjectRootDir = (project: JestInitialOptions, { configFileDir, c
   typeof project.rootDir === 'string' && project.rootDir
     ? toAbsolute(project.rootDir.replace(rootDirRe, configFileDir), cwd)
     : configFileDir;
+
+const toEnvironment = (testEnvironment: string, rootDir: string) =>
+  testEnvironment === 'node'
+    ? toDependency('jest-environment-node', { optional: true })
+    : testEnvironment === 'jsdom'
+      ? toDependency('jest-environment-jsdom')
+      : toModule(resolveWithPrefix('jest-environment-', testEnvironment, rootDir));
 
 const resolveDependencies = async (
   config: JestInitialOptions,
@@ -102,14 +111,7 @@ const resolveDependencies = async (
     config.testRunner && !circusRunners.has(config.testRunner)
       ? [config.testRunner === 'jasmine2' ? 'jest-jasmine2' : config.testRunner]
       : [];
-  const environments: Input[] = [];
-  if (config.testEnvironment === 'node') {
-    environments.push(toDependency('jest-environment-node', { optional: true }));
-  } else if (config.testEnvironment === 'jsdom') {
-    environments.push(toDependency('jest-environment-jsdom'));
-  } else if (config.testEnvironment) {
-    environments.push(toModule(resolveWithPrefix('jest-environment-', config.testEnvironment, rootDir)));
-  }
+  const environments = config.testEnvironment ? [toEnvironment(config.testEnvironment, rootDir)] : [];
   const resolvers = config.resolver ? [config.resolver] : [];
   const reporters = getReportersDependencies(config, options);
   const watchPlugins =
@@ -203,8 +205,18 @@ const resolveConfig: ResolveConfig<JestConfig> = async (localConfig, options) =>
   return entries.concat(result);
 };
 
-const args = {
+const args: Args = {
   config: true,
+  alias: { testEnvironment: ['env'] },
+  resolveInputs: (parsed, { cwd }) => {
+    const inputs: Input[] = [];
+    for (const env of arrayify(parsed.testEnvironment)) inputs.push({ ...toEnvironment(env, cwd), dir: cwd });
+    for (const reporter of arrayify(parsed.reporters))
+      if (!builtinReporters.has(reporter)) inputs.push(toModule(reporter, { dir: cwd }));
+    for (const id of [...arrayify(parsed.setupFiles), ...arrayify(parsed.setupFilesAfterEnv)])
+      inputs.push(toModule(id, { dir: cwd }));
+    return inputs;
+  },
 };
 
 const registerVisitors: Plugin['registerVisitors'] = ({ ctx, registerVisitor }) => {

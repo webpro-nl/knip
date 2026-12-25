@@ -864,6 +864,14 @@ test('getInputsFromScripts (playwright)', () => {
   t('playwright test --reporter dot', [playwright]);
 });
 
+test('getInputsFromScripts (jest)', () => {
+  const jest = toBinary('jest');
+  t('jest --env ./env.js', [jest, toModule('./env.js', { dir: cwd })]);
+  t('jest --testEnvironment=jsdom', [jest, toDependency('jest-environment-jsdom', { dir: cwd })]);
+  t('jest --reporters=default --reporters=agent --reporters=jest-junit', [jest, toModule('jest-junit', { dir: cwd })]);
+  t('jest --setupFiles dotenv/config --setupFilesAfterEnv ./setup.js', [jest, toModule('dotenv/config', { dir: cwd }), toModule('./setup.js', { dir: cwd })]);
+});
+
 test('getInputsFromScripts ("positionals")', () => {
   t('execa --quiet ./script.js', [toBinary('execa'), toModule('./script.js')]);
   t('npx --yes execa --quiet ./script.js', [toBinary('execa', opt), toModule('./script.js')]);
