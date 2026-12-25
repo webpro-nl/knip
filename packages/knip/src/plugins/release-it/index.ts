@@ -18,6 +18,9 @@ const config = ['.release-it.{json,jsonc,json5,js,mjs,cjs,ts,mts,cts,yml,yaml,to
 const resolveConfig: ResolveConfig<ReleaseItConfig> = (config, options) => {
   const plugins = config.plugins ? Object.keys(config.plugins) : [];
   const scripts = config.hooks ? Object.values(config.hooks).flat() : [];
+  if (typeof config.git?.changelog === 'string') {
+    scripts.push(config.git.changelog);
+  }
   if (typeof config.github?.releaseNotes === 'string') {
     scripts.push(config.github.releaseNotes);
   }
