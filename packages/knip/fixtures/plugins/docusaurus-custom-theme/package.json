@@ -5,6 +5,7 @@
   },
   "dependencies": {
     "@docusaurus/core": "*",
+    "@docusaurus/faster": "*",
     "docusaurus-theme-custom": "*"
   }
 }

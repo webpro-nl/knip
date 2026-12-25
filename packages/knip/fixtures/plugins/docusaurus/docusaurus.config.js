@@ -7,7 +7,7 @@ export default {
   stylesheets: ['/css/custom.css', { href: '/css/theme.css' }, 'https://example.com/external.css'],
   clientModules: ['./src/clientModules/route.js'],
   future: {
-    experimental_faster: true,
+    faster: true,
   },
   themes: [
     '@docusaurus/theme-mermaid',
