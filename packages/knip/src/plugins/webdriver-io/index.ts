@@ -1,6 +1,6 @@
 import type { Args } from '../../types/args.ts';
 import type { Plugin, ResolveConfig } from '../../types/config.ts';
-import { toConfig, toDependency, toEntry } from '../../util/input.ts';
+import { toConfig, toDependency, toEntry, toModule } from '../../util/input.ts';
 import type { Manifest } from '../../util/package-json.ts';
 import { isAbsolute } from '../../util/path.ts';
 import { resolvePackageManifestPath } from '../../util/resolve.ts';
@@ -9,6 +9,7 @@ import type { WebdriverIOConfig } from './types.ts';
 // https://webdriver.io/docs/configuration
 // https://github.com/webdriverio/webdriverio/blob/v10.1.1/packages/wdio-utils/src/initializePlugin.ts#L15-L46
 // https://github.com/webdriverio/webdriverio/blob/v10.1.1/packages/wdio-cli/src/run.ts#L11-L64
+// https://github.com/webdriverio/webdriverio/blob/v10.1.1/packages/wdio-cucumber-framework/src/index.ts#L460-L507
 
 const title = 'WebdriverIO';
 
@@ -43,8 +44,12 @@ const resolveConfig: ResolveConfig<WebdriverIOConfig> = async (config, options) 
     .flat(2)
     .filter((spec): spec is string => typeof spec === 'string');
 
+  const { require = [], import: imports = [], requireModule = [] } = cfg.cucumberOpts ?? {};
+
   return [
     ...specs.map(spec => toEntry(spec, { dir: options.configFileDir })),
+    ...[...require, ...imports].map(id => toEntry(id, { dir: options.cwd })),
+    ...getNames(requireModule).map(id => toModule(id, { dir: options.cwd })),
     ...toInputs([cfg.framework], 'framework'),
     ...toInputs([cfg.runner ?? 'local'], 'runner'),
     ...toInputs(cfg.reporters, 'reporter'),
