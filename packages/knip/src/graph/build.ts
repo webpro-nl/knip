@@ -315,14 +315,16 @@ export const build = timerify(async function build({
     )) {
       inputs.add(toEntry(filePath, { production: true }));
     }
+    const manifestPatterns: string[] = [];
     for (const identifier of entrySpecifiersFromManifest) {
+      const abs = prependDir(dir, identifier);
+      const mapped = toSourceMappedSpecifiers(workspace, abs, extensionGlobStr);
+      manifestPatterns.push(abs, ...mapped);
       if (identifier.startsWith('!') || isGitIgnored(join(dir, identifier))) continue;
       if (!identifier.startsWith('.') && !identifier.startsWith('/')) {
         const packageName = getPackageNameFromModuleSpecifier(identifier);
         if (packageName && dependencies.has(packageName)) continue;
       }
-      const abs = prependDir(dir, identifier);
-      const mapped = toSourceMappedSpecifiers(workspace, abs, extensionGlobStr);
       const hasWildcard = identifier.includes('*');
       const exists = hasWildcard
         ? _syncGlob({ patterns: [identifier, ...mapped], cwd: dir }).size > 0
@@ -429,7 +431,13 @@ export const build = timerify(async function build({
       } else if (!isConfig(input)) {
         const ws = (input.containingFilePath && chief.findWorkspaceByFilePath(input.containingFilePath)) || workspace;
         const resolvedFilePath = handleInput(input, ws);
+        if (configurationFiles && !resolvedFilePath) {
+          const abs = toAbsolute(specifier, input.dir ?? dirname(input.containingFilePath ?? filePath));
+          configurationFiles.entryPaths.add(abs);
+          for (const mapped of toSourceMappedSpecifiers(ws, abs, '')) configurationFiles.entryPaths.add(mapped);
+        }
         if (resolvedFilePath) {
+          configurationFiles?.entryPaths.add(resolvedFilePath);
           if (isDeferResolveEntry(input) && isIgnoredWorkspace(resolvedFilePath)) continue;
           if (options.isProduction && !input.production) {
             if (!input.optional) collector.addReferencedFile(resolvedFilePath);
@@ -438,6 +446,13 @@ export const build = timerify(async function build({
           }
         }
       }
+    }
+
+    if (configurationFiles) {
+      configurationFiles.addEntryPatterns(dir, manifestPatterns);
+      configurationFiles.addEntryPatterns(dir, worker.getEntryFilePatterns());
+      for (const map of [entryPatterns, entryPatternsSkipExports, productionPatterns, productionPatternsSkipExports])
+        for (const patterns of map.values()) configurationFiles.addEntryPatterns(dir, patterns);
     }
 
     const developmentMatchers: Array<(filePath: string) => boolean> = [];

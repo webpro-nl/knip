@@ -1,0 +1,15 @@
+{
+  "name": "@fixtures/session-entry-files",
+  "private": true,
+  "workspaces": ["packages/*"],
+  "scripts": {
+    "build": "node scripts/build.ts && node scripts/release",
+    "serve": "node dist/serve.js",
+    "test": "node --test"
+  },
+  "exports": {
+    "./features/*": "./dist/features/*.js",
+    "./styles/*": "./styles/*.ts",
+    "./styles/internal/*": null
+  }
+}

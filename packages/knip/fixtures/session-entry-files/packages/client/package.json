@@ -1,0 +1,14 @@
+{
+  "name": "@fixtures/session-entry-files-client",
+  "scripts": {
+    "test": "vitest --config config/vitest.config.ts"
+  },
+  "devDependencies": {
+    "@remix-run/dev": "*",
+    "tsup": "*",
+    "vitest": "*"
+  },
+  "tsup": {
+    "entry": ["lib/*.ts"]
+  }
+}
