@@ -8,6 +8,7 @@ import type { ElectronViteConfig } from './types.ts';
 
 // https://electron-vite.org/config/
 // https://github.com/alex8088/electron-vite/blob/v6.0.0/src/cli.ts
+// https://github.com/alex8088/electron-vite/blob/v6.0.0/src/plugins/electron.ts
 
 const title = 'electron-vite';
 
@@ -16,8 +17,8 @@ const enablers = ['electron-vite'];
 const config = ['electron.vite.config.{js,mjs,cjs,ts,mts,cts}'];
 
 const defaultEntry = {
-  main: 'src/main/index.{js,mjs,cjs,ts,mts,cts}',
-  preload: 'src/preload/index.{js,mjs,cjs,ts,mts,cts}',
+  main: 'src/main/{index,main}.{js,mjs,cjs,ts,mts,cts}',
+  preload: 'src/preload/{index,preload}.{js,mjs,cjs,ts,mts,cts}',
   renderer: 'src/renderer/index.html',
 };
 
