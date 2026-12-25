@@ -1,7 +1,7 @@
 import type { Plugin, ResolveConfig } from '../../types/config.ts';
 import { isFile, loadJSON } from '../../util/fs.ts';
 import { toDependency } from '../../util/input.ts';
-import { toAbsolute } from '../../util/path.ts';
+import { dirname, toAbsolute } from '../../util/path.ts';
 import { resolvePackageManifestPath } from '../../util/resolve.ts';
 import type { CapacitorConfig, CapacitorPlatform, CapacitorPluginPackage } from './types.ts';
 
@@ -39,7 +39,10 @@ const resolveConfig: ResolveConfig<CapacitorConfig> = async (config, { configFil
         const path = resolvePackageManifestPath(name, cwd);
         if (!path) continue;
         const pkg: CapacitorPluginPackage = await loadJSON(path);
-        if (automatic.some(platform => pkg.capacitor?.[platform])) plugins.add(name);
+        const isPlugin = pkg.capacitor
+          ? automatic.some(platform => pkg.capacitor?.[platform])
+          : isFile(dirname(path), 'plugin.xml');
+        if (isPlugin) plugins.add(name);
       }
     }
   }
