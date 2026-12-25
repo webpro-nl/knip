@@ -18,11 +18,11 @@ const resolveConfig: ResolveConfig<OclifConfig> = async (config, options) => {
   const inputs: Input[] = production.map(id => toEntry(id, { production: true }));
   for (const id of config.plugins ?? []) inputs.push(toDependency(id, { production: true }));
   for (const id of config.devPlugins ?? []) inputs.push(toDependency(id));
-  for (const hook of Object.values(config.hooks ?? {}).flat()) {
-    const id = typeof hook === 'string' ? hook : hook?.target;
+  for (const target of [config.helpClass, ...Object.values(config.hooks ?? {}).flat()]) {
+    const id = typeof target === 'string' ? target : target?.target;
     if (typeof id !== 'string') continue;
-    // Assumes the oclif generate layout: the source of a dist/ or lib/ hook path is in src/.
-    // Misses hooks in other build directories (e.g. build/) and in rootDir "." layouts (dist/src/...).
+    // Assumes the oclif generate layout: the source of a dist/ or lib/ path is in src/.
+    // Misses files in other build directories (e.g. build/) and in rootDir "." layouts (dist/src/...).
     // A lookup through tsconfig outDir and rootDir would find some of those.
     const path = id
       .replace(/^\.\//, '')
