@@ -13,7 +13,7 @@ test('Find dependencies and specs with the webdriver-io plugin', async () => {
 
   assert.deepEqual(counters, {
     ...baseCounters,
-    processed: 9,
-    total: 9,
+    processed: 12,
+    total: 12,
   });
 });

@@ -6,5 +6,10 @@ export type WebdriverIOConfig = {
     runner?: string | [string, unknown];
     reporters?: unknown[];
     services?: unknown[];
+    cucumberOpts?: {
+      require?: string[];
+      import?: string[];
+      requireModule?: unknown[];
+    };
   };
 };
