@@ -1,13 +1,17 @@
+import { DEFAULT_EXTENSIONS } from '../../constants.ts';
 import type { Args } from '../../types/args.ts';
 import type { Plugin, ResolveConfig } from '../../types/config.ts';
 import { toEntry, toEntryPath } from '../../util/input.ts';
-import { toAbsolute } from '../../util/path.ts';
+import { extname, toAbsolute } from '../../util/path.ts';
 import type { WranglerConfig } from './types.ts';
 
 // https://developers.cloudflare.com/workers/wrangler/configuration/
+// https://developers.cloudflare.com/workers/wrangler/commands/workers/
 // https://developers.cloudflare.com/workers/wrangler/custom-builds/
 // https://developers.cloudflare.com/pages/functions/routing/
 // https://github.com/cloudflare/workers-sdk/blob/41bacf7ce166b2151c858e06289d1711e41e4ff9/packages/wrangler/src/deployment-bundle/run-custom-build.ts
+// https://github.com/cloudflare/workers-sdk/blob/f6b0459f8873115869248c14c3f6e3ddee627322/packages/wrangler/src/dev/args.ts
+// https://github.com/cloudflare/workers-sdk/blob/f6b0459f8873115869248c14c3f6e3ddee627322/packages/wrangler/src/deployment-bundle/deploy-args.ts
 
 const title = 'Wrangler';
 
@@ -32,6 +36,13 @@ const resolveConfig: ResolveConfig<WranglerConfig> = async (config, options) => 
 
 const args: Args = {
   config: true,
+  boolean: ['dry-run', 'local', 'minify', 'remote', 'test-scheduled'],
+  resolveInputs: (parsed, { cwd }) => {
+    const [command, id] = parsed._;
+    return (command === 'dev' || command === 'deploy') && DEFAULT_EXTENSIONS.has(extname(String(id)))
+      ? [toEntryPath(id, { production: true, dir: cwd })]
+      : [];
+  },
 };
 
 const plugin: Plugin = {

@@ -801,6 +801,19 @@ test('getInputsFromScripts (postcss)', () => {
   t('postcss --u autoprefixer -o ./lib/css/react-redux-toastr.min.css ./lib/css/react-redux-toastr.min.css', [toBinary('postcss'), toModule('autoprefixer')]);
 });
 
+test('getInputsFromScripts (wrangler)', () => {
+  const wrangler = toBinary('wrangler');
+  const entry = toEntryPath('src/worker.ts', { production: true, dir: cwd });
+  t('wrangler dev src/worker.ts', [wrangler, entry]);
+  t('wrangler deploy --minify src/worker.ts', [wrangler, entry]);
+  t('wrangler deploy --dry-run src/worker.ts', [wrangler, entry]);
+  t('wrangler dev --local src/worker.ts', [wrangler, entry]);
+  t('wrangler dev --remote src/worker.ts', [wrangler, entry]);
+  t('wrangler dev --test-scheduled src/worker.ts', [wrangler, entry]);
+  t('wrangler deploy ./public', [wrangler]);
+  t('wrangler types src/worker-configuration.d.ts', [wrangler]);
+});
+
 test('getInputsFromScripts (commitlint)', () => {
   t('commitlint -x @commitlint/config-conventional --edit', [toBinary('commitlint'), toDependency('@commitlint/config-conventional')]);
   t('commitlint -x angular', [toBinary('commitlint'), toDependency('commitlint-config-angular')]);
