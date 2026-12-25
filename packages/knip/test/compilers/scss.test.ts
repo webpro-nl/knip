@@ -20,11 +20,13 @@ test('Built-in compiler for SCSS', async () => {
   assert(!('base/index.scss' in issues.files));
   assert(!('layout/_index.scss' in issues.files));
   assert(!('style.css' in issues.files));
+  assert(!('print.scss' in issues.files));
+  assert(!('_shadows.scss' in issues.files));
 
   assert.deepEqual(counters, {
     ...baseCounters,
     files: 2,
-    processed: 25,
-    total: 25,
+    processed: 27,
+    total: 27,
   });
 });
