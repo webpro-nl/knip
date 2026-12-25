@@ -12,7 +12,8 @@
 @use "./layout/" as *;
 @forward "./mixins";
 @forward "./utils" as util-*;
-@import "./legacy";
+@import "./legacy", "print",
+  "shadows";
 @use "./style.css";
 
 .icon {
