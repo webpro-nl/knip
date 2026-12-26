@@ -1,0 +1,3 @@
+{
+  "apps": [{ "name": "mailer", "script": "src/mailer.js" }]
+}
