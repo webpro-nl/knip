@@ -1,0 +1,10 @@
+{
+  "name": "@plugins/svgr-workspace__app",
+  "scripts": {
+    "build": "svgr --config-file ../common/svgr.config.cjs --out-dir src/icons -- assets"
+  },
+  "devDependencies": {
+    "@svgr/cli": "*",
+    "@svgr/plugin-jsx": "*"
+  }
+}

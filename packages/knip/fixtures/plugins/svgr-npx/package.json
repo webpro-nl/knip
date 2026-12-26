@@ -1,0 +1,13 @@
+{
+  "name": "@plugins/svgr-npx",
+  "scripts": {
+    "build": "npx @svgr/cli --config-file conf/icons.cjs --out-dir src/icons -- assets",
+    "optimize": "npx --yes @svgr/cli --config-file conf/custom icon.svg",
+    "format": "npx @svgr/cli --config-file 123 icon.svg"
+  },
+  "devDependencies": {
+    "@svgr/plugin-jsx": "*",
+    "@svgr/plugin-prettier": "*",
+    "@svgr/plugin-svgo": "*"
+  }
+}

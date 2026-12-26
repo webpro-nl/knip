@@ -1,11 +1,13 @@
 {
   "name": "@plugins/svgr",
   "scripts": {
-    "build": "svgr --template svgr/template.js --index-template svgr/index-template.js --out-dir src/icons -- assets"
+    "build": "npx @svgr/cli --config-file svgr.overridden.cjs --config-file svgr.icons.config.cjs --template svgr/template.js --index-template svgr/index-template.js --out-dir src/icons -- assets",
+    "preview": "svgr --no-runtime-config --config-file svgr.disabled.cjs icon.svg"
   },
   "devDependencies": {
     "@svgr/cli": "*",
     "@svgr/plugin-jsx": "*",
+    "@svgr/plugin-prettier": "*",
     "@svgr/plugin-svgo": "*"
   }
 }

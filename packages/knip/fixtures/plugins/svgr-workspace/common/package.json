@@ -1,0 +1,6 @@
+{
+  "name": "@plugins/svgr-workspace__common",
+  "devDependencies": {
+    "@svgr/plugin-svgo": "*"
+  }
+}
