@@ -12,7 +12,8 @@ unused entries with [auto-fix][1].
 
 Knip reads catalogs from the first applicable location:
 
-- `pnpm-workspace.yaml` — the `catalog` (default) and `catalogs` (named) keys
+- `pnpm-workspace.yaml` — the `catalog` (default) and `catalogs` (named) keys,
+  including the grouped `catalog.entries` form
 - `.yarnrc.yml` — the `catalog` and `catalogs` keys
 - `package.json` — the `catalog` and `catalogs` keys
 - `package.json#workspaces` — the `catalog` and `catalogs` keys (Bun)

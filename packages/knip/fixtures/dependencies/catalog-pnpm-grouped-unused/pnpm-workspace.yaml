@@ -1,0 +1,7 @@
+catalog:
+  unused: prune
+  mode: strict
+  defaultSaveTarget: default
+  entries: # Default versions
+    react: ^18.0.0
+    lodash: ^4.17.21
