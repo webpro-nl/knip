@@ -1,0 +1,7 @@
+{
+  "name": "@plugins/remark-workspace__common",
+  "devDependencies": {
+    "remark-frontmatter": "*",
+    "unified-prettier": "*"
+  }
+}

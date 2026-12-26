@@ -1,0 +1,4 @@
+plugins:
+  gfm: false
+  lint-maximum-line-length: false
+  ./headings.mjs: false

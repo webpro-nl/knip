@@ -1,0 +1,8 @@
+{
+  "name": "@plugins/remark-workspace",
+  "workspaces": ["common", "docs"],
+  "devDependencies": {
+    "rehype-stringify": "*",
+    "vfile-reporter": "*"
+  }
+}
