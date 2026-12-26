@@ -1,7 +1,11 @@
+import type { Args } from '../../types/args.ts';
 import type { Plugin, ResolveConfig } from '../../types/config.ts';
-import { type Input, toEntryPath } from '../../util/input.ts';
+import { type Input, toConfig, toEntryPath } from '../../util/input.ts';
 import { extname, isAbsolute, join } from '../../util/path.ts';
 import type { PM2Application, PM2Config } from './types.ts';
+
+// https://pm2.keymetrics.io/docs/usage/application-declaration/
+// https://github.com/Unitech/pm2/blob/v7.1.4/lib/Common.js
 
 const title = 'pm2';
 
@@ -33,11 +37,19 @@ const resolveConfig: ResolveConfig<PM2Config> = (config, { cwd }) => {
   return entries;
 };
 
+const isConfigFile = (id: string) => /\.(json|ya?ml|config\.[cm]?js)$/.test(id);
+
+const args: Args = {
+  binaries: ['pm2', 'pm2-runtime'],
+  resolveInputs: (parsed, { cwd }) => parsed._.filter(isConfigFile).map(id => toConfig('pm2', id, { dir: cwd })),
+};
+
 const plugin: Plugin = {
   title,
   enablers,
   config,
   resolveConfig,
+  args,
 };
 
 export default plugin;
