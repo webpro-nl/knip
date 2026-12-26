@@ -1,0 +1,8 @@
+name: Build
+description: Build the project
+runs:
+  using: composite
+  steps:
+    - uses: ./tools/prepare
+    - run: node "$GITHUB_ACTION_PATH/build.js"
+      shell: bash

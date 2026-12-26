@@ -1,8 +1,8 @@
 import type { IsPluginEnabled, Plugin, PluginOptions, ResolveConfig } from '../../types/config.ts';
 import { hasFileWithExtension } from '../../util/fs.ts';
-import { type Input, isDeferResolveEntry, toEntryPath } from '../../util/input.ts';
+import { type Input, isDeferResolveEntry, toConfig, toEntryPath } from '../../util/input.ts';
 import { findByKeyDeep } from '../../util/object.ts';
-import { join, relative } from '../../util/path.ts';
+import { isSameOrAncestor, join, relative } from '../../util/path.ts';
 import type { Job, Runs, Step } from './types.ts';
 
 // https://docs.github.com/en/actions/using-workflows/workflow-syntax-for-github-actions
@@ -58,6 +58,13 @@ export const resolveConfig: ResolveConfig = async (config, options) => {
     const path = action?.with?.path;
     const jobWorkingDir = steps.defaults?.run?.['working-directory'] ?? workflowWorkingDir;
     for (const step of jobSteps) {
+      if (step.uses?.startsWith('./')) {
+        const actionDir = join(rootCwd, path ? relative(path, step.uses) : step.uses);
+        if (isSameOrAncestor(rootCwd, actionDir)) {
+          inputs.add(toConfig('github-actions', join(actionDir, 'action.yml')));
+          inputs.add(toConfig('github-actions', join(actionDir, 'action.yaml')));
+        }
+      }
       const workingDir = step['working-directory'] ?? jobWorkingDir;
       const dir = join(rootCwd, path && workingDir ? relative(path, workingDir) : workingDir ? workingDir : '.');
       if (step.run) {

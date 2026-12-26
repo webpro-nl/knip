@@ -48,8 +48,8 @@ test('Find dependencies and literal action entries with the GitHub Actions plugi
     binaries: 9,
     unresolved: 2,
     files: 1,
-    processed: 15,
-    total: 15,
+    processed: 18,
+    total: 18,
   });
 });
 
@@ -64,7 +64,7 @@ test('Find dependencies with the GitHub Actions plugin when cwd has a trailing s
     binaries: 9,
     unresolved: 2,
     files: 1,
-    processed: 15,
-    total: 15,
+    processed: 18,
+    total: 18,
   });
 });

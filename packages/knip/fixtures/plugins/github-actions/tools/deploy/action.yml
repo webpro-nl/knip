@@ -1,0 +1,5 @@
+name: Deploy
+description: Deploy the build
+runs:
+  using: node24
+  main: deploy.js
