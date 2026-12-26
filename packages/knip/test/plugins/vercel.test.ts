@@ -16,6 +16,7 @@ const frameworkCwd = resolve('fixtures/plugins/vercel-framework');
 const functionsJsonCwd = resolve('fixtures/plugins/vercel-functions-json');
 const proxyCwd = resolve('fixtures/plugins/vercel-proxy');
 const commandsCwd = resolve('fixtures/plugins/vercel-commands');
+const servicesCwd = resolve('fixtures/plugins/vercel-services');
 
 test('Find dependencies with the vercel plugin', async () => {
   const options = await createOptions({ cwd });
@@ -173,3 +174,17 @@ test('Find scripts in Vercel commands', async () => {
     total: 3,
   });
 });
+
+for (const isProduction of [false, true]) {
+  test(`Find the entrypoints of Vercel services in place of functions in the api directory (production: ${isProduction})`, async () => {
+    const { issues, counters } = await main(await createOptions({ cwd: servicesCwd, isProduction }));
+
+    assert.deepEqual(Object.keys(issues.files), ['api/unused.ts']);
+    assert.deepEqual(counters, {
+      ...baseCounters,
+      files: 1,
+      processed: 5,
+      total: 5,
+    });
+  });
+}
