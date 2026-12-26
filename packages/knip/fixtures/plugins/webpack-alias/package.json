@@ -1,0 +1,11 @@
+{
+  "name": "webpack-alias",
+  "private": true,
+  "scripts": {
+    "build": "webpack"
+  },
+  "devDependencies": {
+    "webpack": "*",
+    "webpack-cli": "*"
+  }
+}
