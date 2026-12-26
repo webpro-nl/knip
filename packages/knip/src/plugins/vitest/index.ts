@@ -14,6 +14,7 @@ import { getPackInputs, getTaskInputs } from '../vite-plus/index.ts';
 import { getConfigEnvs } from '../vite/config-env.ts';
 import { getIndexHtmlInputs, toRootAlias } from '../vite/helpers.ts';
 import { getAliasInputs, getExternalReporters, toEnvDependency } from './helpers.ts';
+import { createImportActualVisitor } from './visitors/import-actual.ts';
 import type {
   AliasOptions,
   ConfigEnv,
@@ -351,6 +352,7 @@ const args: Args = {
 
 const registerVisitors: Plugin['registerVisitors'] = ({ ctx, registerVisitor }) => {
   registerVisitor(createMockVisitor(ctx, { module: 'vitest', objects: ['vi'], methods: ['mock'] }));
+  registerVisitor(createImportActualVisitor(ctx));
 };
 
 const plugin: Plugin = {
