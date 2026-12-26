@@ -293,7 +293,7 @@
           "knip.editor.exports.quickfix.enabled": {
             "type": "boolean",
             "default": true,
-            "description": "Enable quickfixes for unused exports and members of exported classes and enums"
+            "description": "Enable quickfixes for unused exports and members of exported enums and namespaces"
           },
           "knip.editor.exports.quickfix.jsdocTags": {
             "type": "array",

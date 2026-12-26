@@ -241,10 +241,10 @@ Shortcut to report only all types of dependency issues:
 
 ### `--exports`
 
-Shortcut to report only all types of export issues:
+Shortcut to report only export issues:
 
 ```sh
---include exports,nsExports,types,nsTypes,enumMembers,namespaceMembers,duplicates
+--include exports,types,enumMembers,namespaceMembers,duplicates
 ```
 
 ### `--files`
