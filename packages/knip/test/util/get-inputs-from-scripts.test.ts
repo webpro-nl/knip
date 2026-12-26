@@ -942,6 +942,40 @@ test('getInputsFromScripts (babel-node)', () => {
   t('babel-node -- ./main.ts --presets react', [bin, ts]);
 });
 
+test('getInputsFromScripts (svgr)', () => {
+  const bin = toBinary('svgr');
+  const config = toConfig('svgr', 'svgr.icons.config.cjs', { dir: cwd });
+  t('svgr --config-file svgr.icons.config.cjs -- ./assets/icons', [bin, config]);
+  t('svgr --config-file=svgr.icons.config.cjs', [bin, config]);
+  t('svgr --config-file 123', [bin, toConfig('svgr', '123', { dir: cwd })]);
+  t('svgr --config-file base.cjs --config-file svgr.icons.config.cjs', [bin, config]);
+  t('svgr --config-file base.cjs --config-file=', [bin]);
+  t('svgr --config-file base.cjs --config-file', [bin]);
+  t('svgr --config-file', [bin]);
+  t('svgr --no-runtime-config --config-file icons.cjs --template icon.js', [bin, toEntryPath('icon.js', { dir: cwd })]);
+  t('svgr --config-file icons.cjs --no-runtime-config --no-runtime-config', [bin]);
+  const dir = join(cwd, 'icons');
+  t('cd icons && svgr --config-file config.json --template icon.js --index-template index.js', [toBinary('cd'), toBinary('svgr', { dir: cwd }), toConfig('svgr', 'config.json', { dir }), toEntryPath('icon.js', { dir }), toEntryPath('index.js', { dir })]);
+});
+
+test('getInputsFromScripts (@svgr/cli)', () => {
+  const args = '--config-file conf/custom --template icon.js --index-template index.js';
+  const files = [toConfig('svgr', 'conf/custom', { dir: cwd }), toEntryPath('icon.js', { dir: cwd }), toEntryPath('index.js', { dir: cwd })];
+  const inputs = [toDependency('@svgr/cli', opt), ...files];
+  t(`npx @svgr/cli ${args}`, inputs);
+  t(`npx --yes @svgr/cli ${args}`, inputs);
+  t(`npx @svgr/cli@8.1.0 ${args}`, inputs);
+  t(`npx --no-install @svgr/cli ${args}`, [toDependency('@svgr/cli'), ...files]);
+  t(`pnpm dlx @svgr/cli ${args}`, inputs);
+});
+
+test('getInputsFromScripts (svgr templates)', () => {
+  const bin = toBinary('svgr');
+  t('svgr --template --index-template', [bin]);
+  t('svgr --template icon.js --template= --index-template= --index-template index.js', [bin, toEntryPath('icon.js', { dir: cwd }), toEntryPath('index.js', { dir: cwd })]);
+  t('svgr --template a.js --template=b.js --index-template c.js --index-template=d.js', [bin, toEntryPath('a.js', { dir: cwd }), toEntryPath('b.js', { dir: cwd }), toEntryPath('c.js', { dir: cwd }), toEntryPath('d.js', { dir: cwd })]);
+});
+
 test('getInputsFromScripts (ts-node-dev)', () => {
   t('ts-node-dev ./main.ts', [toBinary('ts-node-dev'), ts]);
   t('ts-node-dev --respawn --transpile-only ./main.ts', [toBinary('ts-node-dev'), ts]);

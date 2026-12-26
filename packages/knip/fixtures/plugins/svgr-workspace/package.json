@@ -1,0 +1,7 @@
+{
+  "name": "@plugins/svgr-workspace",
+  "workspaces": ["app", "common"],
+  "devDependencies": {
+    "@svgr/plugin-prettier": "*"
+  }
+}
