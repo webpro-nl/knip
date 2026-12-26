@@ -15,3 +15,11 @@ export interface ArchiveMeta {
 }
 
 export interface EventBusEvents {}
+
+export interface EventDefaults {
+  retries: number;
+}
+
+const defaults: EventDefaults = { retries: 3, timeout: 100 };
+
+export const getDefaults = () => defaults;

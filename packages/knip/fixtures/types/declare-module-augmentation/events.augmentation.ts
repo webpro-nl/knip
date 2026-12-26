@@ -5,6 +5,10 @@ declare module './events.js' {
     'entity:created': EntityWithMeta;
     'entity:updated': BaseEntity & { revision: number };
   }
+
+  interface EventDefaults {
+    timeout: number;
+  }
 }
 
 declare module '#events' {

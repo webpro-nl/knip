@@ -507,7 +507,7 @@ export const collectAugmentationRefs = (node: TSModuleDeclaration): string[] => 
       for (const d of decl.declarations) if (d.id.type === 'Identifier') declared.add(d.id.name);
   }
 
-  const refs: string[] = [];
+  const refs = [...declared];
   const seen = new Set<string>();
   const add = (ref: any) => {
     if (ref?.type === 'Identifier' && !declared.has(ref.name) && !seen.has(ref.name)) {
