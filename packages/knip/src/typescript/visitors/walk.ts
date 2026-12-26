@@ -6,6 +6,7 @@ import {
   type Program,
   type Span,
   type TSInterfaceDeclaration,
+  type TSImportType,
   type TSImportTypeQualifier,
   type TSPropertySignature,
   type TSTypeName,
@@ -410,6 +411,22 @@ const _addQualifiedRefs = (internalImport: ImportMaps, rootName: string, members
   }
 };
 
+const _addImportType = (node: TSImportType, rootName: string | undefined, members: string[]) => {
+  if (!isStringLiteral(node.source)) return;
+  const specifier = getStringValue(node.source)!;
+  const filePath = state.addImport(
+    specifier,
+    rootName,
+    undefined,
+    undefined,
+    node.source.start,
+    IMPORT_FLAGS.TYPE_ONLY
+  );
+  if (!filePath || !rootName) return;
+  const internalImport = state.internal.get(filePath);
+  if (internalImport) _addQualifiedRefs(internalImport, rootName, members);
+};
+
 const _addShadowRange = (name: string, range: [number, number]) => {
   const ranges = state.shadowScopes.get(name);
   if (ranges) ranges.push(range);
@@ -761,17 +778,16 @@ const coreVisitorObject: VisitorObject = {
     }
   },
   TSImportType(node) {
-    const src = node.source;
-    if (isStringLiteral(src)) {
-      const specifier = getStringValue(src)!;
-      const qualifier = node.qualifier ? _splitQualifiedName(node.qualifier) : undefined;
-      const rootName = qualifier?.root.type === 'Identifier' ? qualifier.root.name : undefined;
-      const filePath = state.addImport(specifier, rootName, undefined, undefined, src.start, IMPORT_FLAGS.TYPE_ONLY);
-      if (filePath && qualifier && rootName) {
-        const internalImport = state.internal.get(filePath);
-        if (internalImport) _addQualifiedRefs(internalImport, rootName, qualifier.members);
-      }
-    }
+    const qualifier = node.qualifier ? _splitQualifiedName(node.qualifier) : undefined;
+    const rootName = qualifier?.root.type === 'Identifier' ? qualifier.root.name : undefined;
+    _addImportType(node, rootName, qualifier?.members ?? []);
+  },
+  TSIndexedAccessType(node) {
+    if (node.indexType.type !== 'TSLiteralType' || !isStringLiteral(node.indexType.literal)) return;
+    let object = node.objectType;
+    while (object.type === 'TSParenthesizedType') object = object.typeAnnotation;
+    if (object.type !== 'TSTypeQuery' || object.exprName.type !== 'TSImportType' || object.exprName.qualifier) return;
+    _addImportType(object.exprName, getStringValue(node.indexType.literal), []);
   },
 
   TSImportEqualsDeclaration(node) {

@@ -4,6 +4,8 @@ let externalModule: typeof import('external') | undefined;
 
 type Apple = import('./fruits').Apple;
 let banana: typeof import('./fruits').banana | undefined;
+let elderberry: typeof import('./fruits')['elderberry'] | undefined;
+let fig: (typeof import('./fruits'))['fig'] | undefined;
 type Lemon = import('./fruits').Citrus.Lemon;
 type Season = import('./fruits').Season;
 

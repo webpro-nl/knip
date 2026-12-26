@@ -13,3 +13,7 @@ export enum Season {
 }
 
 export const cherry = 1;
+
+export const elderberry = 1;
+
+export const fig = 1;
