@@ -1,10 +1,12 @@
 import type { IsPluginEnabled, Plugin, ResolveConfig } from '../../types/config.ts';
 import { isFile } from '../../util/fs.ts';
 import { type Input, toEntry } from '../../util/input.ts';
+import { join } from '../../util/path.ts';
 import { hasDependency } from '../../util/plugin.ts';
 
 // https://vercel.com/docs/project-configuration
 // https://vercel.com/docs/functions/runtimes/node-js
+// https://vercel.com/docs/services/config-reference
 // https://github.com/vercel/vercel/blob/84878e532142f0ac584953695658b324eb9e5b80/packages/fs-detectors/src/detect-builders.ts#L249-L263
 // https://github.com/vercel/vercel/blob/84878e532142f0ac584953695658b324eb9e5b80/packages/fs-detectors/src/detect-builders.ts#L571-L594
 // https://github.com/vercel/vercel/blob/84878e532142f0ac584953695658b324eb9e5b80/packages/fs-detectors/src/detect-builders.ts#L804-L812
@@ -13,6 +15,8 @@ import { hasDependency } from '../../util/plugin.ts';
 // https://github.com/vercel/vercel/blob/155eacfa16840e68ae54bc50ee72fc8e16733857/packages/static-build/src/index.ts#L643-L648
 // https://github.com/vercel/vercel/blob/155eacfa16840e68ae54bc50ee72fc8e16733857/packages/cli/src/util/config/constants.ts#L1-L7
 // https://github.com/vercel/vercel/blob/155eacfa16840e68ae54bc50ee72fc8e16733857/packages/cli/src/util/compile-vercel-config.ts#L330
+// https://github.com/vercel/vercel/blob/1171826449869b98c484b5932583f70cace3f924/internals/cli-builder-integration/src/detect-builders-with-services.ts#L72-L77
+// https://github.com/vercel/vercel/blob/1171826449869b98c484b5932583f70cace3f924/packages/fs-detectors/src/services/resolve-v2.ts#L651-L655
 
 const title = 'Vercel';
 
@@ -38,6 +42,7 @@ type VercelConfig = {
   builds?: { src?: string; use: string }[];
   framework?: string | null;
   proxy?: { entrypoint?: string };
+  services?: Record<string, { root: string; entrypoint?: string }>;
   buildCommand?: string | null;
   devCommand?: string | null;
   installCommand?: string | null;
@@ -45,7 +50,7 @@ type VercelConfig = {
   functions?: Record<string, { includeFiles?: string }>;
 };
 
-// With a non-empty `builds`, Vercel doesn't detect the functions in `api` and deploys only what `builds` lists
+// With a non-empty `builds` or `services`, Vercel doesn't detect the functions in `api` and deploys only what those list
 const resolveConfig: ResolveConfig<VercelConfig | { config: VercelConfig }> = (exported, options) => {
   const localConfig = 'config' in exported ? exported.config : exported;
   const inputs: Input[] = [];
@@ -61,11 +66,18 @@ const resolveConfig: ResolveConfig<VercelConfig | { config: VercelConfig }> = (e
   // Vercel runs the build and dev commands with `node_modules/.bin` in the `PATH`, the install command without
   inputs.push(...toScriptInputs(localConfig.installCommand, true));
   for (const script of [localConfig.buildCommand, localConfig.devCommand]) inputs.push(...toScriptInputs(script));
-  const framework = localConfig.framework ?? '';
-  if (!frameworksWithoutApi.has(framework)) for (const id of functions) inputs.push(toEntry(id, { production: true }));
   const proxy = localConfig.proxy?.entrypoint;
   if (proxy) inputs.push(toEntry(proxy, { production: true }));
-  else if (framework !== 'storybook') inputs.push(toEntry(middleware, { production: true }));
+  const services = Object.values(localConfig.services ?? {});
+  if (services.length > 0) {
+    for (const { root, entrypoint } of services) {
+      if (entrypoint) inputs.push(toEntry(join(root, entrypoint), { production: true }));
+    }
+    return inputs;
+  }
+  const framework = localConfig.framework ?? '';
+  if (!frameworksWithoutApi.has(framework)) for (const id of functions) inputs.push(toEntry(id, { production: true }));
+  if (!proxy && framework !== 'storybook') inputs.push(toEntry(middleware, { production: true }));
   const functionsConfig = localConfig.functions ?? {};
   for (const pattern in functionsConfig) {
     const includeFiles = functionsConfig[pattern].includeFiles;
