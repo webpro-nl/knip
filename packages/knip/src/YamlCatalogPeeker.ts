@@ -8,7 +8,7 @@ function matchesKey(line: string, indent: string, key: string) {
   );
 }
 
-function isGroupedEntriesKey(line: string, indent: string) {
+export function isGroupedEntriesKey(line: string, indent: string) {
   if (!matchesKey(line, indent, 'entries')) return false;
   const value = line.slice(line.indexOf(':') + 1).trim();
   return value === '' || value === '{}' || value.startsWith('#');

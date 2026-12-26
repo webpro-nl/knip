@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import { main } from '../../src/index.ts';
 import { join } from '../../src/util/path.ts';
+import baseCounters from '../helpers/baseCounters.ts';
 import { copyFixture } from '../helpers/copy-fixture.ts';
 import { createOptions } from '../helpers/create-options.ts';
 
@@ -29,6 +30,24 @@ catalog:
 catalogs:
   frontend:
     vue: ^3.0.0
+`
+  );
+});
+
+test('Keep an empty grouped catalog after removing all entries', async () => {
+  const cwd = await copyFixture('fixtures/dependencies/catalog-pnpm-grouped-unused');
+  const options = await createOptions({ cwd, isFix: true, fixTypes: ['catalog'] });
+  await main(options);
+
+  const { counters } = await main(await createOptions({ cwd }));
+  assert.deepEqual(counters, baseCounters);
+  assert.equal(
+    await readFile(join(cwd, 'pnpm-workspace.yaml'), 'utf8'),
+    `catalog:
+  unused: prune
+  mode: strict
+  defaultSaveTarget: default
+  entries: {} # Default versions
 `
   );
 });
