@@ -87,6 +87,7 @@ export class ProjectPrincipal {
   deletedFiles = new Set<string>();
   private onPathAdded: ((filePath: string) => void) | undefined;
   private onNonProjectSpecifier: ((specifier: string, filePath: string) => void) | undefined;
+  private onNonProjectFile: ((filePath: string, parseResult: ParseResult, sourceText: string) => void) | undefined;
 
   constructor(
     options: MainOptions,
@@ -234,9 +235,11 @@ export class ProjectPrincipal {
       sourceText: string,
       cachedFile?: FileNode
     ) => Iterable<string> | undefined,
-    onNonProjectSpecifier: (specifier: string, filePath: string) => void
+    onNonProjectSpecifier: (specifier: string, filePath: string) => void,
+    onNonProjectFile: (filePath: string, parseResult: ParseResult, sourceText: string) => void
   ) {
     this.onNonProjectSpecifier = onNonProjectSpecifier;
+    this.onNonProjectFile = onNonProjectFile;
     this.resolvedFiles.clear();
     const visited = new Set(this.entryPaths);
     for (const filePath of this.programPaths) visited.add(filePath);
@@ -283,6 +286,7 @@ export class ProjectPrincipal {
           const internalPaths = analyzeFile(filePath, result, sourceText);
           if (internalPaths) for (const p of internalPaths) enqueue(p);
         } else {
+          onNonProjectFile(filePath, result, sourceText);
           for (const specifier of extractSpecifiers(result, sourceText, filePath)) {
             onNonProjectSpecifier(specifier, filePath);
             const resolved = this.resolveSpecifier(specifier, filePath);
@@ -313,6 +317,7 @@ export class ProjectPrincipal {
         const result = tryParseFile(filePath, sourceText);
         if (!result) continue;
         const isProjectPath = this.projectPaths.has(filePath);
+        if (!isProjectPath) this.onNonProjectFile?.(filePath, result, sourceText);
         for (const specifier of extractSpecifiers(result, sourceText, filePath)) {
           const resolved = this.resolveSpecifier(specifier, filePath);
           if (isProjectPath) onProjectSpecifier(specifier, filePath, resolved);
@@ -354,7 +359,8 @@ export class ProjectPrincipal {
   ) {
     if (cachedFile) return cachedFile;
 
-    const cached = this.getCachedFile(filePath);
+    const isProjectPath = this.projectPaths.has(filePath);
+    const cached = isProjectPath && this.getCachedFile(filePath);
     if (cached) return cached;
 
     const skipExports = this.skipExportsAnalysis.has(filePath);
@@ -381,7 +387,7 @@ export class ProjectPrincipal {
       this.pluginVisitorObjects.length > 0 ? this.pluginCtx : undefined,
       parseResult
     );
-    if (this.projectPaths.has(filePath)) this.cache.setFileData(filePath, copyFileNode(file));
+    if (isProjectPath) this.cache.setFileData(filePath, copyFileNode(file));
     return file;
   }
 

@@ -162,6 +162,11 @@ export const getSessionHandler = (
       clearModuleResolutionCaches();
       invalidateCache(graph);
 
+      // Reset the graph before the walk, which adds the imports of gitignored files to it
+      const isRebuild = added.size > 0 || deleted.size > 0;
+      if (isRebuild) graph.clear();
+      else for (const file of graph.values()) file.importedBy = undefined;
+
       subpathReferences.reset();
       const filePaths = await principal.getUsedResolvedFiles((specifier, filePath, importedFilePath) =>
         subpathReferences.add(specifier, filePath, importedFilePath)
@@ -172,8 +177,7 @@ export const getSessionHandler = (
       for (const filePath of added) unreferencedFiles.add(filePath);
       for (const filePath of deleted) unreferencedFiles.delete(filePath);
 
-      if (added.size > 0 || deleted.size > 0) {
-        graph.clear();
+      if (isRebuild) {
         principal.cache.setPaths(principal.projectPaths);
         for (const filePath of filePaths) {
           const workspace = chief.findWorkspaceByFilePath(filePath);
@@ -183,9 +187,7 @@ export const getSessionHandler = (
         }
       } else {
         for (const [filePath, file] of graph) {
-          if (filePaths.has(filePath)) {
-            file.importedBy = undefined;
-          } else {
+          if (!filePaths.has(filePath) && !file.importedBy) {
             graph.delete(filePath);
             analyzedFiles.delete(filePath);
             const workspace = chief.findWorkspaceByFilePath(filePath);

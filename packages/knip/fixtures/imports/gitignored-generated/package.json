@@ -5,6 +5,6 @@
     "kleur": "*"
   },
   "knip": {
-    "project": ["index.ts!"]
+    "project": ["index.ts!", "types.ts!"]
   }
 }

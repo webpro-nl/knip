@@ -84,7 +84,9 @@ analyze depends on it being complete by the time build finishes.
   parallelism attempt; see [PERFORMANCE.md][perf]).
 - **Reachable ≠ analyzed.** Project files are fully analyzed (exports + refs).
   Files reached only as bare or non-project imports are parsed _just_ to extract
-  onward specifiers (`extractSpecifiers`), not analyzed. Three sets to keep
+  onward specifiers (`extractSpecifiers`), not analyzed. The exception is a
+  gitignored file: its imports are folded into `importedBy` of the files it
+  imports, but its own exports and issues are not collected. Three sets to keep
   straight: `projectPaths` (globbed candidates) ⊇ `resolvedFiles` (reached +
   parsed) vs `analyzedFiles` (fully analyzed). Unused files = `projectPaths`
   minus reached.

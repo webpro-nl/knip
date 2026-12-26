@@ -590,6 +590,7 @@ export const build = timerify(async function build({
     isReportExports: options.isReportExports,
     tags: options.tags,
   };
+  const analyzeImportsOpts: GetImportsAndExportsOptions = { ...analyzeOpts, isReportExports: false };
 
   const analyzeSourceFile = (
     filePath: string,
@@ -763,6 +764,11 @@ export const build = timerify(async function build({
       if (!packageName || !isGitIgnored(filePath)) return;
       const workspace = chief.findWorkspaceByFilePath(filePath);
       if (workspace) deputy.maybeAddReferencedExternalDependency(workspace, packageName, { specifier });
+    },
+    (filePath, parseResult, sourceText) => {
+      if (!options.isReportExports || !isGitIgnored(filePath)) return;
+      const file = principal.analyzeSourceFile(filePath, sourceText, analyzeImportsOpts, false, parseResult);
+      updateImportMap(file, file.imports.internal, graph);
     }
   );
 

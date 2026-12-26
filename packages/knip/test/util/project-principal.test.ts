@@ -21,6 +21,7 @@ test('Analysis errors fail the walk instead of silently skipping the file', asyn
       () => {
         throw new Error('analysis failed');
       },
+      () => undefined,
       () => undefined
     ),
     { message: 'analysis failed' }

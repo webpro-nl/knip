@@ -64,8 +64,8 @@ to disable this behavior.
 
 Knip applies the rules in `.gitignore` files and `.git/info/exclude` itself. The
 global excludes file is not read, and matching is case-sensitive. A tracked file
-that matches a rule is ignored too. A dependency used only in ignored files is
-reported as unused, unless one of those files is imported, directly or
+that matches a rule is ignored too. A dependency or export used only in ignored
+files is reported as unused, unless one of those files is imported, directly or
 indirectly, from an entry file.
 
 ## Configuring project files

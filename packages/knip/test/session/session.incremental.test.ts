@@ -239,6 +239,44 @@ test('a session credits dependencies when a gitignored file is first imported', 
   await assertFresh(session, options);
 });
 
+test('a session credits exports imported by gitignored files after edits, additions and deletions', async t => {
+  const cwd = await setup(t, 'imports/gitignored-generated');
+  const entry = join(cwd, 'index.ts');
+  await writeFile(join(cwd, 'chain.prebuilt.ts'), "export * from './link.prebuilt.js';\n");
+  await writeFile(join(cwd, 'link.prebuilt.ts'), "export { Color } from './types.js';\n");
+  const options = await createOptions({ cwd, isSession: true });
+  const session = await createSession(options);
+  const getUnusedTypes = () => Object.keys(session.getIssues().issues.types['types.ts']);
+  assert.deepEqual(getUnusedTypes(), ['Color', 'Size']);
+
+  const imports = "import './message.prebuilt.js';\nimport type { Color } from './chain.prebuilt.js';\n";
+  await writeFile(entry, `${imports}import './text.prebuilt.js';\n`);
+  await session.handleFileChanges([{ type: 'modified', filePath: 'index.ts' }]);
+  assert.deepEqual(getUnusedTypes(), ['Size']);
+  await assertFresh(session, options);
+
+  await writeFile(
+    join(cwd, 'types.ts'),
+    'export type Text = string;\nexport type Color = string;\nexport type Rank = 1;\n'
+  );
+  await session.handleFileChanges([{ type: 'modified', filePath: 'types.ts' }]);
+  assert.deepEqual(getUnusedTypes(), ['Rank']);
+  await assertFresh(session, options);
+
+  await writeFile(entry, imports);
+  await session.handleFileChanges([{ type: 'modified', filePath: 'index.ts' }]);
+  assert.deepEqual(getUnusedTypes(), ['Text', 'Rank']);
+  await assertFresh(session, options);
+
+  await rm(join(cwd, 'types.ts'));
+  await session.handleFileChanges([{ type: 'deleted', filePath: 'types.ts' }]);
+  assert.deepEqual(session.getIssues().issues.types, {});
+  await writeFile(join(cwd, 'types.ts'), 'export type Color = string;\nexport type Rank = 1;\n');
+  await session.handleFileChanges([{ type: 'added', filePath: 'types.ts' }]);
+  assert.deepEqual(getUnusedTypes(), ['Rank']);
+  await assertFresh(session, options);
+});
+
 test('subpath references from files outside the project are collected in sessions', async t => {
   const cwd = await setup(t, 'session-subpaths');
   const options = await createOptions({ cwd, isSession: true, args: { config: 'knip.bridge.json' } });
