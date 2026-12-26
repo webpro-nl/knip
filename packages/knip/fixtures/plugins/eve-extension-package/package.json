@@ -1,0 +1,18 @@
+{
+  "name": "@plugins/eve-extension-package",
+  "eve": {
+    "extension": {
+      "source": "./ext",
+      "dist": "./dist/extension"
+    }
+  },
+  "dependencies": {
+    "zod": "*"
+  },
+  "devDependencies": {
+    "eve": "*"
+  },
+  "peerDependencies": {
+    "eve": "*"
+  }
+}
