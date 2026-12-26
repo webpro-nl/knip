@@ -10,7 +10,8 @@ export const formatTrace = (
   node: ExportsTreeNode,
   toRelative: (path: string) => string,
   isReferenced: boolean,
-  memberStatuses?: TraceMemberStatus[]
+  memberStatuses?: TraceMemberStatus[],
+  localUsage?: string
 ): string => {
   const lines: string[] = [];
 
@@ -63,7 +64,7 @@ export const formatTrace = (
 
   if (node.children.length === 0) {
     const leafMarker = isReferenced ? ok(' ✓') : fail(' ✗');
-    lines.push(`${dim('└── (no imports found)')}${leafMarker}`);
+    lines.push(`${dim(`└── (${localUsage ?? 'no imports found'})`)}${leafMarker}`);
   }
 
   if (memberStatuses && memberStatuses.length > 0) {

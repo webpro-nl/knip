@@ -3,7 +3,7 @@ import type { GraphExplorer } from '../graph-explorer/explorer.ts';
 import type { ExportsTreeNode } from '../graph-explorer/operations/build-exports-tree.ts';
 import { getAmbiguousStarExport } from '../graph-explorer/operations/get-ambiguous-star-export.ts';
 import type { Issues } from '../types/issues.ts';
-import type { ModuleGraph } from '../types/module-graph.ts';
+import type { Export, ModuleGraph } from '../types/module-graph.ts';
 import st from '../util/colors.ts';
 import type { MainOptions } from '../util/create-options.ts';
 import { toRelative } from '../util/path.ts';
@@ -19,9 +19,17 @@ interface TraceReporterOptions {
   options: MainOptions;
   workspaceFilePathFilter: WorkspaceFilePathFilter;
   issues: Issues;
+  usedContainingExports: Map<Export, string>;
 }
 
-export default ({ graph, explorer, options, workspaceFilePathFilter, issues }: TraceReporterOptions) => {
+export default ({
+  graph,
+  explorer,
+  options,
+  workspaceFilePathFilter,
+  issues,
+  usedContainingExports,
+}: TraceReporterOptions) => {
   if (options.traceDependency) {
     const pattern = toRegexOrString(options.traceDependency);
     const toRel = (path: string) => toRelative(path, options.cwd);
@@ -132,6 +140,9 @@ export default ({ graph, explorer, options, workspaceFilePathFilter, issues }: T
 
     for (const node of nodes) {
       const exp = graph.get(node.filePath)?.exports.get(node.identifier);
+      const usedContainingExport = exp && usedContainingExports.get(exp);
+      if (usedContainingExport)
+        node.children.push({ ...node, identifier: usedContainingExport, via: 'referencedIn', refs: [], children: [] });
       let memberStatuses: TraceMemberStatus[] | undefined;
       if (exp && exp.members.length > 0) {
         memberStatuses = [];
@@ -140,7 +151,10 @@ export default ({ graph, explorer, options, workspaceFilePathFilter, issues }: T
           memberStatuses.push({ identifier: m.identifier, referenced });
         }
       }
-      console.log(formatTrace(node, toRel, isReferenced(node), memberStatuses));
+      let localUsage: string | undefined;
+      if (exp?.hasRefsInFile) localUsage = 'used in file';
+      else if (exp?.isRegistered) localUsage = 'registered custom element';
+      console.log(formatTrace(node, toRel, isReferenced(node), memberStatuses, localUsage));
     }
   }
 };

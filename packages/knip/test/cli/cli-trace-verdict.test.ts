@@ -31,3 +31,56 @@ test('trace marks re-export leaves and distinguishes unused from @knipignore-tag
   const tagged = exec('knip --trace-export taggedExport --trace-file protocol.ts', { cwd }).stdout;
   assert.match(tagged, /lib\.ts:reExportNS\[server\.protocol\.taggedExport\] ✓/);
 });
+
+test('trace names the used export that refers to an export without imports', () => {
+  const cwd = resolve('fixtures/ignore-exports-used-in-file/typeof-class');
+  const actual = exec('knip --trace-file src/api.ts', { cwd }).stdout;
+  const expected = `src/api.ts:Collection
+└── src/index.ts:import[Collection] ⎆ ✓
+      refs: [Collection]
+src/api.ts:createTree
+└── src/index.ts:import[createTree] ⎆ ✓
+src/api.ts:Leaf
+└── src/api.ts:referencedIn[Collection] ✓
+src/api.ts:logger
+└── src/api.ts:referencedIn[setLogger] ✓
+src/api.ts:Node
+└── src/api.ts:referencedIn[Walker] ✓
+src/api.ts:setLogger
+└── src/index.ts:import[setLogger] ⎆ ✓
+src/api.ts:TreeLeaf
+└── (no imports found) ✗
+src/api.ts:TreeNode
+└── src/api.ts:referencedIn[createTree] ✓
+src/api.ts:Walker
+└── (used in file) ✓`;
+  assert.equal(actual, expected);
+});
+
+test('trace skips an unused export that refers to the traced export', () => {
+  const cwd = resolve('fixtures/types/type-visibility');
+  const actual = exec('knip --trace-export SharedConfig --trace-file src/lib.ts', { cwd }).stdout;
+  assert.equal(actual, 'src/lib.ts:SharedConfig\n└── src/lib.ts:referencedIn[configure] ✓');
+});
+
+test('trace names the used export at the end of a chain of referring exports', () => {
+  const cwd = resolve('fixtures/types/type-visibility');
+  const actual = exec('knip --trace-export RetryOptions --trace-file src/lib.ts', { cwd }).stdout;
+  assert.equal(actual, 'src/lib.ts:RetryOptions\n└── src/lib.ts:referencedIn[setRetry] ✓');
+});
+
+test('trace names the export of an entry file that refers to an export without imports', () => {
+  const cwd = resolve('fixtures/types/type-in-re-exported-value');
+  const actual = exec('knip --trace-export Fruit --trace-file fruit.ts', { cwd }).stdout;
+  assert.equal(actual, 'fruit.ts:Fruit\n└── fruit.ts:referencedIn[pickFruit] ✓');
+});
+
+test('trace names the registration that keeps a custom element without imports', () => {
+  const cwd = resolve('fixtures/language/custom-elements');
+  const actual = exec('knip --trace-file dts-chain-element.ts', { cwd }).stdout;
+  const expected = `dts-chain-element.ts:DtsChainElement
+└── (registered custom element) ✓
+dts-chain-element.ts:ElementConfig
+└── dts-chain-element.ts:referencedIn[DtsChainElement] ✓`;
+  assert.equal(actual, expected);
+});

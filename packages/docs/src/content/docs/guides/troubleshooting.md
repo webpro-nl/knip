@@ -105,7 +105,12 @@ Each child node is prefixed with how the export is consumed: `import`,
 the references found in that file; a `members:` line shows per-member status for
 namespaces and enums. An `[ambiguous]` line lists the competing definitions when
 a name reaches the file through more than one `export *`. A name that reaches
-the file only through `export *` is traced from its definition.
+the file only through `export *` is traced from its definition. A `referencedIn`
+node names a used export in the same file whose declaration refers to the traced
+export, directly or through other exports. Instead of `(no imports found)`, the
+tree shows `(used in file)` for an export kept by a reference in its own file
+with `ignoreExportsUsedInFile`, and `(registered custom element)` for a
+registered custom element.
 
 ## Opening an issue
 

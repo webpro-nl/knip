@@ -120,3 +120,14 @@ export interface AnnotatedHelperResult {
 }
 const getAnnotatedHelper: () => AnnotatedHelperResult = () => ({ value: '' });
 export const readAnnotatedHelper = () => getAnnotatedHelper();
+
+// Case 16: type → function param → typeof in function param (chain, outer function imported)
+export interface RetryOptions {
+  attempts: number;
+}
+export function defaultRetry(options: RetryOptions): void {
+  void options;
+}
+export function setRetry(fn: typeof defaultRetry): void {
+  void fn;
+}

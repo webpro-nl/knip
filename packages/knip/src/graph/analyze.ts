@@ -79,6 +79,7 @@ export const analyze = async ({
   const shouldIgnoreTags = getShouldIgnoreTagHandler(options.tags);
 
   const explorer = createGraphExplorer(graph, entryPaths, options.isSession);
+  const usedContainingExports = new Map<Export, string>();
 
   const isReferencedInUsedExport = (
     exportedItem: Export,
@@ -99,17 +100,26 @@ export const analyze = async ({
       ) {
         continue;
       }
-      if (inExport.hasRefsInFile || inExport.isRegistered) return true;
-      const [isReferenced, reExportingEntryFile] = explorer.isReferenced(filePath, containingExport, {
-        traverseEntries: includeEntryExports,
-      });
-      if (isReferenced || (reExportingEntryFile && !includeEntryExports)) return true;
+      let isUsed = inExport.hasRefsInFile || inExport.isRegistered;
+      if (!isUsed) {
+        const [isReferenced, reExportingEntryFile] = explorer.isReferenced(filePath, containingExport, {
+          traverseEntries: includeEntryExports,
+        });
+        isUsed = isReferenced || (reExportingEntryFile !== undefined && !includeEntryExports);
+      }
+      if (isUsed) {
+        if (options.isTrace) usedContainingExports.set(exportedItem, containingExport);
+        return true;
+      }
       if (inExport.referencedIn) {
         const v = visited ?? new Set();
         if (!v.has(containingExport)) {
           v.add(containingExport);
-          if (isReferencedInUsedExport(inExport, filePath, includeEntryExports, ignoreExportsUsedInFile, v))
+          if (isReferencedInUsedExport(inExport, filePath, includeEntryExports, ignoreExportsUsedInFile, v)) {
+            if (options.isTrace)
+              usedContainingExports.set(exportedItem, usedContainingExports.get(inExport) ?? containingExport);
             return true;
+          }
         }
       }
     }
@@ -475,6 +485,7 @@ export const analyze = async ({
       options,
       workspaceFilePathFilter: chief.workspaceFilePathFilter,
       issues: collector.getIssues().issues,
+      usedContainingExports,
     });
   }
 

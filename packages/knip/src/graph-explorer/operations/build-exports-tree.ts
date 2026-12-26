@@ -8,7 +8,7 @@ export interface ExportsTreeNode {
   filePath: string;
   identifier: string;
   originalId: string | undefined;
-  via: Via | undefined;
+  via: Via | 'referencedIn' | undefined;
   refs: string[];
   isEntry: boolean;
   children: ExportsTreeNode[];

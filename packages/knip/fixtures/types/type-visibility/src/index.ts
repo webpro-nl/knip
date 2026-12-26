@@ -13,6 +13,7 @@ import {
   configure,
   readAnnotatedHelper,
   readPrivateParam,
+  setRetry,
 } from './lib.ts';
 import { setFormatter } from './typeof-param.ts';
 import { listDownloads } from './helper-return.ts';
@@ -44,6 +45,7 @@ void x;
 configure({ timeout: 100 });
 readAnnotatedHelper();
 readPrivateParam();
+setRetry(() => {});
 
 setFormatter(() => {});
 listDownloads();
