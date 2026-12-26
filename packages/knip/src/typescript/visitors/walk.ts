@@ -3,6 +3,7 @@ import {
   visitorKeys,
   type Class,
   type Function as FunctionNode,
+  type MemberExpression,
   type Program,
   type Span,
   type TSInterfaceDeclaration,
@@ -120,6 +121,8 @@ export interface WalkState extends WalkContext {
   currentVarDeclStart: number;
   nsRanges: [number, number][];
   memberRefsInFile: string[];
+  commonJSExportTarget: MemberExpression | undefined;
+  commonJSExportRefs: Set<string> | undefined;
   importedRefs: Set<string> | undefined;
   scopeDepth: number;
   scopeStarts: number[];
@@ -1030,6 +1033,8 @@ function walkAST(program: Program, sourceText: string, filePath: string, hasModu
     currentVarDeclStart: -1,
     nsRanges: [],
     memberRefsInFile: [],
+    commonJSExportTarget: undefined,
+    commonJSExportRefs: isJS && ctx.options.isFixExports ? new Set() : undefined,
     importedRefs: undefined,
     scopeDepth: 0,
     scopeStarts: [],
@@ -1114,6 +1119,13 @@ function walkAST(program: Program, sourceText: string, filePath: string, hasModu
       for (const member of exp.members) {
         if (member.identifier === id) member.hasRefsInFile = true;
       }
+    }
+  }
+
+  if (state.commonJSExportRefs) {
+    for (const name of state.commonJSExportRefs) {
+      const item = state.exports.get(name);
+      if (item) item.fixes.length = 0;
     }
   }
 

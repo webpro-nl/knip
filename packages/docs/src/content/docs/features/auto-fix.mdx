@@ -285,6 +285,9 @@ Knip supports CommonJS and removes unused exports:
 Warning: the right-hand side of such an assignment might have side-effects. Knip
 currently removes the whole declaration (feel free to open an issue/RFC).
 
+Exports that are also used in the same file, like `exports.parse(input)`, are
+reported but not removed.
+
 ### Dependencies
 
 Unused dependencies are removed from `package.json`:

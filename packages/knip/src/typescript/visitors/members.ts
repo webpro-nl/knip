@@ -2,7 +2,7 @@ import type { ImportExpression, MemberExpression, JSXMemberExpression } from 'ox
 import { IMPORT_FLAGS, OPAQUE } from '../../constants.ts';
 import type { ImportMaps } from '../../types/module-graph.ts';
 import { addValue } from '../../util/module-graph.ts';
-import { unwrapExpression } from '../ast-helpers.ts';
+import { isCommonJSExports, unwrapExpression } from '../ast-helpers.ts';
 import { getStringValue, isStringLiteral } from '../ast-nodes.ts';
 import { isShadowedIn } from './shadow.ts';
 import type { WalkState } from './walk.ts';
@@ -65,6 +65,11 @@ export function handleMemberExpression(node: MemberExpression, s: WalkState) {
   if (object.type === 'AwaitExpression' && object.argument.type === 'ImportExpression') {
     handleAwaitedImportMember(node, object.argument, s);
     return;
+  }
+
+  if (s.commonJSExportRefs && node !== s.commonJSExportTarget && isCommonJSExports(node.object)) {
+    const memberName = getMemberName(node);
+    if (memberName) s.commonJSExportRefs.add(memberName);
   }
 
   if (
