@@ -87,6 +87,14 @@ export const getFirstPropertyValue = (node: any, propertyName: string) =>
 export const collectFirstPropertyValue = (program: Program, propertyName: string) =>
   firstValue(collectPropertyValues(program, propertyName));
 
+export const isCommonJSExports = (node: Node) =>
+  (node.type === 'Identifier' && node.name === 'exports') ||
+  (node.type === 'MemberExpression' &&
+    !node.computed &&
+    node.object.type === 'Identifier' &&
+    node.object.name === 'module' &&
+    node.property.name === 'exports');
+
 export function unwrapExpression(node: Node): Node;
 export function unwrapExpression(node: Node | null | undefined): Node | null | undefined;
 export function unwrapExpression(node: Node | null | undefined): Node | null | undefined {

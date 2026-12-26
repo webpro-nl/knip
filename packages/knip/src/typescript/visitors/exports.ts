@@ -11,7 +11,7 @@ import type { Fix } from '../../types/exports.ts';
 import type { ExportMember } from '../../types/module-graph.ts';
 import type { SymbolType } from '../../types/issues.ts';
 import { addNsValue, addValue } from '../../util/module-graph.ts';
-import { unwrapExpression } from '../ast-helpers.ts';
+import { isCommonJSExports, unwrapExpression } from '../ast-helpers.ts';
 import { extractEnumMembers, extractNamespaceMembers, getStringValue, isStringLiteral } from '../ast-nodes.ts';
 import { EMPTY_TAGS } from './jsdoc.ts';
 import type { WalkState } from './walk.ts';
@@ -361,14 +361,8 @@ export function handleExpressionStatement(node: ExpressionStatement, s: WalkStat
 
   if (left.type !== 'MemberExpression') return;
 
-  if (
-    (left.object.type === 'Identifier' && left.object.name === 'exports') ||
-    (left.object.type === 'MemberExpression' &&
-      !left.object.computed &&
-      left.object.object.type === 'Identifier' &&
-      left.object.object.name === 'module' &&
-      left.object.property.name === 'exports')
-  ) {
+  if (isCommonJSExports(left.object)) {
+    s.commonJSExportTarget = left;
     let exportName: string | undefined;
     if (!left.computed && left.property.type === 'Identifier') {
       exportName = left.property.name;
