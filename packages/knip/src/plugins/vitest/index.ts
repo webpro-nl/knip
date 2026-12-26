@@ -2,6 +2,7 @@ import type { ParsedArgs } from '../../util/parse-args.ts';
 import { DEFAULT_EXTENSIONS } from '../../constants.ts';
 import type { Args } from '../../types/args.ts';
 import type { Plugin, PluginOptions, ResolveConfig } from '../../types/config.ts';
+import { arrayify } from '../../util/array.ts';
 import { filterTransitiveDependencies } from '../../util/filter-transitive-dependencies.ts';
 import { findFileWithExtensions } from '../../util/fs.ts';
 import { _dirGlob, _glob } from '../../util/glob.ts';
@@ -249,10 +250,16 @@ export const resolveConfig: ResolveConfig<ViteConfigOrFn | VitestWorkspaceConfig
       const browser = cfg.test?.browser;
       if (browser && browser.enabled !== false) {
         const testers = new Set<string>();
-        const instances = browser.instances?.length ? browser.instances : [browser];
+        const instances = browser.instances?.length ? browser.instances : [{}];
         for (const instance of instances) {
           const path = instance.testerHtmlPath ?? browser.testerHtmlPath;
           if (path) testers.add(path);
+          if (options.isProduction) continue;
+          for (const file of arrayify(instance.setupFiles)) inputs.add(toModule(file, { dir: vitestRoot }));
+          const instanceDir = instance.dir ? toAbsolute(instance.dir, vitestRoot) : dir;
+          for (const pattern of instance.include ?? []) {
+            if (pattern[0] !== '!') inputs.add(toEntry(join(instanceDir, pattern)));
+          }
         }
         for (const path of testers) inputs.add(toEntryPath(toPosix(path), { dir: vitestRoot }));
         if (testers.size && !options.isProduction && vitestRoot !== viteRoot) {
