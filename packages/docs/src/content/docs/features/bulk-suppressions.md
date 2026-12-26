@@ -35,6 +35,10 @@ Each prints one status line on success and exits 0 without an issue report. To
 apply fixes, run `--fix` in a separate command first. A regular `knip` run only
 reads the file.
 
+`--fix` leaves suppressed issues in place. It also keeps an export that a
+suppressed re-export still names, and that export stays in the report. The
+editor offers no quick fix for it.
+
 When you fix an issue, a plain run reports its stale entry and exits 0 if
 nothing else fails. `--check-suppressions` makes stale entries fail the run. Run
 `knip --prune-suppressions` to remove them.

@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "suppressions": {
+    "barrel.ts": {
+      "exports": {
+        "perimeter": {}
+      },
+      "types": {
+        "Box": {},
+        "Circle": {}
+      }
+    },
+    "module.ts": {
+      "types": {
+        "Hexagon": {}
+      }
+    },
+    "outer.ts": {
+      "types": {
+        "Triangle": {}
+      }
+    },
+    "toolbox.ts": {
+      "nsExports": {
+        "hammer": {}
+      },
+      "nsTypes": {
+        "Blade": {}
+      }
+    }
+  }
+}

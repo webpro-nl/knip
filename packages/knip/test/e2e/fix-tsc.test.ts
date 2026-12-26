@@ -14,6 +14,7 @@ const fixtures = [
   'types/typeof-class-in-type-alias',
   'fix',
   'fix-members',
+  'fix-suppressions',
   'namespaces/ns-spread-reexport',
   'entry/package-entry-bare',
   're-exports/aliased-ns',

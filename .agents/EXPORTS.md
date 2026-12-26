@@ -25,6 +25,12 @@ declaration tool, and consumers may infer the type into their own public
 declarations. Absence from the selected config is not proof that
 `tsc --declaration` or another declaration tool can remove the export safely.
 
+A suppressed issue is not fixed, so a suppressed re-export stays in its file.
+With `--fix`, `keepSuppressedReExports` sets `isFixable` to `false` on every
+reported export that such a re-export names, directly, by alias or through other
+barrels. It walks `importedBy`, because a plain run does not keep forward
+imports.
+
 ### `isolatedDeclarations` does not make removal safe
 
 `isolatedDeclarations` requires enough annotations to emit each source file

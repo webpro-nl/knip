@@ -15,7 +15,12 @@ import { isGitIgnored, resetGlobs } from './util/glob.ts';
 import { isCatalog } from './util/input.ts';
 import { initIssues } from './util/issue-initializers.ts';
 import { createManifest } from './util/package-json.ts';
-import { applySuppressionsToResults, cloneIssues, _readAndApplySuppressions } from './util/suppressions.ts';
+import {
+  applySuppressionsToResults,
+  cloneIssues,
+  keepSuppressedReExports,
+  _readAndApplySuppressions,
+} from './util/suppressions.ts';
 import { getModuleSourcePathHandler, getWorkspacePackageTargetHandler } from './util/to-source-path.ts';
 import { clearResolverCache } from './util/resolve.ts';
 import { getSessionHandler, type SessionHandler } from './util/watch.ts';
@@ -135,6 +140,8 @@ export const run = async (options: MainOptions) => {
     counters = { ...counters };
   }
   const suppressionsState = await _readAndApplySuppressions(issues, counters, options);
+  if ((options.isFix || options.isSession) && suppressionsState)
+    keepSuppressedReExports(issues, suppressionsState.suppressedIssues, graph, entryPaths);
   const transformIssues =
     options.isSession && suppressionsState
       ? (collected: CollectorIssues) => {
@@ -146,6 +153,7 @@ export const run = async (options: MainOptions) => {
             suppressionsState.suppressions,
             options
           );
+          keepSuppressedReExports(issues, suppressedIssues, graph, entryPaths);
           return { ...collected, issues, counters, suppressedIssues, suppressedCount };
         }
       : undefined;

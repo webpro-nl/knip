@@ -71,7 +71,7 @@ class IssueFixer {
     for (const type of types) {
       for (const [filePath, issueMap] of Object.entries(issues[type])) {
         const fixes = allFixes.get(filePath) ?? [];
-        for (const issue of Object.values(issueMap)) fixes.push(...issue.fixes);
+        for (const issue of Object.values(issueMap)) if (issue.isFixable !== false) fixes.push(...issue.fixes);
         allFixes.set(filePath, fixes);
       }
     }
@@ -98,7 +98,11 @@ class IssueFixer {
 
       for (const type of types) {
         const issueMap = issues[type]?.[filePath];
-        if (issueMap) for (const issue of Object.values(issueMap)) if (issue.fixes.length > 0) issue.isFixed = true;
+        if (issueMap) {
+          for (const issue of Object.values(issueMap)) {
+            if (issue.fixes.length > 0 && issue.isFixable !== false) issue.isFixed = true;
+          }
+        }
       }
     }
 

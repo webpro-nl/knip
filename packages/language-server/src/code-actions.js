@@ -15,7 +15,7 @@ import { DeleteFile, TextEdit } from 'vscode-languageserver/node';
  */
 export const createRemoveExportEdit = (document, uri, issue) => {
   try {
-    if (!document || !issue.fixes?.length) return null;
+    if (!document || issue.isFixable === false || !issue.fixes?.length) return null;
 
     const source = document.getText();
     let text = source;

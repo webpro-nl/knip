@@ -1,7 +1,10 @@
 import { existsSync } from 'node:fs';
 import { readFile, writeFile } from 'node:fs/promises';
 import { ISSUE_TYPES } from '../constants.ts';
+import { CONTINUE, STOP } from '../graph-explorer/constants.ts';
+import { walkDown } from '../graph-explorer/walk-down.ts';
 import type { Counters, Issue, IssueRecords, Issues, IssueType, Rules } from '../types/issues.ts';
+import type { ModuleGraph } from '../types/module-graph.ts';
 import type {
   AnalysisScope,
   ApplyResult,
@@ -224,6 +227,32 @@ export const applySuppressionsToResults = (
   }
 
   return { suppressions, suppressedIssues, suppressedCount };
+};
+
+export const keepSuppressedReExports = (
+  issues: Issues,
+  suppressedIssues: Issues,
+  graph: ModuleGraph,
+  entryPaths: Set<string>
+) => {
+  const types = ['exports', 'types', 'nsExports', 'nsTypes'] as const;
+  const suppressed = new Set<string>();
+  for (const type of types) {
+    for (const records of Object.values(suppressedIssues[type])) {
+      for (const issue of Object.values(records)) suppressed.add(`${issue.filePath}:${issue.symbol}`);
+    }
+  }
+  if (suppressed.size === 0) return;
+
+  const stopAtSuppressed = (_filePath: string, _identifier: string, importingFile: string, identifier: string) =>
+    suppressed.has(`${importingFile}:${identifier}`) ? STOP : CONTINUE;
+  for (const type of types) {
+    for (const records of Object.values(issues[type])) {
+      for (const issue of Object.values(records)) {
+        if (walkDown(graph, issue.filePath, issue.symbol, stopAtSuppressed, entryPaths)) issue.isFixable = false;
+      }
+    }
+  }
 };
 
 const countEntries = (suppressions: Suppressions) => {

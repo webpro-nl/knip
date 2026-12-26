@@ -28,6 +28,13 @@ test('keeps the file a module when the quick fix removes its last export', () =>
   );
 });
 
+test('does not offer to remove an export that is marked as not fixable', () => {
+  const text = 'export type Circle = { radius: number };\n';
+  const document = TextDocument.create('file:///project/module.ts', 'typescript', 1, text);
+  const issue = { fixes: [[0, 7, 0]], isFixable: false };
+  assert.equal(createRemoveExportEdit(document, document.uri, issue), null);
+});
+
 const uri = 'file:///project/package.json';
 
 const manifest = (eol = '\n') =>
