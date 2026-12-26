@@ -793,6 +793,25 @@ test('getInputsFromScripts (remark)', () => {
   t('remark . --output --use=sort-definitions -u @double-great/lint-alt-text --frail', [toBinary('remark'), toDependency('remark-sort-definitions'), toDependency('@double-great/remark-lint-alt-text')], remarkPlugins);
   t('remark . -u ./plugins/custom.js', [toBinary('remark'), toModule('./plugins/custom.js')], remarkPlugins);
   t('remark . --quiet', [toBinary('remark')], remarkPlugins);
+  t('remark -r bad.json --rc-path valid.json .', [toBinary('remark'), toConfig('remark', 'valid.json', { dir: cwd })]);
+  t('remark --rc-path bad.json -r valid.json .', [toBinary('remark'), toConfig('remark', 'valid.json', { dir: cwd })]);
+  t('remark -r first.json --rc-path= .', [toBinary('remark')]);
+  t('cd sub && remark -r config/rules.mjs .', [toBinary('cd'), toBinary('remark', { dir: cwd }), toConfig('remark', 'config/rules.mjs', { dir: join(cwd, 'sub') })]);
+  t('remark --rc-path .remarkrc.mdx.mjs --output --ext mdx .', [toBinary('remark'), toConfig('remark', '.remarkrc.mdx.mjs', { dir: cwd })]);
+  t('remark -f -r ../config/docs.yml --report json=pretty:true -u toc .', [toBinary('remark'), toConfig('remark', '../config/docs.yml', { dir: cwd }), toDependency('remark-toc'), toDependency('vfile-reporter-json')], remarkPlugins);
+  t('remark --rc-path=config/lint.json --frail --report json .', [toBinary('remark'), toConfig('remark', 'config/lint.json', { dir: cwd }), toDependency('vfile-reporter-json')]);
+  t('remark --report=vfile-reporter-pretty .', [toBinary('remark'), toDependency('vfile-reporter-pretty')]);
+  t('remark --report vfile-reporter .', [toBinary('remark'), toDependency('vfile-reporter')]);
+  t('remark --report vfile-reporter .', [toBinary('remark'), toDependency('vfile-reporter-vfile-reporter')], { cwd, manifest: createManifest({ devDependencies: { 'vfile-reporter-vfile-reporter': '*' } }) });
+  const bothNames = { cwd, manifest: createManifest({ devDependencies: { remark: '*', 'remark-remark': '*', 'vfile-reporter': '*', 'vfile-reporter-vfile-reporter': '*' } }) };
+  t('remark --use remark --report vfile-reporter .', [toBinary('remark'), toDependency('remark-remark'), toDependency('vfile-reporter-vfile-reporter')], bothNames);
+  t('remark --use remark .', [toBinary('remark'), toDependency('remark-remark')]);
+  t('remark --report pretty --report json .', [toBinary('remark'), toDependency('vfile-reporter-json')]);
+  t('remark --report @scope/custom .', [toBinary('remark'), toDependency('@scope/vfile-reporter-custom')]);
+  t('remark --report @scope/custom .', [toBinary('remark'), toDependency('@scope/custom')], { cwd, manifest: createManifest({ devDependencies: { '@scope/custom': '*' } }) });
+  t('remark --report ./reporters/custom.js .', [toBinary('remark'), toModule('./reporters/custom.js')]);
+  t('remark . --report', [toBinary('remark')]);
+  t('remark . --report "=pretty:true" --use "=foo"', [toBinary('remark')]);
 });
 
 test('getInputsFromScripts (postcss)', () => {

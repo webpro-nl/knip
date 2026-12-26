@@ -1,0 +1,17 @@
+{
+  "name": "@plugins/remark-workspace__docs",
+  "scripts": {
+    "lint": "remark --rc-path ../config/docs.mjs --frail --report json=pretty:true .",
+    "lint:readme": "remark -r config/legacy.json --rc-path config/readme.yml --report ./reporters/custom.mjs README.md",
+    "lint:pretty": "cd guides && remark -r config/rules.mjs --report vfile-reporter-pretty .",
+    "lint:shared": "remark -r ../common/markdown.json --report vfile-reporter ."
+  },
+  "devDependencies": {
+    "remark-cli": "*",
+    "remark-gfm": "*",
+    "remark-preset-webpro": "*",
+    "remark-rehype": "*",
+    "vfile-reporter-json": "*",
+    "vfile-reporter-pretty": "*"
+  }
+}
