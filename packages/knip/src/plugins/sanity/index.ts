@@ -8,13 +8,14 @@ import {
   resolveObjectArg,
 } from '../../typescript/ast-helpers.ts';
 import { getStringValue } from '../../typescript/ast-nodes.ts';
-import { type Input, toEntry, toEntryPath } from '../../util/input.ts';
+import { type Input, toDependency, toEntry, toEntryPath } from '../../util/input.ts';
 import type { SanityCliConfig } from './types.ts';
 
 // https://www.sanity.io/docs/configuration
 // https://www.sanity.io/docs/cli-reference/cli-config
 // https://github.com/sanity-io/cli/blob/dfcaef09637bb5e926b1bd271856e4bc2a2a1d92/packages/@sanity/cli-core/src/config/cli/getCliConfig.ts#L64-L78
 // https://github.com/sanity-io/cli/blob/dfcaef09637bb5e926b1bd271856e4bc2a2a1d92/packages/@sanity/cli-build/src/actions/build/writeSanityRuntime.ts#L173-L176
+// https://www.sanity.io/docs/help/react-compiler
 
 const title = 'Sanity';
 
@@ -37,6 +38,15 @@ const getDefineApplicationEntry = (program: Program) => {
   }
 };
 
+const getReactCompiler = (program: Program) => {
+  const config: SanityCliConfig | undefined = getStaticConfig(
+    program,
+    { reactCompiler: { transform: true } },
+    defineCliConfig
+  );
+  return config?.reactCompiler;
+};
+
 const resolveFromAST: ResolveFromAST = (program, options) => {
   const inputs: Input[] = [];
   if (!options.config.entry) {
@@ -48,6 +58,11 @@ const resolveFromAST: ResolveFromAST = (program, options) => {
   else if (!config) {
     const appEntry = getDefineApplicationEntry(program);
     if (appEntry) inputs.push(toEntryPath(appEntry, { production: true }));
+  }
+  const reactCompiler = getReactCompiler(program);
+  if (reactCompiler) {
+    const isOxc = reactCompiler !== true && reactCompiler.transform === 'oxc';
+    inputs.push(toDependency(isOxc ? 'oxc-transform-react' : 'babel-plugin-react-compiler'));
   }
   return inputs;
 };
