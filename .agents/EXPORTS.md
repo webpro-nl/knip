@@ -109,8 +109,9 @@ another exported type follows the configured same-file rules.
 
 `isReferencedInUsedExport` remains local while walking `Export.referencedIn`.
 For each containing export, it checks `hasRefsInFile`, runtime registration, and
-external liveness through `explorer.isReferenced`. Only the liveness query
-crosses the module graph.
+external liveness through `explorer.isReferenced`. A containing export that an
+entry file re-exports is live, unless `includeEntryExports` is on. Only the
+liveness query crosses the module graph.
 
 ## Chain collection
 
@@ -295,13 +296,16 @@ downstream consumer before and after the fix.
 The harness proves two separate directions:
 
 - Keep fixtures catch names that Knip must not remove. The post-fix package or
-  consumer build fails if a required export was stripped.
+  consumer build fails if a required export was stripped. The consumer has
+  `declaration` on and exports what it infers from the package. Without an
+  `exports` map in the package it can name types by a deep path.
 - Removal fixtures in `libFixtureRemovals` catch names Knip must report. Their
   source assertions fail if Knip becomes too conservative.
 
 Keep coverage:
 
-- `e2e-lib-typed-exports`: explicit return annotations on exported values
+- `e2e-lib-typed-exports`: explicit return annotations on exported values, also
+  when an entry file only re-exports the value
 - `e2e-lib-export-star-as`: `export * as Ns from '…'`
 - `e2e-lib-arrow-inferred-return`: inferred block return (`createHandler`)
 - `e2e-lib-call-forward-decl`: forward-declared identifier callee

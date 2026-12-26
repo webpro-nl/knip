@@ -47,10 +47,13 @@ for (const name of fixtures) {
 }
 
 // FP-direction lib fixtures (knip must NOT strip names tsc still needs).
-// The post-fix tsc emit on pkg/ catches violations as a declaration-emit
-// error. The exact code depends on shape (TS4023 cross-module is the most
-// common; TS4081/4082 fire on same-module private names; TS4060/4063 on
-// return/param positions). Test asserts on tsc exit status, not error code:
+// The post-fix tsc emit on pkg/ or on the consumer catches violations as a
+// declaration-emit error. TypeScript 7 prints `typeof fn` for an imported
+// function in pkg/, so only the consumer needs the name there. It has to reach
+// the module by a deep path, so the fixtures have no `exports` map. The exact code
+// depends on shape (TS4023 cross-module is the most common; TS4081/4082 fire
+// on same-module private names; TS4060/4063 on return/param positions). Test
+// asserts on tsc exit status, not error code:
 //   typed-exports             — explicit return-type annotations on exported values
 //   export-star-as            — `export * as Ns from '…'` namespace re-export
 //   arrow-inferred-return     — arrow with block body, no return type

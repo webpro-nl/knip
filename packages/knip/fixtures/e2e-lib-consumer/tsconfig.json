@@ -4,6 +4,7 @@
     "module": "esnext",
     "moduleResolution": "bundler",
     "noEmit": true,
+    "declaration": true,
     "allowImportingTsExtensions": true
   },
   "include": ["**/*.ts"]

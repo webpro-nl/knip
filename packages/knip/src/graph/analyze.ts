@@ -100,7 +100,10 @@ export const analyze = async ({
         continue;
       }
       if (inExport.hasRefsInFile || inExport.isRegistered) return true;
-      if (explorer.isReferenced(filePath, containingExport, { traverseEntries: includeEntryExports })[0]) return true;
+      const [isReferenced, reExportingEntryFile] = explorer.isReferenced(filePath, containingExport, {
+        traverseEntries: includeEntryExports,
+      });
+      if (isReferenced || (reExportingEntryFile && !includeEntryExports)) return true;
       if (inExport.referencedIn) {
         const v = visited ?? new Set();
         if (!v.has(containingExport)) {
