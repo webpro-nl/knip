@@ -1,3 +1,4 @@
+import type { Args } from '../../types/args.ts';
 import type { IsPluginEnabled, Plugin, ResolveConfig } from '../../types/config.ts';
 import { compact } from '../../util/array.ts';
 import { type Input, toModule, toEntry } from '../../util/input.ts';
@@ -60,6 +61,11 @@ const resolveConfig: ResolveConfig<MetroConfig> = async config => {
   );
 };
 
+const args: Args = {
+  binaries: ['metro', 'react-native'],
+  config: true,
+};
+
 const isFilterTransitiveDependencies = true;
 
 const note = `False positives for platform-specific unused files?
@@ -75,6 +81,7 @@ const plugin: Plugin = {
   config,
   production,
   resolveConfig,
+  args,
   isFilterTransitiveDependencies,
 };
 
