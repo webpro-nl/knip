@@ -1,0 +1,12 @@
+{
+  "name": "@plugins/biome-config-path",
+  "scripts": {
+    "lint": "biome check --config-path config/ultracite.jsonc src",
+    "lint:shared": "npx @biomejs/biome lint --config-path=config/shared"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "*",
+    "@org/shared-configs": "*",
+    "ultracite": "*"
+  }
+}
