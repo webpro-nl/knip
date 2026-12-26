@@ -1,0 +1,4 @@
+{
+  // Strict rules
+  "extends": ["ultracite/biome/core"]
+}
