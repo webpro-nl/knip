@@ -1,4 +1,11 @@
 {
   "name": "worker",
-  "main": "./handler.ts"
+  "main": "./handler.ts",
+  "env": {
+    "preview": {
+      "main": "./preview.ts",
+      "build": { "command": "node prepare.cjs", "cwd": "scripts" }
+    },
+    "staging": { "main": "./staging.ts" }
+  }
 }
