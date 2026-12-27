@@ -72,13 +72,14 @@ export const getVitePluginDirs = (program: Program, specifiers: string[], key: s
   return dirs;
 };
 
-export const getViteRoot = (program: Program, cwd: string): string => {
+export const getViteConfigObject = (program: Program) => {
   for (const node of program.body) {
     if (node.type !== 'ExportDefaultDeclaration') continue;
     const declaration = unwrapExpression(node.declaration);
     const arg = declaration.type === 'CallExpression' ? declaration.arguments[0] : declaration;
-    const config = resolveObjectArg(arg && arg.type !== 'SpreadElement' ? unwrapExpression(arg) : undefined);
-    return toAbsolute(getStringValue(findProperty(config, 'root')) ?? '.', cwd);
+    return resolveObjectArg(arg && arg.type !== 'SpreadElement' ? unwrapExpression(arg) : undefined);
   }
-  return cwd;
 };
+
+export const getViteRoot = (program: Program, cwd: string): string =>
+  toAbsolute(getStringValue(findProperty(getViteConfigObject(program), 'root')) ?? '.', cwd);
