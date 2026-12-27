@@ -23,10 +23,11 @@ const production = ['functions/**/*.{js,jsx,mjs,ts,tsx}'];
 
 const resolveConfig: ResolveConfig<WranglerConfig> = async (config, options) => {
   const inputs = config.main
-    ? [toEntryPath(config.main, { production: true })]
+    ? []
     : production.map(pattern => toEntry(pattern, { production: true, dir: options.configFileDir }));
-  const build = config.build;
-  if (build?.command) {
+  for (const { main, build } of [config, ...Object.values(config.env ?? {})]) {
+    if (main) inputs.push(toEntryPath(main, { production: true }));
+    if (!build?.command) continue;
     const cwd = build.cwd ? toAbsolute(build.cwd, options.cwd) : options.cwd;
     for (const input of options.getInputsFromScripts(build.command, { optionalBinaries: true, cwd }))
       inputs.push({ ...input, dir: input.dir ?? cwd });
