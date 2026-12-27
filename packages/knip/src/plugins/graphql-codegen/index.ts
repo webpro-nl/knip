@@ -31,6 +31,7 @@ const title = 'GraphQL Codegen';
 const enablers = [/^@graphql-codegen\//, 'graphql-config'];
 
 const args = {
+  binaries: ['graphql-codegen', 'graphql-code-generator', 'gql-gen', 'graphql-codegen-esm', 'graphql-codegen-cjs'],
   config: true,
   resolve: ['require'],
   alias: { require: ['r'] },
