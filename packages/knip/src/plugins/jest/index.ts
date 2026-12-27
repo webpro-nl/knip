@@ -209,12 +209,17 @@ const args: Args = {
   config: true,
   alias: { testEnvironment: ['env'] },
   resolveInputs: (parsed, { cwd }) => {
+    const rootDir = toAbsolute(parsed.rootDir ?? '.', cwd);
+    const toId = (id: string) => {
+      const value = id.replace(rootDirRe, rootDir);
+      return isInternal(value) ? toAbsolute(value, rootDir) : value;
+    };
     const inputs: Input[] = [];
-    for (const env of arrayify(parsed.testEnvironment)) inputs.push({ ...toEnvironment(env, cwd), dir: cwd });
+    for (const env of arrayify(parsed.testEnvironment)) inputs.push({ ...toEnvironment(toId(env), rootDir), dir: cwd });
     for (const reporter of arrayify(parsed.reporters))
-      if (!builtinReporters.has(reporter)) inputs.push(toModule(reporter, { dir: cwd }));
-    for (const id of [...arrayify(parsed.setupFiles), ...arrayify(parsed.setupFilesAfterEnv)])
-      inputs.push(toModule(id, { dir: cwd }));
+      if (!builtinReporters.has(reporter)) inputs.push(toModule(toId(reporter), { dir: cwd }));
+    const modules = [parsed.setupFiles, parsed.setupFilesAfterEnv, parsed.testResultsProcessor].flatMap(arrayify);
+    for (const id of modules) inputs.push(toModule(toId(id), { dir: cwd }));
     return inputs;
   },
 };
