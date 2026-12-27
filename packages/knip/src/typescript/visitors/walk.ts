@@ -608,12 +608,6 @@ const coreVisitorObject: VisitorObject = {
   },
   ExportDefaultDeclaration(node) {
     handleExportDefault(node, state);
-    if (node.declaration.type === 'ObjectExpression') {
-      for (const prop of node.declaration.properties) {
-        const value = prop.type === 'Property' ? prop.value : prop.argument;
-        if (value.type === 'Identifier') markNamespaceRef(value.name, value.start, state, true);
-      }
-    }
   },
   TSExportAssignment(node) {
     handleExportAssignment(node, state);
@@ -693,6 +687,13 @@ const coreVisitorObject: VisitorObject = {
       if (_import?.isNamespace) {
         const internalImport = state.internal.get(_import.filePath);
         if (internalImport) addValue((internalImport.import ??= new Map()), OPAQUE, state.importerPaths);
+      }
+    }
+  },
+  ObjectExpression(node) {
+    for (const prop of node.properties) {
+      if (prop.type === 'Property' && prop.value.type === 'Identifier') {
+        markNamespaceRef(prop.value.name, prop.value.start, state, true);
       }
     }
   },

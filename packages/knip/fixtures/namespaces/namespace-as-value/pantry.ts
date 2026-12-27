@@ -12,3 +12,5 @@ export const crack = (nuts: number) => {
 
 let jar;
 jar = seeds;
+
+export const shell = (nuts: number) => ({ nuts });
