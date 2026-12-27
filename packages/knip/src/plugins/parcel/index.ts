@@ -2,12 +2,15 @@ import { registerHtmlEntryCompiler } from '../../compilers/html.ts';
 import type { Args } from '../../types/args.ts';
 import type { Plugin, ResolveConfig } from '../../types/config.ts';
 import type { PackageJson } from '../../types/package-json.ts';
-import { type Input, toAlias, toEntry, toModule } from '../../util/input.ts';
+import { arrayify } from '../../util/array.ts';
+import { type Input, toAlias, toConfig, toDependency, toEntry, toModule } from '../../util/input.ts';
+import { isInternal } from '../../util/path.ts';
 import type { ParcelConfig, ParcelManifest } from './types.ts';
 
 // https://parceljs.org/plugin-system/configuration/
 // https://parceljs.org/features/targets/#entries
 // https://parceljs.org/features/dependency-resolution/#absolute-specifiers
+// https://github.com/parcel-bundler/parcel/blob/v2.16.4/packages/core/parcel/src/cli.js
 
 const title = 'Parcel';
 
@@ -20,7 +23,15 @@ const packageJsonPath = (manifest: PackageJson) => manifest;
 const commands = new Set(['build', 'serve', 'watch']);
 
 const args: Args = {
-  resolveInputs: ({ _ }) => (commands.has(_[0]) ? _.slice(1) : _).map(id => toEntry(id, { production: true })),
+  string: ['config', 'reporter'],
+  resolveInputs: ({ _, config, reporter }, { cwd }) => {
+    const inputs = (commands.has(_[0]) ? _.slice(1) : _).map(id => toEntry(id, { production: true }));
+    const id = arrayify(config).at(-1);
+    if (id && !isInternal(id)) inputs.push(toDependency(id));
+    else if (id?.endsWith('rc')) inputs.push(toConfig('parcel', id, { dir: cwd }));
+    for (const id of arrayify(reporter)) inputs.push(toModule(id, { dir: cwd }));
+    return inputs;
+  },
 };
 
 const resolveConfig: ResolveConfig<ParcelConfig & ParcelManifest> = async (config, options) => {
