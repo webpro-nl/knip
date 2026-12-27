@@ -1,6 +1,16 @@
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  cpSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  realpathSync,
+  renameSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
@@ -136,6 +146,31 @@ test('source updates refresh descriptors and notify clients with unchanged empty
   const updated = await server.request(REQUEST_FILE_NODE, { uri });
   assert.equal(updated.exports[0].line, initial.exports[0].line + 1);
   assert.deepEqual((await server.request(REQUEST_RESULTS)).issues, before.issues);
+});
+
+test('workspace folders reached through a symlink use client paths', async t => {
+  const dir = realpathSync(mkdtempSync(path.join(tmpdir(), 'knip-ls-symlink-')));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const target = path.join(dir, 'project');
+  const cwd = path.join(dir, 'link');
+  cpSync(new URL('../../knip/fixtures/namespaces/namespace-enumerated', import.meta.url), target, { recursive: true });
+  symlinkSync(target, cwd, 'junction');
+  const server = startServer(cwd, t);
+  await server.initialize();
+  const uri = pathToFileURL(path.join(cwd, 'colors.ts')).href;
+  const indexPath = path.join(cwd, 'index.ts');
+  const descriptor = await server.request(REQUEST_FILE_NODE, { uri });
+  assert.equal(descriptor.exports[0].importLocations[0].filePath, indexPath);
+  writeFileSync(indexPath, "import { red } from './colors.ts';\n\nconsole.log(red);\n");
+  const changes = [{ uri: pathToFileURL(indexPath).href, type: 2 }];
+  server.send({ method: 'workspace/didChangeWatchedFiles', params: { changes } });
+  const message = await server.wait(
+    msg =>
+      msg.method === 'textDocument/publishDiagnostics' &&
+      msg.params?.uri === uri &&
+      msg.params.diagnostics.some(diagnostic => diagnostic.message.includes('green'))
+  );
+  assert.equal(message.params.diagnostics.length, 2);
 });
 
 test('older local Knip sessions keep the existing manifest reload fallback without exiting the server', async t => {

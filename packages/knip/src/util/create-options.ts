@@ -6,7 +6,7 @@ import { arrayify } from './array.ts';
 import { getCatalogContainer } from './catalog.ts';
 import { parseNumericOption, type ParsedCLIArgs } from './cli-arguments.ts';
 import { ConfigurationError } from './errors.ts';
-import { findFile, loadJSON } from './fs.ts';
+import { findFile, loadJSON, tryRealCwd } from './fs.ts';
 import {
   getIncludedIssueTypes,
   shorthandCycles,
@@ -21,7 +21,7 @@ import { logWarning } from './log.ts';
 import { getKeysByValue } from './object.ts';
 import { parseConfiguration } from './parse-configuration.ts';
 import { timerify } from './Performance.ts';
-import { isAbsolute, isInternal, join, resolveCwd, toAbsolute } from './path.ts';
+import { isAbsolute, isInternal, isSameOrAncestor, join, relative, resolveCwd, toAbsolute } from './path.ts';
 import { splitTags } from './tag.ts';
 
 interface CreateOptions extends Partial<Options> {
@@ -35,7 +35,10 @@ interface CreateOptions extends Partial<Options> {
  */
 export const createOptions = timerify(async (options: CreateOptions, isReload = false) => {
   const { args = {} } = options;
-  const cwd = resolveCwd(options.cwd ?? args.directory ?? '.');
+  const directory = resolveCwd(options.cwd ?? args.directory ?? '.');
+  const cwd = tryRealCwd(directory);
+  const toReal = (filePath: string) =>
+    isAbsolute(filePath) && isSameOrAncestor(directory, filePath) ? join(cwd, relative(directory, filePath)) : filePath;
   const fixTypes = (options.fixTypes ?? args['fix-type'] ?? []).flatMap(type => type.split(','));
   const isFixFiles = args['allow-remove-files'] && (fixTypes.length === 0 || fixTypes.includes('files'));
   const isFix = args.fix ?? options.isFix ?? isFixFiles ?? fixTypes.length > 0;
@@ -58,7 +61,7 @@ export const createOptions = timerify(async (options: CreateOptions, isReload = 
   }
 
   let configFilePath: string | undefined;
-  for (const configPath of args.config ? [args.config] : KNIP_CONFIG_LOCATIONS) {
+  for (const configPath of args.config ? [toReal(args.config)] : KNIP_CONFIG_LOCATIONS) {
     const resolvedConfigFilePath = isAbsolute(configPath) ? configPath : findFile(cwd, configPath);
     if (resolvedConfigFilePath) {
       configFilePath = resolvedConfigFilePath;
@@ -244,7 +247,7 @@ export const createOptions = timerify(async (options: CreateOptions, isReload = 
     suppressionsLocation: args['suppressions-location'] ?? `.knip-suppressions${suppressionsSuffix}.json`,
     traceDependency: args['trace-dependency'],
     traceExport: args['trace-export'],
-    traceFile: args['trace-file'] ? toAbsolute(args['trace-file'], cwd) : undefined,
+    traceFile: args['trace-file'] ? toAbsolute(toReal(args['trace-file']), cwd) : undefined,
     tsConfigFile: args.tsConfig,
     workspace,
     workspaces,
