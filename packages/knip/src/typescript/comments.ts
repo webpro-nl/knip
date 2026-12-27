@@ -141,7 +141,7 @@ export const extractImportsFromComments = (
     }
 
     const jsxMatch = text.match(jsxImportSourceRe);
-    if (jsxMatch) {
+    if (jsxMatch && isJsDocTagStart(text, jsxMatch.index!)) {
       addImport(jsxMatch[1], undefined, undefined, undefined, comment.start, IMPORT_FLAGS.TYPE_ONLY);
     }
 
