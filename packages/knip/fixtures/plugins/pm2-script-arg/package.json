@@ -1,0 +1,15 @@
+{
+  "name": "@plugins/pm2-script-arg",
+  "scripts": {
+    "start": "pm2 start src/api.js --name api -i max",
+    "start:all": "pm2 start --time src/mailer.js src/queue.js",
+    "start:docker": "pm2-docker src/worker.js",
+    "start:runtime": "pm2-runtime start src/server.js",
+    "start:tool": "pm2 start npm --name web -- run web",
+    "dev": "pm2-dev src/web.js",
+    "stop": "pm2 stop api"
+  },
+  "dependencies": {
+    "pm2": "*"
+  }
+}
