@@ -12,7 +12,7 @@
 @use "./layout/" as *;
 @forward "./mixins";
 @forward "./utils" as util-*;
-@import "./legacy", "print",
+@import "./legacy", "print", // Loaded last
   "shadows";
 @use "./style.css";
 

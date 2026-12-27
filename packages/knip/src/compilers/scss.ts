@@ -10,7 +10,7 @@ const doubleQuotedString = /"(?:\\(?:\r\n|[\s\S]|$)|[^"\\\r\n\f])*(?:"|[\r\n\f]|
 const singleQuotedString = /'(?:\\(?:\r\n|[\s\S]|$)|[^'\\\r\n\f])*(?:'|[\r\n\f]|$)/;
 const blockComment = /\/\*[\s\S]*?(?:\*\/|$)/;
 const lineComment = /\/\/[^\r\n]*(?:[\r\n]|$)/;
-const moduleRule = /(?:@(?:use|import|forward)\s+|,(?<=@import\s+(?:["'][^"'\r\n]*["']\s*,\s*)+)\s*)/;
+const moduleRule = /@(?:use|import|forward)\s+/;
 const loadCssCall = /@include\s+(?:[\w-]+\.)?load-css\(\s*/;
 const moduleUrl = /['"](pkg:)?([^'"]+)['"](?!\s*\+)/;
 const urlFunction = /url\(\s*(?:["']([^"'\r\n]*)["']|([^'")\s]+))\s*\)/;
@@ -46,16 +46,19 @@ export const compiler: CompilerSync = text => {
     return '';
   const out: string[] = [];
   let i = 0;
+  let importEnd = 0;
   let match: RegExpExecArray | null;
   dependencyMatcher.lastIndex = 0;
   while ((match = dependencyMatcher.exec(text))) {
+    const isListed = importEnd > 0 && !/[^\s,]/.test(text.slice(importEnd, match.index));
+    importEnd = isListed || match[0].startsWith('@import') ? dependencyMatcher.lastIndex : 0;
     const url = match[3] ?? match[4];
     if (url !== undefined) {
       const spec = getUrlSpecifier(url);
       if (spec) out.push(`import _$${i++} from '${spec}';`);
       continue;
     }
-    let spec = match[2];
+    let spec = match[2] ?? (isListed && /^['"]/.test(match[0]) ? match[0].slice(1, -1) : undefined);
     if (!spec || spec.startsWith('//') || hasUrlScheme(spec) || spec.includes('#{')) continue;
     let isBare = Boolean(match[1]) || isScopedPackage(spec);
     if (isTildePackage(spec)) {
