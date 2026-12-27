@@ -34,6 +34,8 @@ const resolveConfig = ({ schema }: DrizzleConfig, { cwd }: { cwd: string }) => {
 const args: Args = {
   binaries: ['drizzle-kit'],
   config: ['config'],
+  string: ['schema'],
+  resolveInputs: ({ schema }, { cwd }) => resolveConfig({ schema }, { cwd }),
 };
 
 const plugin: Plugin = {
