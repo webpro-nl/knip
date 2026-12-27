@@ -167,16 +167,18 @@ export const findWebpackDependenciesFromConfig: ResolveConfig<WebpackConfig> = a
 
       const processAlias = (aliases: NonNullable<ResolveOptions['alias']>) => {
         const addStar = (value: string) => (value.endsWith('*') ? value : join(value, '*').replace(/\/\*\*$/, '/*'));
-        for (const [alias, value] of Object.entries(aliases)) {
-          if (!value) continue;
+        const addAlias = (name: string, value: string | string[] | false, onlyModule?: boolean) => {
+          if (!value) return;
           const prefixes = Array.isArray(value) ? value : [value];
-          if (alias.endsWith('$')) {
-            inputs.add(toAlias(alias.slice(0, -1), prefixes));
-          } else {
-            if (alias.length > 1) inputs.add(toAlias(alias, prefixes));
-            for (const prefix of prefixes) {
-              inputs.add(toAlias(addStar(alias), [addStar(prefix)], { dir: options.configFileDir }));
-            }
+          if (onlyModule || name.length > 1) inputs.add(toAlias(name, prefixes));
+          if (!onlyModule) inputs.add(toAlias(addStar(name), prefixes.map(addStar), { dir: options.configFileDir }));
+        };
+        if (Array.isArray(aliases)) {
+          for (const { name, alias, onlyModule } of aliases) addAlias(name, alias, onlyModule);
+        } else {
+          for (const [name, value] of Object.entries(aliases)) {
+            const exact = name.endsWith('$');
+            addAlias(exact ? name.slice(0, -1) : name, value, exact);
           }
         }
       };
