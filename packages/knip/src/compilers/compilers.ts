@@ -1,6 +1,7 @@
 import type { CompilerSync } from './types.ts';
 
-export const fencedCodeBlockMatcher = /```[\s\S]*?```/g;
+// A block opened with four backticks may contain blocks with three
+export const fencedCodeBlockMatcher = /^[^\S\n]*(`{3,})[^`\n]*\n[\s\S]*?^[^\S\n]*\1`*[^\S\n]*$/gm;
 export const inlineCodeMatcher = /`[^`]+`/g;
 
 // Match <script> blocks, capturing attributes (1) and body (2).
