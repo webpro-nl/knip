@@ -26,10 +26,17 @@ catalog:
   defaultSaveTarget: default
   entries:
     react: ^18.0.0
+    scheduler: ^0.23.0
 
 catalogs:
   frontend:
     vue: ^3.0.0
+
+overrides:
+  unused: warn
+  rules:
+    react-dom>scheduler: 'catalog:'
+    csstype: 'catalog:'
 `
   );
 });
@@ -47,7 +54,8 @@ test('Keep an empty grouped catalog after removing all entries', async () => {
   unused: prune
   mode: strict
   defaultSaveTarget: default
-  entries: {} # Default versions
+  entries: # Default versions
+    {}
 `
   );
 });

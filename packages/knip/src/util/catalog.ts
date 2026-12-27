@@ -57,16 +57,16 @@ export const getCatalogContainer = async (
   return { filePath, catalog, catalogs, overrides: pnpmWorkspace?.overrides };
 };
 
-export const getCatalogPackages = (catalog: unknown) => {
-  if (!isObject(catalog)) return;
-  const entries = catalog.entries;
-  if (isObject(entries)) return entries;
-  return catalog;
+// pnpm accepts a map of packages, or an object with settings that has this map in `field`
+export const getGroupedMap = (map: unknown, field: 'entries' | 'rules') => {
+  const group = isObject(map) && map[field];
+  if (isObject(group)) return group;
 };
 
 const extractEntries = (catalog: unknown): string[] => {
-  const packages = getCatalogPackages(catalog);
-  if (packages) return Object.keys(packages).map(entry => `${DEFAULT_CATALOG}:${entry}`);
+  const packages = getGroupedMap(catalog, 'entries') ?? catalog;
+  if (packages && typeof packages === 'object')
+    return Object.keys(packages).map(entry => `${DEFAULT_CATALOG}:${entry}`);
   return [];
 };
 
@@ -113,7 +113,7 @@ export const getOverrideCatalogReferences = (overrides: Record<string, string> |
   const catalogReferences: OverrideCatalogReference[] = [];
   if (!overrides) return catalogReferences;
 
-  for (const [selector, version] of Object.entries(overrides)) {
+  for (const [selector, version] of Object.entries(getGroupedMap(overrides, 'rules') ?? overrides)) {
     const delimiterIndex = selector.search(OVERRIDE_DELIMITER);
     const target = (delimiterIndex === -1 ? selector : selector.slice(delimiterIndex + 2)).trim();
     const packageName = getPackageNameFromModuleSpecifier(target.replace(DEPENDENCY_TYPE_SELECTOR, ''));

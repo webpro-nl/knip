@@ -1,13 +1,12 @@
 import { readFile, rm, writeFile } from 'node:fs/promises';
 import type { Fixes } from './types/exports.ts';
 import type { Counters, Issues, IssueType } from './types/issues.ts';
-import { DEFAULT_CATALOG, getCatalogPackages } from './util/catalog.ts';
+import { DEFAULT_CATALOG, getGroupedMap } from './util/catalog.ts';
 import type { MainOptions } from './util/create-options.ts';
 import { debugLogArray, debugLogObject } from './util/debug.ts';
 import { load, save } from './util/package-json.ts';
 import { extname, join } from './util/path.ts';
 import { keepModuleMarker, removeExport } from './util/remove-export.ts';
-import { isGroupedEntriesKey } from './YamlCatalogPeeker.ts';
 
 export const fix = async (issues: Issues, counters: Counters, options: MainOptions) => {
   const fixer = new IssueFixer(options);
@@ -153,8 +152,6 @@ class IssueFixer {
         const fileContent = await readFile(absFilePath, 'utf-8');
         const lines = fileContent.split('\n');
         const { catalog, catalogs } = this.options.catalog.find(source => source.filePath === absFilePath) ?? {};
-        const packages = getCatalogPackages(catalog);
-        let groupedRemaining = packages && packages !== catalog ? Object.keys(packages).length : 0;
         const remaining = new Map<string, number>();
         const remove = new Set<number>();
 
@@ -163,16 +160,10 @@ class IssueFixer {
           if (!line) continue;
           issue.isFixed = true;
           const name = issue.parentSymbol;
-          if (name === DEFAULT_CATALOG) {
-            if (groupedRemaining > 0 && --groupedRemaining === 0) {
-              for (let i = line - 2; i >= 0; i--) {
-                if (!isGroupedEntriesKey(lines[i], '  ')) continue;
-                lines[i] = lines[i].replace(':', ': {}');
-                break;
-              }
-            }
-          } else if (name) {
-            const count = remaining.get(name) ?? Object.keys(catalogs?.[name] ?? {}).length;
+          const entries =
+            name === DEFAULT_CATALOG ? getGroupedMap(catalog, 'entries') : name && (catalogs?.[name] ?? {});
+          if (name && entries) {
+            const count = remaining.get(name) ?? Object.keys(entries).length;
             if (count === 1) {
               lines[line - 1] = lines[line - 1].replace(/\S.*/, '{}');
               continue;
@@ -193,9 +184,8 @@ class IssueFixer {
 
         for (const [key, issue] of Object.entries(issues.catalog[filePath])) {
           if (issue.parentSymbol === DEFAULT_CATALOG) {
-            const packages = getCatalogPackages(catalog);
-            if (packages) {
-              delete packages[issue.symbol];
+            if (catalog) {
+              delete catalog[issue.symbol];
               issues.catalog[filePath][key].isFixed = true;
             }
           } else {

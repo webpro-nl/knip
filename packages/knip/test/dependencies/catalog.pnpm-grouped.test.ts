@@ -18,12 +18,14 @@ test('Should read grouped default catalog entries and ignore catalog settings', 
   assert(!issues.catalog['pnpm-workspace.yaml']['default.mode']);
   assert(!issues.catalog['pnpm-workspace.yaml']['default.defaultSaveTarget']);
   assert(issues.catalog['pnpm-workspace.yaml']['frontend.jquery']);
-  assert.equal(issues.catalog['pnpm-workspace.yaml']['frontend.jquery'].line, 15);
+  assert.equal(issues.catalog['pnpm-workspace.yaml']['frontend.jquery'].line, 16);
   assert(!issues.catalog['pnpm-workspace.yaml']['frontend.vue']);
+  assert.equal(issues.catalogReferences['pnpm-workspace.yaml']['default.csstype'].line, 22);
 
   assert.deepEqual(counters, {
     ...baseCounters,
     catalog: 2,
+    catalogReferences: 1,
     processed: 1,
     total: 1,
   });
