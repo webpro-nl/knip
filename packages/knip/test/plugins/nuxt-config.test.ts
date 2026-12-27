@@ -19,8 +19,27 @@ test('Find dependencies and literal module type imports with the nuxt plugin (co
   assert.deepEqual(counters, {
     ...baseCounters,
     files: 1,
-    processed: 14,
-    total: 14,
+    processed: 16,
+    total: 16,
+  });
+});
+
+test('Find dependencies with the nuxt plugin in production mode (config options)', async () => {
+  const options = await createOptions({ cwd, isProduction: true });
+  const { counters, issues } = await main(options);
+
+  assert(issues.dependencies['package.json']['nuxt']);
+  assert(issues.dependencies['package.json']['a-development-module']);
+  assert(issues.dependencies['package.json']['a-test-module']);
+  assert(issues.dependencies['package.json']['a-devtools-module']);
+  assert(issues.dependencies['package.json']['an-e2e-module']);
+
+  assert.deepEqual(counters, {
+    ...baseCounters,
+    dependencies: 5,
+    files: 1,
+    processed: 12,
+    total: 15,
   });
 });
 

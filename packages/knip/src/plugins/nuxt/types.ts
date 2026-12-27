@@ -23,4 +23,8 @@ export interface NuxtConfig {
   serverHandlers?: Array<{ route?: string; handler: string }>;
   alias?: Record<string, string>;
   typescript?: { typeCheck?: boolean | 'build' | 'dev' };
+  $production?: NuxtConfig;
+  $development?: NuxtConfig;
+  $test?: NuxtConfig;
+  $env?: Record<string, NuxtConfig>;
 }

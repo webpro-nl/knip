@@ -14,4 +14,20 @@ export default defineNuxtConfig({
   imports: {
     dirs: ['custom-utils'],
   },
+  $production: {
+    modules: ['a-production-module'],
+  },
+  $development: {
+    modules: ['a-development-module'],
+  },
+  $test: {
+    modules: ['a-test-module'],
+    plugins: ['~/my-plugins/e2e/seed.ts'],
+    serverHandlers: [{ route: '/seed', handler: '~~/handlers/seed.ts' }],
+  },
+  $env: {
+    staging: { modules: ['a-staging-module'] },
+    development: { modules: ['a-devtools-module'] },
+    test: { modules: ['an-e2e-module'] },
+  },
 });

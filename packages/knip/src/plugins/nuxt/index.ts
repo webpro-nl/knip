@@ -89,6 +89,18 @@ const toLayerSources = (extend: NuxtConfig['extends']) => {
   return sources;
 };
 
+// https://github.com/unjs/c12/blob/49ef83ce30492e512b88326c8cacc8d06a8ba8ec/src/loader.ts#L426-L435
+const toEnvConfigs = (config: NuxtConfig) => {
+  const configs: [NuxtConfig | undefined, boolean][] = [
+    [config, true],
+    [config.$production, true],
+    [config.$development, false],
+    [config.$test, false],
+  ];
+  for (const name in config.$env) configs.push([config.$env[name], name !== 'development' && name !== 'test']);
+  return configs;
+};
+
 const addAppEntries = (inputs: Input[], srcDir: string, serverDir: string, config: NuxtConfig, dir: string) => {
   for (const id of entry) inputs.push(toEntry(join(srcDir, id)));
   for (const id of app) inputs.push(toEntry(join(srcDir, id), { production: true }));
@@ -137,32 +149,33 @@ const resolveConfig: ResolveConfig<NuxtConfig> = async (localConfig, options) =>
 
   if (localConfig.typescript?.typeCheck) inputs.push(toDependency('vue-tsc', { optional: true }));
 
-  const addModule = (id: string) => {
+  const addModule = (id: string, production: boolean) => {
     const specifier = resolveAlias(id, srcDir, cwd);
     inputs.push(
-      isInternal(specifier)
-        ? toEntryPath(specifier, { production: true })
-        : toDependency(specifier, { production: true })
+      isInternal(specifier) ? toEntryPath(specifier, { production }) : toDependency(specifier, { production })
     );
   };
 
-  for (const id of localConfig.modules ?? []) {
-    if (Array.isArray(id) && typeof id[0] === 'string') addModule(id[0]);
-    if (typeof id === 'string') addModule(id);
-  }
+  for (const [config, production] of toEnvConfigs(localConfig)) {
+    if (!config) continue;
+    for (const id of config.modules ?? []) {
+      if (Array.isArray(id) && typeof id[0] === 'string') addModule(id[0], production);
+      if (typeof id === 'string') addModule(id, production);
+    }
 
-  // Plugins listed in the config are loaded even outside the scanned top level of `plugins`
-  for (const id of localConfig.plugins ?? []) {
-    const src = typeof id === 'string' ? id : id?.src;
-    if (typeof src === 'string') inputs.push(toModule(resolveAlias(src, srcDir, cwd), { dir: cwd, production: true }));
-  }
+    // Plugins listed in the config are loaded even outside the scanned top level of `plugins`
+    for (const id of config.plugins ?? []) {
+      const src = typeof id === 'string' ? id : id?.src;
+      if (typeof src === 'string') inputs.push(toModule(resolveAlias(src, srcDir, cwd), { dir: cwd, production }));
+    }
 
-  for (const { handler } of localConfig.serverHandlers ?? []) {
-    if (typeof handler !== 'string') continue;
-    const specifier = handler.startsWith('#server/')
-      ? join(serverDir, handler.slice(8))
-      : resolveAlias(handler, srcDir, cwd);
-    inputs.push(toEntryPath(specifier, { production: true }));
+    for (const { handler } of config.serverHandlers ?? []) {
+      if (typeof handler !== 'string') continue;
+      const specifier = handler.startsWith('#server/')
+        ? join(serverDir, handler.slice(8))
+        : resolveAlias(handler, srcDir, cwd);
+      inputs.push(toEntryPath(specifier, { production }));
+    }
   }
 
   addAppEntries(inputs, srcDir, serverDir, localConfig, cwd);
