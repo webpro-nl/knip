@@ -10,3 +10,4 @@ createRequire(import.meta.url)('./worker.cjs');
 
 createRequire('/path/to/package.json').resolve('esbuild');
 createRequire('/path/to/package.json')('./file.cjs');
+loadFrom(import.meta.url)('./file.cjs');

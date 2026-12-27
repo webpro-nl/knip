@@ -83,6 +83,8 @@ Putting it together, Knip discovers entry files from:
   files too)
 - Dynamic imports: `require()` and `import()`
 - `require.resolve()` and `import.meta.resolve()`
+- `createRequire(import.meta.url)(…)` and
+  `createRequire(import.meta.url).resolve(…)`
 - `new URL('./file.js', import.meta.url)`
 - `new Worker(…)` and `child_process` `fork`/`spawn`/`execFile` when the target
   is `path.join(__dirname, …)`
