@@ -33,8 +33,8 @@ const resolveConfig: ResolveConfig<OclifConfig> = async (config, options) => {
   }
   for (const id of config.plugins ?? []) inputs.push(toDependency(id, { production: true }));
   for (const id of config.devPlugins ?? []) inputs.push(toDependency(id));
-  for (const hook of Object.values(config.hooks ?? {}).flat()) {
-    const id = typeof hook === 'string' ? hook : hook?.target;
+  for (const target of [config.helpClass, ...Object.values(config.hooks ?? {}).flat()]) {
+    const id = typeof target === 'string' ? target : target?.target;
     if (typeof id !== 'string') continue;
     inputs.push(
       toEntry(join(options.configFileDir, `${toSourcePath(id)}.{js,mjs,cjs,ts,mts,cts}`), { production: true })
