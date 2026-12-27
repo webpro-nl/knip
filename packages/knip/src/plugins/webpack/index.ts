@@ -3,6 +3,7 @@ import type { ResolveOptions, RuleSetRule, RuleSetUseItem } from 'webpack';
 import { registerHtmlEntryCompiler } from '../../compilers/html.ts';
 import type { Args } from '../../types/args.ts';
 import type { Plugin, RegisterVisitors, ResolveConfig } from '../../types/config.ts';
+import { arrayify } from '../../util/array.ts';
 import { type Input, toAlias, toModule, toEntryPath, toDependency } from '../../util/input.ts';
 import { extname, isInternal, join } from '../../util/path.ts';
 import { getSpecifiers } from '../../util/plugin.ts';
@@ -213,9 +214,13 @@ const isFilterTransitiveDependencies = true;
 const args: Args = {
   binaries: ['webpack', 'webpack-dev-server'],
   config: true,
-  resolveInputs: (parsed: ParsedArgs) => {
+  string: ['entry'],
+  resolveInputs: (parsed: ParsedArgs, { cwd }) => {
     const inputs: Input[] = [toDependency('webpack-cli')];
     if (parsed._[0] === 'serve') inputs.push(toDependency('webpack-dev-server'));
+    for (const id of [...parsed._.map(String).filter(isInternal), ...arrayify(parsed.entry)]) {
+      inputs.push(toEntryPath(id, { dir: cwd, production: true }));
+    }
     return inputs;
   },
 };
