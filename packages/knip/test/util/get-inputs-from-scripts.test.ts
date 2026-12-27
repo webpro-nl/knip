@@ -1124,6 +1124,10 @@ test('getInputsFromScripts (command flags)', () => {
   t("doppler run -c prod --command 'tsx watch src/index.ts'", [toBinary('doppler'), toBinary('tsx'), toEntryPath('src/index.ts', opt)]);
   t("infisical run --env=dev --command 'tsx src/seed.ts && node server.ts'", [toBinary('infisical'), toBinary('tsx'), toEntryPath('src/seed.ts', opt), toBinary('node'), toEntryPath('server.ts', opt)]);
   t('infisical run -c "node server.ts"', [toBinary('infisical'), toBinary('node'), toEntryPath('server.ts', opt)]);
+  t("dotenv -e ../.env -- sh -c 'NEXT_MANUAL_SIG_HANDLE=true next start'", [toBinary('dotenv'), toBinary('sh'), toBinary('next')]);
+  t(`pnpm --recursive --filter='./packages/*' exec sh -c 'out=$(mktemp -d) && publint run "$out"/*.tgz --strict'`, [toBinary('sh'), toBinary('mktemp'), toBinary('publint')]);
+  t("bash -ec 'node ./script.js'", [toBinary('bash'), toBinary('node'), js]);
+  t('bash ./build.sh -c release', [toBinary('bash')]);
 });
 
 test('getInputsFromScripts (advanced bash syntax)', () => {
