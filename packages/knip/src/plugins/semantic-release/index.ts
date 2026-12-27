@@ -85,7 +85,15 @@ const resolveConfig: ResolveConfig<SemanticReleaseConfig> = (config, options) =>
         inputs.push({ ...input, dir: input.dir ?? cwd });
     }
     if (!changelogPlugins.includes(id)) continue;
-    const { preset, config: changelogConfig } = { preset: config?.preset, config: config?.config, ...local };
+    const step = config?.[id === analyzer ? 'analyzeCommits' : 'generateNotes'];
+    // A step's options without `path` go to the plugins that provide the step
+    const stepOptions = step && typeof step === 'object' && !Array.isArray(step) && !step.path ? step : undefined;
+    const { preset, config: changelogConfig } = {
+      preset: config?.preset,
+      config: config?.config,
+      ...local,
+      ...stepOptions,
+    };
     if (preset) {
       const name = `conventional-changelog-${preset.toLowerCase()}`;
       if (!excludePackages.includes(name)) inputs.push(toDependency(name));

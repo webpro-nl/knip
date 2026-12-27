@@ -21,6 +21,7 @@
     "conventional-changelog-conventionalcommits": "*",
     "conventional-changelog-gitmoji-config": "*",
     "conventional-changelog-jquery": "*",
+    "conventional-changelog-jshint": "*",
     "husky": "*",
     "semantic-release": "*",
     "semantic-release-docker": "*",
