@@ -5,27 +5,27 @@ import baseCounters from '../helpers/baseCounters.ts';
 import { createOptions } from '../helpers/create-options.ts';
 import { resolve } from '../helpers/resolve.ts';
 
+const cwd = resolve('fixtures/plugins/opennext');
+
 test('Find dependencies with the OpenNext plugin', async () => {
-  const cwd = resolve('fixtures/plugins/opennext');
   const options = await createOptions({ cwd });
   const { counters } = await main(options);
 
   assert.deepEqual(counters, {
     ...baseCounters,
-    processed: 1,
-    total: 1,
+    processed: 2,
+    total: 2,
   });
 });
 
-test('Find dependencies with the OpenNext plugin (--openNextConfigPath)', async () => {
-  const cwd = resolve('fixtures/plugins/opennext2');
-  const options = await createOptions({ cwd });
+test('Find dependencies with the OpenNext plugin (production)', async () => {
+  const options = await createOptions({ cwd, isProduction: true });
   const { counters } = await main(options);
 
   assert.deepEqual(counters, {
     ...baseCounters,
-    processed: 1,
-    total: 1,
+    processed: 2,
+    total: 2,
   });
 });
 

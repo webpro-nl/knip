@@ -1,9 +1,0 @@
-{
-  "name": "@plugins/opennext2",
-  "scripts": {
-    "build:staging": "opennextjs-cloudflare build --openNextConfigPath=config/open-next.staging.ts"
-  },
-  "devDependencies": {
-    "@opennextjs/cloudflare": "*"
-  }
-}

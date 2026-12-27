@@ -1,4 +1,6 @@
+import type { Args } from '../../types/args.ts';
 import type { Plugin } from '../../types/config.ts';
+import { toEntryPath } from '../../util/input.ts';
 
 // https://opennext.js.org/cloudflare/get-started
 // https://opennext.js.org/aws/config
@@ -6,22 +8,26 @@ import type { Plugin } from '../../types/config.ts';
 // https://github.com/opennextjs/opennextjs-cloudflare/blob/%40opennextjs/cloudflare%401.21.2/packages/cloudflare/src/cli/commands/build.ts#L97-L100
 // https://github.com/opennextjs/opennextjs-aws/blob/v4.3.1/packages/open-next/src/build.ts#L37-L40
 // https://github.com/opennextjs/opennextjs-aws/blob/v4.3.1/packages/open-next/src/utils/args.ts#L53
+// https://github.com/opennextjs/opennextjs-aws/blob/v4.3.1/packages/open-next/src/core/createGenericHandler.ts
 
 const title = 'OpenNext';
 
 const enablers = ['@opennextjs/cloudflare', '@opennextjs/aws'];
 
-const entry = ['open-next.config.ts'];
+const production = ['open-next.config.ts'];
 
-const args = {
+const args: Args = {
   binaries: ['opennextjs-cloudflare', 'open-next'],
-  config: ['openNextConfigPath', 'config-path'],
+  resolveInputs: parsed => {
+    const configPath = parsed.openNextConfigPath ?? parsed['config-path'];
+    return configPath ? [toEntryPath(configPath, { production: true })] : [];
+  },
 };
 
 const plugin: Plugin = {
   title,
   enablers,
-  entry,
+  production,
   args,
 };
 
