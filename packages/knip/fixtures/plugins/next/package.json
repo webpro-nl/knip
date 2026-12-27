@@ -4,6 +4,7 @@
     "dev": "next dev"
   },
   "devDependencies": {
+    "@svgr/webpack": "*",
     "next": "*"
   }
 }
