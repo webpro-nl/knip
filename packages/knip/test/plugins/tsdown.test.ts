@@ -18,6 +18,29 @@ test('Find dependencies with the tsdown plugin', async () => {
   });
 });
 
+test('Find publint and attw in tsdown configs', async () => {
+  const options = await createOptions({ cwd: resolve('fixtures/plugins/tsdown-workspace') });
+  const { issues, counters } = await main(options);
+
+  const unused = Object.values(issues.devDependencies).flatMap(issues =>
+    Object.values(issues).map(issue => `${issue.workspace}: ${issue.symbol}`)
+  );
+  assert.deepEqual(unused.sort(), [
+    'packages/disabled: @arethetypeswrong/core',
+    'packages/disabled: publint',
+    'packages/json: @arethetypeswrong/core',
+    'packages/manifest: publint',
+    'packages/variable: @arethetypeswrong/core',
+  ]);
+
+  assert.deepEqual(counters, {
+    ...baseCounters,
+    devDependencies: 5,
+    processed: 10,
+    total: 10,
+  });
+});
+
 test('tsdown plugin does not flag @tsdown/css optional peer deps as unused', async () => {
   const options = await createOptions({ cwd: resolve('fixtures/plugins/tsdown2') });
   const { counters } = await main(options);

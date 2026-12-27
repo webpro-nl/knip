@@ -1,0 +1,7 @@
+{
+  "name": "@plugins/tsdown-workspace-satisfies",
+  "devDependencies": {
+    "publint": "*",
+    "tsdown": "*"
+  }
+}

@@ -1,9 +1,17 @@
+import type { Expression, Program } from 'oxc-parser';
 import type { Args } from '../../types/args.ts';
 import type { IsLoadConfig, Plugin, PluginOptions, ResolveConfig, ResolveFromAST } from '../../types/config.ts';
-import { collectPropertyValues } from '../../typescript/ast-helpers.ts';
+import {
+  collectPropertyValues,
+  findProperty,
+  getStaticShapeValue,
+  resolveObjectArg,
+  unwrapExpression,
+} from '../../typescript/ast-helpers.ts';
 import { arrayify } from '../../util/array.ts';
 import { type Input, toDependency, toEntry } from '../../util/input.ts';
-import type { Entry, Options, TsdownConfig } from './types.ts';
+import { isObject } from '../../util/validation.ts';
+import type { Entry, Options, ToolOption, TsdownConfig } from './types.ts';
 
 // https://github.com/rolldown/tsdown/blob/main/src/options/index.ts
 
@@ -39,10 +47,38 @@ const getInputsFromCommands = (commands: Set<string> | string[], options: Plugin
   return inputs;
 };
 
+const isEnabled = (option: ToolOption | undefined) => (isObject(option) ? option.enabled !== false : Boolean(option));
+
+const getToolInputs = ({ publint, attw }: Pick<Options, 'publint' | 'attw'>): Input[] => [
+  ...(isEnabled(publint) ? [toDependency('publint', { optional: true })] : []),
+  ...(isEnabled(attw) ? [toDependency('@arethetypeswrong/core', { optional: true })] : []),
+];
+
+const getConfigObjects = (program: Program) => {
+  const bindings = new Map<string, Expression | null>();
+  for (const node of program.body) {
+    if (node.type === 'VariableDeclaration') {
+      for (const { id, init } of node.declarations) if (id.type === 'Identifier') bindings.set(id.name, init);
+    } else if (node.type === 'ExportDefaultDeclaration') {
+      let config = unwrapExpression(node.declaration);
+      if (config.type === 'Identifier') config = bindings.get(config.name) ?? config;
+      if (config.type === 'CallExpression') config = unwrapExpression(config.arguments[0]);
+      return (config?.type === 'ArrayExpression' ? config.elements : [config]).map(resolveObjectArg);
+    }
+  }
+  return [];
+};
+
+const getToolOption = (config: any, name: string): ToolOption => {
+  const value = findProperty(config, name);
+  return value ? (getStaticShapeValue(value, { enabled: true }) ?? true) : false;
+};
+
 export const resolveOptions = (config: Options, options: PluginOptions): Input[] => [
   ...normalizeEntry(config.entry).map(id => toEntry(id, { production: true, allowIncludeExports: true })),
   ...arrayify(config.deps?.neverBundle).map(id => toDependency(id, { optional: true })),
   ...(typeof config.onSuccess === 'string' ? getInputsFromCommands([config.onSuccess], options) : []),
+  ...getToolInputs(config),
 ];
 
 const resolveConfig: ResolveConfig<TsdownConfig> = async (config, options) => {
@@ -56,6 +92,9 @@ const resolveFromAST: ResolveFromAST = (program, options) => [
   ),
   ...Array.from(collectPropertyValues(program, 'neverBundle'), id => toDependency(id, { optional: true })),
   ...getInputsFromCommands(collectPropertyValues(program, 'onSuccess'), options),
+  ...getConfigObjects(program).flatMap(config =>
+    getToolInputs({ publint: getToolOption(config, 'publint'), attw: getToolOption(config, 'attw') })
+  ),
 ];
 
 const args: Args = {
@@ -99,8 +138,7 @@ const args: Args = {
       .flat()
       .filter(id => typeof id === 'string')
       .map(id => toDependency(id, { optional: true })),
-    ...(parsed.publint ? [toDependency('publint', { optional: true })] : []),
-    ...(parsed.attw ? [toDependency('@arethetypeswrong/core', { optional: true })] : []),
+    ...getToolInputs({ publint: parsed.publint, attw: parsed.attw }),
   ],
 };
 
