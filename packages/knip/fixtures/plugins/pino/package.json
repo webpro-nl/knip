@@ -7,6 +7,7 @@
     "pino": "*",
     "pino-datadog-transport": "*",
     "pino-elasticsearch": "*",
+    "pino-logflare": "*",
     "pino-loki": "*",
     "pino-mongodb": "*",
     "pino-opentelemetry-transport": "*",

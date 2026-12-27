@@ -64,10 +64,9 @@ export function createPinoTransportVisitor(ctx: PluginVisitorContext): PluginVis
       for (const spec of node.specifiers ?? []) {
         if (spec.type === 'ImportDefaultSpecifier') {
           pinoName = spec.local.name;
-        } else if (spec.type === 'ImportSpecifier') {
-          if (spec.imported.type === 'Identifier' && spec.imported.name === 'transport') {
-            transportName = spec.local.name;
-          }
+        } else if (spec.type === 'ImportSpecifier' && spec.imported.type === 'Identifier') {
+          if (spec.imported.name === 'transport') transportName = spec.local.name;
+          else if (spec.imported.name === 'pino') pinoName = spec.local.name;
         }
       }
     },

@@ -1,4 +1,5 @@
 import pino, { transport } from 'pino';
+import './named.ts';
 const OpenobserveTransport = require('@openobserve/pino-openobserve');
 
 pino.transport({ target: 'pino-pretty' });
