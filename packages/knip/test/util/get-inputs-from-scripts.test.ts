@@ -640,6 +640,8 @@ test('getInputsFromScripts (pnpm)', () => {
   t('pnpm --package=pkg-a dlx pkg', [toDependency('pkg', opt), toDependency('pkg-a', opt)]);
   t('pnpm --package=helper@catalog:tools dlx pkg@catalog:', [toDependency('pkg', opt), toCatalog('pkg', 'default'), toDependency('helper', opt), toCatalog('helper', 'tools')]);
   t('pnpm --recursive --parallel test -- --sequence.seed=1700316221712', []);
+  t('pnpm -r typecheck', [toBinary('typecheck', opt)]);
+  t('pnpm -r vitest -c vitest.unit.config.mts', [toBinary('vitest', opt), toConfig('vitest', 'vitest.unit.config.mts')]);
   t('pnpm program script.js', [], pkgScripts);
   t('pnpm --silent program script.js', [], pkgScripts);
   t('pnpm --silent run program script.js', [], pkgScripts);

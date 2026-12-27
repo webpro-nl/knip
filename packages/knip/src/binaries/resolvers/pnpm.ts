@@ -179,5 +179,7 @@ export const resolve: BinaryResolver = (_binary, words, options) => {
   }
   if (commands.includes(command)) return childInputs;
 
-  return command ? forward(commandIndex) : [];
+  const inputs = command ? forward(commandIndex) : [];
+  if (pnpmOptions.recursive) for (const input of inputs) if (input.specifier === command) input.optional = true;
+  return inputs;
 };
