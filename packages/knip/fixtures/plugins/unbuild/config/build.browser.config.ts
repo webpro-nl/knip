@@ -1,6 +1,6 @@
 import { defineBuildConfig } from 'unbuild';
 
 export default defineBuildConfig({
-  entries: ['src/browser.ts'],
+  entries: ['src/browser'],
   outDir: 'dist-browser',
 });
