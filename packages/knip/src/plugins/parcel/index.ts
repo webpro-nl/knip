@@ -60,7 +60,7 @@ const resolveConfig: ResolveConfig<ParcelConfig & ParcelManifest> = async (confi
   if (config.reporters) dependencies.push(...extractPlugins(config.reporters));
   if (config.validators) dependencies.push(...extractPluginsFromMap(config.validators));
 
-  return dependencies.map(id => toModule(id));
+  return dependencies.filter(id => id !== '...').map(id => toModule(id));
 };
 
 const plugin: Plugin = {
