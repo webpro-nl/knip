@@ -1,5 +1,5 @@
 import type { Args } from '../../types/args.ts';
-import type { IsLoadConfig, Plugin, ResolveConfig, ResolveFromAST } from '../../types/config.ts';
+import type { IsLoadConfig, Plugin, PluginOptions, ResolveConfig, ResolveFromAST } from '../../types/config.ts';
 import { collectPropertyValues } from '../../typescript/ast-helpers.ts';
 import { arrayify } from '../../util/array.ts';
 import { type Input, toDependency, toEntry } from '../../util/input.ts';
@@ -33,21 +33,29 @@ const normalizeEntry = (entry: Entry | undefined): string[] => {
   return Object.values(entry).flatMap(value => (Array.isArray(value) ? value : [value]));
 };
 
-export const resolveOptions = (config: Options): Input[] => [
-  ...normalizeEntry(config.entry).map(id => toEntry(id, { production: true, allowIncludeExports: true })),
-  ...arrayify(config.deps?.neverBundle).map(id => toDependency(id, { optional: true })),
-];
-
-const resolveConfig: ResolveConfig<TsdownConfig> = async config => {
-  if (typeof config === 'function') config = await config({});
-  return [config].flat().flatMap(resolveOptions);
+const getInputsFromCommands = (commands: Set<string> | string[], options: PluginOptions) => {
+  const inputs = options.getInputsFromScripts(commands);
+  for (const input of inputs) input.dir ??= options.cwd;
+  return inputs;
 };
 
-const resolveFromAST: ResolveFromAST = program => [
+export const resolveOptions = (config: Options, options: PluginOptions): Input[] => [
+  ...normalizeEntry(config.entry).map(id => toEntry(id, { production: true, allowIncludeExports: true })),
+  ...arrayify(config.deps?.neverBundle).map(id => toDependency(id, { optional: true })),
+  ...(typeof config.onSuccess === 'string' ? getInputsFromCommands([config.onSuccess], options) : []),
+];
+
+const resolveConfig: ResolveConfig<TsdownConfig> = async (config, options) => {
+  if (typeof config === 'function') config = await config({});
+  return [config].flat().flatMap(config => resolveOptions(config, options));
+};
+
+const resolveFromAST: ResolveFromAST = (program, options) => [
   ...Array.from(collectPropertyValues(program, 'entry'), id =>
     toEntry(id, { production: true, allowIncludeExports: true })
   ),
   ...Array.from(collectPropertyValues(program, 'neverBundle'), id => toDependency(id, { optional: true })),
+  ...getInputsFromCommands(collectPropertyValues(program, 'onSuccess'), options),
 ];
 
 const args: Args = {
@@ -82,6 +90,7 @@ const args: Args = {
     'unused',
     'write',
   ],
+  fromArgs: ['on-success', 'onSuccess'],
   resolveInputs: parsed => [
     ...[...parsed._, ...normalizeEntry(parsed.entry)].map(id =>
       toEntry(id, { production: true, allowIncludeExports: true })
