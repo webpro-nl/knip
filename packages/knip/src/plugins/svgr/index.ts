@@ -1,7 +1,6 @@
 import type { Args } from '../../types/args.ts';
 import type { Plugin, ResolveConfig } from '../../types/config.ts';
-import { parseYAML } from '../../util/fs.ts';
-import { type Input, toConfig, toDependency, toEntryPath } from '../../util/input.ts';
+import { type Input, toDependency, toEntryPath } from '../../util/input.ts';
 import { toCosmiconfig } from '../../util/plugin-config.ts';
 import type { SvgrConfig } from './types.ts';
 
@@ -15,13 +14,11 @@ const enablers = ['@svgr/cli', '@svgr/core'];
 
 const config = ['package.json', ...toCosmiconfig('svgr')];
 
-const resolveConfig: ResolveConfig<SvgrConfig | string> = async (localConfig, options) => {
-  const config = typeof localConfig === 'string' ? await parseYAML(localConfig).catch(() => undefined) : localConfig;
-  if (!Array.isArray(config?.plugins)) return [];
+const resolveConfig: ResolveConfig<SvgrConfig> = async config => {
   const inputs: Input[] = [];
-  for (const plugin of config.plugins) {
-    if (typeof plugin === 'string' && plugin) {
-      inputs.push(toDependency(plugin, { dir: options.cwd, alsoReferenceOwner: true }));
+  if (config.plugins) {
+    for (const plugin of config.plugins) {
+      if (typeof plugin === 'string') inputs.push(toDependency(plugin));
     }
   }
   return inputs;
@@ -29,18 +26,10 @@ const resolveConfig: ResolveConfig<SvgrConfig | string> = async (localConfig, op
 
 const args: Args = {
   binaries: ['svgr', '@svgr/cli'],
-  string: ['config-file', 'template', 'index-template'],
-  resolveInputs: (parsed, { cwd }) => {
-    const inputs: Input[] = [];
-    const configFile = [parsed['config-file']].flat().at(-1);
-    if (typeof configFile === 'string' && configFile && [parsed['runtime-config']].flat().at(-1) !== false) {
-      inputs.push(toConfig('svgr', configFile, { dir: cwd }));
-    }
-    for (const value of [parsed.template, parsed['index-template']].flat()) {
-      if (typeof value === 'string' && value) inputs.push(toEntryPath(value, { dir: cwd }));
-    }
-    return inputs;
-  },
+  config: ['config-file'],
+  string: ['template', 'index-template'],
+  resolveInputs: (parsed, { cwd }) =>
+    [parsed.template, parsed['index-template']].filter(Boolean).map(id => toEntryPath(id, { dir: cwd })),
 };
 
 const plugin: Plugin = {
