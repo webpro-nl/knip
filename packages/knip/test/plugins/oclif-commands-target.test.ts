@@ -16,7 +16,21 @@ test('Find oclif commands in a custom directory and in a single file', async () 
   assert.deepEqual(counters, {
     ...baseCounters,
     files: 1,
-    processed: 4,
-    total: 4,
+    processed: 5,
+    total: 5,
+  });
+});
+
+test('Find oclif commands in a custom directory and in a single file (production)', async () => {
+  const options = await createOptions({ cwd, isProduction: true });
+  const { issues, counters } = await main(options);
+
+  assert.deepEqual(Object.keys(issues.files), ['src/cli/unused.ts']);
+
+  assert.deepEqual(counters, {
+    ...baseCounters,
+    files: 1,
+    processed: 5,
+    total: 5,
   });
 });
