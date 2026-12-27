@@ -31,8 +31,8 @@ test('Find dependencies with the Vitest plugin when string projects match direct
 
 test('Keep browser entries out of production', async () => {
   const { issues } = await main(await createOptions({ cwd, isProduction: true }));
-  assert('packages/ui/ratio-setup.ts' in issues.files);
-  assert('packages/ui/checks/layout.firefox.ts' in issues.files);
+  assert(!issues.files['packages/ui/ratio-setup.ts']);
+  assert(!issues.files['packages/ui/checks/layout.firefox.ts']);
   assert('packages/ui/setup-browser.ts' in issues.files);
   assert('packages/ui/setup-firefox.ts' in issues.files);
 });

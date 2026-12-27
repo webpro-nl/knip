@@ -18,7 +18,7 @@ interface VitestConfig {
     browser?: {
       enabled?: boolean;
       testerHtmlPath?: string;
-      instances?: { testerHtmlPath?: string; setupFiles?: string | string[]; include?: string[]; dir?: string }[];
+      instances?: { testerHtmlPath?: string; setupFiles?: string | string[]; include?: string[] }[];
     };
     coverage?: {
       enabled?: boolean;

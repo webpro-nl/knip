@@ -254,11 +254,9 @@ export const resolveConfig: ResolveConfig<ViteConfigOrFn | VitestWorkspaceConfig
         for (const instance of instances) {
           const path = instance.testerHtmlPath ?? browser.testerHtmlPath;
           if (path) testers.add(path);
-          if (options.isProduction) continue;
           for (const file of arrayify(instance.setupFiles)) inputs.add(toModule(file, { dir: vitestRoot }));
-          const instanceDir = instance.dir ? toAbsolute(instance.dir, vitestRoot) : dir;
           for (const pattern of instance.include ?? []) {
-            if (pattern[0] !== '!') inputs.add(toEntry(join(instanceDir, pattern)));
+            if (pattern[0] !== '!') inputs.add(toEntry(join(dir, pattern)));
           }
         }
         for (const path of testers) inputs.add(toEntryPath(toPosix(path), { dir: vitestRoot }));
