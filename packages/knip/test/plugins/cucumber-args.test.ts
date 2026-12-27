@@ -13,7 +13,7 @@ test('Find Cucumber modules, loaders, support directories and configs from optio
   assert.deepEqual(counters, {
     ...baseCounters,
     files: 3,
-    processed: 13,
-    total: 13,
+    processed: 14,
+    total: 14,
   });
 });
