@@ -19,7 +19,7 @@ test('Find Vitest entries and unused exports behind module promise mocks (11)', 
   assert(!issues.exports['src/import-actual.ts']);
   assert(!issues.exports['src/import-original.ts']);
   assert(!issues.exports['src/shadowed.ts']);
-  assert(!issues.exports['src/partial.ts']);
+  assert(issues.exports['src/partial.ts'].write);
   assert(!issues.devDependencies['package.json']['ioredis-mock']);
   assert(!issues.devDependencies['package.json'].memfs);
   assert(issues.devDependencies['package.json'].uuid);
@@ -27,7 +27,7 @@ test('Find Vitest entries and unused exports behind module promise mocks (11)', 
   assert.deepEqual(counters, {
     ...baseCounters,
     devDependencies: 1,
-    exports: 1,
+    exports: 3,
     files: 1,
     processed: 15,
     total: 15,

@@ -28,7 +28,7 @@ export function createImportActualVisitor(ctx: PluginVisitorContext): PluginVisi
       )
         return;
 
-      ctx.addImport(getStringValue(argument)!, argument.start, IMPORT_FLAGS.OPAQUE);
+      ctx.addImport(getStringValue(argument)!, argument.start, IMPORT_FLAGS.SIDE_EFFECTS);
     },
   };
 }
