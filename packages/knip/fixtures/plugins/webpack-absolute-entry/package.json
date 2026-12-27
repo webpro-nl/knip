@@ -1,0 +1,6 @@
+{
+  "name": "@plugins/webpack-absolute-entry",
+  "devDependencies": {
+    "webpack": "*"
+  }
+}
