@@ -1,6 +1,7 @@
 {
   "name": "@plugins/tsup",
   "devDependencies": {
+    "react": "*",
     "tsup": "*"
   },
   "scripts": {
@@ -9,7 +10,8 @@
     "build-4": "tsup -c tsup.config-4.ts",
     "build-8": "tsup --clean entry-8.ts entry-9.ts --format esm,cjs --dts",
     "build-10": "tsup --entry.content entry-10.ts --entry.popup entry-11.ts",
-    "build-12": "tsup --onSuccess \"node scripts/build-umd.ts\""
+    "build-12": "tsup --onSuccess \"node scripts/build-umd.ts\"",
+    "build-13": "tsup entry-13.ts --inject ./shims/buffer.ts --inject shims/process.ts"
   },
   "tsup": {
     "entry": [

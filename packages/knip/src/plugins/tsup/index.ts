@@ -1,6 +1,7 @@
 import type { Args } from '../../types/args.ts';
 import type { IsLoadConfig, Plugin, PluginOptions, ResolveConfig, ResolveFromAST } from '../../types/config.ts';
 import { collectPropertyValues } from '../../typescript/ast-helpers.ts';
+import { arrayify } from '../../util/array.ts';
 import { toEntry, toEntryPath } from '../../util/input.ts';
 import type { TsupConfig } from './types.ts';
 
@@ -23,6 +24,10 @@ const getInputsFromCommands = (commands: Set<string>, options: PluginOptions) =>
   return inputs;
 };
 
+// https://esbuild.github.io/api/#inject
+const toInjectEntries = (ids: Iterable<string>, dir: string) =>
+  Array.from(ids, id => toEntryPath(id, { dir, production: true }));
+
 const resolveConfig: ResolveConfig<TsupConfig> = async (config, options) => {
   if (typeof config === 'function') config = await config({});
 
@@ -38,25 +43,31 @@ const resolveConfig: ResolveConfig<TsupConfig> = async (config, options) => {
   const commands = new Set<string>();
   for (const { onSuccess } of configs) if (typeof onSuccess === 'string') commands.add(onSuccess);
 
-  return [...entryPatterns, ...getInputsFromCommands(commands, options)];
+  const injects = configs.flatMap(config => config.inject ?? []);
+
+  return [...entryPatterns, ...toInjectEntries(injects, options.cwd), ...getInputsFromCommands(commands, options)];
 };
 
 const resolveFromAST: ResolveFromAST = (program, options) => [
   ...Array.from(collectPropertyValues(program, 'entry'), id =>
     toEntry(id, { production: true, allowIncludeExports: true })
   ),
+  ...toInjectEntries(collectPropertyValues(program, 'inject'), options.cwd),
   ...getInputsFromCommands(collectPropertyValues(program, 'onSuccess'), options),
 ];
 
 const args: Args = {
   config: true,
   boolean: ['clean'],
+  string: ['inject'],
   fromArgs: ['onSuccess'],
   resolveInputs: (parsed, { cwd }) => {
-    if (typeof parsed.entry !== 'object')
-      return parsed._.map(id => toEntry(id, { production: true, allowIncludeExports: true }));
+    const inputs = toInjectEntries(arrayify(parsed.inject), cwd);
+    if (typeof parsed.entry !== 'object') {
+      for (const id of parsed._) inputs.push(toEntry(id, { production: true, allowIncludeExports: true }));
+      return inputs;
+    }
 
-    const inputs = [];
     for (const id of Object.values(parsed.entry)) {
       if (typeof id === 'string')
         inputs.push(toEntryPath(id, { dir: cwd, production: true, allowIncludeExports: true }));
