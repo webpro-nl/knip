@@ -1,3 +1,4 @@
+import type { Args } from '../../types/args.ts';
 import type { Plugin, ResolveFromAST } from '../../types/config.ts';
 import { getStaticConfig } from '../../typescript/ast-helpers.ts';
 import { arrayify } from '../../util/array.ts';
@@ -47,12 +48,17 @@ const resolveFromAST: ResolveFromAST = program => {
   return { inputs: resolveConfig(config), isLoadConfig: false };
 };
 
+const args: Args = {
+  config: ['config'],
+};
+
 const plugin: Plugin = {
   title,
   enablers,
   config,
   resolveConfig,
   resolveFromAST,
+  args,
 };
 
 export default plugin;
