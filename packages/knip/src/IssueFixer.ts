@@ -1,7 +1,7 @@
 import { readFile, rm, writeFile } from 'node:fs/promises';
 import type { Fixes } from './types/exports.ts';
 import type { Counters, Issues, IssueType } from './types/issues.ts';
-import { DEFAULT_CATALOG } from './util/catalog.ts';
+import { DEFAULT_CATALOG, getGroupedMap } from './util/catalog.ts';
 import type { MainOptions } from './util/create-options.ts';
 import { debugLogArray, debugLogObject } from './util/debug.ts';
 import { load, save } from './util/package-json.ts';
@@ -151,7 +151,7 @@ class IssueFixer {
         const absFilePath = join(this.options.cwd, filePath);
         const fileContent = await readFile(absFilePath, 'utf-8');
         const lines = fileContent.split('\n');
-        const catalogs = this.options.catalog.find(source => source.filePath === absFilePath)?.catalogs;
+        const { catalog, catalogs } = this.options.catalog.find(source => source.filePath === absFilePath) ?? {};
         const remaining = new Map<string, number>();
         const remove = new Set<number>();
 
@@ -160,8 +160,10 @@ class IssueFixer {
           if (!line) continue;
           issue.isFixed = true;
           const name = issue.parentSymbol;
-          if (name && name !== DEFAULT_CATALOG) {
-            const count = remaining.get(name) ?? Object.keys(catalogs?.[name] ?? {}).length;
+          const entries =
+            name === DEFAULT_CATALOG ? getGroupedMap(catalog, 'entries') : name && (catalogs?.[name] ?? {});
+          if (name && entries) {
+            const count = remaining.get(name) ?? Object.keys(entries).length;
             if (count === 1) {
               lines[line - 1] = lines[line - 1].replace(/\S.*/, '{}');
               continue;
