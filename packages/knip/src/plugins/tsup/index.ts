@@ -1,5 +1,5 @@
 import type { Args } from '../../types/args.ts';
-import type { IsLoadConfig, Plugin, ResolveConfig, ResolveFromAST } from '../../types/config.ts';
+import type { IsLoadConfig, Plugin, PluginOptions, ResolveConfig, ResolveFromAST } from '../../types/config.ts';
 import { collectPropertyValues } from '../../typescript/ast-helpers.ts';
 import { toEntry, toEntryPath } from '../../util/input.ts';
 import type { TsupConfig } from './types.ts';
@@ -17,11 +17,17 @@ const config = ['tsup.config.{js,ts,cjs,mjs,cts,mts,json}', 'package.json'];
 const isLoadConfig: IsLoadConfig = ({ configFileName }) =>
   configFileName === 'package.json' || configFileName.endsWith('.json');
 
-const resolveConfig: ResolveConfig<TsupConfig> = async config => {
+const getInputsFromCommands = (commands: Set<string>, options: PluginOptions) => {
+  const inputs = options.getInputsFromScripts(commands, { optionalBinaries: true });
+  for (const input of inputs) input.dir ??= options.cwd;
+  return inputs;
+};
+
+const resolveConfig: ResolveConfig<TsupConfig> = async (config, options) => {
   if (typeof config === 'function') config = await config({});
 
-  const entryPatterns = [config]
-    .flat()
+  const configs = [config].flat();
+  const entryPatterns = configs
     .flatMap(config => {
       if (!config.entry) return [];
       if (Array.isArray(config.entry)) return config.entry;
@@ -29,13 +35,18 @@ const resolveConfig: ResolveConfig<TsupConfig> = async config => {
     })
     .map(id => toEntry(id, { production: true, allowIncludeExports: true }));
 
-  return entryPatterns;
+  const commands = new Set<string>();
+  for (const { onSuccess } of configs) if (typeof onSuccess === 'string') commands.add(onSuccess);
+
+  return [...entryPatterns, ...getInputsFromCommands(commands, options)];
 };
 
-const resolveFromAST: ResolveFromAST = program =>
-  Array.from(collectPropertyValues(program, 'entry'), id =>
+const resolveFromAST: ResolveFromAST = (program, options) => [
+  ...Array.from(collectPropertyValues(program, 'entry'), id =>
     toEntry(id, { production: true, allowIncludeExports: true })
-  );
+  ),
+  ...getInputsFromCommands(collectPropertyValues(program, 'onSuccess'), options),
+];
 
 const args: Args = {
   config: true,
