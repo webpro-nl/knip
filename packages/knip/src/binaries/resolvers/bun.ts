@@ -5,7 +5,7 @@ import { toAlias, toBinary, toEntry, toEntryPath, toModule } from '../../util/in
 import { isAbsolute, join } from '../../util/path.ts';
 import { _resolveSync } from '../../util/resolve.ts';
 import { resolve as resolvePlugin } from '../plugins.ts';
-import { argsAfter, expandScript, isGlobLike, toCommandBinary } from '../util.ts';
+import { argsAfter, expandScript, toCommandBinary } from '../util.ts';
 import { resolveX } from './bunx.ts';
 
 const commands = new Set([
@@ -74,6 +74,7 @@ export const resolve: BinaryResolver = (_binary, words, options) => {
       'bun',
       'bytecode',
       'compile',
+      'development',
       'hot',
       'if-present',
       'minify',
@@ -107,7 +108,7 @@ export const resolve: BinaryResolver = (_binary, words, options) => {
     const dir = parsed.cwd ? join(cwd, parsed.cwd) : cwd;
     const ids = parsed._.slice(1);
     const inputs = [binary];
-    for (const id of ids) inputs.push((isGlobLike(id) ? toEntry : toEntryPath)(id, { dir, production: true }));
+    for (const id of ids) inputs.push(toEntry(id, { dir, production: true, allowIncludeExports: true }));
     // https://bun.com/docs/bundler/html-static
     if (ids.some(id => id.endsWith('.html'))) inputs.push(toAlias('/*', ['./*'], { dir }));
     return inputs;
