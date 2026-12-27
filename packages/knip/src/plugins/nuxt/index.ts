@@ -1,3 +1,4 @@
+import type { Args } from '../../types/args.ts';
 import type { Plugin, RegisterCompilers, Resolve, ResolveConfig } from '../../types/config.ts';
 import { isDirectory } from '../../util/fs.ts';
 import { _syncGlob } from '../../util/glob.ts';
@@ -216,6 +217,11 @@ const resolveConfig: ResolveConfig<NuxtConfig> = async (localConfig, options) =>
   return inputs;
 };
 
+const args: Args = {
+  binaries: ['nuxt', 'nuxi'],
+  resolveInputs: parsed => (parsed._[0] === 'typecheck' ? [toDependency('vue-tsc', { optional: true })] : []),
+};
+
 const plugin: Plugin = {
   title,
   enablers,
@@ -226,6 +232,7 @@ const plugin: Plugin = {
   resolve,
   resolveConfig,
   registerCompilers,
+  args,
 };
 
 export default plugin;
