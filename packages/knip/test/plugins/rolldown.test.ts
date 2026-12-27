@@ -17,3 +17,14 @@ test('Find dependencies with the Rolldown plugin', async () => {
     total: 6,
   });
 });
+
+test('Find input files with the Rolldown plugin (production)', async () => {
+  const options = await createOptions({ cwd, isProduction: true });
+  const { counters } = await main(options);
+
+  assert.deepEqual(counters, {
+    ...baseCounters,
+    processed: 4,
+    total: 5,
+  });
+});
