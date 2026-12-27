@@ -5,6 +5,8 @@
   },
   "scripts": {
     "serverless-command": "serverless deploy",
-    "serverless-alias-command": "sls deploy"
+    "serverless-alias-command": "sls deploy",
+    "deploy:reports": "sls deploy --config serverless.reports.yml",
+    "deploy:alerts": "serverless deploy -c serverless.alerts.yml --stage dev"
   }
 }

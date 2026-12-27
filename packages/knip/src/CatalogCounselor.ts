@@ -8,6 +8,7 @@ import type { Catalog, Catalogs, WorkspacePackage } from './types/package-json.t
 import {
   type CatalogReference,
   extractCatalogReferences,
+  getGroupedMap,
   getOverrideCatalogReferences,
   type OverrideCatalogReference,
   parseCatalog,
@@ -19,7 +20,12 @@ import { YamlCatalogPeeker } from './YamlCatalogPeeker.ts';
 export type CatalogContainer = { filePath: string; catalog?: Catalog; catalogs?: Catalogs; overrides?: Catalog };
 
 export class CatalogCounselor {
-  private sources: { filePath: string; entries: Set<string>; overrideReferences: OverrideCatalogReference[] }[] = [];
+  private sources: {
+    filePath: string;
+    entries: Set<string>;
+    overrideReferences: OverrideCatalogReference[];
+    isGrouped: boolean;
+  }[] = [];
   private entries = new Set<string>();
   private referencedEntries = new Set<string>();
   private referenceIssues: Issue[] = [];
@@ -30,7 +36,8 @@ export class CatalogCounselor {
       const overrideReferences = getOverrideCatalogReferences(container.overrides);
       for (const entry of entries) this.entries.add(entry);
       for (const reference of overrideReferences) this.addReference(reference);
-      this.sources.push({ filePath: container.filePath, entries, overrideReferences });
+      const isGrouped = Boolean(getGroupedMap(container.catalog, 'entries'));
+      this.sources.push({ filePath: container.filePath, entries, overrideReferences, isGrouped });
     }
   }
 
@@ -78,12 +85,12 @@ export class CatalogCounselor {
     const catalogIssues: Issue[] = [];
     const overrideReferenceIssues: Issue[] = [];
 
-    for (const { filePath, entries, overrideReferences } of this.sources) {
+    for (const { filePath, entries, overrideReferences, isGrouped } of this.sources) {
       if (entries.size === 0 && overrideReferences.length === 0) continue;
 
       const fileContent = await readFile(filePath, 'utf-8');
       const isYaml = ['.yml', '.yaml'].includes(extname(filePath));
-      const yamlPeeker = isYaml ? new YamlCatalogPeeker(fileContent) : undefined;
+      const yamlPeeker = isYaml ? new YamlCatalogPeeker(fileContent, isGrouped) : undefined;
       const peeker = yamlPeeker ?? new JsonCatalogPeeker(fileContent);
 
       for (const entry of entries) {

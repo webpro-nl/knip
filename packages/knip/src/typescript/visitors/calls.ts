@@ -1,4 +1,4 @@
-import type { CallExpression, NewExpression, VariableDeclarator } from 'oxc-parser';
+import type { Argument, CallExpression, Expression, NewExpression, VariableDeclarator } from 'oxc-parser';
 import { IMPORT_FLAGS, OPAQUE } from '../../constants.ts';
 import { addValue } from '../../util/module-graph.ts';
 import { isStartsLikePackageName } from '../../util/modules.ts';
@@ -110,6 +110,35 @@ function getChildProcessMethod(node: CallExpression, s: WalkState): string | und
   return undefined;
 }
 
+const isImportMetaUrl = (node: Argument | undefined) =>
+  node?.type === 'MemberExpression' &&
+  !node.computed &&
+  node.object.type === 'MetaProperty' &&
+  node.property.name === 'url';
+
+function getNodeModuleMethod({ callee }: CallExpression): string | undefined {
+  if (callee.type === 'Identifier') return callee.name;
+  if (
+    callee.type === 'MemberExpression' &&
+    !callee.computed &&
+    callee.object.type === 'Identifier' &&
+    callee.object.name === 'module' &&
+    callee.property.type === 'Identifier'
+  )
+    return callee.property.name;
+  return undefined;
+}
+
+function isInlineRequire(callee: Expression): boolean {
+  const isResolve = callee.type === 'MemberExpression' && !callee.computed && callee.property.name === 'resolve';
+  const call = isResolve ? callee.object : callee;
+  return (
+    call.type === 'CallExpression' &&
+    getNodeModuleMethod(call) === 'createRequire' &&
+    isImportMetaUrl(call.arguments[0])
+  );
+}
+
 export function handleCallExpression(node: CallExpression, s: WalkState) {
   if (node.arguments.length >= 2) {
     const registered = getRegisteredCustomElement(node, s);
@@ -168,27 +197,14 @@ export function handleCallExpression(node: CallExpression, s: WalkState) {
   }
 
   if (s.hasNodeModuleImport && node.arguments.length >= 1 && isStringLiteral(node.arguments[0])) {
-    const { callee } = node;
-    const nodeModuleMethod =
-      callee.type === 'Identifier'
-        ? callee.name
-        : callee.type === 'MemberExpression' &&
-          !callee.computed &&
-          callee.object.type === 'Identifier' &&
-          callee.object.name === 'module' &&
-          callee.property.type === 'Identifier' &&
-          callee.property.name;
+    const nodeModuleMethod = getNodeModuleMethod(node);
     const specifier = getStringValue(node.arguments[0])!;
-    const arg1 = node.arguments[1];
     if (
       (nodeModuleMethod === 'register' &&
         specifier &&
-        (!specifier.startsWith('.') ||
-          (arg1?.type === 'MemberExpression' &&
-            !arg1.computed &&
-            arg1.object.type === 'MetaProperty' &&
-            arg1.property.name === 'url'))) ||
-      (nodeModuleMethod === 'findPackageJSON' && isStartsLikePackageName(specifier) && !URL.canParse(specifier))
+        (!specifier.startsWith('.') || isImportMetaUrl(node.arguments[1]))) ||
+      (nodeModuleMethod === 'findPackageJSON' && isStartsLikePackageName(specifier) && !URL.canParse(specifier)) ||
+      isInlineRequire(node.callee)
     ) {
       s.addImport(specifier, undefined, undefined, undefined, node.arguments[0].start, IMPORT_FLAGS.ENTRY);
       return;

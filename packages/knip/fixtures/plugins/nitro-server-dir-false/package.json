@@ -1,0 +1,6 @@
+{
+  "name": "@plugins/nitro-server-dir-false",
+  "devDependencies": {
+    "nitro": "*"
+  }
+}

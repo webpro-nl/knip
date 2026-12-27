@@ -4,5 +4,8 @@
     "@sanity/blueprints": "*",
     "@sanity/vision": "*",
     "sanity": "*"
+  },
+  "devDependencies": {
+    "babel-plugin-react-compiler": "*"
   }
 }

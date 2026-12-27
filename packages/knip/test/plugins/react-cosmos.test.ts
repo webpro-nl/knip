@@ -17,3 +17,31 @@ test('Find dependencies with the react-cosmos plugin', async () => {
     total: 2,
   });
 });
+
+test('Find fixtures and decorators in any directory with the react-cosmos plugin', async () => {
+  const options = await createOptions({ cwd: resolve('fixtures/plugins/react-cosmos-default') });
+  const { issues, counters } = await main(options);
+
+  assert(issues.files['src/button/unused.js']);
+
+  assert.deepEqual(counters, {
+    ...baseCounters,
+    files: 1,
+    processed: 3,
+    total: 3,
+  });
+});
+
+test('Find fixtures inside and outside fixturesDir with the react-cosmos plugin', async () => {
+  const options = await createOptions({ cwd: resolve('fixtures/plugins/react-cosmos-fixtures-dir') });
+  const { issues, counters } = await main(options);
+
+  assert(issues.files['src/button/button.fixture.tsx']);
+
+  assert.deepEqual(counters, {
+    ...baseCounters,
+    files: 1,
+    processed: 3,
+    total: 3,
+  });
+});

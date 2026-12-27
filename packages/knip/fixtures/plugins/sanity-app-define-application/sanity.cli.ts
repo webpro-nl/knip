@@ -8,4 +8,5 @@ export default defineCliConfig({
     organizationId: 'organization-id',
     entry: './src/Dashboard',
   }),
+  reactCompiler: true,
 });

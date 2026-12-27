@@ -1,5 +1,6 @@
+import MDX from '../../compilers/mdx.ts';
 import type { Args } from '../../types/args.ts';
-import type { Plugin, PluginCommand, PluginOptions, ResolveConfig } from '../../types/config.ts';
+import type { Plugin, PluginCommand, PluginOptions, RegisterCompilers, ResolveConfig } from '../../types/config.ts';
 import { arrayify } from '../../util/array.ts';
 import { type Input, toAlias, toConfig, toEntryPath, toDependency, toIgnore, toEntry } from '../../util/input.ts';
 import { join, toAbsolute } from '../../util/path.ts';
@@ -7,6 +8,7 @@ import { CORE_CLIENT_API, resolveConfigItems } from './helpers.ts';
 import type { DocusaurusConfig } from './types.ts';
 
 // https://docusaurus.io/docs/configuration
+// https://docusaurus.io/docs/markdown-features
 // https://github.com/facebook/docusaurus/blob/v3.10.2/packages/docusaurus/src/commands/cli.ts
 // https://github.com/facebook/docusaurus/blob/v3.10.2/packages/docusaurus/src/server/config.ts
 
@@ -17,11 +19,14 @@ const enablers = ['@docusaurus/core'];
 const config = ['docusaurus.config.{js,cjs,mjs,ts,cts,mts}'];
 
 const production = [
-  'src/pages/**/*.{js,ts,jsx,tsx}',
+  'src/pages/**/*.{js,ts,jsx,tsx,md,mdx}',
   'src/theme/**/*.{js,ts,jsx,tsx}',
-  '{blog,docs}/**/*.mdx',
-  'versioned_docs/**/*.{mdx,jsx,tsx}',
+  '{blog,docs}/**/*.{md,mdx}',
+  'versioned_docs/**/*.{md,mdx,jsx,tsx}',
 ];
+
+const registerCompilers: RegisterCompilers = ({ registerEntryCompiler }) =>
+  registerEntryCompiler({ extension: '.md', compiler: MDX.compiler });
 
 // Position of `[siteDir]` among each command's positionals
 const siteDirPositionals = new Map<string, number>([
@@ -73,6 +78,8 @@ const resolveConfig: ResolveConfig<DocusaurusConfig> = async (config, options) =
 
   return [
     toAlias('@site/*', './*', { dir: siteDir }),
+    // https://github.com/facebook/docusaurus/blob/v3.10.2/packages/docusaurus/src/webpack/base.ts
+    toAlias('/*', './*', { dir: siteDir }),
     // https://docusaurus.io/docs/babel
     toConfig('babel', 'babel.config', { dir: siteDir }),
     toDependency('@docusaurus/module-type-aliases', { optional: true }),
@@ -108,6 +115,7 @@ const plugin: Plugin = {
   enablers,
   config,
   production,
+  registerCompilers,
   resolveConfig,
   args,
 };

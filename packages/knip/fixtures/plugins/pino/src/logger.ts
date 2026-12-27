@@ -47,6 +47,17 @@ pino({
   transport: process.env.NODE_ENV === 'production' ? { target: 'pino-seq' } : { target: 'pino-roll' },
 });
 
+pino({
+  level: 'info',
+  ...(process.env.DD_API_KEY && { transport: { target: 'pino-datadog-transport' } }),
+});
+
+pino({
+  ...(process.env.SENTRY_DSN
+    ? { transport: { target: 'pino-sentry-transport' } }
+    : { transport: { target: 'pino-opentelemetry-transport' } }),
+});
+
 // TODO support ref
 const transports = [
   { target: 'pino/file', options: { destination: 1 } },
