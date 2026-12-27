@@ -1,0 +1,8 @@
+{
+  "name": "@fixtures/module-create-require",
+  "devDependencies": {
+    "@changesets/cli": "*",
+    "electron": "*",
+    "next": "*"
+  }
+}
