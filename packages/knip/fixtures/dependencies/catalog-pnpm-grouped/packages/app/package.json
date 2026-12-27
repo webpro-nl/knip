@@ -1,0 +1,7 @@
+{
+  "name": "@fixtures/catalog-pnpm-grouped__app",
+  "dependencies": {
+    "react": "catalog:",
+    "vue": "catalog:frontend"
+  }
+}

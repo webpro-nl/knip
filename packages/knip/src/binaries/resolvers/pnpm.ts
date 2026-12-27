@@ -1,4 +1,4 @@
-import parseArgs, { type ParsedArgs } from '../../util/parse-args.ts';
+import parseArgs from '../../util/parse-args.ts';
 import type { BinaryResolver } from '../../types/config.ts';
 import { toAbsolute } from '../../util/path.ts';
 import { argsAfter, expandScript } from '../util.ts';
@@ -14,6 +14,7 @@ const commands = [
   'cache',
   'cat-file',
   'cat-index',
+  'change',
   'ci',
   'clean-install',
   'clean',
@@ -21,6 +22,9 @@ const commands = [
   'create',
   'dedupe',
   'deploy',
+  'deprecate',
+  'dist-tag',
+  'dist-tags',
   'dlx',
   'docs',
   'doctor',
@@ -81,6 +85,7 @@ const commands = [
   'token',
   'tst',
   'un',
+  'undeprecate',
   'uninstall',
   'unlink',
   'up',
@@ -129,34 +134,33 @@ export const resolve: BinaryResolver = (_binary, words, options) => {
 
   const { fromArgs, rootCwd } = options;
 
-  const forward = (index: number, pnpmOptions: ParsedArgs) => {
-    const rest = words.slice(index);
-    const script = rest.length === 1 ? rest[0].value : rest.map(word => word.text).join(' ');
-    if (!pnpmOptions.dir && !pnpmOptions['workspace-root']) return fromArgs([script]);
-    const dir = pnpmOptions['workspace-root'] ? rootCwd : toAbsolute(pnpmOptions.dir, options.cwd);
-    const inputs = fromArgs([script], { cwd: dir });
-    for (const input of inputs) input.dir ??= dir;
-    return inputs;
-  };
-
   const isRun = command === 'run' || command === 'run-script';
   const name = testAliases.has(command) ? 'test' : command;
   const optionsEnd = isRun ? scriptIndex : name === 'test' || !commands.includes(command) ? commandIndex : words.length;
   const pnpmOptions = parseArgs(words.slice(0, optionsEnd), parseOptions);
   if (pnpmOptions.filter && !pnpmOptions.recursive) return [];
 
-  const isRoot = pnpmOptions['workspace-root'] === true;
-  const manifest = (isRoot && options.getManifest(rootCwd)) || options.manifest;
+  const dir = pnpmOptions['workspace-root'] ? rootCwd : pnpmOptions.dir && toAbsolute(pnpmOptions.dir, options.cwd);
+  const manifest = (dir && options.getManifest(dir)) || options.manifest;
   const expand = (script: string, after: string) => {
-    const opts = isRoot ? { cwd: rootCwd, manifest } : {};
+    const opts = dir ? { cwd: dir, manifest } : {};
     const inputs = expandScript(script, argsAfter(words, after), manifest.scripts, options, opts);
-    if (isRoot && inputs) for (const input of inputs) input.dir ??= rootCwd;
+    if (dir && inputs) for (const input of inputs) input.dir ??= dir;
+    return inputs;
+  };
+
+  const forward = (index: number) => {
+    const rest = words.slice(index);
+    const script = rest.length === 1 ? rest[0].value : rest.map(word => word.text).join(' ');
+    if (!dir) return fromArgs([script]);
+    const inputs = fromArgs([script], { cwd: dir });
+    for (const input of inputs) input.dir ??= dir;
     return inputs;
   };
 
   if (command === 'exec') {
     const index = commandIndex + 1;
-    return forward(words[index]?.value === '--' ? index + 1 : index, pnpmOptions);
+    return forward(words[index]?.value === '--' ? index + 1 : index);
   }
 
   const childInputs =
@@ -175,5 +179,5 @@ export const resolve: BinaryResolver = (_binary, words, options) => {
   }
   if (commands.includes(command)) return childInputs;
 
-  return command ? forward(commandIndex, pnpmOptions) : [];
+  return command ? forward(commandIndex) : [];
 };

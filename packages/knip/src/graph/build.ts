@@ -333,6 +333,11 @@ export const build = timerify(async function build({
     }
 
     for (const dep of getManifestImportDependencies(manifest)) deputy.addReferencedDependency(name, dep);
+    if (manifest.browser && typeof manifest.browser === 'object') {
+      for (const id of Object.values(manifest.browser)) {
+        if (typeof id === 'string') inputs.add(toEntryPath(id, { production: true, containingFilePath: filePath }));
+      }
+    }
 
     principal.addPaths(config.paths, dir, dir);
     if (tsConfigPaths) principal.addPaths(tsConfigPaths, dir, dir);

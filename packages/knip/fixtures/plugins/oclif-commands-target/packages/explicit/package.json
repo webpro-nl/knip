@@ -1,0 +1,13 @@
+{
+  "name": "@plugins/oclif-commands-target__explicit",
+  "dependencies": {
+    "@oclif/core": "*"
+  },
+  "oclif": {
+    "commands": {
+      "strategy": "explicit",
+      "target": "./lib/registry.js",
+      "identifier": "COMMANDS"
+    }
+  }
+}

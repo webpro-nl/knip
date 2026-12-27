@@ -1,7 +1,9 @@
 {
   "name": "@plugins/rolldown",
   "scripts": {
-    "build:lib": "rolldown --config config/rolldown.lib.ts"
+    "build:lib": "rolldown --config config/rolldown.lib.ts",
+    "build:action": "rolldown src/action.ts --file dist/action.js --format cjs --minify",
+    "build:worker": "rolldown --input src/worker --dir dist/worker"
   },
   "devDependencies": {
     "rolldown": "*"

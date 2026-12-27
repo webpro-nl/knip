@@ -434,6 +434,8 @@ test('getInputsFromScripts (bun)', () => {
   t('bun fmt', [toBinary('bun')]);
   t('bun fmt --check .', [toBinary('bun')]);
   t('bun install', [toBinary('bun')]);
+  t('bun lint', [toBinary('bun')]);
+  t('bun lint --no-script --fix', [toBinary('bun')]);
   t('bun remove webpack', [toBinary('bun')]);
   t('bun update lodash', [toBinary('bun')]);
   t('bun with-env src/main.ts', [toBinary('bun'), toBinary('node'), toEntryPath('src/main.ts', opt), toModule('tsx')], withEnv);
@@ -446,11 +448,20 @@ test('getInputsFromScripts (bun)', () => {
   t('bun init', [toBinary('bun')]);
   t('bun create next-app', [toBinary('bun')]);
   t('bun upgrade', [toBinary('bun')]);
-  t('bun build ./index.ts --outdir ./dist', [toBinary('bun')]);
-  const page = { dir: cwd, production: true };
-  t('bun build ./index.html ./pages/*.html --outdir ./dist', [toBinary('bun'), toEntryPath('./index.html', page), toEntry('./pages/*.html', page), toAlias('/*', ['./*'], { dir: cwd })]);
-  t('bun build --minify ./index.html', [toBinary('bun'), toEntryPath('./index.html', page), toAlias('/*', ['./*'], { dir: cwd })]);
-  t('bun build ./server.ts --outfile ./dist/index.html', [toBinary('bun')]);
+  const page = { dir: cwd, production: true, allowIncludeExports: true };
+  t('bun build ./index.ts --outdir ./dist', [toBinary('bun'), toEntry('./index.ts', page)]);
+  t('bun build src/index.ts src/walker/index.ts --outdir=build', [toBinary('bun'), toEntry('src/index.ts', page), toEntry('src/walker/index.ts', page)]);
+  t('bun build ./src/**/*.ts --outdir ./dist --target bun', [toBinary('bun'), toEntry('./src/**/*.ts', page)]);
+  t('bun build --compile src/cli.ts --outfile bin/cli', [toBinary('bun'), toEntry('src/cli.ts', page)]);
+  t('bun build --compile --minify --sourcemap --bytecode ./index.ts --outfile dist/cli', [toBinary('bun'), toEntry('./index.ts', page)]);
+  t('bun build --compile --minify --sourcemap ./src/index.ts --outfile ./dist/cli', [toBinary('bun'), toEntry('./src/index.ts', page)]);
+  t('bun build --compile --target bun-linux-x64 --external sharp ./src/main.ts', [toBinary('bun'), toEntry('./src/main.ts', page)]);
+  t('bun build --development ./index.ts --outdir dist', [toBinary('bun'), toEntry('./index.ts', page)]);
+  t('bun build --splitting ./index.ts --outdir dist', [toBinary('bun'), toEntry('./index.ts', page)]);
+  t('bun --cwd packages/lib build ./index.ts', [toBinary('bun'), toEntry('./index.ts', { ...page, dir: join(cwd, 'packages/lib') })]);
+  t('bun build ./index.html ./pages/*.html --outdir ./dist', [toBinary('bun'), toEntry('./index.html', page), toEntry('./pages/*.html', page), toAlias('/*', ['./*'], { dir: cwd })]);
+  t('bun build --minify ./index.html', [toBinary('bun'), toEntry('./index.html', page), toAlias('/*', ['./*'], { dir: cwd })]);
+  t('bun build ./server.ts --outfile ./dist/index.html', [toBinary('bun'), toEntry('./server.ts', page)]);
   t('bun patch zod', [toBinary('bun')]);
   t('bun why elysia', [toBinary('bun')]);
   t('bun info tailwindcss', [toBinary('bun')]);
@@ -461,7 +472,7 @@ test('getInputsFromScripts (bun)', () => {
   t('bun feedback', [toBinary('bun')]);
   t('bun ci', [toBinary('bun')]);
   t('bun --bun custom-tool build --require ./missing.cjs', [toBinary('bun'), toBinary('custom-tool')], withBuild);
-  t('bun build ./scripts/cron.ts', [toBinary('bun')], withBuild);
+  t('bun build ./scripts/cron.ts', [toBinary('bun'), toEntry('./scripts/cron.ts', page)], withBuild);
   t('bun test src', [toBinary('bun'), toEntry('**/*src*{/**/*,}{.,_}{test,spec}.{js,jsx,ts,tsx,mjs,cjs,mts,cts}')], lifecycle);
   t('bun run build ./scripts/cron.ts', [toBinary('bun'), toBinary('node'), toEntryPath('./scripts/cron.ts', opt)], withBuild);
   t('bun check ./scripts/cron.ts', [toBinary('bun'), toBinary('node'), toEntryPath('./scripts/cron.ts', opt)], withCheck);
@@ -595,6 +606,11 @@ test('getInputsFromScripts (pnpm)', () => {
   t('pnpm -w format --check', [toBinary('prettier', root)], fromRoot);
   t('pnpm -w run gen ./script.js', rootJs, fromRoot);
   t('pnpm run gen ./script.js', [toBinary('tsx', { dir: app.cwd }), toEntryPath('./script.js', opt)], fromRoot);
+  const toolsScripts = createManifest({ scripts: { gen: 'node', format: 'prettier --write .' } });
+  const fromTools = { cwd, manifest: createManifest({ scripts: { format: 'biome format' } }), getManifest: (dir: string) => (dir === tools.dir ? toolsScripts : undefined) };
+  t('pnpm --dir tools gen', [], fromTools);
+  t('pnpm -C tools format --check', [toBinary('prettier', tools)], fromTools);
+  t('pnpm --dir=tools run gen ./script.js', [toBinary('node', tools), toEntryPath('./script.js', { ...opt, ...tools })], fromTools);
   t('pnpm vitest --filter smoke', [toBinary('vitest')]);
   t('pnpm list --filter app', [], { cwd, manifest: createManifest({ scripts: { list: 'node ./tools/list.js' } }) });
   t('pnpm run program', [], pkgScripts);
@@ -653,6 +669,10 @@ test('getInputsFromScripts (pnpm)', () => {
   t('pnpm login --registry https://registry.npmjs.org', []);
   t('pnpm logout', []);
   t('pnpm token list', []);
+  t('pnpm change check', []);
+  t('pnpm dist-tag add pkg@1.0.0 next', []);
+  t('pnpm deprecate pkg@1.0.0 "Use v2"', []);
+  t('pnpm undeprecate pkg@1.0.0', []);
   t('pnpm recursive run program', [], pkgScripts);
   t('pnpm multi run program', [], pkgScripts);
   t('pnpm m run program', [], pkgScripts);
@@ -1109,6 +1129,10 @@ test('getInputsFromScripts (command flags)', () => {
   t("doppler run -c prod --command 'tsx watch src/index.ts'", [toBinary('doppler'), toBinary('tsx'), toEntryPath('src/index.ts', opt)]);
   t("infisical run --env=dev --command 'tsx src/seed.ts && node server.ts'", [toBinary('infisical'), toBinary('tsx'), toEntryPath('src/seed.ts', opt), toBinary('node'), toEntryPath('server.ts', opt)]);
   t('infisical run -c "node server.ts"', [toBinary('infisical'), toBinary('node'), toEntryPath('server.ts', opt)]);
+  t("dotenv -e ../.env -- sh -c 'NEXT_MANUAL_SIG_HANDLE=true next start'", [toBinary('dotenv'), toBinary('sh'), toBinary('next')]);
+  t(`pnpm --recursive --filter='./packages/*' exec sh -c 'out=$(mktemp -d) && publint run "$out"/*.tgz --strict'`, [toBinary('sh'), toBinary('mktemp'), toBinary('publint')]);
+  t("bash -ec 'node ./script.js'", [toBinary('bash'), toBinary('node'), js]);
+  t('bash ./build.sh -c release', [toBinary('bash')]);
 });
 
 test('getInputsFromScripts (advanced bash syntax)', () => {

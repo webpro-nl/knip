@@ -19,6 +19,7 @@ import type { NextConfigModule } from './types.ts';
 
 // https://nextjs.org/docs/getting-started/project-structure
 // https://github.com/vercel/next.js/blob/v16.2.6/crates/next-core/src/next_import_map.rs#L1048-L1063
+// https://github.com/vercel/next.js/blob/v15.5.0/packages/next/src/server/config.ts#L1515-L1524
 
 const title = 'Next.js';
 
@@ -129,11 +130,12 @@ const resolveConfig: ResolveConfig<NextConfigModule> = async (localConfig, { con
   const pageExtensions = Array.isArray(config?.pageExtensions)
     ? config.pageExtensions.filter(extension => typeof extension === 'string')
     : [];
+  const turbopack = { ...config?.experimental?.turbo, ...config?.turbopack };
   const loaders = new Set<string>();
-  for (const rule of Object.values(config?.turbopack?.rules ?? {})) collectLoaderValues(rule, loaders);
+  for (const rule of Object.values(turbopack.rules ?? {})) collectLoaderValues(rule, loaders);
   const aliasTargets = new Set<string>();
   const aliasLists = new Map<string, string[]>();
-  for (const [alias, target] of Object.entries(config?.turbopack?.resolveAlias ?? {}))
+  for (const [alias, target] of Object.entries(turbopack.resolveAlias ?? {}))
     collectAliasTargetValues(alias, target, aliasTargets, aliasLists);
   const files = new Set<string>();
   addSpecifier(files, config?.images?.loaderFile);
@@ -203,8 +205,7 @@ const resolveFromAST: ResolveFromAST = (program, { configFileDir }) => {
       collectAliasTargets(alias, findProperty(node, 'browser'));
     }
   };
-  const collectTurbopackAliases = (node: Expression | SpreadElement | null) => {
-    const aliases = findProperty(node, 'resolveAlias');
+  const collectTurbopackAliases = (aliases: Expression | SpreadElement | null) => {
     if (aliases?.type !== 'ObjectExpression') return;
     for (const alias of aliases.properties) {
       if (alias.type === 'Property') collectAliasTargets(getPropertyKey(alias), alias.value);
@@ -225,13 +226,15 @@ const resolveFromAST: ResolveFromAST = (program, { configFileDir }) => {
     ObjectExpression(node) {
       for (const extension of getPropertyValues(node, 'pageExtensions')) pageExtensions.add(extension);
       const turbopack = findProperty(node, 'turbopack');
+      const turbo = findProperty(findProperty(node, 'experimental'), 'turbo');
+      const findTurbopackProperty = (key: string) => findProperty(turbopack, key) ?? findProperty(turbo, key);
       if (turbopack?.type === 'ConditionalExpression') {
-        collectTurbopackAliases(turbopack.consequent);
-        collectTurbopackAliases(turbopack.alternate);
+        collectTurbopackAliases(findProperty(turbopack.consequent, 'resolveAlias'));
+        collectTurbopackAliases(findProperty(turbopack.alternate, 'resolveAlias'));
       } else {
-        collectTurbopackAliases(turbopack);
+        collectTurbopackAliases(findTurbopackProperty('resolveAlias'));
       }
-      const rules = findProperty(turbopack, 'rules');
+      const rules = findTurbopackProperty('rules');
       if (rules?.type !== 'ObjectExpression') return;
       for (const rule of rules.properties) {
         if (rule.type === 'Property') collectLoaders(rule.value);

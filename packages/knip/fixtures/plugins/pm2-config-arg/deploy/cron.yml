@@ -1,0 +1,3 @@
+apps:
+  - name: cron
+    script: src/cron.js

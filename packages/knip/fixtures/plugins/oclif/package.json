@@ -11,6 +11,7 @@
     "@oclif/plugin-warn-if-update-available": "*"
   },
   "oclif": {
+    "helpClass": "./dist/help.js",
     "plugins": ["@oclif/plugin-help"],
     "devPlugins": ["@oclif/plugin-warn-if-update-available"],
     "hooks": {

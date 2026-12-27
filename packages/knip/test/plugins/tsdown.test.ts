@@ -13,8 +13,8 @@ test('Find dependencies with the tsdown plugin', async () => {
 
   assert.deepEqual(counters, {
     ...baseCounters,
-    processed: 8,
-    total: 8,
+    processed: 12,
+    total: 12,
   });
 });
 

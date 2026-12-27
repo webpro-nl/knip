@@ -13,7 +13,7 @@ test('Find dependencies with the tsup plugin', async () => {
 
   assert.deepEqual(counters, {
     ...baseCounters,
-    processed: 16,
-    total: 16,
+    processed: 19,
+    total: 19,
   });
 });

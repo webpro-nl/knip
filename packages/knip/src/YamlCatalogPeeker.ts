@@ -15,9 +15,11 @@ export class YamlCatalogPeeker {
   private sections: Record<string, number> = {};
   private ready = false;
   private fileContent: string;
+  private isGrouped: boolean;
 
-  constructor(fileContent: string) {
+  constructor(fileContent: string, isGrouped = false) {
     this.fileContent = fileContent;
+    this.isGrouped = isGrouped;
   }
 
   private init() {
@@ -43,7 +45,7 @@ export class YamlCatalogPeeker {
 
     if (typeof startLine === 'undefined') return;
 
-    if (isDefault) {
+    if (isDefault && !this.isGrouped) {
       for (let i = startLine + 1; i < this.lines.length; i++) {
         const line = this.lines[i];
         if (BLANK_OR_COMMENT.test(line)) continue;
@@ -53,13 +55,14 @@ export class YamlCatalogPeeker {
         }
       }
     } else {
+      const catalogKey = isDefault ? 'entries' : parentSymbol;
       let inTargetCatalog = false;
       for (let i = startLine + 1; i < this.lines.length; i++) {
         const line = this.lines[i];
         if (BLANK_OR_COMMENT.test(line)) continue;
         if (!line.startsWith('  ')) break;
 
-        if (matchesKey(line, '  ', parentSymbol)) {
+        if (matchesKey(line, '  ', catalogKey)) {
           inTargetCatalog = true;
         } else if (inTargetCatalog) {
           if (!line.startsWith('    ')) {
@@ -84,7 +87,8 @@ export class YamlCatalogPeeker {
       const line = this.lines[i];
       if (BLANK_OR_COMMENT.test(line)) continue;
       if (!line.startsWith('  ')) break;
-      if (matchesKey(line, '  ', selector)) return { line: i + 1, col: line.indexOf(selector) + 1 };
+      if (matchesKey(line, '  ', selector) || matchesKey(line, '    ', selector))
+        return { line: i + 1, col: line.indexOf(selector) + 1 };
     }
   }
 }

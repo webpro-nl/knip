@@ -32,6 +32,7 @@ export const CORE_CLIENT_API = [
   'BrowserOnly',
   'ComponentCreator',
   'constants',
+  'ErrorBoundary',
   'ExecutionEnvironment',
   'Head',
   'Interpolate',

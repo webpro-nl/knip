@@ -91,7 +91,7 @@ const resolveSpecifier = (namespace: 'eslint-plugin' | 'eslint-config', rawSpeci
   return [scope, name ? `${namespace}-${name}` : namespace, ...rest].join('/');
 };
 
-const resolvePluginSpecifier = (specifier: string) => resolveSpecifier('eslint-plugin', specifier);
+export const resolvePluginSpecifier = (specifier: string) => resolveSpecifier('eslint-plugin', specifier);
 
 const resolveExtendSpecifier = (specifier: string) => {
   if (isInternal(specifier)) return;
