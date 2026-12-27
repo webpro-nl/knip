@@ -13,6 +13,8 @@ test('Find dependencies and literal action entries with the GitHub Actions plugi
 
   assert.deepEqual(Object.keys(issues.files), ['.github/actions/node-b/v/prepare.js']);
 
+  assert(!issues.unresolved['tools/dist/pre.js']);
+  assert(!issues.unresolved['tools/deploy/build/post.js']);
   assert(issues.unresolved['.github/workflows/test.yml']['esbuild-register']);
 
   // Let's start out conservatively

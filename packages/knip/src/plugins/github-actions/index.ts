@@ -1,6 +1,6 @@
 import type { IsPluginEnabled, Plugin, PluginOptions, ResolveConfig } from '../../types/config.ts';
 import { hasFileWithExtension } from '../../util/fs.ts';
-import { type Input, isDeferResolveEntry, toConfig, toEntryPath } from '../../util/input.ts';
+import { type Input, isDeferResolveEntry, toConfig, toEntryPath, toProject } from '../../util/input.ts';
 import { findByKeyDeep } from '../../util/object.ts';
 import { isSameOrAncestor, join, relative } from '../../util/path.ts';
 import type { Job, Runs, Step } from './types.ts';
@@ -18,6 +18,8 @@ const isRootOnly = true;
 const config = ['.github/workflows/*.{yml,yaml}', '.github/**/action.{yml,yaml}'];
 
 const isString = (value: unknown): value is string => typeof value === 'string';
+
+export const isAssumeArtifact = (specifier: string) => /^(?:\.\.\/)*(dist|build)\//.test(specifier);
 
 export const getActionDependencies = (config: any, options: PluginOptions) => {
   const { configFileDir, configFileName } = options;
@@ -82,7 +84,12 @@ export const resolveConfig: ResolveConfig = async (config, options) => {
     }
   }
 
-  return [...inputs, ...getActionDependencies(config, options).map(id => toEntryPath(id))];
+  for (const file of getActionDependencies(config, options)) {
+    if (!isSameOrAncestor(join(rootCwd, '.github'), configFileDir) && isAssumeArtifact(relative(configFileDir, file))) {
+      inputs.add(toProject(`!${relative(options.cwd, file)}`));
+    } else inputs.add(toEntryPath(file));
+  }
+  return [...inputs];
 };
 
 const plugin: Plugin = {
