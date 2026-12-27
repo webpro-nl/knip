@@ -1,3 +1,0 @@
-{
-  "plugins": ["frontmatter", "unified-prettier", ["lint-no-html", false]]
-}
