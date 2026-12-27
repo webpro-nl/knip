@@ -38,8 +38,8 @@ test('Find dependencies with the Nx plugin', async () => {
     binaries: 6,
     devDependencies: 7,
     unlisted: 7,
-    processed: 18,
-    total: 18,
+    processed: 19,
+    total: 19,
   });
 });
 
@@ -54,6 +54,6 @@ test('Find dependencies with the Nx plugin (production)', async () => {
     ...baseCounters,
     files: 2,
     processed: 9,
-    total: 18,
+    total: 19,
   });
 });
