@@ -37,8 +37,11 @@ export const createOptions = timerify(async (options: CreateOptions, isReload = 
   const { args = {} } = options;
   const directory = resolveCwd(options.cwd ?? args.directory ?? '.');
   const cwd = tryRealCwd(directory);
-  const toReal = (filePath: string) =>
-    isAbsolute(filePath) && isSameOrAncestor(directory, filePath) ? join(cwd, relative(directory, filePath)) : filePath;
+  const toReal = (filePath: string) => {
+    if (cwd === directory || !isAbsolute(filePath)) return filePath;
+    const absolutePath = resolveCwd(filePath);
+    return isSameOrAncestor(directory, absolutePath) ? join(cwd, relative(directory, absolutePath)) : filePath;
+  };
   const fixTypes = (options.fixTypes ?? args['fix-type'] ?? []).flatMap(type => type.split(','));
   const isFixFiles = args['allow-remove-files'] && (fixTypes.length === 0 || fixTypes.includes('files'));
   const isFix = args.fix ?? options.isFix ?? isFixFiles ?? fixTypes.length > 0;
