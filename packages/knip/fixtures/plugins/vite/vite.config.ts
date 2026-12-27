@@ -17,7 +17,7 @@ export default defineConfig(({ command, mode, isSsrBuild }) => ({
   css: {
     preprocessorOptions: {
       scss: {
-        additionalData: '@use "@/styles/theme" as *;\n@use "breakpoints" as *;\n',
+        additionalData: '@use "@/styles/theme" as *;\n@use "breakpoints" as *;\n@use "./src/styles/variables" as *;\n',
         loadPaths: ['src/styles/abstracts'],
       },
     },

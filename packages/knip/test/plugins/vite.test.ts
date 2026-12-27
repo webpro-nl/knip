@@ -18,8 +18,8 @@ test('Find dependencies with the Vite plugin', async () => {
   assert.deepEqual(counters, {
     ...baseCounters,
     files: 1,
-    processed: 11,
-    total: 11,
+    processed: 12,
+    total: 12,
   });
 });
 
@@ -33,7 +33,7 @@ test('Find dependencies with the Vite plugin (production)', async () => {
     ...baseCounters,
     dependencies: 5,
     files: 1,
-    processed: 9,
-    total: 9,
+    processed: 10,
+    total: 10,
   });
 });

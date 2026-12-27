@@ -83,7 +83,7 @@ export const getScssAdditionalDataInputs = (config: ViteConfig, cwd: string): In
   const aliases = config.resolve?.alias ? getAliasEntries(config.resolve.alias) : [];
   for (const specifier of getImportSpecifiers(additionalData)) {
     if (specifier.startsWith('.')) {
-      for (const dir of scss?.loadPaths ?? [])
+      for (const dir of [cwd, ...(scss?.loadPaths ?? [])])
         inputs.push(toModule(specifier, { dir: toAbsolute(dir, cwd), optional: true, production: true }));
       continue;
     }
