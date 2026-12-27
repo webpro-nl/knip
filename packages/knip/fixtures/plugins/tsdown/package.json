@@ -6,7 +6,9 @@
   "scripts": {
     "build": "tsdown",
     "build-3": "tsdown --config configs/tsdown.config-3.ts",
-    "build-4": "tsdown -c tsdown.config-4.ts"
+    "build-4": "tsdown -c tsdown.config-4.ts",
+    "build-6": "tsdown --on-success \"node scripts/build-umd.ts\"",
+    "build-7": "tsdown --onSuccess \"node scripts/print-size.ts\""
   },
   "tsdown": {
     "entry": [

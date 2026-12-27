@@ -18,7 +18,7 @@ const isLoadConfig: IsLoadConfig = ({ configFileName }) =>
   configFileName === 'package.json' || configFileName.endsWith('.json');
 
 const getInputsFromCommands = (commands: Set<string>, options: PluginOptions) => {
-  const inputs = options.getInputsFromScripts(commands, { optionalBinaries: true });
+  const inputs = options.getInputsFromScripts(commands);
   for (const input of inputs) input.dir ??= options.cwd;
   return inputs;
 };
@@ -51,6 +51,7 @@ const resolveFromAST: ResolveFromAST = (program, options) => [
 const args: Args = {
   config: true,
   boolean: ['clean'],
+  fromArgs: ['onSuccess'],
   resolveInputs: (parsed, { cwd }) => {
     if (typeof parsed.entry !== 'object')
       return parsed._.map(id => toEntry(id, { production: true, allowIncludeExports: true }));

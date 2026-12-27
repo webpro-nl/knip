@@ -34,7 +34,7 @@ const normalizeEntry = (entry: Entry | undefined): string[] => {
 };
 
 const getInputsFromCommands = (commands: Set<string> | string[], options: PluginOptions) => {
-  const inputs = options.getInputsFromScripts(commands, { optionalBinaries: true });
+  const inputs = options.getInputsFromScripts(commands);
   for (const input of inputs) input.dir ??= options.cwd;
   return inputs;
 };
@@ -90,6 +90,7 @@ const args: Args = {
     'unused',
     'write',
   ],
+  fromArgs: ['on-success', 'onSuccess'],
   resolveInputs: parsed => [
     ...[...parsed._, ...normalizeEntry(parsed.entry)].map(id =>
       toEntry(id, { production: true, allowIncludeExports: true })
