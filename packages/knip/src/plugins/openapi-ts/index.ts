@@ -1,5 +1,6 @@
 import type { Args } from '../../types/args.ts';
 import type { Plugin } from '../../types/config.ts';
+import { toDependency } from '../../util/input.ts';
 import { toC12config } from '../../util/plugin-config.ts';
 
 // https://heyapi.dev/openapi-ts/configuration
@@ -14,7 +15,14 @@ const args: Args = {
   // The package name too, for `npx @hey-api/openapi-ts -f …`
   binaries: ['openapi-ts', '@hey-api/openapi-ts'],
   config: ['file'],
-  alias: { file: ['f'] },
+  string: ['client', 'plugins'],
+  alias: { client: ['c'], file: ['f'], plugins: ['p'] },
+  resolveInputs: parsed =>
+    [parsed.client, parsed.plugins]
+      .flat()
+      .filter(names => typeof names === 'string')
+      .flatMap(names => names.split(','))
+      .map(name => toDependency(name.trim(), { optional: true })),
 };
 
 const plugin: Plugin = {

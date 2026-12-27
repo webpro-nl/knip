@@ -1,12 +1,18 @@
 {
   "name": "@plugins/openapi-ts",
   "devDependencies": {
-    "@hey-api/openapi-ts": "*"
+    "@hey-api/client-axios": "*",
+    "@hey-api/client-fetch": "*",
+    "@hey-api/openapi-ts": "*",
+    "@tanstack/react-query": "*",
+    "zod": "*"
   },
   "scripts": {
     "generate": "openapi-ts",
     "generate:admin": "openapi-ts -f config/admin.ts",
     "generate:billing": "openapi-ts --file ./config/billing.ts",
-    "generate:orders": "npx @hey-api/openapi-ts -f config/orders.ts"
+    "generate:orders": "npx @hey-api/openapi-ts -f config/orders.ts",
+    "generate:users": "openapi-ts -i ./users.json -o src/users -c @hey-api/client-fetch",
+    "generate:orders-api": "openapi-ts --input ./orders.json --output src/orders --client @hey-api/client-axios --plugins @tanstack/react-query,zod"
   }
 }
