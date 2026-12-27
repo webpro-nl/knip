@@ -606,6 +606,11 @@ test('getInputsFromScripts (pnpm)', () => {
   t('pnpm -w format --check', [toBinary('prettier', root)], fromRoot);
   t('pnpm -w run gen ./script.js', rootJs, fromRoot);
   t('pnpm run gen ./script.js', [toBinary('tsx', { dir: app.cwd }), toEntryPath('./script.js', opt)], fromRoot);
+  const toolsScripts = createManifest({ scripts: { gen: 'node', format: 'prettier --write .' } });
+  const fromTools = { cwd, manifest: createManifest({ scripts: { format: 'biome format' } }), getManifest: (dir: string) => (dir === tools.dir ? toolsScripts : undefined) };
+  t('pnpm --dir tools gen', [], fromTools);
+  t('pnpm -C tools format --check', [toBinary('prettier', tools)], fromTools);
+  t('pnpm --dir=tools run gen ./script.js', [toBinary('node', tools), toEntryPath('./script.js', { ...opt, ...tools })], fromTools);
   t('pnpm vitest --filter smoke', [toBinary('vitest')]);
   t('pnpm list --filter app', [], { cwd, manifest: createManifest({ scripts: { list: 'node ./tools/list.js' } }) });
   t('pnpm run program', [], pkgScripts);
