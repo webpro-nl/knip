@@ -295,13 +295,6 @@ export function handleCallExpression(node: CallExpression, s: WalkState) {
       for (const el of arg.elements ?? []) {
         if (el?.type === 'Identifier') markRefIfNs(el.name, el.start);
       }
-    } else if (arg.type === 'ObjectExpression') {
-      for (const prop of arg.properties ?? []) {
-        if (prop.type === 'Property' && !prop.computed && prop.value?.type === 'Identifier')
-          markRefIfNs(prop.value.name, prop.value.start);
-        if (prop.type === 'SpreadElement' && prop.argument?.type === 'Identifier')
-          markRefIfNs(prop.argument.name, prop.argument.start);
-      }
     }
   }
 }
