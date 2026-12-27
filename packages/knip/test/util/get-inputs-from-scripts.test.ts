@@ -434,6 +434,8 @@ test('getInputsFromScripts (bun)', () => {
   t('bun fmt', [toBinary('bun')]);
   t('bun fmt --check .', [toBinary('bun')]);
   t('bun install', [toBinary('bun')]);
+  t('bun lint', [toBinary('bun')]);
+  t('bun lint --no-script --fix', [toBinary('bun')]);
   t('bun remove webpack', [toBinary('bun')]);
   t('bun update lodash', [toBinary('bun')]);
   t('bun with-env src/main.ts', [toBinary('bun'), toBinary('node'), toEntryPath('src/main.ts', opt), toModule('tsx')], withEnv);
