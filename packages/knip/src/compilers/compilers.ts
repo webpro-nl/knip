@@ -1,8 +1,8 @@
 import type { CompilerSync } from './types.ts';
 
-// A block opened with four backticks may contain blocks with three
-export const fencedCodeBlockMatcher = /^[^\S\n]*(`{3,})[^`\n]*\n[\s\S]*?^[^\S\n]*\1`*[^\S\n]*$/gm;
-export const inlineCodeMatcher = /`[^`]+`/g;
+// The closing fence is at least as long as the opening one; a block without one runs to the end
+export const fencedCodeBlockMatcher = /^[^`~\n]*(`{3,}|~{3,})[^`\n]*\n[\s\S]*?(?:^[ \t>]*\1[`~]*[ \t]*$|(?![\s\S]))/gm;
+export const inlineCodeMatcher = /(`+)[^`]+\1/g;
 
 // Match <script> blocks, capturing attributes (1) and body (2).
 // Tag-attribute scan allows `>` inside quoted attribute values (e.g. Vue `generic="T extends F<X>"`).

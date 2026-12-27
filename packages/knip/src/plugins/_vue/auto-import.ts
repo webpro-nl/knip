@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { type ParseResult, Visitor } from 'oxc-parser';
-import { scriptBodies, srcBlockMatcher } from '../../compilers/compilers.ts';
+import { fencedCodeBlockMatcher, scriptBodies, srcBlockMatcher } from '../../compilers/compilers.ts';
 import { stylePreprocessorImports } from '../../compilers/style-preprocessors.ts';
 import { DEFAULT_EXTENSIONS } from '../../constants.ts';
 import { _parseFile } from '../../typescript/ast-nodes.ts';
@@ -352,10 +352,9 @@ const compileTs = (source: string, path: string, maps: AutoImportMaps) => {
 };
 
 const tagMatcher = /<([a-zA-Z][\w.-]*)/g;
-const fencedCodeMatcher = /(`{3,}|~{3,})[\s\S]*?^[ \t]*\1/gm;
 const inlineCodeMatcher = /`[^`\n]*`/g;
 
-const stripCode = (md: string) => md.replace(fencedCodeMatcher, '').replace(inlineCodeMatcher, '');
+const stripCode = (md: string) => md.replace(fencedCodeBlockMatcher, '').replace(inlineCodeMatcher, '');
 
 const compileMarkdown = (source: string, path: string, maps: AutoImportMaps) => {
   const code = stripCode(source);
