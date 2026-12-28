@@ -28,3 +28,14 @@ test('Find dependencies with the knex plugin (production)', async () => {
     total: 9,
   });
 });
+
+test('Find migrations and seeds in the default directories of the knex plugin', async () => {
+  const options = await createOptions({ cwd: resolve('fixtures/plugins/knex-default-directories') });
+  const { counters } = await main(options);
+
+  assert.deepEqual(counters, {
+    ...baseCounters,
+    processed: 3,
+    total: 3,
+  });
+});
