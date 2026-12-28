@@ -1,6 +1,8 @@
 type Script = string | string[];
 
-type EntryFn = (api: { filenames: string[] }) => Script | Promise<Script>;
+export type RunType = 'staged' | 'unstaged' | 'diff';
+
+type EntryFn = (api: { filenames: string[]; type: RunType }) => Script | Promise<Script>;
 
 type Entry = Script | EntryFn;
 

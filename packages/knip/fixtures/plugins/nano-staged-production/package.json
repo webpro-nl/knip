@@ -1,0 +1,10 @@
+{
+  "name": "@plugins/nano-staged-production",
+  "scripts": {
+    "precommit": "nano-staged --config config/staged.mjs"
+  },
+  "devDependencies": {
+    "@1stg/nano-staged": "*",
+    "nano-staged": "*"
+  }
+}

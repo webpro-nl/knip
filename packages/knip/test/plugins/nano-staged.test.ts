@@ -43,12 +43,28 @@ test('Find dependencies with the nano-staged plugin (--config and -c)', async ()
   const { issues, counters } = await main(options);
 
   assert(issues.binaries['config/nano-staged.config.mjs']['eslint']);
+  assert(issues.binaries['config/nano-staged.config.mjs']['oxlint']);
+  assert(issues.binaries['config/nano-staged.config.mjs']['biome']);
   assert(issues.binaries['config/staged.json']['prettier']);
 
   assert.deepEqual(counters, {
     ...baseCounters,
-    binaries: 2,
+    binaries: 4,
     processed: 1,
+    total: 1,
+  });
+});
+
+test('Do not load the nano-staged config in production mode', async () => {
+  const cwd = resolve('fixtures/plugins/nano-staged-production');
+  const options = await createOptions({ cwd, isProduction: true });
+  const { counters, hasConfigLoadErrors } = await main(options);
+
+  assert.equal(hasConfigLoadErrors, false);
+
+  assert.deepEqual(counters, {
+    ...baseCounters,
+    processed: 0,
     total: 1,
   });
 });
