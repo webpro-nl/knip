@@ -1,0 +1,7 @@
+{
+  "name": "@plugins/promptfoo2",
+  "type": "module",
+  "devDependencies": {
+    "promptfoo": "*"
+  }
+}

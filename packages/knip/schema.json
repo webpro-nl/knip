@@ -951,6 +951,10 @@
           "title": "Prisma plugin configuration (https://knip.dev/reference/plugins/prisma)",
           "$ref": "#/definitions/plugin"
         },
+        "promptfoo": {
+          "title": "promptfoo plugin configuration (https://knip.dev/reference/plugins/promptfoo)",
+          "$ref": "#/definitions/plugin"
+        },
         "purgecss": {
           "title": "purgecss plugin configuration (https://knip.dev/reference/plugins/purgecss)",
           "$ref": "#/definitions/plugin"

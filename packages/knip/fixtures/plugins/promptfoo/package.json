@@ -1,0 +1,12 @@
+{
+  "name": "@plugins/promptfoo",
+  "type": "module",
+  "scripts": {
+    "eval": "promptfoo eval",
+    "eval:regression": "pf eval -c evals/regression.yaml"
+  },
+  "devDependencies": {
+    "@acme/provider": "*",
+    "promptfoo": "*"
+  }
+}

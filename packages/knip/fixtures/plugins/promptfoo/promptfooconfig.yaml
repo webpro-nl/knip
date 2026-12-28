@@ -1,0 +1,26 @@
+prompts:
+  - file://prompts/summary.js
+  - prompts/short.js:build
+providers:
+  - providers/echo.js
+  - id: file://providers/upper.js
+    label: upper
+  - package:@acme/provider:Provider
+  - id: mcp
+    config:
+      servers:
+        - path: ./servers/tools.js
+defaultTest:
+  options:
+    transform: file://filters/trim.js
+  assert:
+    - type: javascript
+      value: file://asserts/length.js
+    - type: similar
+      value: Hello
+      provider: ./providers/embedding.js
+tests: file://cases.js
+extensions:
+  - file://hooks/log.js:afterAll
+nunjucksFilters:
+  shout: ./filters/shout.js
