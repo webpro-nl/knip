@@ -1,7 +1,7 @@
 ---
 theme: seriph
 addons:
-  - excalidraw
+  - "@slidev/addon-katex"
 ---
 
 # Fruits
@@ -15,7 +15,7 @@ const today = ref(dayjs());
 
 <carbon-apple /> {{ today }}
 
-<<< @/snippets/apple.ts#peel {1|2}
+<<< ./snippets/apple.ts#peel {1|2}
 
 <<< @/snippets/prices.json
 
@@ -25,8 +25,15 @@ const today = ref(dayjs());
 
 ````md
 <<< @/snippets/example.ts
+---
+src: ./pages/pear.md
+---
 ````
 
 ---
-src: ./pages/pear.md
+
+# Agenda
+
+---
+src: ./sections/intro.md
 ---

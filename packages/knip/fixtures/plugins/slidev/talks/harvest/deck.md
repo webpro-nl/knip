@@ -1,3 +1,5 @@
 # Harvest
 
-<<< ./code/pick.ts{1}
+---picking
+src: ./parts/intro.md
+---
