@@ -1,7 +1,9 @@
 type Script = string | string[];
 
-type Entry = Script | ((api: { filenames: string[] }) => Script | Promise<Script>);
+type EntryFn = (api: { filenames: string[] }) => Script | Promise<Script>;
+
+type Entry = Script | EntryFn;
 
 type Config = Record<string, Entry>;
 
-export type NanoStagedConfig = Config | (() => Config);
+export type NanoStagedConfig = Config | EntryFn;
