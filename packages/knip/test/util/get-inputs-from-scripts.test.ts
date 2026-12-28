@@ -1065,6 +1065,9 @@ test('getInputsFromScripts (double-dash)', () => {
   t('doppler run -- node server.ts', [toBinary('doppler'), toBinary('node'), toEntryPath('server.ts', opt)]);
   t('doppler run -c prod --project app -- tsx watch src/index.ts', [toBinary('doppler'), toBinary('tsx'), toEntryPath('src/index.ts', opt)]);
   t('infisical run --env=dev -- tsx src/seed.ts', [toBinary('infisical'), toBinary('tsx'), toEntryPath('src/seed.ts', opt)]);
+  t('percy exec -- cypress run --record', [toBinary('percy'), toBinary('cypress')]);
+  t("onchange '**/*.md' -- prettier --write {{changed}}", [toBinary('onchange'), toBinary('prettier')]);
+  t("onchange -i -k 'src/**/*.ts' -- node ./script.js", [toBinary('onchange'), toBinary('node'), js]);
   t('dotenvx run -- node ./script.js -- --import unused-dep', [toBinary('dotenvx'), toBinary('node'), js]);
   t('dotenvx run -- node -- ./script.js', [toBinary('dotenvx'), toBinary('node'), js]);
   t('dotenvx run -- node -r ./require.js -- ./script.js', [toBinary('dotenvx'), toBinary('node'), js, req]);
