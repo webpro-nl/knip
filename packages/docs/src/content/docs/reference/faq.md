@@ -309,7 +309,7 @@ dependencies found in webpack configuration, handled by Knip's webpack plugin.
 ### What's the difference between workspaces, projects and programs?
 
 A workspace is a directory with a `package.json` file. They're configured in
-`package.json#workspaces` (or `pnpm-workspaces.yml`). In case a directory has a
+`package.json#workspaces` (or `pnpm-workspace.yaml`). In case a directory has a
 `package.json` file, but is not a workspace (from a package manager
 perspective), it can be added as a workspace to the Knip configuration.
 
