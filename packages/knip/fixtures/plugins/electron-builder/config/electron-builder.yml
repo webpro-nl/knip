@@ -1,3 +1,5 @@
+extends:
+  - ./config/base.cjs
 appId: com.example.notes
 afterSign: scripts/notarize.js
 beforeBuild: ./scripts/rebuild-native.cjs
