@@ -5,5 +5,36 @@ language: node_js
 node_js:
   - 12
 
+install:
+  - npm ci
+  - node ci/link.js
+
+script:
+  - npm test
+  - node ci/verify.js
+
+after_success: npx codecov
+
+after_script:
+  - node ci/upload.js
+
 before_deploy:
   - ./node_modules/.bin/patch-version
+
+after_deploy:
+  - node ci/notify.js
+
+matrix:
+  include:
+    - node_js: 14
+      script: node ci/lint.js
+
+jobs:
+  include:
+    - stage: size
+      script: node ci/size.js
+    - stage: release
+      deploy:
+        provider: script
+        script:
+          - npx semantic-release
