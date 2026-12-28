@@ -18,16 +18,19 @@ test('Report global binaries while preserving installed providers, optional inpu
     'dscl',
     'explorer.exe',
     'fc-list',
+    'iconutil',
     'mkfifo',
     'node',
     'plutil',
+    'sips',
+    'spctl',
     'system_profiler',
     'wmic',
     'wsl.exe',
     'wslpath',
     'xclip',
   ]);
-  assert.deepEqual(counters, { ...baseCounters, binaries: 15 });
+  assert.deepEqual(counters, { ...baseCounters, binaries: 18 });
   assert.deepEqual(configurationHints, [{ type: 'ignoreBinaries', workspaceName: '.', identifier: 'unused-ignore' }]);
 });
 
