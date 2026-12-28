@@ -290,3 +290,43 @@ for (const { desc, cwd, expected } of cases) {
     assert.deepEqual(issues.map(assertAndRemoveFingerprint).sort(orderByPos), expected.sort(orderByPos));
   });
 }
+
+test('knip --reporter codeclimate (configuration hints)', () => {
+  const { stdout } = exec('knip --reporter codeclimate', { cwd: resolve('fixtures/tags-hints/configuration-hints') });
+  const hints = JSON.parse(stdout).filter((issue: Issue) => issue.check_name === 'Configuration hints');
+  assert.deepEqual(hints.map(assertAndRemoveFingerprint), [
+    {
+      type: 'issue',
+      check_name: 'Configuration hints',
+      description: 'Remove unused knip.json → entry, or move to "workspaces": [src/entry.js]',
+      categories: ['Bug Risk'],
+      location: { path: 'knip.json', lines: { begin: 0, end: 0 } },
+      severity: 'info',
+    },
+    {
+      type: 'issue',
+      check_name: 'Configuration hints',
+      description: 'Remove unused knip.json → project, or move to "workspaces": [src/**]',
+      categories: ['Bug Risk'],
+      location: { path: 'knip.json', lines: { begin: 0, end: 0 } },
+      severity: 'info',
+    },
+  ]);
+});
+
+test('knip --reporter codeclimate (configuration hints as errors)', () => {
+  const { stdout, status } = exec('knip --reporter codeclimate', {
+    cwd: resolve('fixtures/treat-config-hints-as-errors2'),
+  });
+  assert.deepEqual(JSON.parse(stdout).map(assertAndRemoveFingerprint), [
+    {
+      type: 'issue',
+      check_name: 'Configuration hints',
+      description: 'Remove from package.json → knip → ignoreDependencies: bananas',
+      categories: ['Bug Risk'],
+      location: { path: 'package.json', lines: { begin: 0, end: 0 } },
+      severity: 'major',
+    },
+  ]);
+  assert.equal(status, 1);
+});

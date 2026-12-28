@@ -287,6 +287,48 @@ for (const { desc, cwd, expected } of cases) {
     result.issues.sort(byFile);
     expected.issues.sort(byFile);
     // none of these fixtures carry a suppressions file
-    assert.deepEqual(result, { ...expected, suppressed: [] });
+    assert.deepEqual(result, { ...expected, suppressed: [], configurationHints: [] });
   });
 }
+
+test('knip --reporter json (configuration hints)', () => {
+  const { stdout } = exec('knip --reporter json', { cwd: resolve('fixtures/tags-hints/configuration-hints') });
+  assert.deepEqual(JSON.parse(stdout).configurationHints, [
+    {
+      type: 'entry-top-level',
+      name: '[src/entry.js]',
+      file: 'knip.json',
+      message: 'Remove unused knip.json → entry, or move to "workspaces"',
+    },
+    {
+      type: 'project-top-level',
+      name: '[src/**]',
+      file: 'knip.json',
+      message: 'Remove unused knip.json → project, or move to "workspaces"',
+    },
+  ]);
+});
+
+test('knip --reporter json (configuration hints as errors)', () => {
+  const { stdout, status } = exec('knip --reporter json', { cwd: resolve('fixtures/treat-config-hints-as-errors2') });
+  assert.deepEqual(JSON.parse(stdout), {
+    issues: [],
+    suppressed: [],
+    configurationHints: [
+      {
+        type: 'ignoreDependencies',
+        name: 'bananas',
+        file: 'package.json',
+        message: 'Remove from package.json → knip → ignoreDependencies',
+      },
+    ],
+  });
+  assert.equal(status, 1);
+});
+
+test('knip --reporter json --no-config-hints', () => {
+  const { stdout } = exec('knip --reporter json --no-config-hints', {
+    cwd: resolve('fixtures/tags-hints/configuration-hints'),
+  });
+  assert.deepEqual(JSON.parse(stdout).configurationHints, []);
+});

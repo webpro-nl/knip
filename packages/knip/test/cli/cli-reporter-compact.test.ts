@@ -1,5 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import compact from '../../src/reporters/compact.ts';
+import { run } from '../../src/run.ts';
+import { toReporterOptions } from '../../src/util/preprocessor.ts';
+import { createOptions } from '../helpers/create-options.ts';
 import { exec } from '../helpers/exec.ts';
 import { resolve } from '../helpers/resolve.ts';
 
@@ -22,3 +26,32 @@ package.json: unused-dep`;
   assert.equal(stderr, '');
   assert.equal(stdout, expected);
 });
+
+test('knip --reporter compact (configuration hints as errors)', () => {
+  const expected = `Configuration hints (1)
+bananas  Remove from package.json → knip → ignoreDependencies`;
+
+  const { stdout, stderr, status } = exec('knip --reporter compact', {
+    cwd: resolve('fixtures/treat-config-hints-as-errors2'),
+  });
+  assert.equal(stderr, expected);
+  assert.equal(stdout, '');
+  assert.equal(status, 1);
+});
+
+for (const isDisableConfigHints of [false, true]) {
+  test(`compact reporter success message (configuration hints as errors, disabled: ${isDisableConfigHints})`, async () => {
+    const options = await createOptions({ cwd: resolve('fixtures/treat-config-hints-as-errors2') });
+    const { results } = await run(options);
+    let output = '';
+    compact({
+      ...toReporterOptions(options, results),
+      isDisableConfigHints,
+      isShowProgress: true,
+      write: text => {
+        output += text;
+      },
+    });
+    assert.equal(output, isDisableConfigHints ? '✂️  Excellent, Knip found no issues.' : '');
+  });
+}

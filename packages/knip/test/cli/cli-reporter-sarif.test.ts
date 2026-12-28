@@ -157,3 +157,40 @@ test('maps warning rules and results to SARIF warning severity', () => {
     }
   );
 });
+
+const getHintRule = (level: string, severity: string) => ({
+  id: 'knip/configurationHints',
+  name: 'configurationHints',
+  shortDescription: { text: 'Configuration hints' },
+  helpUri: 'https://knip.dev/reference/configuration-hints',
+  defaultConfiguration: { level },
+  properties: { 'problem.severity': severity },
+});
+
+const getHintResult = (ruleIndex: number, level: string, uri: string, text: string) => ({
+  ruleId: 'knip/configurationHints',
+  ruleIndex,
+  level,
+  message: { text },
+  locations: [{ physicalLocation: { artifactLocation: { uri } } }],
+});
+
+test('knip --reporter sarif (configuration hints)', () => {
+  const { stdout } = exec('knip --reporter sarif', { cwd: resolve('fixtures/tags-hints/configuration-hints') });
+  const run = JSON.parse(stdout).runs[0];
+  assert.deepEqual(run.tool.driver.rules[1], getHintRule('note', 'recommendation'));
+  assert.deepEqual(run.results.slice(1), [
+    getHintResult(1, 'note', 'knip.json', 'Remove unused knip.json → entry, or move to "workspaces": [src/entry.js]'),
+    getHintResult(1, 'note', 'knip.json', 'Remove unused knip.json → project, or move to "workspaces": [src/**]'),
+  ]);
+});
+
+test('knip --reporter sarif (configuration hints as errors)', () => {
+  const { stdout, status } = exec('knip --reporter sarif', { cwd: resolve('fixtures/treat-config-hints-as-errors2') });
+  const run = JSON.parse(stdout).runs[0];
+  assert.deepEqual(run.tool.driver.rules, [getHintRule('error', 'error')]);
+  assert.deepEqual(run.results, [
+    getHintResult(0, 'error', 'package.json', 'Remove from package.json → knip → ignoreDependencies: bananas'),
+  ]);
+  assert.equal(status, 1);
+});

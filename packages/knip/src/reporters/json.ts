@@ -1,8 +1,9 @@
 import type { Entries } from '../types/entries.ts';
-import type { InternalReporterOptions, IssueRecords, Issues, Report } from '../types/issues.ts';
+import type { ConfigurationHintType, InternalReporterOptions, IssueRecords, Issues, Report } from '../types/issues.ts';
 import { createOwnershipEngine } from '../util/codeowners.ts';
 import { isFile } from '../util/fs.ts';
 import { relative, resolve } from '../util/path.ts';
+import { getHintsWithMessage } from './util/configuration-hints.ts';
 import { convert, flattenIssues } from './util/util.ts';
 
 type ExtraReporterOptions = {
@@ -45,13 +46,22 @@ export type JSONReportEntry = {
   unresolved?: Array<JSONReportItem>;
 };
 
+export type JSONReportConfigurationHint = {
+  type: ConfigurationHintType;
+  name: string;
+  file: string;
+  message: string;
+};
+
 export type JSONReport = {
   issues: Array<JSONReportEntry>;
   /** Issues held back by the suppressions file: known debt, not part of the report */
   suppressed: Array<JSONReportEntry>;
+  configurationHints: Array<JSONReportConfigurationHint>;
 };
 
-export default async ({ report, issues, suppressedIssues, options, cwd, write }: InternalReporterOptions) => {
+export default async (reporterOptions: InternalReporterOptions) => {
+  const { report, issues, suppressedIssues, options, cwd, write } = reporterOptions;
   let opts: ExtraReporterOptions = {};
   try {
     opts = options ? JSON.parse(options) : opts;
@@ -109,9 +119,15 @@ export default async ({ report, issues, suppressedIssues, options, cwd, write }:
     return Object.values(json);
   };
 
+  const configurationHints: JSONReportConfigurationHint[] = [];
+  for (const { type, name, filePath, message } of getHintsWithMessage(reporterOptions)) {
+    configurationHints.push({ type, name, file: filePath, message });
+  }
+
   const jsonReport: JSONReport = {
     issues: toEntries(issues),
     suppressed: suppressedIssues ? toEntries(suppressedIssues) : [],
+    configurationHints,
   };
   write(JSON.stringify(jsonReport));
 };

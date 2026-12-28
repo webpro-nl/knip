@@ -41,3 +41,22 @@ test('knip --reporter markdown (escape pipes in duplicate exports)', () => {
   const out = exec('knip --reporter markdown --include duplicates', { cwd: resolve('fixtures/exports/basic') }).stdout;
   assert.equal(out, markdown);
 });
+
+test('knip --reporter markdown (configuration hints)', () => {
+  const markdown = `# Knip report
+
+## Unused files (1)
+
+| Name         | Location     | Severity |
+| :----------- | :----------- | :------- |
+| src/entry.js | src/entry.js | error    |
+
+## Configuration hints (2)
+
+| Name           | Message                                                    |
+| :------------- | :--------------------------------------------------------- |
+| [src/entry.js] | Remove unused knip.json → entry, or move to "workspaces"   |
+| [src/**]       | Remove unused knip.json → project, or move to "workspaces" |`;
+  const out = exec('knip --reporter markdown', { cwd: resolve('fixtures/tags-hints/configuration-hints') }).stdout;
+  assert.equal(out, markdown);
+});

@@ -3,9 +3,11 @@ import type * as codeclimate from 'codeclimate-types';
 import type { Entries } from '../types/entries.ts';
 import type { InternalReporterOptions, IssueSeverity, IssueSymbol, IssueType, Report } from '../types/issues.ts';
 import { toRelative } from '../util/path.ts';
+import { getHintsWithMessage } from './util/configuration-hints.ts';
 import { flattenIssues, getIssueDescription, getIssuePrefix, getIssueTypeTitle } from './util/util.ts';
 
-export default async ({ report, issues, cwd, write }: InternalReporterOptions) => {
+export default async (options: InternalReporterOptions) => {
+  const { report, issues, cwd, isTreatConfigHintsAsErrors, write } = options;
   const entries: codeclimate.Issue[] = [];
 
   for (const [type, isReportType] of Object.entries(report) as Entries<Report>) {
@@ -40,6 +42,19 @@ export default async ({ report, issues, cwd, write }: InternalReporterOptions) =
         });
       }
     }
+  }
+
+  for (const { filePath, name, message } of getHintsWithMessage(options)) {
+    const description = `${message}: ${name}`;
+    entries.push({
+      type: 'issue',
+      check_name: 'Configuration hints',
+      description,
+      categories: ['Bug Risk'],
+      location: createLocation(filePath, cwd),
+      severity: convertSeverity(isTreatConfigHintsAsErrors ? 'error' : undefined),
+      fingerprint: createFingerprint(filePath, cwd, description),
+    });
   }
 
   write(JSON.stringify(entries));
