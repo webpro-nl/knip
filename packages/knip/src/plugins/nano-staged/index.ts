@@ -1,8 +1,10 @@
+import type { Args } from '../../types/args.ts';
 import type { Plugin, ResolveConfig } from '../../types/config.ts';
 import type { Input } from '../../util/input.ts';
 import type { NanoStagedConfig } from './types.ts';
 
 // https://github.com/usmanyunusov/nano-staged
+// https://github.com/usmanyunusov/nano-staged/blob/v0.8.0/lib/bin.js
 
 const title = 'Nano Staged';
 
@@ -33,11 +35,16 @@ const resolveConfig: ResolveConfig<NanoStagedConfig> = async (config, options) =
   return Array.from(inputs);
 };
 
+const args: Args = {
+  config: true,
+};
+
 const plugin: Plugin = {
   title,
   enablers,
   config,
   resolveConfig,
+  args,
 };
 
 export default plugin;
