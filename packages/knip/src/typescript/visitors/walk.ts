@@ -661,7 +661,7 @@ const coreVisitorObject: VisitorObject = {
           if (_import.isNamespace) addValue((internalImport.import ??= new Map()), OPAQUE, state.importerPaths);
           else (internalImport.enumerated ??= new Set()).add(_import.importedName);
         }
-      }
+      } else state.memberRefsInFile.push(node.right.name, OPAQUE);
     }
   },
   'ForInStatement:exit'(node) {
@@ -1113,7 +1113,7 @@ function walkAST(program: Program, sourceText: string, filePath: string, hasModu
     if (exp) {
       const id = state.memberRefsInFile[i + 1];
       for (const member of exp.members) {
-        if (member.identifier === id) member.hasRefsInFile = true;
+        if (id === OPAQUE || member.identifier === id) member.hasRefsInFile = true;
       }
     }
   }

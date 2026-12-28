@@ -109,11 +109,10 @@ export function handleMemberExpression(node: MemberExpression, s: WalkState) {
         }
       }
     } else if (!shadowed) {
-      const memberName =
-        node.computed === false && node.property.type === 'Identifier' ? node.property.name : undefined;
-      if (memberName) {
-        s.memberRefsInFile.push(localName, memberName);
-      }
+      const memberName = getMemberName(node);
+      if (node.computed && (memberName === undefined || isNumericKey(memberName)))
+        s.memberRefsInFile.push(localName, OPAQUE);
+      else if (memberName) s.memberRefsInFile.push(localName, memberName);
     }
 
     const aliases = s.importAliases.get(localName);
