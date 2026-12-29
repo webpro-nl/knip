@@ -706,6 +706,13 @@ const coreVisitorObject: VisitorObject = {
   SpreadElement(node) {
     if (node.argument?.type === 'Identifier') markNamespaceRef(node.argument.name, node.argument.start, state, true);
   },
+  JSXSpreadAttribute(node) {
+    if (node.argument.type === 'Identifier') markNamespaceRef(node.argument.name, node.argument.start, state, true);
+  },
+  JSXExpressionContainer(node) {
+    if (node.expression.type === 'Identifier')
+      markNamespaceRef(node.expression.name, node.expression.start, state, true);
+  },
   TSQualifiedName(node) {
     const { root, members } = _splitQualifiedName(node);
     if (root.type === 'Identifier' && !isShadowed(root.name, root.start)) {
