@@ -1,9 +1,11 @@
 {
   "name": "@plugins/playwright3",
   "scripts": {
+    "build:css": "tailwindcss -o dist/app.css",
     "test:e2e": "playwright test -c e2e"
   },
   "devDependencies": {
-    "@playwright/test": "*"
+    "@playwright/test": "*",
+    "@tailwindcss/cli": "*"
   }
 }
