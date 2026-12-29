@@ -97,6 +97,7 @@ import { default as netlify } from './netlify/index.ts';
 import { default as next } from './next/index.ts';
 import { default as nextIntl } from './next-intl/index.ts';
 import { default as nextMdx } from './next-mdx/index.ts';
+import { default as ngPackagr } from './ng-packagr/index.ts';
 import { default as nitro } from './nitro/index.ts';
 import { default as node } from './node/index.ts';
 import { default as nodeModulesInspector } from './node-modules-inspector/index.ts';
@@ -326,6 +327,7 @@ export const Plugins = {
   next,
   'next-intl': nextIntl,
   'next-mdx': nextMdx,
+  'ng-packagr': ngPackagr,
   nitro,
   node,
   'node-modules-inspector': nodeModulesInspector,

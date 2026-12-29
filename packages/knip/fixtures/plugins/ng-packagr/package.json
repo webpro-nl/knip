@@ -1,0 +1,27 @@
+{
+  "name": "@plugins/ng-packagr",
+  "exports": {
+    ".": {
+      "sass": "./_index.scss"
+    },
+    "./tokens": {
+      "sass": "./_tokens.scss"
+    },
+    "./reset": {
+      "sass": "./_reset.scss"
+    },
+    "./legacy": {
+      "style": "./legacy.css"
+    },
+    "./themes/*": {
+      "sass": "./themes/*.scss"
+    }
+  },
+  "scripts": {
+    "build": "ng-packagr -p ng-package.json"
+  },
+  "devDependencies": {
+    "ng-packagr": "*",
+    "sass": "*"
+  }
+}

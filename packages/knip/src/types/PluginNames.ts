@@ -98,6 +98,7 @@ export type PluginName =
   | 'next'
   | 'next-intl'
   | 'next-mdx'
+  | 'ng-packagr'
   | 'nitro'
   | 'node'
   | 'node-modules-inspector'
@@ -327,6 +328,7 @@ export const pluginNames = [
   'next',
   'next-intl',
   'next-mdx',
+  'ng-packagr',
   'nitro',
   'node',
   'node-modules-inspector',
