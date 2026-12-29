@@ -95,6 +95,9 @@ export const isCommonJSExports = (node: Node) =>
     node.object.name === 'module' &&
     node.property.name === 'exports');
 
+/** `this` in a function called as `exports.name()` is `exports` too */
+export const isCommonJSExportsRead = (node: Node) => node.type === 'ThisExpression' || isCommonJSExports(node);
+
 export function unwrapExpression(node: Node): Node;
 export function unwrapExpression(node: Node | null | undefined): Node | null | undefined;
 export function unwrapExpression(node: Node | null | undefined): Node | null | undefined {

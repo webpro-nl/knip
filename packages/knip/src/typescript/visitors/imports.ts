@@ -9,7 +9,7 @@ import type {
 import { IMPORT_FLAGS, IMPORT_STAR, OPAQUE } from '../../constants.ts';
 import { addValue } from '../../util/module-graph.ts';
 import { isInNodeModules } from '../../util/path.ts';
-import { unwrapExpression } from '../ast-helpers.ts';
+import { isCommonJSExportsRead, unwrapExpression } from '../ast-helpers.ts';
 import { getStringValue, isStringLiteral } from '../ast-nodes.ts';
 import { isShadowedIn } from './shadow.ts';
 import type { LocalImport, WalkState } from './walk.ts';
@@ -89,6 +89,15 @@ export function handleVariableDeclarator(node: VariableDeclarator, isVar: boolea
   }
 
   const requireInit = unwrapExpression(init);
+  if (s.commonJSExportRefs && node.id.type === 'ObjectPattern' && isCommonJSExportsRead(requireInit)) {
+    for (const prop of node.id.properties) {
+      if (prop.type !== 'Property') continue;
+      const name = !prop.computed && prop.key.type === 'Identifier' ? prop.key.name : getStringValue(prop.key);
+      if (name) s.commonJSExportRefs.add(name);
+    }
+    return;
+  }
+
   if (
     requireInit.type === 'CallExpression' &&
     requireInit.callee.type === 'Identifier' &&

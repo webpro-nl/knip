@@ -12,9 +12,10 @@ test('Keep CommonJS exports used in the same file', async () => {
   const { issues } = await main(options);
 
   const exports = issues.exports['values.js'];
-  assert.deepEqual(Object.keys(exports).sort(), ['cached', 'format', 'lines', 'parse', 'quoted', 'unused']);
+  const kept = ['cached', 'first', 'format', 'last', 'lines', 'parse', 'quoted', 'upper'];
+  assert.deepEqual(Object.keys(exports).sort(), [...kept, 'unused'].sort());
   assert(exports['unused'].isFixed);
-  for (const name of ['cached', 'format', 'lines', 'parse', 'quoted']) assert(!exports[name].isFixed);
+  for (const name of kept) assert(!exports[name].isFixed);
 
   assert.equal(
     await readFile(join(cwd, 'values.js'), 'utf8'),
@@ -24,13 +25,22 @@ module.exports.lines = value => value.split('\\n');
 exports['quoted'] = value => value;
 exports.cached = value => value;
 exports.cached.store = new Map();
+exports.first = value => value[0];
+exports.last = value => value[1];
+exports.upper = value => value;
 
-exports.read = value => [
-  exports.parse(value),
-  module.exports.format(value),
-  exports.lines(value),
-  exports['quoted'](value),
-];
+exports.read = function (value) {
+  const { first, last: end } = module.exports;
+  return [
+    exports.parse(value),
+    module.exports.format(value),
+    exports.lines(value),
+    exports['quoted'](value),
+    first(value),
+    end(value),
+    this.upper(value),
+  ];
+};
 `
   );
 });
