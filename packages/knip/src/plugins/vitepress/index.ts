@@ -6,6 +6,8 @@ import { join } from '../../util/path.ts';
 // https://vitepress.dev/
 // https://vitepress.dev/reference/cli
 // https://vitepress.dev/guide/routing#dynamic-routes
+// https://vitepress.dev/guide/data-loading
+// https://github.com/vuejs/vitepress/blob/main/src/node/plugins/staticDataPlugin.ts
 
 const title = 'VitePress';
 
@@ -18,7 +20,12 @@ const vitepressEntry = [
 ];
 
 // Paths loaders sit next to a page with a route parameter in its file name or a directory
-const entry = [...vitepressEntry, '**/*\\[*\\]*.paths.{js,ts,mjs,mts}', '**/*\\[*\\]*/**/*.paths.{js,ts,mjs,mts}'];
+const entry = [
+  ...vitepressEntry,
+  '**/*\\[*\\]*.paths.{js,ts,mjs,mts}',
+  '**/*\\[*\\]*/**/*.paths.{js,ts,mjs,mts}',
+  '**/*.data.{js,ts,mjs,mts}',
+];
 
 const commands = new Set(['dev', 'build', 'preview', 'serve']);
 
