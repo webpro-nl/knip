@@ -42,6 +42,7 @@ import { default as env } from './env/index.ts';
 import { default as envCmd } from './env-cmd/index.ts';
 import { default as esbuild } from './esbuild/index.ts';
 import { default as eslint } from './eslint/index.ts';
+import { default as eslintDocGenerator } from './eslint-doc-generator/index.ts';
 import { default as evalite } from './evalite/index.ts';
 import { default as eve } from './eve/index.ts';
 import { default as execa } from './execa/index.ts';
@@ -271,6 +272,7 @@ export const Plugins = {
   'env-cmd': envCmd,
   esbuild,
   eslint,
+  'eslint-doc-generator': eslintDocGenerator,
   evalite,
   eve,
   execa,
