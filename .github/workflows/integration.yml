@@ -195,8 +195,7 @@ jobs:
             repo: rolldown/rolldown
             commands: |
               pnpm install
-              pnpm add -D -w knip@$PKG_URL
-              bash $SNAP rolldown -- pnpm knip
+              bash $SNAP rolldown -- pnpm dlx $PKG_URL
 
           - name: sanity
             repo: sanity-io/sanity
