@@ -9,14 +9,11 @@ const cwd = resolve('fixtures/plugins/jest-options');
 
 test('Find dependencies with the Jest plugin (testRunner, prettierPath, dependencyExtractor, haste)', async () => {
   const options = await createOptions({ cwd });
-  const { issues, counters } = await main(options);
-
-  assert(issues.devDependencies['package.json']['jest']);
+  const { counters } = await main(options);
 
   assert.deepEqual(counters, {
     ...baseCounters,
-    devDependencies: 1,
-    processed: 4,
-    total: 4,
+    processed: 6,
+    total: 6,
   });
 });
