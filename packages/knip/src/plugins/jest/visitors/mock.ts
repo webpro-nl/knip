@@ -1,6 +1,6 @@
 import { IMPORT_FLAGS } from '../../../constants.ts';
 import type { PluginVisitorContext, PluginVisitorObject } from '../../../types/config.ts';
-import { addNamedImportLocals, getPropertyKey } from '../../../typescript/ast-helpers.ts';
+import { addNamedImportLocals, getPropertyKey, unwrapExpression } from '../../../typescript/ast-helpers.ts';
 import { getStringValue, isStringLiteral } from '../../../typescript/ast-nodes.ts';
 import { isShadowed } from '../../../typescript/visitors/walk.ts';
 
@@ -23,6 +23,7 @@ export function createJestMockVisitor(ctx: PluginVisitorContext): PluginVisitorO
   const virtualMocks = new Set<string>();
   const virtualEsmMocks = new Set<string>();
   const mockLookups: { specifier: string; pos: number; isEsm: boolean }[] = [];
+  let spreadArgument: unknown;
 
   return {
     Program(node) {
@@ -32,6 +33,9 @@ export function createJestMockVisitor(ctx: PluginVisitorContext): PluginVisitorO
       mockLookups.length = 0;
       jestNames.add('jest');
       addNamedImportLocals(jestNames, node, '@jest/globals', ['jest']);
+    },
+    SpreadElement(node) {
+      spreadArgument = unwrapExpression(node.argument);
     },
     CallExpression(node) {
       const argument = node.arguments[0];
@@ -70,7 +74,8 @@ export function createJestMockVisitor(ctx: PluginVisitorContext): PluginVisitorO
       }
 
       if (method === 'requireActual' || method === 'createMockFromModule') {
-        const flags = method === 'requireActual' ? IMPORT_FLAGS.OPAQUE : IMPORT_FLAGS.SIDE_EFFECTS;
+        const isSpread = node === spreadArgument;
+        const flags = method === 'requireActual' && !isSpread ? IMPORT_FLAGS.OPAQUE : IMPORT_FLAGS.SIDE_EFFECTS;
         ctx.addImport(specifier, argument.start, flags);
         return;
       }
