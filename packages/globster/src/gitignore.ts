@@ -1,7 +1,7 @@
 import * as Fs from 'node:fs';
 import type { GlobInputs } from './glob-walker.ts';
 import { isSameOrAncestor, join, normalizeDirectory, parentOf, rootOf, toAbsolute, toPosix } from './path.ts';
-import { O_NOFOLLOW, type GlobsterHost } from './host.ts';
+import type { GlobsterHost } from './host.ts';
 
 type Segment = {
   isGlobstar: boolean;
@@ -315,7 +315,7 @@ const read = (filePath: string, fs: GlobsterHost, isPresent?: boolean, unreadabl
   const noFollow = filePath.endsWith('/.gitignore');
   if (!(isPresent ?? probe(filePath, noFollow, fs)?.isFile())) return;
   try {
-    return fs.readFileSync(filePath, { encoding: 'utf8', flag: noFollow ? O_NOFOLLOW : 'r' });
+    return fs.readFileSync(filePath, { encoding: 'utf8', flag: noFollow ? Fs.constants.O_NOFOLLOW : 'r' });
   } catch {
     unreadable?.push(filePath);
   }

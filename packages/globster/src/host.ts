@@ -1,5 +1,3 @@
-export const O_NOFOLLOW = -1; // todo find actual value on non-windows
-
 export interface Dirent<Name extends string | Buffer = string> {
   /**
    * Returns `true` if the `fs.Dirent` object describes a regular file.
