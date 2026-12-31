@@ -1,5 +1,5 @@
 import type { Argument, CallExpression, Expression, NewExpression, VariableDeclarator } from 'oxc-parser';
-import { IMPORT_FLAGS, OPAQUE } from '../../constants.ts';
+import { IMPORT_FLAGS, OPAQUE, SYMBOL_TYPE } from '../../constants.ts';
 import { addValue } from '../../util/module-graph.ts';
 import { isStartsLikePackageName } from '../../util/modules.ts';
 import {
@@ -264,17 +264,22 @@ export function handleCallExpression(node: CallExpression, s: WalkState) {
     return;
   }
 
-  const markRefIfNs = (name: string, pos: number) => {
+  const markArgument = (name: string, pos: number) => {
     const _import = s.localImportMap.get(name);
-    if (_import?.isNamespace) {
+    if (_import) {
       const internalImport = s.internal.get(_import.filePath);
       if (!internalImport) return;
-      if (!_import.isDynamicImport) (internalImport.refs ??= new Set()).add(name);
-      else if (!isShadowedIn(s, name, pos)) addValue((internalImport.import ??= new Map()), OPAQUE, s.importerPaths);
+      if (_import.isNamespace && !_import.isDynamicImport) (internalImport.refs ??= new Set()).add(name);
+      else if (!isShadowedIn(s, name, pos)) {
+        if (_import.isNamespace) addValue((internalImport.import ??= new Map()), OPAQUE, s.importerPaths);
+        else (internalImport.enumerated ??= new Set()).add(`${_import.importedName}.${OPAQUE}`);
+      }
+    } else if (s.exports.get(name)?.type === SYMBOL_TYPE.ENUM && !isShadowedIn(s, name, pos)) {
+      s.memberRefsInFile.push(name, OPAQUE);
     }
   };
   for (const arg of node.arguments) {
-    if (arg.type === 'Identifier') markRefIfNs(arg.name, arg.start);
+    if (arg.type === 'Identifier') markArgument(arg.name, arg.start);
     else if (arg.type === 'ArrowFunctionExpression' && arg.expression) {
       const body = arg.body.type === 'AwaitExpression' ? arg.body.argument : arg.body;
       if (body.type === 'ImportExpression' && isStringLiteral(body.source)) {
@@ -291,7 +296,7 @@ export function handleCallExpression(node: CallExpression, s: WalkState) {
       }
     } else if (arg.type === 'ArrayExpression') {
       for (const el of arg.elements ?? []) {
-        if (el?.type === 'Identifier') markRefIfNs(el.name, el.start);
+        if (el?.type === 'Identifier') markArgument(el.name, el.start);
       }
     }
   }

@@ -67,7 +67,8 @@ Defined in [`types/module-graph.ts`][types]; assembled in
 `ImportMaps` is the per-edge usage record: `import` / `importAs` / `importNs` /
 `reExport` / `reExportNs` / `reExportAs` (id → source file(s)), plus `refs`
 (member / property-access usage like `NS.member`) and `enumerated` (id fully
-consumed via `Object.keys`/`values`/`entries`).
+consumed via `Object.keys`/`values`/`entries`, or `id.__opaque` when passed to
+any other call, which counts for enums only).
 
 `updateImportMap` is the heart of it: as each file is analyzed, it folds that
 file's internal imports into **both** the source node's `internal` (forward)

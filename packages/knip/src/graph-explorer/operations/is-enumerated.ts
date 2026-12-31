@@ -1,3 +1,4 @@
+import { OPAQUE, SYMBOL_TYPE } from '../../constants.ts';
 import type { ImportMaps, ModuleGraph } from '../../types/module-graph.ts';
 import { getAliasReExportMap, getPassThroughReExportSources, getStarReExportSources } from '../visitors.ts';
 
@@ -8,12 +9,14 @@ export const isEnumerated = (
   identifier: string
 ): boolean => {
   const seen = new Set<string>();
+  const isEnum = graph.get(filePath)?.exports.get(identifier)?.type === SYMBOL_TYPE.ENUM;
 
   const walkDown = (path: string, importMaps: ImportMaps | undefined, id: string): boolean => {
     if (!importMaps || seen.has(path)) return false;
     seen.add(path);
 
     if (importMaps.enumerated?.has(id)) return true;
+    if (isEnum && importMaps.enumerated?.has(`${id}.${OPAQUE}`)) return true;
 
     const follow = (sources: Set<string>, nextId: string): boolean => {
       for (const source of sources) {
