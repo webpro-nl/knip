@@ -10,6 +10,7 @@
     "external-dep": "*"
   },
   "devDependencies": {
+    "publint": "*",
     "vite-plus": "*"
   }
 }

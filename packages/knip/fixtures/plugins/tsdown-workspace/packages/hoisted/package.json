@@ -1,0 +1,6 @@
+{
+  "name": "@plugins/tsdown-workspace-hoisted",
+  "devDependencies": {
+    "tsdown": "*"
+  }
+}

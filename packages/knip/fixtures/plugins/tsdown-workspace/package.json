@@ -1,0 +1,8 @@
+{
+  "name": "@plugins/tsdown-workspace",
+  "workspaces": ["packages/*"],
+  "devDependencies": {
+    "@arethetypeswrong/core": "*",
+    "publint": "*"
+  }
+}
