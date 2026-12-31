@@ -1,0 +1,11 @@
+{
+  "name": "@plugins/knex-default-directories",
+  "scripts": {
+    "migrate": "knex migrate:latest"
+  },
+  "dependencies": {
+    "knex": "*",
+    "pg": "*",
+    "sqlite3": "*"
+  }
+}
