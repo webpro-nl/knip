@@ -1,7 +1,11 @@
 import type { Plugin, ResolveConfig } from '../../types/config.ts';
 import { isDeferResolveEntry, toEntryPath, toProject } from '../../util/input.ts';
 import { join, relative } from '../../util/path.ts';
-import { getActionDependencies, resolveConfig as resolveStepsConfig } from '../github-actions/index.ts';
+import {
+  getActionDependencies,
+  isAssumeArtifact,
+  resolveConfig as resolveStepsConfig,
+} from '../github-actions/index.ts';
 
 // https://docs.github.com/en/actions/sharing-automations/creating-actions/metadata-syntax-for-github-actions
 
@@ -10,8 +14,6 @@ const title = 'GitHub Action';
 const enablers = ['@actions/core'];
 
 const config = ['action.{yml,yaml}'];
-
-const isAssumeArtifact = (specifier: string) => /^(dist|build)\//.test(specifier);
 
 const resolveConfig: ResolveConfig = async (config, options) => {
   const inputs = [];
