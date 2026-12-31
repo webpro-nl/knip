@@ -71,6 +71,13 @@ test('a session follows files that are added and deleted together', async t => {
   assert.deepEqual(unused(), ['greeting.ts', 'lib/added.ts']);
 });
 
+test('a session follows a file that is deleted and written again with other contents', async t => {
+  const { unused, update, add } = await setup(t);
+  const added = await add('pages/about.ts', "import { helper } from '../helper.ts';\nconsole.log(helper);\n");
+  assert.equal(await update([{ type: 'deleted', filePath: 'pages/about.ts' }, added]), 1);
+  assert.deepEqual(unused(), ['greeting.ts']);
+});
+
 test('a session rebuilds for a deleted file outside the project patterns that is imported', async t => {
   const { update, remove } = await setup(t);
   assert.equal(await update([await remove('generated/client.ts')]), 1);
