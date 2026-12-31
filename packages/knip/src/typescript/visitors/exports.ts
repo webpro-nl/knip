@@ -273,14 +273,18 @@ export function handleExportDefault(node: ExportDefaultDeclaration, s: WalkState
   if (s.skipExports || s.isInNamespace(node)) return;
 
   const decl = node.declaration;
-  const isNamedDeclaration = (decl.type === 'ClassDeclaration' || decl.type === 'FunctionDeclaration') && decl.id;
+  const isNamedDeclaration =
+    decl.type === 'TSInterfaceDeclaration' ||
+    ((decl.type === 'ClassDeclaration' || decl.type === 'FunctionDeclaration' || decl.type === 'TSDeclareFunction') &&
+      decl.id);
   const start =
     decl.type === 'ClassDeclaration' ? Math.min(node.start, decl.decorators[0]?.start ?? node.start) : node.start;
-  const fix: Fix = s.options.isFixExports
-    ? isNamedDeclaration
-      ? [node.start, decl.start, FIX_FLAGS.NONE]
-      : [start, node.end + 1, FIX_FLAGS.NONE]
-    : undefined;
+  const fix: Fix =
+    s.options.isFixExports || s.options.isFixTypes
+      ? isNamedDeclaration
+        ? [node.start, decl.start, FIX_FLAGS.NONE]
+        : [start, node.end + 1, FIX_FLAGS.NONE]
+      : undefined;
 
   let type: SymbolType = SYMBOL_TYPE.UNKNOWN;
   let pos = decl.start;

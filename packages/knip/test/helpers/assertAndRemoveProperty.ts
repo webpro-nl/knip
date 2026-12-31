@@ -12,7 +12,10 @@ function assertAndRemoveProperty<TIn extends object, TProp extends keyof TIn>(
 }
 
 export function assertAndRemoveFingerprint(issue: Issue) {
-  return assertAndRemoveProperty(issue, 'fingerprint', fingerprint => assert.match(fingerprint, /[a-f0-9]{32}/));
+  return assertAndRemoveProperty(issue, 'fingerprint', fingerprint => {
+    assert(fingerprint);
+    assert.match(fingerprint, /[a-f0-9]{32}/);
+  });
 }
 
 const getBeginLine = (loc: Location): number =>

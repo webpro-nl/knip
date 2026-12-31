@@ -30,7 +30,7 @@ test('Use root plugin config in workspaces (strict production)', async () => {
   assert.deepEqual(counters, {
     ...baseCounters,
     files: 4,
-    total: 9,
+    total: 15,
     processed: 9,
   });
 });

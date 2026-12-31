@@ -25,6 +25,7 @@ type WorkspaceManifest = WorkspaceIgnores & {
   requiredPeerDependencies: DependencyArray;
   uninstalledOptionalDependencies: DependencySet;
   allDependencies: DependencySet;
+  typeReferences?: DependencySet;
   engines: Record<string, string>;
   isPrivate: boolean;
 };

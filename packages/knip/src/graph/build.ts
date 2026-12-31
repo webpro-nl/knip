@@ -333,6 +333,11 @@ export const build = timerify(async function build({
     }
 
     for (const dep of getManifestImportDependencies(manifest)) deputy.addReferencedDependency(name, dep);
+    if (manifest.browser && typeof manifest.browser === 'object') {
+      for (const id of Object.values(manifest.browser)) {
+        if (typeof id === 'string') inputs.add(toEntryPath(id, { production: true, containingFilePath: filePath }));
+      }
+    }
 
     principal.addPaths(config.paths, dir, dir);
     if (tsConfigPaths) principal.addPaths(tsConfigPaths, dir, dir);
@@ -455,13 +460,11 @@ export const build = timerify(async function build({
         }
       }
     }
+    const isDevelopmentPath = (path: string) => developmentMatchers.some(match => match(relative(options.cwd, path)));
     const productionPaths = (paths: ReadonlySet<string>) => {
       if (!developmentMatchers.length) return paths;
       const selected: string[] = [];
-      for (const path of paths) {
-        const relativePath = relative(options.cwd, path);
-        if (!developmentMatchers.some(match => match(relativePath))) selected.push(path);
-      }
+      for (const path of paths) if (!isDevelopmentPath(path)) selected.push(path);
       return selected;
     };
 
@@ -560,7 +563,13 @@ export const build = timerify(async function build({
         for (const hint of hints) collector.addConfigurationHint(hint);
       }
 
-      for (const projectPath of productionPaths(projectPaths)) principal.addProjectPath(projectPath);
+      for (const projectPath of projectPaths) {
+        if (isDevelopmentPath(projectPath)) {
+          collector.addReferencedFile(projectPath);
+          principal.skipExportsAnalysis.add(projectPath);
+        }
+        principal.addProjectPath(projectPath);
+      }
     }
 
     worker.onDispose();
@@ -579,7 +588,6 @@ export const build = timerify(async function build({
     isFixExports: options.isFixUnusedExports,
     isFixTypes: options.isFixUnusedTypes,
     isReportExports: options.isReportExports,
-    skipTypeOnly: options.isStrict,
     tags: options.tags,
   };
 
@@ -658,7 +666,7 @@ export const build = timerify(async function build({
         const isWorkspace = chief.isWorkspacePackageName(packageName);
         if (isWorkspace || wsDependencies.has(packageName)) {
           file.imports.external.add({ ..._import, specifier: packageName });
-          if (isWorkspace) subpathReferences.add(_import.specifier, filePath);
+          if (isWorkspace) subpathReferences.add(_import.specifier, filePath, _import.filePath);
         }
       }
 
@@ -748,7 +756,14 @@ export const build = timerify(async function build({
       }
       return paths;
     },
-    (specifier, filePath) => subpathReferences.add(specifier, filePath)
+    (specifier, filePath) => {
+      subpathReferences.add(specifier, filePath);
+      if (!options.isReportDependencies) return;
+      const packageName = getPackageNameFromModuleSpecifier(specifier);
+      if (!packageName || !isGitIgnored(filePath)) return;
+      const workspace = chief.findWorkspaceByFilePath(filePath);
+      if (workspace) deputy.maybeAddReferencedExternalDependency(workspace, packageName, { specifier });
+    }
   );
 
   for (const filePath of principal.getUnreferencedFiles()) {

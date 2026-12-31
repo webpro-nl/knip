@@ -166,8 +166,8 @@ jobs:
 
           - name: npmx.dev
             repo: npmx-dev/npmx.dev
-            commands: |
-              pnpm install
+            commands: | # JSR rebuilds packages at new tarball URLs, and pnpm rejects the old ones in the lockfile
+              PNPM_CONFIG_TRUST_LOCKFILE=true pnpm install
               bash $SNAP npmx.dev -- pnpm dlx $PKG_URL
               bash $SNAP npmx.dev-prod -- pnpm dlx $PKG_URL --production --exclude dependencies --fix
 
@@ -195,8 +195,7 @@ jobs:
             repo: rolldown/rolldown
             commands: |
               pnpm install
-              pnpm add -D -w knip@$PKG_URL
-              bash $SNAP rolldown -- pnpm knip
+              bash $SNAP rolldown -- pnpm dlx $PKG_URL
 
           - name: sanity
             repo: sanity-io/sanity

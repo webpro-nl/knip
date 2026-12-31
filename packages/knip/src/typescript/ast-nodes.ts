@@ -18,7 +18,7 @@ import type { ExportMember } from '../types/module-graph.ts';
 
 const defaultParseOptions = {
   sourceType: 'unambiguous' as const,
-  experimentalRawTransfer: process.env.KNIP_DISABLE_RAW_TRANSFER !== '1' && rawTransferSupported(),
+  rawTransfer: process.env.KNIP_DISABLE_RAW_TRANSFER !== '1' && rawTransferSupported(),
 };
 
 const parseFile = (filePath: string, sourceText: string) => {
@@ -42,6 +42,7 @@ export type ResolveModule = (specifier: string, containingFile: string) => Resol
 export interface ResolvedModule {
   resolvedFileName: string;
   isExternalLibraryImport: boolean;
+  isDeclarationOnly?: boolean;
   packageName?: string;
 }
 
@@ -100,9 +101,15 @@ export const getScriptFromArg = (arg: any): string | undefined =>
 
 const SAFE_SCRIPT_ARG = /^[\w@.,:/=+~-]+$/;
 
+const isExecPath = (node: any): boolean =>
+  node?.type === 'MemberExpression' &&
+  !node.computed &&
+  node.object.type === 'Identifier' &&
+  node.object.name === 'process' &&
+  node.property.name === 'execPath';
+
 export const getSafeScriptFromArgs = (executable: any, argsArray: any): string | undefined => {
-  if (!isStringLiteral(executable)) return undefined;
-  const value = getStringValue(executable);
+  const value = isExecPath(executable) ? 'node' : getStringValue(executable);
   if (!value || !SAFE_SCRIPT_ARG.test(value)) return undefined;
   const parts = [value];
   if (argsArray?.type === 'ArrayExpression') {
@@ -481,7 +488,7 @@ export function extractEnumMembers(
   getJSDocTags: (start: number) => Set<string>
 ): ExportMember[] {
   if (!decl.body?.members) return [];
-  const members = decl.body.members.map((member: TSEnumMember) => {
+  const members = decl.body.members.map((member: TSEnumMember, index, enumMembers) => {
     const name =
       member.id.type === 'Identifier'
         ? member.id.name
@@ -492,9 +499,12 @@ export function extractEnumMembers(
           : '';
     const pos = member.id.start;
     const { line, col } = getLineAndCol(lineStarts, pos);
-    const fix: Fix = options.isFixExports
-      ? [member.start, member.end, FIX_FLAGS.OBJECT_BINDING | FIX_FLAGS.WITH_NEWLINE]
-      : undefined;
+    // Removing a member changes the value of a next member without initializer
+    const isFixable = enumMembers[index + 1]?.initializer !== null;
+    const fix: Fix =
+      options.isFixExports && isFixable
+        ? [member.start, member.end, FIX_FLAGS.OBJECT_BINDING | FIX_FLAGS.WITH_NEWLINE]
+        : undefined;
     const jsDocTags = getJSDocTags(member.start);
     return {
       identifier: name,

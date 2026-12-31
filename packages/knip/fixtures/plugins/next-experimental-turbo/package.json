@@ -1,0 +1,7 @@
+{
+  "name": "@plugins/next-experimental-turbo",
+  "devDependencies": {
+    "@svgr/webpack": "*",
+    "next": "*"
+  }
+}

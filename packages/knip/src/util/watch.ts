@@ -159,10 +159,10 @@ export const getSessionHandler = (
         subpathReferences.add(specifier, filePath, importedFilePath)
       );
 
-      const cachedUnusedFiles = collector.purge();
+      collector.purge();
 
-      for (const filePath of added) cachedUnusedFiles.add(filePath);
-      for (const filePath of deleted) cachedUnusedFiles.delete(filePath);
+      for (const filePath of added) unreferencedFiles.add(filePath);
+      for (const filePath of deleted) unreferencedFiles.delete(filePath);
 
       if (added.size > 0 || deleted.size > 0) {
         graph.clear();
@@ -181,7 +181,7 @@ export const getSessionHandler = (
             graph.delete(filePath);
             analyzedFiles.delete(filePath);
             const workspace = chief.findWorkspaceByFilePath(filePath);
-            if (workspace && principal.projectPaths.has(filePath)) cachedUnusedFiles.add(filePath);
+            if (workspace && principal.projectPaths.has(filePath)) unreferencedFiles.add(filePath);
           }
         }
 
@@ -195,14 +195,7 @@ export const getSessionHandler = (
         }
 
         for (const filePath of modified) {
-          if (!cachedUnusedFiles.has(filePath)) {
-            const workspace = chief.findWorkspaceByFilePath(filePath);
-            if (workspace) {
-              if (principal.projectPaths.has(filePath) || graph.has(filePath)) {
-                await analyzeSourceFile(filePath);
-              }
-            }
-          }
+          if (filePaths.has(filePath)) await analyzeSourceFile(filePath);
         }
 
         for (const filePath of filePaths) {
@@ -211,9 +204,7 @@ export const getSessionHandler = (
         }
       }
 
-      const unusedFiles = [...cachedUnusedFiles].filter(filePath => !analyzedFiles.has(filePath));
-      unreferencedFiles.clear();
-      for (const filePath of unusedFiles) unreferencedFiles.add(filePath);
+      for (const filePath of unreferencedFiles) if (analyzedFiles.has(filePath)) unreferencedFiles.delete(filePath);
     }
 
     for (const issue of collector.getRetainedIssues()) collector.addIssue(issue);

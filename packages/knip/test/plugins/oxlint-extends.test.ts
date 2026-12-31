@@ -27,6 +27,6 @@ test('Find dependencies from oxlint extends config (production)', async () => {
 
   assert.deepEqual(counters, {
     ...baseCounters,
-    total: 2,
+    total: 4,
   });
 });

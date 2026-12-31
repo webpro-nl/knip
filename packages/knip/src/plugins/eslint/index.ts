@@ -1,7 +1,9 @@
 import type { ParsedArgs } from '../../util/parse-args.ts';
 import type { Manifest } from '../../util/package-json.ts';
 import type { IsLoadConfig, IsPluginEnabled, Plugin, ResolveConfig, ResolveFromAST } from '../../types/config.ts';
-import { type Input, toDependency } from '../../util/input.ts';
+import { arrayify } from '../../util/array.ts';
+import { type Input, toDependency, toEntry } from '../../util/input.ts';
+import { join } from '../../util/path.ts';
 import { hasDependency } from '../../util/plugin.ts';
 import { getInputs, isFlatConfig, resolveFormatters } from './helpers.ts';
 import { getInputsFromFlatConfigAST, isFlatConfigExport } from './resolveFromAST.ts';
@@ -70,10 +72,12 @@ export const docs = { note };
 const args = {
   config: true,
   alias: { format: ['f'] },
+  string: ['rulesdir'],
   resolveInputs: (parsed: ParsedArgs, { manifest }: { manifest: Manifest }) => {
     const inputs: Input[] = [];
     if (parsed['inspect-config']) inputs.push(toDependency('@eslint/config-inspector', { optional: true }));
     if (parsed['format']) for (const input of resolveFormatters(parsed['format'], manifest)) inputs.push(input);
+    for (const dir of arrayify(parsed.rulesdir)) inputs.push(toEntry(join(dir, '*.js')));
     return inputs;
   },
 };

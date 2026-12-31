@@ -1,0 +1,10 @@
+{
+  "name": "@plugins/docusaurus-custom-theme",
+  "scripts": {
+    "build": "docusaurus build"
+  },
+  "dependencies": {
+    "@docusaurus/core": "*",
+    "docusaurus-theme-custom": "*"
+  }
+}

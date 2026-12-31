@@ -16,6 +16,8 @@ projects use; matching every syntax a CLI accepts is not the goal.
 - Preserve common usage across versions. Modeling an obscure newer grammar can
   break widely used older forms. Check whether the existing parser covers
   observed usage before adding special cases.
+- Find a real script for each flag and form a change handles, and leave out the
+  ones without.
 
 ## Use the existing parsing layers
 

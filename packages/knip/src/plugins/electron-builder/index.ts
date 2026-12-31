@@ -1,5 +1,6 @@
 import type { Plugin, ResolveConfig } from '../../types/config.ts';
-import { type Input, toModule } from '../../util/input.ts';
+import { arrayify } from '../../util/array.ts';
+import { type Input, toConfig, toModule } from '../../util/input.ts';
 import { isObject } from '../../util/validation.ts';
 
 // https://www.electron.build/configuration
@@ -53,6 +54,9 @@ const resolveConfig: ResolveConfig<ElectronBuilderConfig | ConfigFactory> = asyn
   if (isObject(win) && isObject(win.signtoolOptions)) ids.push(win.signtoolOptions.sign);
 
   const inputs: Input[] = [];
+  for (const id of arrayify(localConfig.extends)) {
+    inputs.push(toConfig('electron-builder', id.replace(/^file:/, ''), { dir: options.cwd }));
+  }
   for (const id of ids) if (typeof id === 'string') inputs.push(toModule(id, { dir: options.cwd }));
   return inputs;
 };

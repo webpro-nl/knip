@@ -175,6 +175,46 @@ Disable raw transfer to use the normal parser path:
 KNIP_DISABLE_RAW_TRANSFER=1 knip
 ```
 
+## Ambient modules
+
+TypeScript can resolve `import type { Settings } from 'app-config'` through
+`declare module 'app-config'` in a local `.d.ts` file. Knip may report
+`app-config` as an unlisted dependency.
+
+If the module exists only in your project, point Knip's [`paths`][10] at the
+file that declares it.
+
+```json title="knip.json"
+{
+  "paths": {
+    "app-config": ["./env.d.ts"]
+  }
+}
+```
+
+For a declaration that augments an installed package, keep the package in the
+importing workspace's `package.json`.
+
+## Type-only workspace dependencies
+
+With `--strict --workspace packages/app`, Knip can report a sibling package in
+the app's `dependencies` as unused when the sibling exports only declaration
+files.
+
+Include both workspaces so Knip can resolve the declaration target.
+
+```sh
+knip --strict --workspace packages/app --workspace packages/types
+```
+
+## Stale dependency reports in watch mode
+
+After you remove the last import of a package, `--watch` can still count it as
+used. This can also happen with `--strict` when you change the last runtime
+import to `import type`.
+
+Restart watch mode or run Knip once without `--watch` to refresh the report.
+
 ## Stale cache results
 
 With `--cache`, changes to configuration, path aliases, symlinks, gitignored
@@ -193,3 +233,4 @@ before running with `--cache` again.
 [7]: https://dotenvx.com/
 [8]: ./cli.md#knip-bun
 [9]: https://nx.dev/concepts/nx-daemon#turning-it-off
+[10]: ./configuration.md#paths

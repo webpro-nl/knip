@@ -1,5 +1,8 @@
 {
   "name": "@plugins/orval",
+  "scripts": {
+    "generate:api": "orval --config config/orval.api.ts"
+  },
   "devDependencies": {
     "orval": "*"
   }

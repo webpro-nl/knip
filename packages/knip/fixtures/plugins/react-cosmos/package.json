@@ -6,6 +6,7 @@
     "cosmos-native": "cosmos-native"
   },
   "devDependencies": {
+    "normalize.css": "*",
     "react-cosmos": "*",
     "react-cosmos-native": "*",
     "react-cosmos-plugin-boolean-input": "*",

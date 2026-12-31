@@ -1,0 +1,3 @@
+{
+  "extends": "./config/release-it.base.mjs"
+}

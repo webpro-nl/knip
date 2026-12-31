@@ -6,6 +6,7 @@
     "react-cosmos-plugin-webpack",
     "./src/my-cosmos-plugin.ts"
   ],
+  "globalImports": ["normalize.css", "src/polyfills.ts"],
   "webpack": {
     "configPath": "./webpack.config.cosmos.js",
     "overridePath": "./webpack.override.js"

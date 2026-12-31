@@ -92,6 +92,33 @@ test('disabling suppressions publishes diagnostics for suppressed issues', async
   assert.equal((await olderClient.request(REQUEST_RESULTS)).suppressedCount, 5);
 });
 
+test('offers JSDoc tags when an enum member cannot be removed', async (/** @type {test.TestContext} */ t) => {
+  const cwd = fileURLToPath(new URL('../../knip/fixtures/fix-members', import.meta.url));
+  const filePath = path.join(cwd, 'enums.ts');
+  const uri = pathToFileURL(filePath).href;
+  const text = readFileSync(filePath, 'utf8');
+  const server = startServer(cwd, t);
+  await server.initialize();
+  server.send({
+    method: 'textDocument/didOpen',
+    params: { textDocument: { uri, languageId: 'typescript', version: 1, text } },
+  });
+  const { params } = await server.wait(
+    msg => msg.method === 'textDocument/publishDiagnostics' && msg.params?.uri === uri
+  );
+  const titles = [];
+  for (const diagnostic of params.diagnostics) {
+    if (!diagnostic.message.includes('Draft')) continue;
+    const actions = await server.request('textDocument/codeAction', {
+      textDocument: { uri },
+      range: diagnostic.range,
+      context: { diagnostics: [diagnostic] },
+    });
+    for (const action of actions) titles.push(action.title);
+  }
+  assert.deepEqual(titles, ['Add @public JSDoc tag', 'Add @internal JSDoc tag', 'Add @lintignore JSDoc tag']);
+});
+
 test('source updates refresh descriptors and notify clients with unchanged empty diagnostics', async t => {
   const cwd = realpathSync(mkdtempSync(path.join(tmpdir(), 'knip-ls-graph-update-')));
   t.after(() => rmSync(cwd, { recursive: true, force: true }));

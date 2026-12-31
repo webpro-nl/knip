@@ -1,0 +1,15 @@
+{
+  "lib": {
+    "entryFile": "src/public-api.ts"
+  },
+  "assets": [
+    "_tokens.scss",
+    {
+      "glob": "**/*.scss",
+      "input": "src/styles/",
+      "ignore": ["_reset.scss"],
+      "output": "."
+    },
+    { "glob": "*.scss", "input": "src/themes", "output": "/themes" }
+  ]
+}

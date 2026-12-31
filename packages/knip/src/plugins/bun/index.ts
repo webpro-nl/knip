@@ -2,13 +2,17 @@ import { registerHtmlEntryCompiler } from '../../compilers/html.ts';
 import type { Args } from '../../types/args.ts';
 import type { GetScriptCommands, IsPluginEnabled, Plugin, Resolve, ResolveConfig } from '../../types/config.ts';
 import { isFile } from '../../util/fs.ts';
-import { type Input, toModule, toEntry, toIgnore } from '../../util/input.ts';
+import { type Input, toDependency, toModule, toEntry, toIgnore } from '../../util/input.ts';
 import parseArgs from '../../util/parse-args.ts';
+import { isInternal } from '../../util/path.ts';
+import { resolvePluginSpecifier } from '../eslint/helpers.ts';
 import type { BunfigConfig } from './types.ts';
 
 // https://bun.sh/docs/cli/test
 // https://bun.sh/docs/runtime/bunfig
 // https://github.com/oven-sh/bun/blob/bun-v1.4.5/src/bunfig/bunfig.rs
+// https://bun.sh/docs/lint/plugins
+// https://github.com/oven-sh/bun/blob/bun-v1.5.0/src/lint/driver/configs.rs
 
 const title = 'Bun';
 
@@ -44,6 +48,16 @@ const resolveConfig: ResolveConfig<BunfigConfig> = localConfig => {
   const runtime = [localConfig.preload, localConfig.serve?.static?.plugins].flat();
   for (const specifier of runtime) if (specifier) inputs.push(toModule(specifier, { production: true }));
   for (const specifier of [localConfig.test?.preload].flat()) if (specifier) inputs.push(toModule(specifier));
+  for (const plugin of localConfig.lint?.plugins ?? []) {
+    const specifier = typeof plugin === 'string' ? plugin : plugin.specifier;
+    if (isInternal(specifier)) {
+      inputs.push(toModule(specifier));
+      continue;
+    }
+    const name = resolvePluginSpecifier(specifier);
+    inputs.push(toDependency(name, { optional: true }));
+    if (name !== specifier && specifier.startsWith('@')) inputs.push(toDependency(specifier, { optional: true }));
+  }
   return inputs;
 };
 
@@ -76,6 +90,7 @@ const resolve: Resolve = options => {
 const args: Args = {
   boolean: ['coverage'],
   string: ['timeout', 'rerun-each', 'preload'],
+  alias: { preload: ['r', 'require', 'import'] },
   resolveInputs: parsed => {
     const inputs: Input[] = [];
     for (const id of parsed._.length === 0 ? [pattern] : parsed._.map(toPattern)) inputs.push(toEntry(id));

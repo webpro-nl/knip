@@ -9,7 +9,9 @@ test('Resolve workspace source from fallback-array package exports', () => {
     filePath =>
       filePath === '/repo/packages/library/dist/index.js' ? '/repo/packages/library/src/index.ts' : undefined,
     () => ({
+      name: 'packages/library',
       dir: '/repo/packages/library',
+      subpath: '.',
       target: ['./dist/index.js', './dist/fallback.js'],
     })
   );

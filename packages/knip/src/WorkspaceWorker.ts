@@ -430,8 +430,13 @@ export class WorkspaceWorker {
         }
       };
 
-      const label = 'config file';
-      const configFilePaths = _glob({ patterns, cwd: rootCwd, dir: cwd, gitignore: false, label });
+      const configFilePaths = _glob({
+        patterns,
+        cwd: rootCwd,
+        dir: cwd,
+        gitignore: patterns.some(id => id.startsWith('**/')),
+        label: 'config file',
+      });
       if (isResolvedConfigFiles) {
         for (const filePath of patterns) {
           if (!configFilePaths.has(filePath)) seenConfigFiles.add(filePath);
@@ -516,7 +521,8 @@ export class WorkspaceWorker {
         }
 
         if (plugin.resolveConfig && isLoadConfig) {
-          if (!plugin.parseConfig && parsed && isExternalReExportsOnly(parsed)) {
+          const isExternalReExportsConfig = !plugin.parseConfig && !!parsed && isExternalReExportsOnly(parsed);
+          if (isExternalReExportsConfig && !plugin.entry && !plugin.production) {
             cache.resolveConfig = [];
           }
 
@@ -531,7 +537,7 @@ export class WorkspaceWorker {
                   return localConfig ? await resolveConfig(localConfig, resolveOpts) : undefined;
                 });
                 if (inputs) {
-                  if (plugin.isFilterTransitiveDependencies && !isManifest) {
+                  if ((plugin.isFilterTransitiveDependencies || isExternalReExportsConfig) && !isManifest) {
                     filterTransitiveDependencies(inputs, configFilePath, this.readRawFile);
                   }
                   for (const input of inputs) addInput(input, configFilePath);

@@ -13,8 +13,31 @@ test('Find dependencies with the tsdown plugin', async () => {
 
   assert.deepEqual(counters, {
     ...baseCounters,
-    processed: 8,
-    total: 8,
+    processed: 12,
+    total: 12,
+  });
+});
+
+test('Find publint and attw in tsdown configs', async () => {
+  const options = await createOptions({ cwd: resolve('fixtures/plugins/tsdown-workspace') });
+  const { issues, counters } = await main(options);
+
+  const unused = Object.values(issues.devDependencies).flatMap(issues =>
+    Object.values(issues).map(issue => `${issue.workspace}: ${issue.symbol}`)
+  );
+  assert.deepEqual(unused.sort(), [
+    'packages/disabled: @arethetypeswrong/core',
+    'packages/disabled: publint',
+    'packages/json: @arethetypeswrong/core',
+    'packages/manifest: publint',
+    'packages/variable: @arethetypeswrong/core',
+  ]);
+
+  assert.deepEqual(counters, {
+    ...baseCounters,
+    devDependencies: 5,
+    processed: 5,
+    total: 5,
   });
 });
 

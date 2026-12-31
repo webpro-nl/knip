@@ -63,6 +63,6 @@ test('ignore exports (production)', async () => {
     files: 2,
     exports: 2,
     processed: 4,
-    total: 4,
+    total: 7,
   });
 });

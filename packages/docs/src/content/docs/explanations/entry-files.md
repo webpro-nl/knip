@@ -64,8 +64,9 @@ to disable this behavior.
 
 Knip applies the rules in `.gitignore` files and `.git/info/exclude` itself. The
 global excludes file is not read, and matching is case-sensitive. A tracked file
-that matches a rule is ignored too, and a dependency used only in ignored files
-is reported as unused.
+that matches a rule is ignored too. A dependency used only in ignored files is
+reported as unused, unless one of those files is imported, directly or
+indirectly, from an entry file.
 
 ## Configuring project files
 
@@ -82,6 +83,8 @@ Putting it together, Knip discovers entry files from:
   files too)
 - Dynamic imports: `require()` and `import()`
 - `require.resolve()` and `import.meta.resolve()`
+- `createRequire(import.meta.url)(…)` and
+  `createRequire(import.meta.url).resolve(…)`
 - `new URL('./file.js', import.meta.url)`
 - `new Worker(…)` and `child_process` `fork`/`spawn`/`execFile` when the target
   is `path.join(__dirname, …)`

@@ -1,0 +1,12 @@
+{
+  "name": "@plugins/oclif-commands-target__single",
+  "dependencies": {
+    "@oclif/core": "*"
+  },
+  "oclif": {
+    "commands": {
+      "strategy": "single",
+      "target": "./dist/run.js"
+    }
+  }
+}

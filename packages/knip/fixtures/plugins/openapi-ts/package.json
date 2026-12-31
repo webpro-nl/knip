@@ -4,6 +4,9 @@
     "@hey-api/openapi-ts": "*"
   },
   "scripts": {
-    "generate": "openapi-ts"
+    "generate": "openapi-ts",
+    "generate:admin": "openapi-ts -f config/admin.ts",
+    "generate:billing": "openapi-ts --file ./config/billing.ts",
+    "generate:orders": "npx @hey-api/openapi-ts -f config/orders.ts"
   }
 }

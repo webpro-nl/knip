@@ -11,6 +11,8 @@ export default defineConfig({
     },
     {
       entry: { utils: 'src/utils.ts' },
+      onSuccess: 'node scripts/copy-styles.ts',
+      publint: true,
     },
   ],
   run: {

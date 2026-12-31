@@ -50,7 +50,7 @@ export type PackageJson = {
   peerDependenciesMeta?: Record<string, { optional: true }>;
   resolutions?: Dependencies;
   module?: string;
-  browser?: string;
+  browser?: string | Record<string, string | false>;
   types?: string;
   typings?: string;
   typesVersions?: TypesVersions;

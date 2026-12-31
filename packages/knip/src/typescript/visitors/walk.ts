@@ -608,12 +608,6 @@ const coreVisitorObject: VisitorObject = {
   },
   ExportDefaultDeclaration(node) {
     handleExportDefault(node, state);
-    if (node.declaration.type === 'ObjectExpression') {
-      for (const prop of node.declaration.properties) {
-        const value = prop.type === 'Property' ? prop.value : prop.argument;
-        if (value.type === 'Identifier') markNamespaceRef(value.name, value.start, state, true);
-      }
-    }
   },
   TSExportAssignment(node) {
     handleExportAssignment(node, state);
@@ -667,7 +661,7 @@ const coreVisitorObject: VisitorObject = {
           if (_import.isNamespace) addValue((internalImport.import ??= new Map()), OPAQUE, state.importerPaths);
           else (internalImport.enumerated ??= new Set()).add(_import.importedName);
         }
-      }
+      } else state.memberRefsInFile.push(node.right.name, OPAQUE);
     }
   },
   'ForInStatement:exit'(node) {
@@ -696,6 +690,13 @@ const coreVisitorObject: VisitorObject = {
       }
     }
   },
+  ObjectExpression(node) {
+    for (const prop of node.properties) {
+      if (prop.type === 'Property' && prop.value.type === 'Identifier') {
+        markNamespaceRef(prop.value.name, prop.value.start, state, true);
+      }
+    }
+  },
   ReturnStatement(node) {
     if (node.argument?.type === 'Identifier') markNamespaceRef(node.argument.name, node.argument.start, state, true);
   },
@@ -704,6 +705,13 @@ const coreVisitorObject: VisitorObject = {
   },
   SpreadElement(node) {
     if (node.argument?.type === 'Identifier') markNamespaceRef(node.argument.name, node.argument.start, state, true);
+  },
+  JSXSpreadAttribute(node) {
+    if (node.argument.type === 'Identifier') markNamespaceRef(node.argument.name, node.argument.start, state, true);
+  },
+  JSXExpressionContainer(node) {
+    if (node.expression.type === 'Identifier')
+      markNamespaceRef(node.expression.name, node.expression.start, state, true);
   },
   TSQualifiedName(node) {
     const { root, members } = _splitQualifiedName(node);
@@ -1112,7 +1120,7 @@ function walkAST(program: Program, sourceText: string, filePath: string, hasModu
     if (exp) {
       const id = state.memberRefsInFile[i + 1];
       for (const member of exp.members) {
-        if (member.identifier === id) member.hasRefsInFile = true;
+        if (id === OPAQUE || member.identifier === id) member.hasRefsInFile = true;
       }
     }
   }

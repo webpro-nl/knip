@@ -5,3 +5,6 @@ plugins = ["bun-plugin-tailwind", "./plugins/svg.ts"]
 
 [test]
 preload = "./preload.ts"
+
+[lint]
+plugins = ["eslint-plugin-better-tailwindcss", "perfectionist", "@shadcn/lint", "react", { name = "local", specifier = "./lint/rules.ts" }]

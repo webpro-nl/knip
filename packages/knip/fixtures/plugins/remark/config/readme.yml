@@ -1,0 +1,3 @@
+plugins:
+  preset-lint-markdown-style-guide:
+  lint-maximum-line-length: false

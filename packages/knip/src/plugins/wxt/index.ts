@@ -1,4 +1,5 @@
 import { registerHtmlEntryCompiler } from '../../compilers/html.ts';
+import type { Args } from '../../types/args.ts';
 import type { Plugin, ResolveConfig } from '../../types/config.ts';
 import type { Input } from '../../util/input.ts';
 import { toDependency, toEntry } from '../../util/input.ts';
@@ -7,6 +8,7 @@ import { toRootAlias } from '../vite/helpers.ts';
 import type { WxtConfig } from './types.ts';
 
 // https://wxt.dev/guide/essentials/entrypoints.html
+// https://github.com/wxt-dev/wxt/blob/36bd921e526cbe041e00e390c36b7060c1404ae9/packages/wxt/src/cli/commands.ts
 
 const title = 'WXT';
 
@@ -36,6 +38,10 @@ const resolveConfig: ResolveConfig<WxtConfig> = async (localConfig, { cwd }) => 
   return inputs;
 };
 
+const args: Args = {
+  config: true,
+};
+
 const plugin: Plugin = {
   title,
   enablers,
@@ -43,6 +49,7 @@ const plugin: Plugin = {
   production,
   resolveConfig,
   registerCompilers: registerHtmlEntryCompiler,
+  args,
 };
 
 export default plugin;

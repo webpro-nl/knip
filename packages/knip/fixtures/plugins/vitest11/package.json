@@ -1,6 +1,9 @@
 {
   "name": "@plugins/vitest11",
   "devDependencies": {
+    "ioredis-mock": "*",
+    "memfs": "*",
+    "uuid": "*",
     "vitest": "*"
   }
 }

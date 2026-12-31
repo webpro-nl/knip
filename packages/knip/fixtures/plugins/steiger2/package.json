@@ -1,0 +1,12 @@
+{
+  "name": "@plugins/steiger2",
+  "private": true,
+  "scripts": {
+    "fsd:custom": "steiger ./src --config config/custom.mjs",
+    "fsd:short": "steiger ./src -c config/alt.cjs"
+  },
+  "devDependencies": {
+    "@steiger/toolkit": "*",
+    "steiger": "*"
+  }
+}

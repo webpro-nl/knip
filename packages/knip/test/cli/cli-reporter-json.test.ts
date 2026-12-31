@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import type { JSONReportEntry } from '../../src/reporters/json.ts';
 import { exec } from '../helpers/exec.ts';
 import { resolve } from '../helpers/resolve.ts';
 
-const byFile = (a, b) => a.file.localeCompare(b.file);
+const byFile = (a: JSONReportEntry, b: JSONReportEntry) => a.file.localeCompare(b.file);
 
 const cases = [
   {

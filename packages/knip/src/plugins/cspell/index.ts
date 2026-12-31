@@ -25,14 +25,19 @@ const config = [
 ];
 
 const resolveConfig: ResolveConfig<CSpellConfig> = config => {
-  return [config?.import ?? []].flat().map(id => toModule(id));
+  const imports = [config?.import ?? []].flat();
+  const reporters = (config?.reporters ?? []).map(reporter => (Array.isArray(reporter) ? reporter[0] : reporter));
+  return [...imports, ...reporters.filter(id => id !== 'default')].map(id => toModule(id));
 };
+
+const args = { config: true };
 
 const plugin: Plugin = {
   title,
   enablers,
   config,
   resolveConfig,
+  args,
 };
 
 export default plugin;

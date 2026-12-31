@@ -20,6 +20,8 @@ export const resolveExtensibleConfig = async (configFilePath: string) => {
 export const resolveWithPrefix = (prefix: string, id: string, rootDir: string) =>
   _resolveSync(prefix + id, rootDir) ? prefix + id : id;
 
+export const builtinReporters = new Set(['agent', 'default', 'github-actions', 'summary']);
+
 const getStringPropOrFallback = (prop: unknown, fallback: string): string => {
   return typeof prop === 'string' ? prop : fallback;
 };
@@ -53,7 +55,7 @@ export const getReportersDependencies = (config: JestInitialOptions, options: Pl
   const reporters = config.reporters
     ? config.reporters
         .map(reporter => (typeof reporter === 'string' ? reporter : reporter[0]))
-        .filter(reporter => reporter !== 'default' && reporter !== 'github-actions' && reporter !== 'summary')
+        .filter(reporter => !builtinReporters.has(reporter))
     : [];
 
   return [...reporters, ...jUnitReporterDeps];
