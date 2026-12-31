@@ -43,7 +43,7 @@ test('Find entry files with the pm2 plugin from ecosystem config', async () => {
   });
 });
 
-test('Find entry files with the pm2 plugin from a config file in scripts', async () => {
+test('Find entry files with the pm2 plugin from config and script files in scripts', async () => {
   const options = await createOptions({ cwd: cwdConfigArg });
   const { issues, counters } = await main(options);
 
@@ -52,7 +52,7 @@ test('Find entry files with the pm2 plugin from a config file in scripts', async
   assert.deepEqual(counters, {
     ...baseCounters,
     files: 1,
-    processed: 5,
-    total: 5,
+    processed: 11,
+    total: 11,
   });
 });
