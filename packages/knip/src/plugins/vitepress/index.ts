@@ -1,11 +1,14 @@
 import type { Args } from '../../types/args.ts';
-import type { Plugin } from '../../types/config.ts';
+import type { Plugin, RegisterCompilers } from '../../types/config.ts';
 import { toEntry } from '../../util/input.ts';
 import { join } from '../../util/path.ts';
+import { markdownAutoImportCompiler } from '../_vue/auto-import.ts';
+import { toRootAlias } from '../vite/helpers.ts';
 
 // https://vitepress.dev/
 // https://vitepress.dev/reference/cli
 // https://vitepress.dev/guide/routing#dynamic-routes
+// https://vitepress.dev/guide/using-vue#importing-in-markdown
 
 const title = 'VitePress';
 
@@ -18,15 +21,28 @@ const vitepressEntry = [
 ];
 
 // Paths loaders sit next to a page with a route parameter in its file name or a directory
-const entry = [...vitepressEntry, '**/*\\[*\\]*.paths.{js,ts,mjs,mts}', '**/*\\[*\\]*/**/*.paths.{js,ts,mjs,mts}'];
+const entry = [
+  ...vitepressEntry,
+  '**/*\\[*\\]*.paths.{js,ts,mjs,mts}',
+  '**/*\\[*\\]*/**/*.paths.{js,ts,mjs,mts}',
+  '**/*.md',
+];
+
+// Markdown in `.vitepress` is not a page, imports in it resolve from the page that includes it
+const compiler = (source: string, path: string) =>
+  path.includes('/.vitepress/') ? '' : markdownAutoImportCompiler(source, path);
+
+const registerCompilers: RegisterCompilers = ({ registerEntryCompiler }) =>
+  registerEntryCompiler({ extension: '.md', compiler });
 
 const commands = new Set(['dev', 'build', 'preview', 'serve']);
 
 const args: Args = {
-  resolveInputs: parsed => {
-    const [command, root] = parsed._;
-    const inputs = [];
-    if (root && commands.has(command)) for (const pattern of vitepressEntry) inputs.push(toEntry(join(root, pattern)));
+  resolveInputs: (parsed, { cwd }) => {
+    const [command, root = '.'] = parsed._;
+    if (!commands.has(command)) return [];
+    const inputs = [toRootAlias(join(cwd, root))];
+    for (const pattern of vitepressEntry) inputs.push(toEntry(join(root, pattern)));
     return inputs;
   },
 };
@@ -36,6 +52,7 @@ const plugin: Plugin = {
   enablers,
   entry,
   args,
+  registerCompilers,
 };
 
 export default plugin;
