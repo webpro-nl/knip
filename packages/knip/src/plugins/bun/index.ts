@@ -11,6 +11,7 @@ import type { BunfigConfig } from './types.ts';
 // https://bun.sh/docs/cli/test
 // https://bun.sh/docs/runtime/bunfig
 // https://github.com/oven-sh/bun/blob/bun-v1.4.5/src/bunfig/bunfig.rs
+// https://bun.sh/docs/pm/security-scanner-api
 // https://bun.sh/docs/lint/plugins
 // https://github.com/oven-sh/bun/blob/bun-v1.5.0/src/lint/driver/configs.rs
 
@@ -48,6 +49,8 @@ const resolveConfig: ResolveConfig<BunfigConfig> = localConfig => {
   const runtime = [localConfig.preload, localConfig.serve?.static?.plugins].flat();
   for (const specifier of runtime) if (specifier) inputs.push(toModule(specifier, { production: true }));
   for (const specifier of [localConfig.test?.preload].flat()) if (specifier) inputs.push(toModule(specifier));
+  const scanner = localConfig.install?.security?.scanner;
+  if (scanner) inputs.push(toModule(scanner));
   for (const plugin of localConfig.lint?.plugins ?? []) {
     const specifier = typeof plugin === 'string' ? plugin : plugin.specifier;
     if (isInternal(specifier)) {

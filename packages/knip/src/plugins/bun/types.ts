@@ -7,6 +7,11 @@ export type BunfigConfig = {
       plugins?: Specifiers;
     };
   };
+  install?: {
+    security?: {
+      scanner?: string;
+    };
+  };
   test?: {
     preload?: Specifiers;
   };
