@@ -1,9 +1,23 @@
 {
   "extends": "astro/tsconfigs/strict",
+  "compilerOptions": {
+    "jsxImportSource": "astro"
+  },
   "contentMappers": [
     {
       "package": "@astrojs/ts-content-mapper",
       "extensions": [".astro"]
+    },
+    {
+      "package": "@mdx-js/content-mapper",
+      "options": {
+        "checkMdx": true,
+        "remarkPlugins": [
+          "remark-directive",
+          "remark-frontmatter",
+          "remark-gfm"
+        ]
+      }
     }
   ]
 }
