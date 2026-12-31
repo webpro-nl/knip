@@ -1,8 +1,8 @@
 import type { Word } from 'unbash';
 import parseArgs from '../../util/parse-args.ts';
 import type { BinaryResolver } from '../../types/config.ts';
-import { toAlias, toBinary, toEntry, toEntryPath, toModule } from '../../util/input.ts';
-import { isAbsolute, join } from '../../util/path.ts';
+import { type Input, toAlias, toBinary, toEntry, toEntryPath, toModule } from '../../util/input.ts';
+import { resolveCwd, toAbsolute } from '../../util/path.ts';
 import { _resolveSync } from '../../util/resolve.ts';
 import { resolve as resolvePlugin } from '../plugins.ts';
 import { argsAfter, expandScript, toCommandBinary } from '../util.ts';
@@ -90,52 +90,58 @@ export const resolve: BinaryResolver = (_binary, words, options) => {
     isStorePositions: true,
   });
   const [command, script] = parsed._;
+  const [commandIndex, scriptIndex] = parsed.positionalIndices!;
+  const name = command === 'run' ? script : command;
+  if (!name) return [binary];
 
-  if (command === 'x') {
-    const wordsForX = words.filter(word => word.value !== 'x');
-    return [binary, ...resolveX(wordsForX, options)];
-  }
+  const index = command === 'run' ? scriptIndex : commandIndex;
+  const flags =
+    parsed.cwd && command !== 'build' && command !== 'test'
+      ? parseArgs(words.slice(0, index), { string: ['cwd'] })
+      : parsed;
+  const rawCwd = Array.isArray(flags.cwd) ? flags.cwd.at(-1) : flags.cwd;
+  const dir = typeof rawCwd === 'string' && rawCwd ? resolveCwd(toAbsolute(rawCwd, options.cwd)) : undefined;
+  const cwd = dir ?? options.cwd;
+  const withBinary = (inputs: Input[]) => {
+    if (dir) for (const input of inputs) input.dir ??= dir;
+    return [binary, ...inputs];
+  };
 
-  const { manifest, cwd, fromArgs } = options;
-
-  if (command === 'run' && manifest.scriptNames.has(script)) {
-    return [binary, ...(expandScript(script, argsAfter(words, script), manifest.scripts, options) ?? [])];
-  }
-  if (command !== 'build' && command !== 'test' && manifest.scriptNames.has(command)) {
-    return [binary, ...(expandScript(command, argsAfter(words, command), manifest.scripts, options) ?? [])];
-  }
   if (command === 'build') {
     // https://bun.com/docs/bundler#entrypoints
-    const dir = parsed.cwd ? join(cwd, parsed.cwd) : cwd;
     const ids = parsed._.slice(1);
     const inputs = [binary];
-    for (const id of ids) inputs.push(toEntry(id, { dir, production: true, allowIncludeExports: true }));
+    for (const id of ids) inputs.push(toEntry(id, { dir: cwd, production: true, allowIncludeExports: true }));
     // https://bun.com/docs/bundler/html-static
-    if (ids.some(id => id.endsWith('.html'))) inputs.push(toAlias('/*', ['./*'], { dir }));
+    if (ids.some(id => id.endsWith('.html'))) inputs.push(toAlias('/*', ['./*'], { dir: cwd }));
     return inputs;
   }
   if (command === 'test') {
-    const [, ...inputs] = resolvePlugin('bun', words.slice(parsed.positionalIndices![0] + 1), options);
-    inputs.push(...toPreloads(words.slice(0, parsed.positionalIndices![0])));
-    if (parsed.cwd) for (const input of inputs) input.dir ??= join(cwd, parsed.cwd);
-    return [binary, ...inputs];
+    const [, ...inputs] = resolvePlugin('bun', words.slice(commandIndex + 1), options);
+    inputs.push(...toPreloads(words.slice(0, commandIndex)));
+    return withBinary(inputs);
+  }
+
+  const manifest = (dir && options.getManifest(dir)) || options.manifest;
+  const opts = dir ? { cwd: dir, manifest } : {};
+  if (command === 'x') {
+    const wordsForX = words.slice(commandIndex + 1);
+    return withBinary(
+      resolveX(wordsForX, dir ? { ...options, fromArgs: args => options.fromArgs(args, opts) } : options)
+    );
+  }
+  if (manifest.scriptNames.has(name)) {
+    const args = argsAfter(words.slice(index), name);
+    return withBinary(expandScript(name, args, manifest.scripts, options, opts) ?? []);
   }
   if (command !== 'run' && commands.has(command)) return [binary];
 
-  const filePath = command === 'run' ? script : command;
-  if (!filePath) return [binary];
-  const _cwd = parsed.cwd ? join(cwd, parsed.cwd) : cwd;
-  const resolved = _resolveSync(isAbsolute(filePath) ? filePath : join(_cwd, filePath), _cwd);
-  const dir = parsed.cwd ? join(cwd, parsed.cwd) : undefined;
+  const resolved = _resolveSync(toAbsolute(name, cwd), cwd);
   if (resolved) {
-    const preloads = toPreloads(words.slice(0, parsed.positionalIndices![command === 'run' ? 1 : 0]), dir);
+    const preloads = toPreloads(words.slice(0, index), dir);
     return [binary, toEntryPath(resolved, { optional: true }), ...preloads];
   }
 
-  const opts = dir ? { cwd: dir } : {};
-  if (command !== 'run') return [binary, ...fromArgs(dir ? words : words.slice(parsed.positionalIndices![0]), opts)];
-
-  const input = toBinary(filePath, { optional: true });
-  if (dir) input.dir = dir;
-  return [binary, input];
+  if (command !== 'run') return withBinary(options.fromArgs(words.slice(commandIndex), opts));
+  return withBinary([toBinary(name, { optional: true })]);
 };

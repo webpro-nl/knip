@@ -497,8 +497,24 @@ test('getInputsFromScripts (bun)', () => {
   t('bun run --import ./require.js ./main.ts', [toBinary('bun'), toEntryPath(join(cwd, 'main.ts'), opt), req]);
   t('bun --cwd dir --preload ./require.js index.js', [toBinary('bun'), toEntryPath(join(cwd, 'dir/index.js'), opt), toModule('./require.js', { dir: join(cwd, 'dir') })]);
   t('bun ./main.ts --preload ./require.js', [toBinary('bun'), toEntryPath(join(cwd, 'main.ts'), opt)]);
-  t('bun --cwd packages/x dev', [toBinary('bun')]);
+});
+
+test('getInputsFromScripts (bun --cwd)', () => {
+  const dir = join(cwd, 'packages/x');
+  const main = toEntryPath('./main.ts', { ...opt, dir });
+  t('bun --cwd packages/db drizzle-kit generate', [toBinary('bun'), toBinary('drizzle-kit', { dir: join(cwd, 'packages/db') })]);
+  t('bun --cwd=packages/x tsx ./main.ts --cwd sub', [toBinary('bun'), toBinary('tsx', { dir }), main]);
+  t(`bun --cwd="${dir}" x tsx ./main.ts`, [toBinary('bun'), toBinary('tsx', { ...opt, dir }), main]);
   t('bun custom-tool --cwd packages/x build', [toBinary('bun'), toBinary('custom-tool')]);
+  t('bun run custom-tool --cwd packages/x', [toBinary('bun'), toBinary('custom-tool', opt)]);
+  const app = createManifest({ scripts: { dev: 'node --import tsx' } });
+  const getManifest = (path: string) => (path === dir ? app : undefined);
+  const dev = [toBinary('bun'), toBinary('node', { dir }), main, toModule('tsx', { dir })];
+  t('bun --cwd packages/x dev', [toBinary('bun')], { getManifest });
+  t('bun --cwd packages/x dev ./main.ts', dev, { getManifest });
+  t('eslint . && bun --cwd packages/other --cwd packages/x dev ./main.ts && prettier .', [toBinary('eslint'), ...dev, toBinary('prettier')], { getManifest });
+  t(`bun --cwd="${cwd}/packages/other/../x" dev ./main.ts`, dev, { getManifest });
+  t('bun run --cwd packages/x dev ./main.ts', dev, { getManifest, manifest: createManifest({ scripts: { dev: 'vite' } }) });
 });
 
 test('getInputsFromScripts (nub)', () => {
