@@ -124,8 +124,8 @@ const resolveConfig: ResolveConfig<Frontmatter[]> = (blocks, options) => {
   if (options.isResolvedConfigFile) return inputs;
 
   inputs.push(toAlias('@/*', join(dir, '*'), { dir }));
-  for (const pattern of options.config.entry ?? entry) inputs.push(toEntry(pattern, { dir }));
   const addEntries = (dir: string) => {
+    for (const pattern of options.config.entry ?? entry) inputs.push(toEntry(pattern, { dir }));
     for (const pattern of production) inputs.push(toEntry(pattern, { dir, production: true }));
   };
   addEntries(dir);

@@ -37,3 +37,8 @@ src: ./pages/pear.md
 ---
 src: ./sections/intro.md
 ---
+
+---
+src: ./pages/pear.md
+hide: true
+---

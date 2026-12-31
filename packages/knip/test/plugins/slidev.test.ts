@@ -21,8 +21,8 @@ test('Find dependencies and entries with the Slidev plugin', async () => {
     ...baseCounters,
     files: 2,
     dependencies: 2,
-    processed: 23,
-    total: 23,
+    processed: 24,
+    total: 24,
   });
 });
 
@@ -40,7 +40,7 @@ test('Find dependencies and entries with the Slidev plugin (production)', async 
     files: 2,
     dependencies: 3,
     processed: 20,
-    total: 23,
+    total: 24,
   });
 });
 
