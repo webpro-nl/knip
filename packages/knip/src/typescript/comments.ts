@@ -4,7 +4,7 @@ import { IMPORT_FLAGS } from '../constants.ts';
 const jsDocImportRe = /import\(\s*['"]([^'"]+)['"]\s*\)(?:\.(\w+))?/g;
 const jsDocTypeTagRe =
   /@(?:type|typedef|callback|param|arg|argument|property|prop|returns?|yields?|throws?|exception|this|extends|augments|implements|enum|template|satisfies|const|constant|member|var|namespace|module)\b/;
-const jsxImportSourceRe = /@jsxImportSource\s+(\S+)/;
+const jsxImportSourceRe = /^[ \t*]*(?:@jsx\w*\s+\S+\s+)*@jsxImportSource\s+(\S+)/m;
 const referenceRe = /^\/\s*<reference\s+(types|path)\s*=\s*(['"])(.+?)\2[^/]*\/>/;
 const envPragmaRe = /@(vitest|jest)-environment\s+([@\w./-]+)/g;
 const jsDocImportTag = '@import';
@@ -141,7 +141,7 @@ export const extractImportsFromComments = (
     }
 
     const jsxMatch = text.match(jsxImportSourceRe);
-    if (jsxMatch && isJsDocTagStart(text, jsxMatch.index!)) {
+    if (jsxMatch) {
       addImport(jsxMatch[1], undefined, undefined, undefined, comment.start, IMPORT_FLAGS.TYPE_ONLY);
     }
 
