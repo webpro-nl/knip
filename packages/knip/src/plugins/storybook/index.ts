@@ -14,7 +14,7 @@ import type { StorybookConfig } from './types.ts';
 
 const title = 'Storybook';
 
-const enablers = [/^@storybook\//, '@nrwl/storybook'];
+const enablers = ['storybook', /^@storybook\//, '@nrwl/storybook'];
 
 const config = [
   '.{storybook,rnstorybook}/main.{js,jsx,ts,tsx,mjs,mts,cjs,cts}',
