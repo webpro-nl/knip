@@ -16,8 +16,8 @@ test('Match a testMatch pattern at any depth in testDir', async () => {
   assert.equal(hasConfigLoadErrors, false);
   assert.deepEqual(counters, {
     ...baseCounters,
-    processed: 4,
-    total: 4,
+    processed: 6,
+    total: 6,
   });
 });
 

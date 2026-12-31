@@ -1,5 +1,5 @@
 import type { Args } from '../../types/args.ts';
-import type { Plugin, PluginOptions, ResolveConfig, ResolveFromAST } from '../../types/config.ts';
+import type { Plugin, PluginOptions, ResolveFromAST } from '../../types/config.ts';
 import { getStaticConfig, type StaticShape } from '../../typescript/ast-helpers.ts';
 import { arrayify } from '../../util/array.ts';
 import { type Input, toModule, toEntryPath, toEntry } from '../../util/input.ts';
@@ -50,7 +50,7 @@ const builtinReporters = [
   'coverage',
 ];
 
-const getInputs = (localConfig: PlaywrightTestConfig, options: PluginOptions) => {
+export const resolveConfig = (localConfig: PlaywrightTestConfig, options: PluginOptions) => {
   const { configFileDir } = options;
 
   const inputs: Input[] = [];
@@ -91,16 +91,16 @@ const getInputs = (localConfig: PlaywrightTestConfig, options: PluginOptions) =>
     .concat(inputs);
 };
 
-export const resolveConfig: ResolveConfig<PlaywrightTestConfig> = (localConfig, options) =>
-  getInputs(localConfig, options);
-
 const webServerShape = { command: true, cwd: true } satisfies StaticShape;
+
+const expectShape = { toHaveScreenshot: { stylePath: true } } satisfies StaticShape;
 
 const projectShape = {
   testDir: true,
   testMatch: true,
   webServer: webServerShape,
-} satisfies StaticShape;
+  expect: expectShape,
+} satisfies Record<keyof PlaywrightProject, StaticShape>;
 
 const staticShape = {
   globalSetup: true,
@@ -110,7 +110,8 @@ const staticShape = {
   reporter: {},
   webServer: webServerShape,
   projects: projectShape,
-} satisfies StaticShape;
+  expect: expectShape,
+} satisfies Record<keyof PlaywrightTestConfig, StaticShape>;
 
 const defineConfig = { module: '@playwright/test', name: 'defineConfig' };
 
@@ -119,7 +120,7 @@ const resolveFromAST: ResolveFromAST = (program, options) => {
   if (!config || Array.isArray(config) || (config.projects !== undefined && !Array.isArray(config.projects))) {
     return { isLoadConfig: true };
   }
-  return { inputs: getInputs(config, options), isLoadConfig: false };
+  return { inputs: resolveConfig(config, options), isLoadConfig: false };
 };
 
 const toConfigPath = (id: string) => (/\.[cm]?[jt]s$/.test(id) ? id : `./${join(id, 'playwright.config')}`);
