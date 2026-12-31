@@ -2,7 +2,7 @@ import type { Word } from 'unbash';
 import parseArgs from '../../util/parse-args.ts';
 import type { BinaryResolver } from '../../types/config.ts';
 import { type Input, toAlias, toBinary, toEntry, toEntryPath, toModule } from '../../util/input.ts';
-import { resolveCwd, toAbsolute } from '../../util/path.ts';
+import { toAbsolute } from '../../util/path.ts';
 import { _resolveSync } from '../../util/resolve.ts';
 import { resolve as resolvePlugin } from '../plugins.ts';
 import { argsAfter, expandScript, toCommandBinary } from '../util.ts';
@@ -99,8 +99,7 @@ export const resolve: BinaryResolver = (_binary, words, options) => {
     parsed.cwd && command !== 'build' && command !== 'test'
       ? parseArgs(words.slice(0, index), { string: ['cwd'] })
       : parsed;
-  const rawCwd = Array.isArray(flags.cwd) ? flags.cwd.at(-1) : flags.cwd;
-  const dir = typeof rawCwd === 'string' && rawCwd ? resolveCwd(toAbsolute(rawCwd, options.cwd)) : undefined;
+  const dir = flags.cwd ? toAbsolute(flags.cwd, options.cwd) : undefined;
   const cwd = dir ?? options.cwd;
   const withBinary = (inputs: Input[]) => {
     if (dir) for (const input of inputs) input.dir ??= dir;
@@ -124,12 +123,7 @@ export const resolve: BinaryResolver = (_binary, words, options) => {
 
   const manifest = (dir && options.getManifest(dir)) || options.manifest;
   const opts = dir ? { cwd: dir, manifest } : {};
-  if (command === 'x') {
-    const wordsForX = words.slice(commandIndex + 1);
-    return withBinary(
-      resolveX(wordsForX, dir ? { ...options, fromArgs: args => options.fromArgs(args, opts) } : options)
-    );
-  }
+  if (command === 'x') return [binary, ...resolveX(words.slice(commandIndex + 1), options)];
   if (manifest.scriptNames.has(name)) {
     const args = argsAfter(words.slice(index), name);
     return withBinary(expandScript(name, args, manifest.scripts, options, opts) ?? []);
