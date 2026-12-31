@@ -1,7 +1,7 @@
-import type { UserConfig } from 'tsdown';
+import { defineConfig, type UserConfig } from 'tsdown';
 
-const config: UserConfig = {
+const shared: UserConfig = {
   publint: true,
 };
 
-export default config;
+export default defineConfig([{ ...shared, format: 'esm' }]);

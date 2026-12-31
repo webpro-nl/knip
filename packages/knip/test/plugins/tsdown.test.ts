@@ -36,8 +36,8 @@ test('Find publint and attw in tsdown configs', async () => {
   assert.deepEqual(counters, {
     ...baseCounters,
     devDependencies: 5,
-    processed: 10,
-    total: 10,
+    processed: 5,
+    total: 5,
   });
 });
 

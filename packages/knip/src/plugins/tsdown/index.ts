@@ -1,13 +1,7 @@
-import type { Expression, Program } from 'oxc-parser';
+import { type Program, Visitor } from 'oxc-parser';
 import type { Args } from '../../types/args.ts';
 import type { IsLoadConfig, Plugin, PluginOptions, ResolveConfig, ResolveFromAST } from '../../types/config.ts';
-import {
-  collectPropertyValues,
-  findProperty,
-  getStaticShapeValue,
-  resolveObjectArg,
-  unwrapExpression,
-} from '../../typescript/ast-helpers.ts';
+import { collectPropertyValues, findProperty, getStaticShapeValue } from '../../typescript/ast-helpers.ts';
 import { arrayify } from '../../util/array.ts';
 import { type Input, toDependency, toEntry } from '../../util/input.ts';
 import { isObject } from '../../util/validation.ts';
@@ -54,24 +48,19 @@ const getToolInputs = ({ publint, attw }: Pick<Options, 'publint' | 'attw'>): In
   ...(isEnabled(attw) ? [toDependency('@arethetypeswrong/core', { optional: true })] : []),
 ];
 
-const getConfigObjects = (program: Program) => {
-  const bindings = new Map<string, Expression | null>();
-  for (const node of program.body) {
-    if (node.type === 'VariableDeclaration') {
-      for (const { id, init } of node.declarations) if (id.type === 'Identifier') bindings.set(id.name, init);
-    } else if (node.type === 'ExportDefaultDeclaration') {
-      let config = unwrapExpression(node.declaration);
-      if (config.type === 'Identifier') config = bindings.get(config.name) ?? config;
-      if (config.type === 'CallExpression') config = unwrapExpression(config.arguments[0]);
-      return (config?.type === 'ArrayExpression' ? config.elements : [config]).map(resolveObjectArg);
-    }
-  }
-  return [];
-};
-
 const getToolOption = (config: any, name: string): ToolOption => {
   const value = findProperty(config, name);
   return value ? (getStaticShapeValue(value, { enabled: true }) ?? true) : false;
+};
+
+const collectToolInputs = (program: Program) => {
+  const inputs: Input[] = [];
+  new Visitor({
+    ObjectExpression(node) {
+      inputs.push(...getToolInputs({ publint: getToolOption(node, 'publint'), attw: getToolOption(node, 'attw') }));
+    },
+  }).visit(program);
+  return inputs;
 };
 
 export const resolveOptions = (config: Options, options: PluginOptions): Input[] => [
@@ -92,9 +81,7 @@ const resolveFromAST: ResolveFromAST = (program, options) => [
   ),
   ...Array.from(collectPropertyValues(program, 'neverBundle'), id => toDependency(id, { optional: true })),
   ...getInputsFromCommands(collectPropertyValues(program, 'onSuccess'), options),
-  ...getConfigObjects(program).flatMap(config =>
-    getToolInputs({ publint: getToolOption(config, 'publint'), attw: getToolOption(config, 'attw') })
-  ),
+  ...collectToolInputs(program),
 ];
 
 const args: Args = {

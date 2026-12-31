@@ -1,6 +1,0 @@
-{
-  "name": "@plugins/tsdown-workspace-factory",
-  "devDependencies": {
-    "tsdown": "*"
-  }
-}

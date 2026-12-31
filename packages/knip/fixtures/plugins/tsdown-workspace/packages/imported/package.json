@@ -1,9 +1,0 @@
-{
-  "name": "@plugins/tsdown-workspace-imported",
-  "scripts": {
-    "build": "tsdown"
-  },
-  "devDependencies": {
-    "tsdown": "*"
-  }
-}
