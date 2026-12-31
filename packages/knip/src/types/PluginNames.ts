@@ -162,6 +162,7 @@ export type PluginName =
   | 'serverless-framework'
   | 'simple-git-hooks'
   | 'size-limit'
+  | 'slidev'
   | 'solidjs-vite-plugin'
   | 'sst'
   | 'starlight'
@@ -394,6 +395,7 @@ export const pluginNames = [
   'serverless-framework',
   'simple-git-hooks',
   'size-limit',
+  'slidev',
   'solidjs-vite-plugin',
   'sst',
   'starlight',

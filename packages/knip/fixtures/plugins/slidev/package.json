@@ -1,0 +1,30 @@
+{
+  "name": "@plugins/slidev",
+  "private": true,
+  "scripts": {
+    "export:harvest": "slidev export -c talks/harvest/deck.md",
+    "build": "slidev build preview.md --theme apple-basic",
+    "dev:local": "slidev local.md"
+  },
+  "slidev": {
+    "addons": ["@slidev/addon-mermaid"]
+  },
+  "dependencies": {
+    "@slidev/addon-katex": "*",
+    "@slidev/addon-mermaid": "*",
+    "@slidev/addon-monaco": "*",
+    "@slidev/cli": "*",
+    "@slidev/theme-apple-basic": "*",
+    "@slidev/theme-bricks": "*",
+    "@slidev/theme-default": "*",
+    "@slidev/theme-seriph": "*",
+    "canvas-confetti": "*",
+    "dayjs": "*",
+    "floating-vue": "*",
+    "slidev-addon-excalidraw": "*"
+  },
+  "devDependencies": {
+    "@iconify-json/carbon": "*",
+    "vite-plugin-inspect": "*"
+  }
+}
