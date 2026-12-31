@@ -28,6 +28,8 @@ const commandFlagBinaries = new Map([
   ['infisical', ['command', 'c']],
   ['bash', ['c']],
   ['sh', ['c']],
+  ['chokidar', ['command', 'c']],
+  ['tsc-watch', ['onFirstSuccess', 'onSuccess', 'onCompilationComplete']],
 ]);
 
 // Binaries where options after the first positional arg belong to the script

@@ -1136,6 +1136,11 @@ test('getInputsFromScripts (command flags)', () => {
   t(`pnpm --recursive --filter='./packages/*' exec sh -c 'out=$(mktemp -d) && publint run "$out"/*.tgz --strict'`, [toBinary('sh'), toBinary('mktemp'), toBinary('publint')]);
   t("bash -ec 'node ./script.js'", [toBinary('bash'), toBinary('node'), js]);
   t('bash ./build.sh -c release', [toBinary('bash')]);
+  t(`chokidar "src/babel/**/*.js" --initial -c "node ./script.js"`, [toBinary('chokidar'), toBinary('node'), js]);
+  t("chokidar '*.css' --ignore '*.min.css' --command 'node ./script.js'", [toBinary('chokidar'), toBinary('node'), js]);
+  t('tsc-watch --onSuccess "node ./script.js"', [toBinary('tsc-watch'), toBinary('node'), js]);
+  t('tsc-watch --onFirstSuccess "nodemon dist/server.js"', [toBinary('tsc-watch'), toBinary('nodemon')]);
+  t('tsc-watch -p tsconfig.build.json --onCompilationComplete "tsc-alias -p tsconfig.build.json"', [toBinary('tsc-watch'), toBinary('tsc-alias')]);
 });
 
 test('getInputsFromScripts (advanced bash syntax)', () => {
