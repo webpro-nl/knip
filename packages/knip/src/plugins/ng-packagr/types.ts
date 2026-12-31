@@ -6,5 +6,6 @@ interface AssetPattern {
 }
 
 export interface NgPackageConfig {
+  lib?: { entryFile?: string };
   assets?: (string | AssetPattern)[];
 }

@@ -1,6 +1,7 @@
 import picomatch from 'picomatch';
-import type { OutDirsMap, Plugin, ResolveOutDirs } from '../../types/config.ts';
+import type { OutDirsMap, Plugin, ResolveConfig, ResolveOutDirs } from '../../types/config.ts';
 import { isFile, loadJSON } from '../../util/fs.ts';
+import { toEntryPath } from '../../util/input.ts';
 import { getEntrySpecifiersFromManifest } from '../../util/package-json.ts';
 import { join, relative } from '../../util/path.ts';
 import type { NgPackageConfig } from './types.ts';
@@ -34,9 +35,17 @@ const resolveOutDirs: ResolveOutDirs = async ({ cwd, manifest }) => {
   return pairs;
 };
 
+const config = ['**/ng-package.json'];
+
+const resolveConfig: ResolveConfig<NgPackageConfig> = config => [
+  toEntryPath(config.lib?.entryFile ?? 'src/public_api.ts', { production: true }),
+];
+
 const plugin: Plugin = {
   title,
   enablers,
+  config,
+  resolveConfig,
   resolveOutDirs,
 };
 
