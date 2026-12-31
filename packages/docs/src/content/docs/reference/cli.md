@@ -51,7 +51,9 @@ Implicitly enabled in the [editor extension, MCP server and language server][1]
 when there is no Knip configuration file.
 
 In both modes, Knip uses the workspace tsconfig to find declaration entry files
-(`.d.ts`, `.d.mts` and `.d.cts`).
+(`.d.ts`, `.d.mts` and `.d.cts`). The declaration file of a used `.js`, `.jsx`,
+`.mjs` or `.cjs` file is an entry file too, such as `slugify.d.mts` for
+`slugify.mjs`.
 
 ### `--tsConfig [file]`
 
