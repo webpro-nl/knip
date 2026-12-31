@@ -43,6 +43,7 @@ export type PluginName =
   | 'env-cmd'
   | 'esbuild'
   | 'eslint'
+  | 'eslint-doc-generator'
   | 'evalite'
   | 'eve'
   | 'execa'
@@ -274,6 +275,7 @@ export const pluginNames = [
   'env-cmd',
   'esbuild',
   'eslint',
+  'eslint-doc-generator',
   'evalite',
   'eve',
   'execa',
