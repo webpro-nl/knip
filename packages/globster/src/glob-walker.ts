@@ -1,8 +1,8 @@
+import * as nodeFs from 'node:fs';
 import picomatch from 'picomatch';
+import type { Dirent, FileSystemAdapter } from './fs.ts';
 import { createGitignore, type Gitignore, type GitignoreDir, type GlobExclude } from './gitignore.ts';
 import { dirname, isAbsolute, isSameOrAncestor, join, normalizeDirectory, relative, toPosix } from './path.ts';
-import type { Dirent, GlobsterHost } from './host.ts';
-import * as Fs from 'fs';
 
 type ListingFilter = Gitignore | GlobExclude;
 type VisibleListings = Map<string, { node?: GitignoreDir; entries: Dirent[] }>;
@@ -25,13 +25,13 @@ export interface GlobOptions {
   followSymbolicLinks?: boolean;
   caseSensitiveMatch?: boolean;
   inputs?: GlobInputs;
-  fs?: GlobsterHost;
+  fs?: FileSystemAdapter;
 }
 
 const isGitignoreFile = (entry: Dirent) => entry.name === '.gitignore' && entry.isFile();
 const child = (dir: string, name: string) => (dir.endsWith('/') ? dir + name : `${dir}/${name}`);
 const relativeChild = (dir: string, name: string) => (dir ? `${dir}/${name}` : name);
-const realpath = (path: string, fs: GlobsterHost) => toPosix(fs.realpathSync(path));
+const realpath = (path: string, fs: FileSystemAdapter) => toPosix(fs.realpathSync(path));
 
 type Start = { dir: string; rel: string; real: string };
 
@@ -161,7 +161,7 @@ export class GlobWalker {
     return match;
   }
 
-  private read(dir: string, real: string, fs: GlobsterHost) {
+  private read(dir: string, real: string, fs: FileSystemAdapter) {
     let read = this.reads.get(real);
     if (!read) {
       read = new Promise(resolve =>
@@ -198,7 +198,7 @@ export class GlobWalker {
       followSymbolicLinks = true,
       caseSensitiveMatch = true,
       inputs,
-      fs = Fs,
+      fs = nodeFs,
     } = options;
     const nocase = !caseSensitiveMatch;
     const exclude = typeof options.exclude === 'function' ? options.exclude : undefined;
