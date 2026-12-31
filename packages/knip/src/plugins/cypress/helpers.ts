@@ -2,11 +2,7 @@ import type { PluginOptions } from '../../types/config.ts';
 import { isInternal, toAbsolute } from '../../util/path.ts';
 import { load } from '../../util/plugin.ts';
 import { builtInReporters } from '../mocha/index.ts';
-import type { CypressConfig } from './types.ts';
-
-interface ReporterConfig {
-  reporterEnabled: string;
-}
+import type { CypressConfig, MultiReportersConfig } from './types.ts';
 
 export const MULTI_REPORTERS = 'cypress-multi-reporters';
 
@@ -35,16 +31,21 @@ export const resolveDependencies = async (config: CypressConfig, options: Plugin
 
   for (const scope of getScopes(config)) {
     // https://github.com/YOU54F/cypress-plugins/tree/master/cypress-multi-reporters#configuring-reporters
-    if (scope?.reporter === MULTI_REPORTERS && scope.reporterOptions?.configFile) {
-      const configFilePath = toAbsolute(scope.reporterOptions.configFile, configFileDir);
-      if (isInternal(configFilePath)) {
-        const reporterConfig: ReporterConfig = await load(configFilePath);
-        if (typeof reporterConfig === 'object' && reporterConfig.reporterEnabled) {
-          // https://github.com/YOU54F/cypress-plugins/blob/master/cypress-multi-reporters/lib/MultiReporters.js#L50-L58
-          for (const name of reporterConfig.reporterEnabled.split(',')) {
-            const reporter = name.trim();
-            if (!isMochaReporter(reporter)) reporters.add(reporter);
-          }
+    const reporterOptions = scope?.reporterOptions;
+    if (scope?.reporter === MULTI_REPORTERS && reporterOptions) {
+      let reporterConfig: MultiReportersConfig = reporterOptions;
+      // With a config file, the reporters listed inline are ignored
+      if (reporterOptions.configFile) {
+        const configFilePath = toAbsolute(reporterOptions.configFile, configFileDir);
+        if (!isInternal(configFilePath)) continue;
+        reporterConfig = await load(configFilePath);
+      }
+      if (typeof reporterConfig === 'object' && reporterConfig.reporterEnabled) {
+        // https://github.com/YOU54F/cypress-plugins/blob/master/cypress-multi-reporters/lib/MultiReporters.js#L50-L58
+        const { reporterEnabled } = reporterConfig;
+        for (const name of Array.isArray(reporterEnabled) ? reporterEnabled : reporterEnabled.split(',')) {
+          const reporter = name.trim();
+          if (!isMochaReporter(reporter)) reporters.add(reporter);
         }
       }
     }

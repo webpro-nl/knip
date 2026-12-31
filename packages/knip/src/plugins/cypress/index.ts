@@ -60,7 +60,7 @@ const resolveFromAST: ResolveFromAST = (program, options) => {
   const config: CypressConfig | undefined = getStaticConfig(program, staticShape, defineConfig);
   if (!config) return { isLoadConfig: true };
   const reporters = getReporters(config);
-  // cypress-multi-reporters lists its reporters in a file, which resolveConfig reads
+  // cypress-multi-reporters lists its reporters in its options or in a file, which resolveConfig reads
   if (reporters.has(MULTI_REPORTERS)) return { isLoadConfig: true };
   return { inputs: getInputs(config, reporters, options.cwd), isLoadConfig: false };
 };
