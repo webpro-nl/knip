@@ -61,7 +61,7 @@ test('Slidev parseConfig skips unparseable slides and keeps headmatter after lea
     '---',
   ].join('\n');
 
-  const blocks = await slidev.parseConfig!(source, '');
+  const blocks = await slidev.parseConfig!(source);
   assert.deepEqual(blocks, [{ theme: 'seriph' }, { src: './sections/extra.md' }]);
 
   const yamlBlockSource = [
@@ -76,11 +76,11 @@ test('Slidev parseConfig skips unparseable slides and keeps headmatter after lea
     'src: ./sections/yaml.md',
     '```',
   ].join('\n');
-  const yamlBlocks = await slidev.parseConfig!(yamlBlockSource, '');
+  const yamlBlocks = await slidev.parseConfig!(yamlBlockSource);
   assert.deepEqual(yamlBlocks, [{ theme: 'seriph' }, { src: './sections/yaml.md' }]);
 });
 
-test('Slidev resolveConfig merges addons with config.addons and skips empty src', () => {
+test('Slidev resolveConfig merges addons with config.addons and skips empty src', async () => {
   const blocks = [
     {
       addons: ['@slidev/addon-katex'],
@@ -89,7 +89,7 @@ test('Slidev resolveConfig merges addons with config.addons and skips empty src'
     { src: '#1' },
     { src: '' },
   ];
-  const inputs = slidev.resolveConfig!(blocks, {
+  const inputs = await slidev.resolveConfig!(blocks, {
     cwd,
     configFileDir: cwd,
     configFilePath: `${cwd}/slides.md`,
