@@ -43,7 +43,7 @@ const isConfigFile = (id: string) => /\.(json|ya?ml|config\.[cm]?js)$/.test(id);
 
 const args: Args = {
   binaries: ['pm2', 'pm2-dev', 'pm2-docker', 'pm2-runtime'],
-  boolean: ['attach', 'f', 'force', 'merge-logs', 'raw', 'time', 'update-env', 'wait-ready'],
+  boolean: ['attach', 'f', 'json', 'raw', 'time', 'update-env', 'wait-ready'],
   positional: ({ _: [command, ...files] }) =>
     (command === 'start' ? files : command ? [command] : []).filter(id => isScriptFile(id) && !isConfigFile(id)),
   resolveInputs: (parsed, { cwd }) => parsed._.filter(isConfigFile).map(id => toConfig('pm2', id, { dir: cwd })),
