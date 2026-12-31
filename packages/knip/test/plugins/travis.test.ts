@@ -12,11 +12,13 @@ test('Find dependencies with the travis plugin', async () => {
   const { issues, counters } = await main(options);
 
   assert(issues.binaries['.travis.yml']['patch-version']);
+  assert.deepEqual(Object.keys(issues.devDependencies['package.json']), ['coveralls']);
 
   assert.deepEqual(counters, {
     ...baseCounters,
     binaries: 1,
-    processed: 0,
-    total: 0,
+    devDependencies: 1,
+    processed: 6,
+    total: 6,
   });
 });
