@@ -54,7 +54,9 @@ const resolveConfig: ResolveConfig<ElectronBuilderConfig | ConfigFactory> = asyn
   if (isObject(win) && isObject(win.signtoolOptions)) ids.push(win.signtoolOptions.sign);
 
   const inputs: Input[] = [];
-  for (const id of arrayify(localConfig.extends)) inputs.push(toConfig('electron-builder', id, { dir: options.cwd }));
+  for (const id of arrayify(localConfig.extends)) {
+    inputs.push(toConfig('electron-builder', id.replace(/^file:/, ''), { dir: options.cwd }));
+  }
   for (const id of ids) if (typeof id === 'string') inputs.push(toModule(id, { dir: options.cwd }));
   return inputs;
 };
