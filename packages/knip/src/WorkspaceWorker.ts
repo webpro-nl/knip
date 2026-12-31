@@ -430,11 +430,12 @@ export class WorkspaceWorker {
         }
       };
 
+      const isSearch = patterns.some(id => id.startsWith('**/'));
       const configFilePaths = _glob({
-        patterns,
+        patterns: isSearch ? this.getPluginEntryFilePatterns(patterns, false, cwd) : patterns,
         cwd: rootCwd,
         dir: cwd,
-        gitignore: patterns.some(id => id.startsWith('**/')),
+        gitignore: isSearch,
         label: 'config file',
       });
       if (isResolvedConfigFiles) {
