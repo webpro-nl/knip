@@ -5,7 +5,9 @@
     "codegen:types": "graphql-code-generator --config ./src/codegen.types.ts",
     "codegen:env": "gql-gen --require dotenv/config",
     "codegen:esm": "graphql-codegen-esm -r ts-node/register",
-    "codegen:cjs": "graphql-codegen-cjs --config ./src/codegen.cjs"
+    "codegen:cjs": "graphql-codegen-cjs --config ./src/codegen.cjs",
+    "codegen:schema": "graphql-codegen --config ./config/graphql.config.json",
+    "codegen:tools": "cd tools && graphql-codegen --config ./codegen.ts"
   },
   "devDependencies": {
     "@graphql-codegen/cli": "*",

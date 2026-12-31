@@ -53,7 +53,7 @@ test('Find configs and dependencies from graphql-codegen binaries', async () => 
 
   assert.deepEqual(counters, {
     ...baseCounters,
-    processed: 5,
-    total: 5,
+    processed: 9,
+    total: 9,
   });
 });
