@@ -260,6 +260,8 @@ export function handleCallExpression(node: CallExpression, s: WalkState) {
               (internalImport.enumerated ??= new Set()).add(_import.importedName);
             }
           }
+        } else if (!isShadowedIn(s, arg.name, arg.start)) {
+          s.memberRefsInFile.push(arg.name, OPAQUE);
         }
       }
     }
