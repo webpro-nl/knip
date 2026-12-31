@@ -564,7 +564,10 @@ export const build = timerify(async function build({
       }
 
       for (const projectPath of projectPaths) {
-        if (isDevelopmentPath(projectPath)) collector.addReferencedFile(projectPath);
+        if (isDevelopmentPath(projectPath)) {
+          collector.addReferencedFile(projectPath);
+          principal.skipExportsAnalysis.add(projectPath);
+        }
         principal.addProjectPath(projectPath);
       }
     }
