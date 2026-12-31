@@ -1173,6 +1173,12 @@ test('getInputsFromScripts (advanced bash syntax)', () => {
   t('node --import $(node ./main.ts) ./script.js', [toBinary('node'), js, toBinary('node'), ts]);
 });
 
+test('getInputsFromScripts (shell exec)', () => {
+  t('exec node ./script.js', [toBinary('exec'), toBinary('node'), js]);
+  t('exec tsx ./main.ts', [toBinary('exec'), toBinary('tsx'), ts]);
+  t('NODE_ENV=production exec node --require ./require.js ./script.js', [toBinary('exec'), toBinary('node'), js, req]);
+});
+
 test('getInputsFromScripts (redirects and shell command wrappers)', () => {
   t('node >output.log ./script.js', [toBinary('node'), js]);
   t('>output.log NODE_OPTIONS="--require pkg-a" node ./script.js', [toBinary('node'), js, toModule('pkg-a')]);

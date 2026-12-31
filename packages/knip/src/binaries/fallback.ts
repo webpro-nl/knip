@@ -11,7 +11,7 @@ import { argsFrom, getDirOption, isEnvAssignment, toCommandBinary } from './util
 
 export const shellSpawningBinaries = ['cross-env-shell'];
 
-export const spawningBinaries = ['cross-env', ...shellSpawningBinaries];
+export const spawningBinaries = ['cross-env', 'exec', ...shellSpawningBinaries];
 
 export const getEnvAssignmentCount = (values: string[]) => {
   let count = 0;
