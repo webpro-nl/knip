@@ -3,6 +3,7 @@ import type { Plugin, RegisterCompilers } from '../../types/config.ts';
 import { toEntry } from '../../util/input.ts';
 import { join } from '../../util/path.ts';
 import { markdownAutoImportCompiler } from '../_vue/auto-import.ts';
+import { toRootAlias } from '../vite/helpers.ts';
 
 // https://vitepress.dev/
 // https://vitepress.dev/reference/cli
@@ -37,10 +38,11 @@ const registerCompilers: RegisterCompilers = ({ registerEntryCompiler }) =>
 const commands = new Set(['dev', 'build', 'preview', 'serve']);
 
 const args: Args = {
-  resolveInputs: parsed => {
-    const [command, root] = parsed._;
-    const inputs = [];
-    if (root && commands.has(command)) for (const pattern of vitepressEntry) inputs.push(toEntry(join(root, pattern)));
+  resolveInputs: (parsed, { cwd }) => {
+    const [command, root = '.'] = parsed._;
+    if (!commands.has(command)) return [];
+    const inputs = [toRootAlias(join(cwd, root))];
+    for (const pattern of vitepressEntry) inputs.push(toEntry(join(root, pattern)));
     return inputs;
   },
 };

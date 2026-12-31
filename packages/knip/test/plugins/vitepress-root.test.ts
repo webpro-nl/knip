@@ -17,7 +17,7 @@ test('Find the vitepress config, route paths loaders and page imports in the roo
   assert.deepEqual(counters, {
     ...baseCounters,
     files: 2,
-    processed: 10,
-    total: 10,
+    processed: 11,
+    total: 11,
   });
 });
