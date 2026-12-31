@@ -20,7 +20,7 @@ export const getEnvAssignmentCount = (values: string[]) => {
 };
 
 // Binaries that have a new script behind the double-dash/end-of-command
-const endOfCommandBinaries = ['doppler', 'dotenvx', 'infisical', 'op'];
+const endOfCommandBinaries = ['doppler', 'dotenvx', 'infisical', 'onchange', 'op', 'percy'];
 
 // Binaries that have a new script in a flag value
 const commandFlagBinaries = new Map([
