@@ -1,0 +1,6 @@
+{
+  "name": "@fixtures/catalog-pnpm-legacy-reserved-keys__app",
+  "dependencies": {
+    "react": "catalog:"
+  }
+}

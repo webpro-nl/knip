@@ -1,0 +1,9 @@
+{
+  "name": "@fixtures/workspaces-type-only-dev-dependencies__schema",
+  "private": true,
+  "exports": {
+    ".": {
+      "types": "./index.d.ts"
+    }
+  }
+}

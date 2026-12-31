@@ -22,7 +22,9 @@ the path is explicit, not relative to the test file.
   already covers them.
 - Give each condition a change adds a case that fails without it. Remove or
   invert them one at a time: reverting the whole change doesn't show which ones
-  are covered.
+  are covered. Options on an input count too: `production: true` needs a run
+  with `isProduction: true`, and `dir` or `optional` a case that changes without
+  it.
 - `counters.total` counts project files and `processed` analyzed files; neither
   counts findings.
 
@@ -87,6 +89,9 @@ round-trip), `util/` & `graph-explorer/` (unit, no fixtures), `session/`.
   counters can't observe, like call counts.
 - Put files a config references where the config file's own directory wouldn't
   resolve them, so the test exercises the plugin's path base.
+- Cover a plugin's `args` with a script in the fixture's `package.json`, which
+  also shows that the files and packages end up as used. Keep
+  `test/util/get-inputs-from-scripts.test.ts` for the shared parser.
 - Check that package names in plugin fixtures exist on npm; use `"*"` version.
 
 ## Running

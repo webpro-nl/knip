@@ -3,10 +3,13 @@
   "scripts": {
     "dev": "rsbuild dev --open",
     "build": "rsbuild build",
-    "preview": "rsbuild preview"
+    "preview": "rsbuild preview",
+    "build:web": "rsbuild build --config config/rsbuild.web.ts",
+    "build:docs": "rsbuild build -c docs/rsbuild.docs.ts"
   },
   "devDependencies": {
     "@rsbuild/core": "*",
+    "@rsbuild/plugin-less": "*",
     "@rsbuild/plugin-react": "*",
     "@swc/plugin-emotion": "*",
     "raw-loader": "*",

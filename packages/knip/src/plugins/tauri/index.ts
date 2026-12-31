@@ -30,7 +30,7 @@ const resolveConfig: ResolveConfig<TauriConfig> = async (localConfig, options) =
     if (!command) continue;
     const script = typeof command === 'string' ? command : command.script;
     if (!script) continue;
-    const dir = typeof command === 'string' || !command.cwd ? options.cwd : join(options.cwd, command.cwd);
+    const dir = typeof command === 'string' || !command.cwd ? options.cwd : join(options.configFileDir, command.cwd);
     const manifest = options.getManifest(dir) ?? options.manifest;
     for (const input of options.getInputsFromScripts(script, { optionalBinaries: true, cwd: dir, manifest })) {
       inputs.push({ ...input, dir });
@@ -40,10 +40,13 @@ const resolveConfig: ResolveConfig<TauriConfig> = async (localConfig, options) =
   return inputs;
 };
 
+const args = { config: true };
+
 const plugin: Plugin = {
   title,
   enablers,
   config,
+  args,
   resolveConfig,
 };
 

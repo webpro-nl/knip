@@ -1,0 +1,3 @@
+{
+  "import": ["@cspell/dict-go/cspell-ext.json"]
+}

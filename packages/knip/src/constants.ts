@@ -26,8 +26,8 @@ export const ALIAS_TAG = '@alias';
 
 export const DT_SCOPE = '@types';
 
-export const PROTOCOL_VIRTUAL = 'virtual:';
-export const PROTOCOL_CLOUDFLARE = 'cloudflare:';
+// Protocols of built-in and virtual modules; any other protocol names its package (`astro:content`)
+export const PROTOCOLS = new Set(['node', 'virtual', 'cloudflare', 'uno']);
 
 /**
  * Binaries that are expected to be globally available. The package at
@@ -55,6 +55,7 @@ export const IGNORED_GLOBAL_BINARIES = new Set([
   'cargo',
   'cat',
   'cd',
+  'chflags',
   'chgrp',
   'chmod',
   'chown',
@@ -81,6 +82,7 @@ export const IGNORED_GLOBAL_BINARIES = new Set([
   'deno',
   'devtunnel',
   'df',
+  'diff',
   'dir',
   'dirname',
   'ditto',
@@ -101,6 +103,7 @@ export const IGNORED_GLOBAL_BINARIES = new Set([
   'false',
   'fc-list',
   'fg',
+  'file',
   'find',
   'fuser',
   'gem',
@@ -128,6 +131,7 @@ export const IGNORED_GLOBAL_BINARIES = new Set([
   'ls',
   'lsof',
   'maestro',
+  'make',
   'md5sum',
   'mkdir',
   'mkfifo',
@@ -147,11 +151,13 @@ export const IGNORED_GLOBAL_BINARIES = new Set([
   'open',
   'osascript',
   'paste',
+  'perl',
   'pgrep',
   'pkill',
   'plutil',
   'pnpm',
   'pnpx',
+  'popd',
   'powershell',
   'powershell.exe',
   'pr',
@@ -159,6 +165,7 @@ export const IGNORED_GLOBAL_BINARIES = new Set([
   'printf',
   'ps',
   'pulumi',
+  'pushd',
   'pwd',
   'python',
   'python3',
@@ -179,8 +186,11 @@ export const IGNORED_GLOBAL_BINARIES = new Set([
   'sftp',
   'sh',
   'sha1sum',
+  'sha256sum',
   'sha512sum',
+  'shasum',
   'shift',
+  'shopt',
   'shred',
   'shuf',
   'sleep',
@@ -222,6 +232,7 @@ export const IGNORED_GLOBAL_BINARIES = new Set([
   'uname',
   'unexpand',
   'uniq',
+  'unlink',
   'unset',
   'unzip',
   'wait',
@@ -233,6 +244,7 @@ export const IGNORED_GLOBAL_BINARIES = new Set([
   'wsl.exe',
   'wslpath',
   'xargs',
+  'xattr',
   'xclip',
   'xcodebuild',
   'xcrun',

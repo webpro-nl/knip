@@ -5,13 +5,18 @@ export default defineConfig({
   testDir: './tests',
   globalSetup: './support/global-setup.ts',
   globalTeardown: './support/global-teardown.ts',
+  expect: { toHaveScreenshot: { stylePath: './support/screenshot.css' } },
   projects: [
     {
       name: 'api',
       testDir: resolve(import.meta.dirname, 'api'),
       webServer: { command: 'bun api.ts', cwd: '../server' },
     },
-    { name: 'shop', testMatch: ['**/tests/cart/*.e2e.ts', 'e2e/tests/orders.e2e.ts'] },
+    {
+      name: 'shop',
+      testMatch: ['**/tests/cart/*.e2e.ts', 'e2e/tests/orders.e2e.ts'],
+      expect: { toHaveScreenshot: { stylePath: ['./support/print.css'] } },
+    },
   ],
   webServer: [
     { command: 'bun start.ts', cwd: '../server' },

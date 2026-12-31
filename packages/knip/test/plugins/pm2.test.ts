@@ -7,6 +7,7 @@ import { resolve } from '../helpers/resolve.ts';
 
 const cwd = resolve('fixtures/plugins/pm2');
 const cwdEcosystem = resolve('fixtures/plugins/pm2-ecosystem');
+const cwdConfigArg = resolve('fixtures/plugins/pm2-config-arg');
 
 test('Find literal entry files with the pm2 plugin', async () => {
   const options = await createOptions({ cwd });
@@ -39,5 +40,19 @@ test('Find entry files with the pm2 plugin from ecosystem config', async () => {
     files: 2,
     processed: 9,
     total: 9,
+  });
+});
+
+test('Find entry files with the pm2 plugin from a config file in scripts', async () => {
+  const options = await createOptions({ cwd: cwdConfigArg });
+  const { issues, counters } = await main(options);
+
+  assert.deepEqual(Object.keys(issues.files), ['src/unused.js']);
+
+  assert.deepEqual(counters, {
+    ...baseCounters,
+    files: 1,
+    processed: 5,
+    total: 5,
   });
 });

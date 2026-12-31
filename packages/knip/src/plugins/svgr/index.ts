@@ -25,7 +25,8 @@ const resolveConfig: ResolveConfig<SvgrConfig> = async config => {
 };
 
 const args: Args = {
-  binaries: ['svgr'],
+  binaries: ['svgr', '@svgr/cli'],
+  config: ['config-file'],
   string: ['template', 'index-template'],
   resolveInputs: (parsed, { cwd }) =>
     [parsed.template, parsed['index-template']].filter(Boolean).map(id => toEntryPath(id, { dir: cwd })),

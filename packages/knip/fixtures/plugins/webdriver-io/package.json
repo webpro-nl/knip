@@ -2,10 +2,13 @@
   "name": "@plugins/webdriver-io",
   "scripts": {
     "test": "wdio",
-    "test:e2e": "wdio run --headless ./config/wdio.e2e.ts"
+    "test:e2e": "wdio run --headless ./config/wdio.e2e.ts",
+    "test:cucumber": "wdio run ./config/wdio.cucumber.ts"
   },
   "dependencies": {
+    "@babel/register": "*",
     "@wdio/cli": "*",
+    "@wdio/cucumber-framework": "*",
     "@wdio/jasmine-framework": "*",
     "@wdio/mocha-framework": "*",
     "@wdio/concise-reporter": "*",
@@ -18,6 +21,7 @@
     "@wdio/local-runner": "*",
     "@wdio/appium-service": "*",
     "wdio-obsidian-reporter": "*",
+    "tsx": "*",
     "wdio-obsidian-service": "*"
   }
 }

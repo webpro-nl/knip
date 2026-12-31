@@ -12,7 +12,7 @@ test('Does not report circular dependencies by default', async () => {
   const { issues, counters } = await main(options);
 
   assert.equal(Object.keys(issues.cycles).length, 0);
-  assert.deepEqual(counters, { ...baseCounters, exports: 1, processed: 20, total: 20 });
+  assert.deepEqual(counters, { ...baseCounters, exports: 1, processed: 23, total: 23 });
 });
 
 test('Does not report exports referenced only by each other (production)', async () => {
@@ -21,7 +21,7 @@ test('Does not report exports referenced only by each other (production)', async
 
   assert.deepEqual(Object.keys(issues.exports), ['stem.ts']);
   assert.deepEqual(Object.keys(issues.exports['stem.ts']), ['stem']);
-  assert.deepEqual(counters, { ...baseCounters, exports: 1, processed: 19, total: 19 });
+  assert.deepEqual(counters, { ...baseCounters, exports: 1, processed: 22, total: 23 });
 });
 
 test('Reports circular dependencies when included', async () => {
@@ -57,7 +57,10 @@ test('Reports circular dependencies when included', async () => {
     'citrus.ts → lemon.ts → orange.ts',
   ]);
 
-  assert.deepEqual(Object.keys(issues.cycles['yin.ts']), ['yin.ts → yang.ts']);
+  assert.deepEqual(Object.keys(issues.cycles['dawn.ts']).sort(), ['dawn.ts → dusk.ts', 'dawn.ts → noon.ts → dusk.ts']);
+
+  assert.deepEqual(Object.keys(issues.cycles['yang.ts']), ['yang.ts → yin.ts']);
+  assert.equal(issues.cycles['yin.ts'], undefined);
   assert.equal(issues.cycles['format.ts'], undefined);
   assert.equal(issues.cycles['model.ts'], undefined);
 
@@ -65,18 +68,45 @@ test('Reports circular dependencies when included', async () => {
     .flatMap(issuesByFile => Object.values(issuesByFile))
     .find(issue => issue.symbol.includes('zucchini.ts') && issue.symbol.includes('zoodle.ts'));
   assert.equal(dynamicIssue, undefined);
-  assert.equal(issues.cycles['squash.ts'], undefined);
+  assert.equal(issues.cycles['noodle.ts'], undefined);
 
-  assert.deepEqual(counters, { ...baseCounters, cycles: 5, processed: 20, total: 20 });
+  assert.deepEqual(counters, { ...baseCounters, cycles: 7, processed: 23, total: 23 });
 });
 
-test('Allows circular dependencies by exact cycle path', async () => {
+test('Allows circular dependencies by cycle path in any rotation', async () => {
   const options = await createOptions({ cwd, args: { cycles: true, config: 'allow-cycle-path.json' } });
-  const { issues, counters } = await main(options);
+  const { issues, counters, configurationHints } = await main(options);
 
   assert.equal(issues.cycles['apricot.ts'], undefined);
   assert.equal(issues.cycles['ping.ts']['ping.ts → pong.ts'].symbol, 'ping.ts → pong.ts');
-  assert.deepEqual(counters, { ...baseCounters, cycles: 4, processed: 20, total: 20 });
+  assert.deepEqual(Object.keys(issues.cycles['citrus.ts']), ['citrus.ts → lemon.ts → orange.ts']);
+  assert.deepEqual(configurationHints, [
+    { type: 'cycles.allow', identifier: 'orange.ts → lemon.ts → citrus.ts' },
+    { type: 'cycles.allow', identifier: 'citrus.ts → orange.ts → lemon.ts' },
+  ]);
+  assert.deepEqual(counters, { ...baseCounters, cycles: 5, processed: 23, total: 23 });
+});
+
+test('Does not hint at allowed cycle paths when circular dependencies are not included', async () => {
+  const options = await createOptions({ cwd, args: { config: 'allow-cycle-path.json' } });
+  const { counters, configurationHints } = await main(options);
+
+  assert.deepEqual(configurationHints, []);
+  assert.deepEqual(counters, { ...baseCounters, exports: 1, processed: 23, total: 23 });
+});
+
+test('Reports a cycle in its first file that is not ignored, unless all its files are ignored', async () => {
+  const options = await createOptions({ cwd, args: { cycles: true, config: 'ignore-cycle-file.json' } });
+  const { issues, counters } = await main(options);
+
+  assert.equal(issues.cycles['citrus.ts'], undefined);
+  assert.deepEqual(Object.keys(issues.cycles['lemon.ts']).sort(), [
+    'lemon.ts → lime.ts → citrus.ts',
+    'lemon.ts → orange.ts → citrus.ts',
+  ]);
+  assert.equal(issues.cycles['ping.ts'], undefined);
+  assert.equal(issues.cycles['pong.ts'], undefined);
+  assert.deepEqual(counters, { ...baseCounters, cycles: 6, processed: 23, total: 23 });
 });
 
 test('Includes dynamic import() cycles when cycles.dynamicImports is enabled', async () => {
@@ -89,8 +119,8 @@ test('Includes dynamic import() cycles when cycles.dynamicImports is enabled', a
 
   assert.ok(dynamicIssue);
   assert.ok(dynamicIssue.symbols?.some(s => s.kind === 'dynamicImport'));
-  assert.deepEqual(Object.keys(issues.cycles['squash.ts']), ['squash.ts → noodle.ts']);
-  assert.deepEqual(counters, { ...baseCounters, cycles: 7, processed: 20, total: 20 });
+  assert.deepEqual(Object.keys(issues.cycles['noodle.ts']), ['noodle.ts → squash.ts']);
+  assert.deepEqual(counters, { ...baseCounters, cycles: 9, processed: 23, total: 23 });
 });
 
 test('Reports only circular dependencies with --cycles shorthand', async () => {

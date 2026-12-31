@@ -1,3 +1,4 @@
 {
-  "entry": ["entry-1.ts"]
+  "entry": ["entry-1.ts"],
+  "onSuccess": "node scripts/add-directives.ts"
 }

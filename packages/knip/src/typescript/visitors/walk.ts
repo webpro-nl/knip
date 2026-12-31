@@ -608,12 +608,6 @@ const coreVisitorObject: VisitorObject = {
   },
   ExportDefaultDeclaration(node) {
     handleExportDefault(node, state);
-    if (node.declaration.type === 'ObjectExpression') {
-      for (const prop of node.declaration.properties) {
-        const value = prop.type === 'Property' ? prop.value : prop.argument;
-        if (value.type === 'Identifier') markNamespaceRef(value.name, value.start, state, true);
-      }
-    }
   },
   TSExportAssignment(node) {
     handleExportAssignment(node, state);
@@ -696,6 +690,13 @@ const coreVisitorObject: VisitorObject = {
       }
     }
   },
+  ObjectExpression(node) {
+    for (const prop of node.properties) {
+      if (prop.type === 'Property' && prop.value.type === 'Identifier') {
+        markNamespaceRef(prop.value.name, prop.value.start, state, true);
+      }
+    }
+  },
   ReturnStatement(node) {
     if (node.argument?.type === 'Identifier') markNamespaceRef(node.argument.name, node.argument.start, state, true);
   },
@@ -703,7 +704,7 @@ const coreVisitorObject: VisitorObject = {
     if (node.right?.type === 'Identifier') markNamespaceRef(node.right.name, node.right.start, state);
   },
   SpreadElement(node) {
-    if (node.argument?.type === 'Identifier') markNamespaceRef(node.argument.name, node.argument.start, state);
+    if (node.argument?.type === 'Identifier') markNamespaceRef(node.argument.name, node.argument.start, state, true);
   },
   TSQualifiedName(node) {
     const { root, members } = _splitQualifiedName(node);

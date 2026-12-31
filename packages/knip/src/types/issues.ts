@@ -26,6 +26,7 @@ export interface Issue {
   line?: number;
   col?: number;
   fixes: Fixes;
+  isFixable?: boolean;
   isFixed?: boolean;
 }
 
@@ -105,6 +106,7 @@ export type ConfigurationHintType =
   | 'ignoreBinaries'
   | 'ignoreDependencies'
   | 'ignoreUnresolved'
+  | 'cycles.allow'
   | 'workspaces'
   | 'ignoreWorkspaces'
   | 'entry-redundant'

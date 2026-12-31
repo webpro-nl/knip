@@ -4,6 +4,7 @@
     "@sanity/sdk-react": "*"
   },
   "devDependencies": {
+    "babel-plugin-react-compiler": "*",
     "sanity": "*"
   }
 }

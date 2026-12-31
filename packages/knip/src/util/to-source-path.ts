@@ -21,8 +21,7 @@ const sourceExtensions = [...DEFAULT_EXTENSIONS];
 const tsconfigSourceMaps = (dir: string, compilerOptions: CompilerOptions): OutDirsMap[] => {
   const { rootDir, outDir } = compilerOptions;
   const srcDir = join(dir, 'src');
-  const outDirHasSrc = outDir && isDirectory(outDir, 'src');
-  const resolvedSrc = rootDir ?? (outDirHasSrc ? dir : isDirectory(srcDir) ? srcDir : dir);
+  const resolvedSrc = rootDir ?? (isDirectory(srcDir) ? srcDir : dir);
   const pair = { srcDir: resolvedSrc, outDir: outDir || resolvedSrc };
   if (rootDir || !outDir || resolvedSrc === dir) return [pair];
   return [pair, { srcDir: dir, outDir }];

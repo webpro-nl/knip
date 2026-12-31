@@ -2,7 +2,8 @@
   "name": "@plugins/unocss",
   "scripts": {
     "dev": "unocss \"site/{snippets,templates}/**/*.php\" --watch",
-    "build": "unocss \"site/{snippets,templates}/**/*.php\""
+    "build": "unocss \"site/{snippets,templates}/**/*.php\"",
+    "build:email": "unocss --config config/email.ts"
   },
   "devDependencies": {
     "@iconify-json/carbon": "*",

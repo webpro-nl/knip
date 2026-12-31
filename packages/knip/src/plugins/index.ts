@@ -19,6 +19,7 @@ import { default as catalyst } from './catalyst/index.ts';
 import { default as changelogen } from './changelogen/index.ts';
 import { default as changelogithub } from './changelogithub/index.ts';
 import { default as changesets } from './changesets/index.ts';
+import { default as cloudflare } from './cloudflare/index.ts';
 import { default as commitizen } from './commitizen/index.ts';
 import { default as commitlint } from './commitlint/index.ts';
 import { default as convex } from './convex/index.ts';
@@ -161,6 +162,7 @@ import { default as solidjsVitePlugin } from './solidjs-vite-plugin/index.ts';
 import { default as sst } from './sst/index.ts';
 import { default as starlight } from './starlight/index.ts';
 import { default as startServerAndTest } from './start-server-and-test/index.ts';
+import { default as steiger } from './steiger/index.ts';
 import { default as stencil } from './stencil/index.ts';
 import { default as storybook } from './storybook/index.ts';
 import { default as stryker } from './stryker/index.ts';
@@ -246,6 +248,7 @@ export const Plugins = {
   changelogen,
   changelogithub,
   changesets,
+  cloudflare,
   commitizen,
   commitlint,
   convex,
@@ -388,6 +391,7 @@ export const Plugins = {
   sst,
   starlight,
   'start-server-and-test': startServerAndTest,
+  steiger,
   stencil,
   storybook,
   stryker,

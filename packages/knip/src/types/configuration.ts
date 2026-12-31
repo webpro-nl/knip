@@ -246,7 +246,7 @@ export interface RawConfiguration extends RawPluginsConfiguration {
   ignoreIssues?: IgnoreIssues | undefined;
   /**
    * Configure circular dependency (`cycles`) detection: allow (accept) specific
-   * cycles by exact path, or include dynamic `import()` edges (excluded by default).
+   * cycles by path, or include dynamic `import()` edges (excluded by default).
    *
    * @example
    * ```json title="knip.json"

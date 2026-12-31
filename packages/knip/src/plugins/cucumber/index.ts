@@ -39,6 +39,12 @@ const toFormatterName = (format: Format) => {
   return quotedName ?? name;
 };
 
+const toFormatterModules = (formats: Format[], cwd: string) =>
+  formats
+    .map(toFormatterName)
+    .filter(name => !builtinFormatters.has(name))
+    .map(id => toModule(id, { dir: cwd }));
+
 const toSupportEntry = (id: string, cwd: string, extension: string) =>
   toEntry(isDirectory(cwd, id) ? `${id}/**/*${extension}` : id);
 
@@ -47,10 +53,7 @@ const resolveProfile = (cwd: string, config?: CucumberConfig) => {
   const requires = (config?.require ? config.require : []).map(id => toSupportEntry(id, cwd, '.js'));
   const modules = (config?.requireModule ? config.requireModule : []).map(id => toModule(id));
   const loaders = (config?.loader ? config.loader : []).map(id => toModule(id, { dir: cwd }));
-  const formatters = (config?.format ? config.format : [])
-    .map(toFormatterName)
-    .filter(name => !builtinFormatters.has(name))
-    .map(id => toModule(id));
+  const formatters = toFormatterModules(config?.format ? config.format : [], cwd);
   return [...imports, ...requires, ...modules, ...loaders, ...formatters];
 };
 
@@ -66,11 +69,12 @@ const args = {
   binaries: ['cucumber-js'],
   config: true,
   resolve: ['require-module', 'loader'],
-  string: ['import', 'require'],
-  alias: { import: ['i'], loader: ['l'], require: ['r'] },
+  string: ['format', 'import', 'require'],
+  alias: { format: ['f'], import: ['i'], loader: ['l'], require: ['r'] },
   resolveInputs: (parsed: ParsedArgs, { cwd }: { cwd: string }) => [
     ...compact<string>([parsed.import].flat()).map(id => toSupportEntry(id, cwd, '.@(js|cjs|mjs)')),
     ...compact<string>([parsed.require].flat()).map(id => toSupportEntry(id, cwd, '.js')),
+    ...toFormatterModules(compact<string>([parsed.format].flat()), cwd),
   ],
 };
 

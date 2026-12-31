@@ -1,6 +1,7 @@
 import type { Args } from '../../types/args.ts';
 import type { Plugin, RegisterCompilers, Resolve } from '../../types/config.ts';
 import { toConfig, toDependency } from '../../util/input.ts';
+import { toRootAlias } from '../vite/helpers.ts';
 import compiler from './compiler.ts';
 import mdxCompiler from './compiler-mdx.ts';
 import { entry, production, resolveFromAST } from './resolveFromAST.ts';
@@ -22,8 +23,8 @@ const registerCompilers: RegisterCompilers = ({ registerCompiler, hasDependency 
 };
 
 const resolve: Resolve = options => {
-  const { manifest, isProduction } = options;
-  const inputs = [];
+  const { manifest, isProduction, cwd, enabledPlugins } = options;
+  const inputs = enabledPlugins.includes('vite') ? [] : [toRootAlias(cwd)];
 
   if (
     !isProduction &&

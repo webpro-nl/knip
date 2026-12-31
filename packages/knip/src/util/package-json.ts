@@ -353,14 +353,14 @@ export const createManifest = (raw: PackageJson): Manifest => {
 
 export const getManifestImportDependencies = (manifest: PackageJson) => {
   const dependencies = new Set<string>();
-  if (!manifest.imports) return dependencies;
-  for (const [entry, exportValue] of Object.entries(manifest.imports)) {
-    if (!entry.startsWith('#')) continue;
-    for (const item of getEntriesFromExports(exportValue)) {
-      if (item.startsWith('.') || item.startsWith('!')) continue;
-      const packageName = getPackageNameFromModuleSpecifier(item);
-      if (packageName) dependencies.add(packageName);
-    }
+  const items = typeof manifest.browser === 'object' ? getEntriesFromExports(manifest.browser) : [];
+  for (const [entry, exportValue] of Object.entries(manifest.imports ?? {})) {
+    if (entry.startsWith('#')) getEntriesFromExports(exportValue, items);
+  }
+  for (const item of items) {
+    if (item.startsWith('.') || item.startsWith('!')) continue;
+    const packageName = getPackageNameFromModuleSpecifier(item);
+    if (packageName) dependencies.add(packageName);
   }
   return dependencies;
 };

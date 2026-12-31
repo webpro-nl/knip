@@ -37,6 +37,22 @@ test('Find dependencies with the lint-staged plugin (production)', async () => {
   });
 });
 
+test('Find dependencies with the lint-staged plugin (--config and -c)', async () => {
+  const cwd = resolve('fixtures/plugins/lint-staged-config-arg');
+  const options = await createOptions({ cwd });
+  const { issues, counters } = await main(options);
+
+  assert(issues.binaries['config/lint-staged.config.js']['eslint']);
+  assert(issues.binaries['config/lintstagedrc.json']['prettier']);
+
+  assert.deepEqual(counters, {
+    ...baseCounters,
+    binaries: 2,
+    processed: 1,
+    total: 1,
+  });
+});
+
 test('Find dependencies with the lint-staged plugin (with _comment field)', async () => {
   const cwd = resolve('fixtures/plugins/lint-staged-comment');
   const options = await createOptions({ cwd });

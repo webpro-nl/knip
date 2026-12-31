@@ -24,7 +24,23 @@ test('Find dependencies with the react-email plugin (v6)', async () => {
 
   assert.deepEqual(counters, {
     ...baseCounters,
-    processed: 1,
-    total: 1,
+    processed: 5,
+    total: 5,
+  });
+});
+
+test('Keep templates of the react-email plugin that production code imports (production)', async () => {
+  const options = await createOptions({ cwd: resolve('fixtures/plugins/react-email-v6'), isProduction: true });
+  const { issues, counters } = await main(options);
+
+  assert(issues.dependencies['package.json']['react-email']);
+  assert(issues.exports['src/components.tsx']['Link']);
+
+  assert.deepEqual(counters, {
+    ...baseCounters,
+    dependencies: 1,
+    exports: 1,
+    processed: 4,
+    total: 5,
   });
 });

@@ -1,0 +1,8 @@
+{
+  "proxy": { "entrypoint": "edge.ts" },
+  "services": {
+    "web": { "root": ".", "entrypoint": "site.ts" },
+    "api": { "root": "api/", "entrypoint": "http.ts" },
+    "docs": { "root": "docs/", "framework": "vite" }
+  }
+}

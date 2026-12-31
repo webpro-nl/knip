@@ -1,10 +1,28 @@
 ---
 const data = { a: 1 };
+const label = 'Ignore <script src="../scripts/unused.ts"> in frontmatter';
 ---
+
+<h1>{label}</h1>
 
 <script is:inline type="application/json" id="data" set:html={JSON.stringify(data)} />
 
 <script>
   import { used } from '../lib/used';
   used();
+</script>
+
+<script src="../scripts/relative.ts"></script>
+<script src='../scripts/single-quoted.ts' />
+<script src=../scripts/unquoted.ts></script>
+<script src="/src/scripts/root-relative.ts"></script>
+{label && <script src="@/scripts/aliased.ts" />}
+<!-- <script src="../scripts/unused.ts" /> -->
+<script src="//example.com/remote.js"></script>
+<script src="https://example.com/remote.js"></script>
+<script src={import.meta.env.PUBLIC_WIDGET_URL}></script>
+<script src="../scripts/module.ts" type="module"></script>
+<script is:inline src="../scripts/inline.ts"></script>
+<script>
+  import '../scripts/imported.ts';
 </script>

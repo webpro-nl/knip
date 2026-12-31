@@ -4,7 +4,7 @@ import { syncBuiltinESMExports } from 'node:module';
 import test, { type TestContext } from 'node:test';
 import picomatch from 'picomatch';
 import { createGitignore } from '../src/gitignore.ts';
-import { escapePath, globSync, GlobWalker } from '../src/glob-walker.ts';
+import { escapePath, glob, globSync, GlobWalker } from '../src/glob-walker.ts';
 import { join, relative, toPosix } from '../src/path.ts';
 import { createTree, resolve } from './fixtures.ts';
 
@@ -187,14 +187,19 @@ test('Follow symbolic links unless disabled', { skip: !lstatSync(join(linkRoot, 
   assert.deepEqual(walker.globSync(['**/*.ts'], { cwd: linkRoot, followSymbolicLinks: false }), new Set(['index.ts']));
 });
 
-test('A standalone glob applies Git ignore rules from a boolean or an engine', async t => {
+test('A standalone glob applies Git ignore rules by default, from a boolean or an engine', async t => {
   const root = await createTree(t, {
     '.git/HEAD': '',
     '.gitignore': 'dist/\n',
     'dist/out.js': '',
     'src/index.js': '',
   });
-  assert.deepEqual(globSync(['**/*.js', 'src/*.js'], { cwd: root }), new Set(['dist/out.js', 'src/index.js']));
+  assert.deepEqual(globSync(['**/*.js'], { cwd: root }), new Set(['src/index.js']));
+  assert.deepEqual(await glob(['**/*.js'], { cwd: root }), new Set(['src/index.js']));
+  assert.deepEqual(
+    globSync(['**/*.js', 'src/*.js'], { cwd: root, gitignore: false }),
+    new Set(['dist/out.js', 'src/index.js'])
+  );
   assert.deepEqual(globSync([], { cwd: root }), new Set());
   assert.deepEqual(globSync(['**/*.js'], { cwd: root, gitignore: true }), new Set(['src/index.js']));
   assert.deepEqual(globSync(['**/*.js'], { cwd: root, gitignore: createGitignore(root) }), new Set(['src/index.js']));

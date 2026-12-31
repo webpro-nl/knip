@@ -13,6 +13,7 @@ for (const isProduction of [false, true]) {
     const { issues, counters } = await main(options);
 
     assert.deepEqual(issues.dependencies, {});
+    assert.deepEqual(issues.unresolved, {});
     assert.deepEqual(Object.keys(issues.files).sort(), ['app/l/image-loader.ts', 'unused.ts']);
     if (!isProduction) assert.deepEqual(Object.keys(issues.devDependencies['package.json']), ['unused-loader']);
     assert.deepEqual(counters, {

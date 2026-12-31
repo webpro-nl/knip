@@ -2,10 +2,14 @@
   "name": "@plugins/remark",
   "scripts": {
     "format": "remark README.md -o",
-    "lint": "remark . --use remark-preset-lint-recommended -u toc --use 'validate-links=repository:false'"
+    "lint": "remark . --use remark-preset-lint-recommended -u toc --use 'validate-links=repository:false'",
+    "lint:readme": "remark --rc-path config/readme.yml README.md",
+    "lint:legacy": "remark -r config/legacy.json ."
   },
   "devDependencies": {
     "remark-cli": "*",
+    "remark-preset-lint-consistent": "*",
+    "remark-preset-lint-markdown-style-guide": "*",
     "remark-preset-lint-recommended": "*",
     "remark-toc": "*",
     "remark-validate-links": "*"

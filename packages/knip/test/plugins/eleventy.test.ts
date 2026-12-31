@@ -9,11 +9,13 @@ const cwd = resolve('fixtures/plugins/eleventy');
 
 test('Find dependencies with the Eleventy plugin (1)', async () => {
   const options = await createOptions({ cwd });
-  const { counters } = await main(options);
+  const { counters, hasConfigLoadErrors } = await main(options);
+
+  assert.equal(hasConfigLoadErrors, false);
 
   assert.deepEqual(counters, {
     ...baseCounters,
-    processed: 4,
-    total: 4,
+    processed: 8,
+    total: 8,
   });
 });

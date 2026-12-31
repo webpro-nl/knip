@@ -20,6 +20,7 @@ export type PluginName =
   | 'changelogen'
   | 'changelogithub'
   | 'changesets'
+  | 'cloudflare'
   | 'commitizen'
   | 'commitlint'
   | 'convex'
@@ -162,6 +163,7 @@ export type PluginName =
   | 'sst'
   | 'starlight'
   | 'start-server-and-test'
+  | 'steiger'
   | 'stencil'
   | 'storybook'
   | 'stryker'
@@ -247,6 +249,7 @@ export const pluginNames = [
   'changelogen',
   'changelogithub',
   'changesets',
+  'cloudflare',
   'commitizen',
   'commitlint',
   'convex',
@@ -389,6 +392,7 @@ export const pluginNames = [
   'sst',
   'starlight',
   'start-server-and-test',
+  'steiger',
   'stencil',
   'storybook',
   'stryker',

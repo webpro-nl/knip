@@ -3,6 +3,7 @@ import type { ResolveOptions, RuleSetRule, RuleSetUseItem } from 'webpack';
 import { registerHtmlEntryCompiler } from '../../compilers/html.ts';
 import type { Args } from '../../types/args.ts';
 import type { Plugin, RegisterVisitors, ResolveConfig } from '../../types/config.ts';
+import { arrayify } from '../../util/array.ts';
 import { type Input, toAlias, toModule, toEntryPath, toDependency } from '../../util/input.ts';
 import { extname, isInternal, join } from '../../util/path.ts';
 import { getSpecifiers } from '../../util/plugin.ts';
@@ -167,16 +168,18 @@ export const findWebpackDependenciesFromConfig: ResolveConfig<WebpackConfig> = a
 
       const processAlias = (aliases: NonNullable<ResolveOptions['alias']>) => {
         const addStar = (value: string) => (value.endsWith('*') ? value : join(value, '*').replace(/\/\*\*$/, '/*'));
-        for (const [alias, value] of Object.entries(aliases)) {
-          if (!value) continue;
+        const addAlias = (name: string, value: string | string[] | false, onlyModule?: boolean) => {
+          if (!value) return;
           const prefixes = Array.isArray(value) ? value : [value];
-          if (alias.endsWith('$')) {
-            inputs.add(toAlias(alias.slice(0, -1), prefixes));
-          } else {
-            if (alias.length > 1) inputs.add(toAlias(alias, prefixes));
-            for (const prefix of prefixes) {
-              inputs.add(toAlias(addStar(alias), [addStar(prefix)], { dir: options.configFileDir }));
-            }
+          if (onlyModule || name.length > 1) inputs.add(toAlias(name, prefixes));
+          if (!onlyModule) inputs.add(toAlias(addStar(name), prefixes.map(addStar), { dir: options.configFileDir }));
+        };
+        if (Array.isArray(aliases)) {
+          for (const { name, alias, onlyModule } of aliases) addAlias(name, alias, onlyModule);
+        } else {
+          for (const [name, value] of Object.entries(aliases)) {
+            const exact = name.endsWith('$');
+            addAlias(exact ? name.slice(0, -1) : name, value, exact);
           }
         }
       };
@@ -211,9 +214,13 @@ const isFilterTransitiveDependencies = true;
 const args: Args = {
   binaries: ['webpack', 'webpack-dev-server'],
   config: true,
-  resolveInputs: (parsed: ParsedArgs) => {
+  string: ['entry'],
+  resolveInputs: (parsed: ParsedArgs, { cwd }) => {
     const inputs: Input[] = [toDependency('webpack-cli')];
     if (parsed._[0] === 'serve') inputs.push(toDependency('webpack-dev-server'));
+    for (const id of [...parsed._.map(String).filter(isInternal), ...arrayify(parsed.entry)]) {
+      inputs.push(toEntryPath(id, { dir: cwd, production: true }));
+    }
     return inputs;
   },
 };

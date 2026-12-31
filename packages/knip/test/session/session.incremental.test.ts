@@ -51,6 +51,23 @@ test('body edits retain reachability and match fresh ordered issues and counters
   await assertFresh(session, options);
 });
 
+test('Keep imports of an edited unused file out of the graph when unused files are not reported', async t => {
+  const cwd = await setup(t);
+  await writeFile(
+    join(cwd, 'orphan.ts'),
+    "import { originalUnused } from './value.ts'; console.log(originalUnused);\n"
+  );
+  const options = await createOptions({ cwd, isSession: true, includedIssueTypes: ['exports'] });
+  const session = await createSession(options);
+  await writeFile(
+    join(cwd, 'orphan.ts'),
+    "import { originalUnused } from './value.ts'; console.log(originalUnused, 1);\n"
+  );
+  await session.handleFileChanges([{ type: 'modified', filePath: 'orphan.ts' }]);
+  assert(session.getIssues().issues.exports['value.ts']?.originalUnused);
+  await assertFresh(session, options);
+});
+
 test('namespace usage changes invalidate cached references', async t => {
   const cwd = await setup(t, 'namespaces/namespace-enumerated');
   const options = await createOptions({ cwd, isSession: true });
@@ -160,6 +177,19 @@ test('workspace package subpath targets stay entry files after unrelated topolog
   await assertFresh(session, options);
 });
 
+test('Keep declaration references when another workspace changes its imports', async t => {
+  const cwd = await setup(t, 'resolution/subpath-exports-unused');
+  const options = await createOptions({ cwd, isSession: true, isIncludeEntryExports: true });
+  const session = await createSession(options);
+  const filePath = 'packages/other/index.js';
+
+  await writeFile(join(cwd, filePath), "import { index } from 'lib-alias';\nconsole.log(index);\n");
+  await session.handleFileChanges([{ type: 'modified', filePath }]);
+  const { issues } = session.getIssues();
+  assert.deepEqual(Object.keys(issues.types['packages/lib/feature.d.ts']), ['Unused']);
+  await assertFresh(session, options, false);
+});
+
 test('subpath targets stay entry files while a script references them', async t => {
   const cwd = await setup(t, 'session-subpaths');
   const options = await createOptions({ cwd, isSession: true, args: { config: 'knip.script.json' } });
@@ -193,6 +223,20 @@ test('subpath references of files that leave the graph are released', async t =>
   ]);
   assert.deepEqual(Object.keys(session.getIssues().issues.files).sort(), ['last.ts', 'used.ts']);
   await assertFresh(session, options, false);
+});
+
+test('a session credits dependencies when a gitignored file is first imported', async t => {
+  const cwd = await setup(t, 'imports/gitignored-generated');
+  const entry = join(cwd, 'index.ts');
+  await writeFile(entry, '');
+  const options = await createOptions({ cwd, isSession: true });
+  const session = await createSession(options);
+  assert(session.getIssues().issues.dependencies['package.json']['@protobuf-ts/runtime']);
+
+  await writeFile(entry, "import './message.prebuilt.js';\n");
+  await session.handleFileChanges([{ type: 'modified', filePath: 'index.ts' }]);
+  assert.deepEqual(Object.keys(session.getIssues().issues.dependencies['package.json']), ['kleur']);
+  await assertFresh(session, options);
 });
 
 test('subpath references from files outside the project are collected in sessions', async t => {

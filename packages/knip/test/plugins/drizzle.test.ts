@@ -16,7 +16,7 @@ test('Find Drizzle schemas in static, dynamic and JSON configs', async () => {
   assert.deepEqual(counters, {
     ...baseCounters,
     files: 2,
-    processed: 16,
-    total: 16,
+    processed: 19,
+    total: 19,
   });
 });

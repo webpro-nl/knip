@@ -1,5 +1,5 @@
 import type { ParseResult, Visitor } from 'oxc-parser';
-import { IMPORT_FLAGS, IMPORT_STAR, LOADER_DEFAULT, OPAQUE, PROTOCOL_VIRTUAL, SIDE_EFFECTS } from '../constants.ts';
+import { IMPORT_FLAGS, IMPORT_STAR, LOADER_DEFAULT, OPAQUE, SIDE_EFFECTS } from '../constants.ts';
 import type { GetImportsAndExportsOptions, IgnoreExportsUsedInFile, PluginVisitorContext } from '../types/config.ts';
 import type { IssueSymbol, SymbolType } from '../types/issues.ts';
 import type { Export, FileNode, Import, ImportGlob, ImportMap, ImportMaps, Imports } from '../types/module-graph.ts';
@@ -8,12 +8,13 @@ import {
   getPackageNameFromFilePath,
   getPackageNameFromModuleSpecifier,
   getSubpathImport,
+  hasProtocol,
   isBuiltin,
   isStartsLikePackageName,
   sanitizeSpecifier,
 } from '../util/modules.ts';
 import { timerify } from '../util/Performance.ts';
-import { dirname, isInNodeModules, resolve } from '../util/path.ts';
+import { dirname, isInNodeModules, toAbsolute } from '../util/path.ts';
 import { shouldIgnore } from '../util/tag.ts';
 import { extractImportsFromComments } from './comments.ts';
 import {
@@ -29,6 +30,7 @@ import { _walkAST, type LocalImport, type LocalImportRef } from './visitors/walk
 
 interface AddInternalImportOptions {
   specifier: string;
+  isTypeOnly: boolean;
   identifier: string | undefined;
   alias: string | undefined;
   namespace: string | undefined;
@@ -111,7 +113,7 @@ const getImportsAndExports = (
       pos: opts.pos,
       line: opts.line,
       col: opts.col,
-      isTypeOnly: isDts || !!(modifiers & IMPORT_FLAGS.TYPE_ONLY),
+      isTypeOnly: opts.isTypeOnly,
       modifiers,
       jsDocTags: undefined,
     });
@@ -155,6 +157,7 @@ const getImportsAndExports = (
     preResolvedModule?: ResolvedModule | undefined
   ) => {
     if (!specifier) return;
+    const isTypeOnly = isDts || !!(modifiers & IMPORT_FLAGS.TYPE_ONLY);
     if (isBuiltin(specifier)) {
       const { line, col } = getLineAndCol(lineStarts, pos);
       const _import: Import = {
@@ -165,7 +168,7 @@ const getImportsAndExports = (
         pos,
         line,
         col,
-        isTypeOnly: isDts || !!(modifiers & IMPORT_FLAGS.TYPE_ONLY),
+        isTypeOnly,
         modifiers,
         jsDocTags,
       };
@@ -173,7 +176,8 @@ const getImportsAndExports = (
       return _import;
     }
 
-    const module = preResolvedModule ?? resolveModule(specifier, filePath);
+    const resolved = preResolvedModule ?? resolveModule(specifier, filePath);
+    const module = resolved?.isDeclarationOnly && !isTypeOnly ? undefined : resolved;
 
     const subpathImport = getSubpathImport(specifier);
     if (subpathImport) {
@@ -204,6 +208,7 @@ const getImportsAndExports = (
             namespace,
             filePath: resolvedFileName,
             specifier,
+            isTypeOnly,
             pos,
             line,
             col,
@@ -212,8 +217,6 @@ const getImportsAndExports = (
         }
 
         if (module.isExternalLibraryImport) {
-          if (options.skipTypeOnly && modifiers & IMPORT_FLAGS.TYPE_ONLY) return;
-
           let sanitizedSpecifier = sanitizeSpecifier(
             isInNodeModules(specifier) ? getPackageNameFromFilePath(specifier) : specifier
           );
@@ -237,18 +240,17 @@ const getImportsAndExports = (
             pos: ePos,
             line,
             col,
-            isTypeOnly: isDts || !!(modifiers & IMPORT_FLAGS.TYPE_ONLY),
+            isTypeOnly,
             modifiers,
             jsDocTags,
           });
         }
       }
     } else {
-      if (options.skipTypeOnly && modifiers & IMPORT_FLAGS.TYPE_ONLY) return;
-      if (specifier.startsWith(PROTOCOL_VIRTUAL)) return;
+      if (hasProtocol(specifier)) return;
 
       if (modifiers && modifiers & IMPORT_FLAGS.OPTIONAL) {
-        programFiles.add(resolve(dirname(filePath), specifier));
+        programFiles.add(toAbsolute(specifier, dirname(filePath)));
         return;
       }
 
@@ -263,7 +265,7 @@ const getImportsAndExports = (
           pos: uPos,
           line,
           col,
-          isTypeOnly: isDts || !!(modifiers & IMPORT_FLAGS.TYPE_ONLY),
+          isTypeOnly,
           modifiers,
           jsDocTags: undefined,
         });

@@ -31,6 +31,6 @@ test('Find dependencies with the nuxt plugin (extends layer sources, production)
     ...baseCounters,
     dependencies: 1,
     processed: 0,
-    total: 0,
+    total: 2,
   });
 });

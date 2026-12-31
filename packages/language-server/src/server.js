@@ -435,13 +435,14 @@ export class LanguageServer {
         issueType === 'namespaceMembers'
       ) {
         const removeExportEdit = createRemoveExportEdit(document, uri, issue);
-        if (!removeExportEdit) continue;
-        codeActions.push({
-          title: `Remove ${ISSUE_DESC[issueType]} (${issue.symbol})`,
-          kind: CodeActionKind.QuickFix,
-          diagnostics: [diagnostic],
-          edit: removeExportEdit,
-        });
+        if (removeExportEdit) {
+          codeActions.push({
+            title: `Remove ${ISSUE_DESC[issueType]} (${issue.symbol})`,
+            kind: CodeActionKind.QuickFix,
+            diagnostics: [diagnostic],
+            edit: removeExportEdit,
+          });
+        } else if (issueType !== 'enumMembers') continue;
 
         if (document) {
           for (const tag of jsdocTags) {

@@ -22,8 +22,8 @@ export default {
     resolveAlias: {
       canvas: './empty-module.ts',
       telemetry: { browser: './browser.ts' },
-      adapters: ['./adapter.ts'],
-      pino: 'pino/browser',
+      adapters: ['./missing-adapter.ts', './adapter.ts', './unused.ts'],
+      pino: ['./missing-pino.ts', 'pino/browser'],
       'next-mdx-import-source-file': '@vercel/turbopack-next/mdx-import-source',
       'private-next-root-dir/*': './*',
       'lodash/*': 'lodash-es/*',

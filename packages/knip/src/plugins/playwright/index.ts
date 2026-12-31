@@ -3,7 +3,7 @@ import type { Plugin, PluginOptions, ResolveConfig, ResolveFromAST } from '../..
 import { getStaticConfig, type StaticShape } from '../../typescript/ast-helpers.ts';
 import { arrayify } from '../../util/array.ts';
 import { type Input, toModule, toEntryPath, toEntry } from '../../util/input.ts';
-import { dirname, isSameOrAncestor, join, toAbsolute } from '../../util/path.ts';
+import { dirname, isAbsolute, isInNodeModules, isSameOrAncestor, join, toAbsolute } from '../../util/path.ts';
 import type { PlaywrightProject, PlaywrightTestConfig } from './types.ts';
 
 // https://playwright.dev/docs/test-configuration
@@ -74,6 +74,11 @@ const getInputs = (localConfig: PlaywrightTestConfig, options: PluginOptions) =>
 
   const projects = localConfig.projects ?? [localConfig];
 
+  for (const project of projects) {
+    const stylePath = (project.expect ?? localConfig.expect)?.toHaveScreenshot?.stylePath;
+    for (const id of arrayify(stylePath)) inputs.push(toEntryPath(toAbsolute(id, configFileDir)));
+  }
+
   const reporters = [localConfig.reporter].flat().flatMap(reporter => {
     const name = typeof reporter === 'string' ? reporter : reporter?.[0];
     if (!name || builtinReporters.includes(name)) return [];
@@ -82,7 +87,7 @@ const getInputs = (localConfig: PlaywrightTestConfig, options: PluginOptions) =>
 
   return projects
     .flatMap(project => toEntryPatterns(project, localConfig, configFileDir))
-    .concat(reporters.map(id => toModule(id)))
+    .concat(reporters.map(id => toModule(id, { optional: isAbsolute(id) && isInNodeModules(id) })))
     .concat(inputs);
 };
 
@@ -124,6 +129,15 @@ const args: Args = {
   args: (args: string[]) => args.filter(arg => arg !== 'install' && arg !== 'test'),
   alias: { config: ['c'] },
   config: [['config', toConfigPath]],
+  resolveInputs: (parsed, { cwd }) => {
+    const inputs: Input[] = [];
+    for (const value of [...arrayify(parsed.reporter), ...arrayify(parsed['add-reporter'])]) {
+      for (const id of value.split(',')) {
+        if (!builtinReporters.includes(id)) inputs.push(toModule(id, { dir: cwd }));
+      }
+    }
+    return inputs;
+  },
 };
 
 const plugin: Plugin = {

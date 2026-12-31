@@ -2,6 +2,7 @@
   "name": "@plugins/osls",
   "scripts": {
     "deploy": "osls deploy",
+    "deploy:press": "osls deploy --config serverless.press.yml",
     "offline": "sls offline start"
   },
   "devDependencies": {

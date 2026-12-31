@@ -401,7 +401,7 @@ export class GlobWalker {
 type StandaloneGlobOptions = Omit<GlobOptions, 'gitignore'> & { gitignore?: boolean | Gitignore };
 
 const toWalkerOptions = (options: StandaloneGlobOptions): GlobOptions => {
-  const { gitignore } = options;
+  const { gitignore = true } = options;
   return { ...options, gitignore: gitignore === true ? createGitignore(options.cwd) : gitignore || undefined };
 };
 

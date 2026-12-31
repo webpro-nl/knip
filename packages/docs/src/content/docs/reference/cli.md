@@ -143,7 +143,7 @@ Lint only production source files. This excludes:
   - test files
   - configuration files
   - Storybook stories
-- `devDependencies` from `package.json`
+- unused `devDependencies`
 
 Read more at [Production Mode][9].
 
