@@ -17,3 +17,14 @@ test('Find dependencies with the dependency-cruiser plugin', async () => {
     total: 4,
   });
 });
+
+test('Read extends and parser from dependency-cruiser configs', async () => {
+  const options = await createOptions({ cwd: resolve('fixtures/plugins/dependency-cruiser-extends') });
+  const { counters } = await main(options);
+
+  assert.deepEqual(counters, {
+    ...baseCounters,
+    processed: 2,
+    total: 2,
+  });
+});
