@@ -2,6 +2,7 @@ import type { Args } from '../../types/args.ts';
 import type { Plugin, PluginOptions, ResolveFromAST } from '../../types/config.ts';
 import { getStaticConfig, type StaticShape } from '../../typescript/ast-helpers.ts';
 import { arrayify } from '../../util/array.ts';
+import { _glob } from '../../util/glob.ts';
 import { type Input, toModule, toEntryPath, toEntry } from '../../util/input.ts';
 import { dirname, isAbsolute, isInNodeModules, isSameOrAncestor, join, toAbsolute } from '../../util/path.ts';
 import type { PlaywrightProject, PlaywrightTestConfig } from './types.ts';
@@ -17,9 +18,10 @@ const config = ['playwright.config.{js,cjs,mjs,ts,cts,mts}'];
 
 export const entry = ['**/*.@(spec|test).?(c|m)[jt]s?(x)'];
 
-const toEntryPatterns = (project: PlaywrightProject, rootConfig: PlaywrightTestConfig, configDir: string) => {
+const toEntryPatterns = (project: PlaywrightProject, rootConfig: PlaywrightTestConfig, options: PluginOptions) => {
+  const { cwd, configFileDir } = options;
   const testDir = project.testDir ?? rootConfig.testDir;
-  const dir = testDir ? toAbsolute(testDir, configDir) : configDir;
+  const dir = testDir ? toAbsolute(testDir, configFileDir) : configFileDir;
   const projectPatterns = arrayify(project.testMatch);
   const rootPatterns = arrayify(rootConfig.testMatch);
   const patterns = projectPatterns.length ? projectPatterns : rootPatterns.length ? rootPatterns : entry;
@@ -30,6 +32,12 @@ const toEntryPatterns = (project: PlaywrightProject, rootConfig: PlaywrightTestC
     for (let base = dirname(dir); base !== dirname(base); base = dirname(base)) {
       const specifier = join(base, id);
       if (isSameOrAncestor(dir, specifier)) inputs.push(toEntry(specifier));
+    }
+  }
+  for (const pattern of [project.testMatch ?? rootConfig.testMatch].flat()) {
+    if (!(pattern instanceof RegExp)) continue;
+    for (const filePath of _glob({ cwd, dir, patterns: ['**/*.?(c|m)[jt]s?(x)'] })) {
+      if (filePath.search(pattern) !== -1) inputs.push(toEntryPath(filePath));
     }
   }
   return inputs;
@@ -86,7 +94,7 @@ export const resolveConfig = (localConfig: PlaywrightTestConfig, options: Plugin
   });
 
   return projects
-    .flatMap(project => toEntryPatterns(project, localConfig, configFileDir))
+    .flatMap(project => toEntryPatterns(project, localConfig, options))
     .concat(reporters.map(id => toModule(id, { optional: isAbsolute(id) && isInNodeModules(id) })))
     .concat(inputs);
 };

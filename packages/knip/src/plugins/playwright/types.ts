@@ -41,7 +41,7 @@ type ReporterDescription = Readonly<
 
 export type PlaywrightProject = {
   testDir?: string;
-  testMatch?: string | RegExp | (string | RegExp)[]; // regexp not supported by Knip
+  testMatch?: string | RegExp | (string | RegExp)[];
   webServer?: TestConfigWebServer | TestConfigWebServer[];
   expect?: TestConfigExpect;
 };
@@ -57,7 +57,7 @@ type TestConfigExpect = {
 
 export type PlaywrightTestConfig = {
   projects?: PlaywrightProject[];
-  testMatch?: string | RegExp | (string | RegExp)[]; // regexp not supported by Knip
+  testMatch?: string | RegExp | (string | RegExp)[];
   testDir?: string;
   reporter?:
     | LiteralUnion<'dot' | 'line' | 'list' | 'junit' | 'html' | 'json' | 'github' | 'null', string>
