@@ -26,6 +26,22 @@ test('Find dependencies with the nano-staged plugin', async () => {
   });
 });
 
+test('Find dependencies with the nano-staged plugin (--config and -c)', async () => {
+  const cwd = resolve('fixtures/plugins/nano-staged-config-arg');
+  const options = await createOptions({ cwd });
+  const { issues, counters } = await main(options);
+
+  assert(issues.binaries['config/nano-staged.config.mjs']['eslint']);
+  assert(issues.binaries['config/staged.json']['prettier']);
+
+  assert.deepEqual(counters, {
+    ...baseCounters,
+    binaries: 2,
+    processed: 1,
+    total: 1,
+  });
+});
+
 test('Find dependencies with the nano-staged plugin (production)', async () => {
   const options = await createOptions({ cwd, isProduction: true });
   const { counters } = await main(options);

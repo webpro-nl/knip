@@ -1,0 +1,10 @@
+{
+  "name": "@plugins/nano-staged-config-arg",
+  "scripts": {
+    "lint:staged": "nano-staged --config config/nano-staged.config.mjs",
+    "format:staged": "nano-staged -c config/staged.json"
+  },
+  "devDependencies": {
+    "nano-staged": "*"
+  }
+}
