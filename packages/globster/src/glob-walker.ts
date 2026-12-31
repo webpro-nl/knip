@@ -25,13 +25,12 @@ export interface GlobOptions {
   followSymbolicLinks?: boolean;
   caseSensitiveMatch?: boolean;
   inputs?: GlobInputs;
-  fs?: FileSystemAdapter;
 }
 
 const isGitignoreFile = (entry: Dirent) => entry.name === '.gitignore' && entry.isFile();
 const child = (dir: string, name: string) => (dir.endsWith('/') ? dir + name : `${dir}/${name}`);
 const relativeChild = (dir: string, name: string) => (dir ? `${dir}/${name}` : name);
-const realpath = (path: string, fs: FileSystemAdapter) => toPosix(fs.realpathSync(path));
+const realpath = (fs: FileSystemAdapter, path: string) => toPosix(fs.realpathSync(path));
 
 type Start = { dir: string; rel: string; real: string };
 
@@ -80,6 +79,11 @@ export class GlobWalker {
   private regex = new Map<string, RegExp>();
   private matchers = new Map<string, Matcher>();
   private reads = new Map<string, Promise<void>>();
+  private fs: FileSystemAdapter;
+
+  constructor(options: { fs?: FileSystemAdapter } = {}) {
+    this.fs = options.fs ?? nodeFs;
+  }
 
   hasGitignore(dir: string) {
     return this.listings.get(dir)?.some(isGitignoreFile);
@@ -161,11 +165,11 @@ export class GlobWalker {
     return match;
   }
 
-  private read(dir: string, real: string, fs: FileSystemAdapter) {
+  private read(dir: string, real: string) {
     let read = this.reads.get(real);
     if (!read) {
       read = new Promise(resolve =>
-        fs.readdir(dir, { withFileTypes: true }, (error, entries) => {
+        this.fs.readdir(dir, { withFileTypes: true }, (error, entries) => {
           if (!error) this.listings.set(real, entries);
           this.reads.delete(real);
           resolve();
@@ -198,8 +202,8 @@ export class GlobWalker {
       followSymbolicLinks = true,
       caseSensitiveMatch = true,
       inputs,
-      fs = nodeFs,
     } = options;
+    const fs = this.fs;
     const nocase = !caseSensitiveMatch;
     const exclude = typeof options.exclude === 'function' ? options.exclude : undefined;
     let escapedCwd: string | undefined;
@@ -314,7 +318,7 @@ export class GlobWalker {
               if ((followSymbolicLinks || startingDirectory) && !gitignore?.isIgnored(dir, true)) {
                 let real = dir;
                 try {
-                  real = realpath(dir, fs);
+                  real = realpath(fs, dir);
                 } catch {}
                 starts.push({ dir, rel, real });
               }
@@ -346,7 +350,7 @@ export class GlobWalker {
             if (this.listings.has(real)) visit(dir, relDir, real, links);
             else list(dir, real);
           };
-          deferred.push(this.read(dir, real, fs).then(next));
+          deferred.push(this.read(dir, real).then(next));
           return;
         }
         let realDir: string | undefined;
@@ -361,8 +365,8 @@ export class GlobWalker {
             if (!followSymbolicLinks) continue;
             try {
               const full = child(dir, name);
-              const target = realpath(full, fs);
-              realDir ??= realpath(dir, fs);
+              const target = realpath(fs, full);
+              realDir ??= realpath(fs, dir);
               if (links?.has(target) || isSameOrAncestor(target, realDir)) continue;
               const stat = fs.statSync(full, { throwIfNoEntry: false });
               if (!stat) continue;
@@ -401,15 +405,18 @@ export class GlobWalker {
   }
 }
 
-type StandaloneGlobOptions = Omit<GlobOptions, 'gitignore'> & { gitignore?: boolean | Gitignore };
+type StandaloneGlobOptions = Omit<GlobOptions, 'gitignore'> & {
+  gitignore?: boolean | Gitignore;
+  fs?: FileSystemAdapter;
+};
 
 const toWalkerOptions = (options: StandaloneGlobOptions): GlobOptions => {
   const { gitignore = true, fs } = options;
-  return { ...options, gitignore: gitignore === true ? createGitignore(options.cwd, {}, fs) : gitignore || undefined };
+  return { ...options, gitignore: gitignore === true ? createGitignore(options.cwd, { fs }) : gitignore || undefined };
 };
 
 export const globSync = (patterns: string[], options: StandaloneGlobOptions) =>
-  new GlobWalker().globSync(patterns, toWalkerOptions(options));
+  new GlobWalker(options).globSync(patterns, toWalkerOptions(options));
 
 export const glob = async (patterns: string[], options: StandaloneGlobOptions) =>
-  new GlobWalker().glob(patterns, toWalkerOptions(options));
+  new GlobWalker(options).glob(patterns, toWalkerOptions(options));
