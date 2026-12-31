@@ -51,11 +51,6 @@ export const getDependenciesFromCommand = (
 
   const fromNodeOptions = getInputsFromNodeOptions(node.prefix);
 
-  // The shell's `exec` runs the command that follows it
-  if (binary === 'exec' && words[0] && !words[0].value.startsWith('-')) {
-    return [toCommandBinary(binary, options), ...fromArgs(words), ...fromNodeOptions];
-  }
-
   if (binary in KnownResolvers) {
     const resolver = KnownResolvers[binary as KnownResolver];
     return [...resolver(binary, words, options), ...fromNodeOptions];
