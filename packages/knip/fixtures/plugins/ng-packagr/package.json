@@ -15,7 +15,8 @@
     },
     "./themes/*": {
       "sass": "./themes/*.scss"
-    }
+    },
+    "./themes/": "./themes/"
   },
   "scripts": {
     "build": "ng-packagr -p ng-package.json"

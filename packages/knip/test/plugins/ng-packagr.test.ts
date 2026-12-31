@@ -15,7 +15,7 @@ test('Map package.json entries to the source of ng-packagr assets', async () => 
 
   assert.deepEqual(
     configurationHints.map(hint => hint.identifier),
-    ['./_reset.scss', './legacy.css']
+    ['./_reset.scss', './legacy.css', './themes/']
   );
 
   assert.deepEqual(counters, {

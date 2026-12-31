@@ -1,7 +1,6 @@
 import picomatch from 'picomatch';
 import type { OutDirsMap, Plugin, ResolveOutDirs } from '../../types/config.ts';
 import { isFile, loadJSON } from '../../util/fs.ts';
-import { _glob, negate } from '../../util/glob.ts';
 import { getEntrySpecifiersFromManifest } from '../../util/package-json.ts';
 import { join, relative } from '../../util/path.ts';
 import type { NgPackageConfig } from './types.ts';
@@ -18,17 +17,17 @@ const resolveOutDirs: ResolveOutDirs = async ({ cwd, manifest }) => {
   if (!isFile(configFilePath)) return [];
   const { assets = [] }: NgPackageConfig = await loadJSON(configFilePath);
 
-  const filePaths = Array.from(getEntrySpecifiersFromManifest(manifest), specifier => join(cwd, specifier));
+  const isCopiedInPlace = picomatch(assets.filter((asset): asset is string => typeof asset === 'string'));
   const pairs: OutDirsMap[] = [];
-  for (const asset of assets) {
-    if (typeof asset === 'string') continue;
-    const inputDir = join(cwd, asset.input);
-    const patterns = [asset.glob, ...(asset.ignore ?? []).map(negate)];
-    const assetPaths = Array.from(_glob({ cwd: inputDir, patterns }), path => relative(inputDir, path));
-    for (const filePath of filePaths) {
-      const assetPath = relative(join(cwd, asset.output), filePath);
-      if (assetPaths.some(path => picomatch.isMatch(path, assetPath))) {
-        pairs.push({ srcDir: join(inputDir, assetPath), outDir: filePath });
+  for (const specifier of getEntrySpecifiersFromManifest(manifest)) {
+    const filePath = join(cwd, specifier);
+    if (isCopiedInPlace(relative(cwd, filePath))) continue;
+    for (const asset of assets) {
+      if (typeof asset === 'string') continue;
+      const { glob, ignore } = asset;
+      const id = relative(join(cwd, asset.output), filePath);
+      if (id && (picomatch.isMatch(id, glob, { ignore, dot: true }) || picomatch.isMatch(glob, id))) {
+        pairs.push({ srcDir: join(cwd, asset.input, id), outDir: filePath });
       }
     }
   }
