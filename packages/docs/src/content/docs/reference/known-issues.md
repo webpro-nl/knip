@@ -164,11 +164,11 @@ NX_DAEMON=false knip
 
 ## Raw transfer memory errors
 
-On machines with low RAM or Windows with Node.js >=22, oxc-parser raw transfer
-may fail under memory pressure:
+In a process with limited virtual memory, such as a container with `ulimit -v`,
+oxc-parser raw transfer may fail:
 
 ```sh
-RangeError: Array buffer allocation failed
+Error: Failed to allocate raw transfer buffer
 ```
 
 Disable raw transfer to use the normal parser path:
