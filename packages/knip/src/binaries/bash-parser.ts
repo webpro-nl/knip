@@ -94,7 +94,7 @@ export const getDependenciesFromScript = (script: string, options: GetInputsFrom
   };
 
   try {
-    const parsed = parse(script);
+    const parsed = parse(script.replace(/\r\n/g, '\n'));
     if (!parsed.commands) return [];
     return processScript(parsed);
   } catch (error) {
