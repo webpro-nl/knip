@@ -3,5 +3,8 @@
   "dependencies": {
     "nuxt": "*",
     "a-nuxt-theme": "*"
+  },
+  "devDependencies": {
+    "vue-tsc": "*"
   }
 }

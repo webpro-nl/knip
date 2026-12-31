@@ -135,6 +135,8 @@ const resolveConfig: ResolveConfig<NuxtConfig> = async (localConfig, options) =>
   const serverDir = toAbsolute(toPosix(localConfig.serverDir || 'server'), cwd);
   const inputs: Input[] = [];
 
+  if (localConfig.typescript?.typeCheck) inputs.push(toDependency('vue-tsc', { optional: true }));
+
   const addModule = (id: string) => {
     const specifier = resolveAlias(id, srcDir, cwd);
     inputs.push(
