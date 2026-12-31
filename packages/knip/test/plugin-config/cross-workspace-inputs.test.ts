@@ -13,9 +13,11 @@ test('Assign binaries, dependencies and configuration files to the correct works
 
   assert.deepEqual(Object.keys(issues.files), ['docs/test/add.test.ts']);
   assert(!issues.unlisted?.['docs/vitest.docs.config.ts']?.['vitest-sonar-reporter']);
+  assert.deepEqual(Object.keys(issues.binaries['package.json']), ['oxlint', 'eslint']);
 
   assert.deepEqual(counters, {
     ...baseCounters,
+    binaries: 2,
     files: 1,
     processed: 9,
     total: 9,

@@ -38,7 +38,8 @@ dependencies they use.
   `PATH` or a CI image (GitHub Actions, Travis, MCP). Leave it off when the tool
   puts `node_modules/.bin` on the `PATH`, as package managers do for scripts.
   Binaries run through `pnpm`, `yarn`, `npx --no-install` or a
-  `node_modules/.bin` path stay reportable.
+  `node_modules/.bin` path stay reportable. Core makes the package manager ones
+  optional in a package that isn't a workspace or a directory that isn't there.
 - `cwd` is the directory the command runs in (Playwright `webServer.cwd`, MCP
   `cwd`). File arguments still resolve from the config file's directory, so set
   `dir` on the returned inputs as well (see `mcp`, `tauri`).

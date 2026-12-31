@@ -6,3 +6,7 @@ jobs:
     steps:
       - run: playwright test -c playwright.e2e.config.ts
         working-directory: e2e
+      - run: pnpm release
+        working-directory: site
+      - run: pnpm build
+        working-directory: ${{ matrix.package }}

@@ -43,7 +43,7 @@ const t: T = (script, dependencies = [], options = { cwd }) =>
       rootCwd: cwd,
       manifest: toManifest(),
       rootManifest: undefined,
-      getManifest: () => undefined,
+      getManifest: () => ({ ...(options.manifest ?? toManifest()) }),
       containingFilePath,
       ...options,
     }),
@@ -600,7 +600,8 @@ test('getInputsFromScripts (pnpm)', () => {
   t('pnpm -C tools -w exec tsx ./main.ts', rootTs, app);
   t('pnpm vitest -w', [toBinary('vitest')]);
   const rootScripts = createManifest({ scripts: { gen: 'pnpm build', build: 'node', format: 'prettier --write .' } });
-  const fromRoot = { ...app, manifest: createManifest({ scripts: { gen: 'tsx' } }), getManifest: (dir: string) => (dir === cwd ? rootScripts : undefined) };
+  const appScripts = createManifest({ scripts: { gen: 'tsx' } });
+  const fromRoot = { ...app, manifest: appScripts, getManifest: (dir: string) => (dir === cwd ? rootScripts : dir === app.cwd ? appScripts : undefined) };
   const rootJs = [toBinary('node', root), toEntryPath('./script.js', { ...opt, ...root })];
   t('pnpm -w run format', [], fromRoot);
   t('pnpm -w format --check', [toBinary('prettier', root)], fromRoot);
@@ -744,7 +745,7 @@ test('getInputsFromScripts (yarn)', () => {
   t('yarn ts-node -T index.ts', [toBinary('ts-node', { dir: app.cwd }), toEntryPath('index.ts', opt)], app);
   t('yarn run -T tsc -p tsconfig.build.json', [toBinary('tsc', root), toConfig('typescript', 'tsconfig.build.json', { dir: app.cwd })], app);
   const programIn = (bin: string) => createManifest({ scripts: { program: bin } });
-  const child = { ...app, manifest: programIn('child-bin'), getManifest: (dir: string) => (dir === cwd ? programIn('root-bin') : undefined) };
+  const child = { ...app, manifest: programIn('child-bin'), getManifest: (dir: string) => (dir === cwd ? programIn('root-bin') : dir === app.cwd ? programIn('child-bin') : undefined) };
   t('yarn run -T program --flag', [toBinary('root-bin')], child);
   t('yarn run program --flag', [toBinary('child-bin')], child);
   t('yarn run -B program', [toBinary('program', opt)], pkgScripts);

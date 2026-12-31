@@ -8,7 +8,14 @@
   "scripts": {
     "test": "yarn --cwd components vitest -c vitest.components.config.ts",
     "test:docs": "cd docs && yarn typecheck && vitest -c vitest.docs.config.ts",
-    "test:e2e": "cd e2e && yarn playwright install firefox"
+    "test:e2e": "cd e2e && yarn playwright install firefox",
+    "lint:e2e": "cd e2e/tests && pnpm oxlint",
+    "lint:site": "cd site && eslint .",
+    "codegen": "pnpm --dir generated codegen",
+    "site:preview": "pnpm --dir site preview",
+    "site:build": "yarn --cwd site build",
+    "site:start": "cd site && yarn start",
+    "site:format": "cd site && pnpm exec prettier ."
   },
   "devDependencies": {
     "vitest": "*"

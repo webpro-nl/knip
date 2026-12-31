@@ -111,5 +111,7 @@ export const resolve: BinaryResolver = (_binary, words, options) => {
     const rest = binary === undefined ? argsFrom(words, '--').slice(1) : argsFrom(words, binary);
     return rest.length === 1 ? fromArgs([rest[0].value], opts) : fromArgs(rest, opts);
   }
-  return fromArgs(argsFrom(words, command), opts);
+  const inputs = fromArgs(argsFrom(words, command), opts);
+  if (dir) for (const input of inputs) input.dir ??= dir;
+  return inputs;
 };
