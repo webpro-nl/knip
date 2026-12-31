@@ -1,4 +1,6 @@
 {
+  "rootDir": "./src",
   "fixturesDir": "previews",
-  "fixtureFileSuffix": "preview"
+  "fixtureFileSuffix": "preview",
+  "globalImports": ["setup/polyfills.ts"]
 }
