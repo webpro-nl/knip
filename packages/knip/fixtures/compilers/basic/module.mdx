@@ -1,6 +1,5 @@
 import Component from './component';
 import Docs from './readme.md';
-import Styles from './styles.css';
 export { Layout as default } from './layout';
 export { metadata } from './metadata';
 
@@ -9,6 +8,10 @@ export { metadata } from './metadata';
 <Component />
 
 <Docs />
+
+Install it with ```sh npm install mdx ``` first.
+
+import Styles from './styles.css';
 
 Using a top-level `import type` declaration (`import type { A, B } from 'fake-module'`) ensures the entire import statement is removed during transpilation.
 
@@ -37,4 +40,28 @@ export const y = 2;
 import { noLang } from 'no-lang-module';
 ```
 
+````mdx
+```js
+import { nested } from 'nested-module';
+```
+
+import { example } from 'example-module';
+
+```js
+import { nestedAgain } from 'nested-again-module';
+```
+````
+
+```md
+```js
+import { sameLength } from 'same-length-module';
+```
+
+~~~js
+import { tilde } from 'tilde-module';
+~~~
+
 Real import after fenced block should still work (see actual imports at top).
+
+```js
+import { unclosed } from 'unclosed-module';

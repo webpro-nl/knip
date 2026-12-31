@@ -5,5 +5,10 @@
   },
   "dependencies": {
     "bun-plugin-tailwind": "*"
+  },
+  "devDependencies": {
+    "@shadcn/lint": "*",
+    "eslint-plugin-better-tailwindcss": "*",
+    "eslint-plugin-perfectionist": "*"
   }
 }

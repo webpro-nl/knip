@@ -1,0 +1,8 @@
+service: reports
+
+provider:
+  name: aws
+
+functions:
+  Weekly:
+    handler: reports/weekly.run

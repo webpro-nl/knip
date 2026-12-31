@@ -30,7 +30,7 @@ test('Resolve pack, run.tasks, staged and vp scripts from the vite-plus config',
 
   assert.deepEqual(counters, {
     ...baseCounters,
-    processed: 15,
-    total: 15,
+    processed: 16,
+    total: 16,
   });
 });

@@ -1,0 +1,9 @@
+service: press
+
+provider:
+  name: aws
+  runtime: nodejs22.x
+
+functions:
+  juice:
+    handler: src/handlers/juice.handler

@@ -65,6 +65,10 @@ Read the writing-a-plugin docs first:
   workspace's manifest only: core credits ancestor workspaces itself, except
   under `--strict`. For a command that runs elsewhere, set `dir` on its inputs
   and don't rebuild the tool's project graph.
+- Count as used only what the tool loads. Read the names from its config instead
+  of crediting every installed package that matches a naming convention, and
+  leave out what the tool skips, so leftovers stay reported.
+- Don't validate config values or add code for shapes the tool itself rejects.
 
 ## Creating a new plugin
 
@@ -89,6 +93,8 @@ Read the writing-a-plugin docs first:
   auto-added as entries.
 - List every config file location the tool searches, taken from its discovery
   code (e.g. cosmiconfig `searchPlaces`), and link that code in the top comment.
+- A `config` pattern that starts with `**/` makes Core leave out gitignored
+  files for that plugin. Without one it reads them, like `lefthook-local.yml`.
 - Without `resolveConfig` or `resolveFromAST`, use `entry`, not `config`. Core
   only adds `config` files as entries anyway, after a wasted parse, and the docs
   would claim the plugin reads them. `args.config` works without `config`. Only

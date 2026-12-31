@@ -7,16 +7,18 @@ import { resolve } from '../helpers/resolve.ts';
 
 const cwd = resolve('fixtures/plugins/wrangler-subdirectory');
 
-test('Find the wrangler entry file relative to its config file', async () => {
+test('Resolve Worker entry points and environment build commands from their respective directories', async () => {
   const options = await createOptions({ cwd });
   const { issues, counters } = await main(options);
 
-  assert.deepEqual(Object.keys(issues.files), ['handler.ts']);
+  assert.deepEqual(Object.keys(issues.files).sort(), ['handler.ts', 'preview.ts']);
+  assert.deepEqual(counters, { ...baseCounters, files: 2, processed: 7, total: 7 });
+});
 
-  assert.deepEqual(counters, {
-    ...baseCounters,
-    files: 1,
-    processed: 2,
-    total: 2,
-  });
+test('Keep environment Workers in production without their build scripts', async () => {
+  const options = await createOptions({ cwd, isProduction: true });
+  const { issues, counters } = await main(options);
+
+  assert.deepEqual(Object.keys(issues.files).sort(), ['handler.ts', 'preview.ts', 'scripts/prepare.cjs']);
+  assert.deepEqual(counters, { ...baseCounters, files: 3, processed: 7, total: 7 });
 });

@@ -1,7 +1,8 @@
 import type { Args } from '../../types/args.ts';
 import type { Plugin, ResolveFromAST } from '../../types/config.ts';
 import { collectPropertyValues } from '../../typescript/ast-helpers.ts';
-import { toEntry, toModule } from '../../util/input.ts';
+import { arrayify } from '../../util/array.ts';
+import { toEntry, toEntryPath, toModule } from '../../util/input.ts';
 import type { Manifest } from '../../util/package-json.ts';
 
 // https://rollupjs.org/guide/en/#configuration-files
@@ -23,17 +24,23 @@ const toPluginInputs = (value: string, manifest: Manifest) =>
       return toModule(candidates.find(id => manifest.allDependencies.has(id)) ?? candidates[0]);
     });
 
+// https://github.com/rollup/rollup/blob/v5.2.1/cli/run/index.ts
+const toEntryInput = (value: string, cwd: string) =>
+  toEntryPath(value.slice(value.indexOf('=') + 1), { dir: cwd, production: true });
+
 const args: Args = {
-  alias: { plugin: ['p'] },
+  alias: { input: ['i'], plugin: ['p'] },
   config: true,
   // minimist has an issue with dots like in `--watch.onEnd` so we remap it
   args: (args: string[]) => args.map(arg => (arg.startsWith('--watch.onEnd') ? `--_exec${arg.slice(13)}` : arg)),
   fromArgs: ['_exec'],
-  string: ['plugin', 'configPlugin'],
-  resolveInputs: (parsed, { manifest }) =>
-    [parsed.plugin, parsed.configPlugin]
+  string: ['input', 'plugin', 'configPlugin'],
+  resolveInputs: (parsed, { cwd, manifest }) => [
+    ...[parsed.plugin, parsed.configPlugin]
       .flat()
       .flatMap(value => (value ? toPluginInputs(String(value), manifest) : [])),
+    ...[...parsed._, ...arrayify(parsed.input)].map(value => toEntryInput(String(value), cwd)),
+  ],
 };
 
 const resolveFromAST: ResolveFromAST = program =>

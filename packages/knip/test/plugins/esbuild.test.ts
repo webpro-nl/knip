@@ -15,7 +15,19 @@ test('Find entry files with the esbuild plugin', async () => {
 
   assert.deepEqual(counters, {
     ...baseCounters,
-    processed: 4,
-    total: 4,
+    processed: 7,
+    total: 7,
+  });
+});
+
+test('Find entry files with the esbuild plugin (production)', async () => {
+  const options = await createOptions({ cwd, isProduction: true });
+  const { counters } = await main(options);
+
+  assert.deepEqual(counters, {
+    ...baseCounters,
+    dependencies: 1,
+    processed: 6,
+    total: 6,
   });
 });

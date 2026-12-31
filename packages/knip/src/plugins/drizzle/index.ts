@@ -28,12 +28,14 @@ const resolveFromAST: ResolveFromAST = (program, options) => {
 
 const resolveConfig = ({ schema }: DrizzleConfig, { cwd }: { cwd: string }) => {
   if (!schema) return [];
-  return [schema].flat().map(id => toEntry(toSchemaPattern(id, cwd), { production: true }));
+  return [schema].flat().map(id => toEntry(toSchemaPattern(id, cwd), { production: true, optional: true }));
 };
 
 const args: Args = {
   binaries: ['drizzle-kit'],
   config: ['config'],
+  string: ['schema'],
+  resolveInputs: ({ schema }, { cwd }) => resolveConfig({ schema }, { cwd }),
 };
 
 const plugin: Plugin = {

@@ -26,7 +26,12 @@ const endOfCommandBinaries = ['doppler', 'dotenvx', 'infisical', 'op'];
 const commandFlagBinaries = new Map([
   ['doppler', ['command']],
   ['infisical', ['command', 'c']],
+  ['bash', ['c']],
+  ['sh', ['c']],
 ]);
+
+// Binaries where options after the first positional arg belong to the script
+const stopEarlyBinaries = ['bash', 'sh'];
 
 // Binaries with entry at first positional arg
 const positionals = new Set(['execa', 'jiti']);
@@ -63,6 +68,7 @@ const parse = (binary: string, words: Word[]) =>
     boolean: ['quiet', 'verbose', ...(booleanFlagBinaries.get(binary) ?? [])],
     string: commandFlagBinaries.get(binary) ?? [],
     '--': endOfCommandBinaries.includes(binary),
+    stopEarly: stopEarlyBinaries.includes(binary),
   });
 
 const toWrappedScripts = (binary: string, words: Word[], parsed: ParsedArgs) => {

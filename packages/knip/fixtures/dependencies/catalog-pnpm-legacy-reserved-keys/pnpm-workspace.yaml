@@ -1,0 +1,7 @@
+packages:
+  - 'packages/*'
+
+catalog:
+  react: ^18.0.0
+  unused: ^1.0.0
+  entries: ^2.0.0

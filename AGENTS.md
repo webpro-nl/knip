@@ -75,10 +75,14 @@ JavaScript and TypeScript projects.
   reported reason.
 - For a new plugin or a change in how a tool finds files, verify against the
   tool's source, not only its docs, and run Knip on the tool's examples or
-  starters when available.
+  starters when available. Establish the directory each path resolves from (the
+  config file's directory, the working directory or the tool's root), and run
+  the tool itself on the fixture's layout.
 - Follow the [AI contribution policy][11]: before opening an issue or PR, make
   sure the person you work for understands and stands behind it. Keep
   descriptions concise.
+- Keep a pull request to one topic. Search open pull requests for the same issue
+  or plugin first, and rebase when another change to the same plugin lands.
 - Breaking changes, such as dropping a Node.js version (#1853), wait for the
   next major. Check for an issue or PR that already owns them.
 - Ecosystem snapshots (`.github/workflows/snapshots/`): confirm each new finding

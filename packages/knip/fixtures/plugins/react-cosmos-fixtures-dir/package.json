@@ -1,0 +1,9 @@
+{
+  "name": "@plugins/react-cosmos-fixtures-dir",
+  "scripts": {
+    "cosmos": "cosmos"
+  },
+  "devDependencies": {
+    "react-cosmos": "*"
+  }
+}
