@@ -27,6 +27,11 @@ test('Should load JSON5 files', async () => {
   assert.equal(config.enabled, true);
 });
 
+test('Should load rc files with comments', async () => {
+  const cwd = resolve('fixtures/load-json5');
+  assert.deepEqual(await load(join(cwd, '.examplerc')), { name: 'test-config' });
+});
+
 test('Should not load multi-document YAML files by default', async () => {
   const cwd = resolve('fixtures/load-yaml-multi');
   await assert.rejects(load(join(cwd, 'flow.yaml')));

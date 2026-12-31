@@ -146,7 +146,8 @@ skipIfBun('Configs loaded after a floating rejection are not written to the cach
     assert.match(result.stderr, /likely from packages\/later-load\/next\.config\.js \(boom\)/);
     const cacheDir = join(cwd, 'node_modules/.cache/knip');
     const [cacheFile] = (await readdir(cacheDir)).filter(name => name.startsWith('plugins-packages-later-load'));
-    assert.deepEqual([...deserialize(await readFile(join(cacheDir, cacheFile))).keys()], []);
+    const [, entries] = deserialize(await readFile(join(cacheDir, cacheFile)));
+    assert.deepEqual([...entries.keys()], []);
   } finally {
     await rm(cwd, { recursive: true, force: true });
   }

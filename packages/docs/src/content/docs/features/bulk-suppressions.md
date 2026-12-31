@@ -86,9 +86,12 @@ see [Reject new suppressions in CI][2].
 
 ## Editors and agents
 
-The editor extension, language server and [MCP server][3] all apply the same
-suppressions file, and hand back the suppressed issues separately from the live
-ones. Only the CLI writes to the suppressions file.
+By default, the editor extension, language server and [MCP server][3] apply the
+same suppressions file, and hand back the suppressed issues separately from the
+live ones. Only the CLI writes to the suppressions file.
+
+To see suppressed issues as diagnostics in VS Code, set
+`knip.suppressions.enabled` to `false` and run `Knip: Restart`.
 
 The [JSON reporter][4] carries the same split, in a `suppressed` array beside
 `issues`, which is the easiest way to track how much is left per file, per issue

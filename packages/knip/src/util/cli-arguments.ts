@@ -20,8 +20,8 @@ Mode
       --include-entry-exports  Include entry files when reporting unused exports
       --include-subpath-exports  Report unused subpaths in package.json#exports
       --no-gitignore           Don't respect .gitignore
-  -p, --production             Analyze only production source files (e.g. no test files, devDependencies)
-  -s, --strict                 Consider only direct dependencies of workspace (not devDependencies, not other workspaces)
+  -p, --production             Analyze production source files and omit unused devDependencies
+  -s, --strict                 Check each workspace's own dependencies (implies --production)
   -w, --watch                  Watch mode
 
 Scope

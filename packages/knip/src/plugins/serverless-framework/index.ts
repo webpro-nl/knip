@@ -1,3 +1,4 @@
+import type { Args } from '../../types/args.ts';
 import type { Plugin, ResolveConfig } from '../../types/config.ts';
 import { arrayify } from '../../util/array.ts';
 import { toEntryPath, toDependency } from '../../util/input.ts';
@@ -7,6 +8,7 @@ import { isInternal, join, toAbsolute } from '../../util/path.ts';
 import type { EsbuildConfig, PluginConfig } from './types.ts';
 
 // https://www.serverless.com/framework/docs
+// https://github.com/serverless/serverless/blob/v3.40.0/lib/cli/commands-schema/common-options/service.js
 
 const title = 'Serverless Framework';
 
@@ -86,10 +88,16 @@ export const resolveConfig: ResolveConfig<PluginConfig> = async (config, options
   ];
 };
 
+const args: Args = {
+  binaries: ['serverless', 'sls'],
+  config: true,
+};
+
 const plugin: Plugin = {
   title,
   enablers,
   config,
+  args,
   resolveConfig,
 };
 

@@ -25,6 +25,7 @@ type Alias = AliasObject | ((aliases: AliasObject) => AliasObject | void);
 export type AliasChain = Alias | Alias[];
 
 export type RsbuildConfig = {
+  root?: string;
   plugins?: unknown[];
   mode?: 'development' | 'production' | 'none';
   output?: { target?: RspackConfigUtils['target'] };
@@ -35,7 +36,7 @@ export type RsbuildConfig = {
     swc?: SWCConfig | ((config: SWCConfig) => SWCConfig | void);
   };
   environments?: {
-    [k: string]: Omit<RsbuildConfig, 'environments'>;
+    [k: string]: Omit<RsbuildConfig, 'environments' | 'root'>;
   };
 };
 

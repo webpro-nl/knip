@@ -3,29 +3,16 @@ import test from 'node:test';
 import { main } from '../../src/index.ts';
 import rsbuild from '../../src/plugins/rsbuild/index.ts';
 import type { RsbuildConfig } from '../../src/plugins/rsbuild/types.ts';
-import type { PluginOptions } from '../../src/types/config.ts';
 import { isAlias } from '../../src/util/input.ts';
-import { createManifest } from '../../src/util/package-json.ts';
+import { join } from '../../src/util/path.ts';
 import baseCounters from '../helpers/baseCounters.ts';
 import { createOptions } from '../helpers/create-options.ts';
+import { createPluginOptions } from '../helpers/plugin-options.ts';
 import { resolve } from '../helpers/resolve.ts';
 
 const cwd = resolve('fixtures/plugins/rsbuild');
 
-const pluginOptions: PluginOptions = {
-  cwd,
-  rootCwd: cwd,
-  manifest: createManifest({}),
-  rootManifest: createManifest({}),
-  manifestScriptNames: new Set(),
-  config: { config: null, entry: null, project: null },
-  configFileDir: cwd,
-  configFileName: 'rsbuild.config.ts',
-  configFilePath: resolve('fixtures/plugins/rsbuild/rsbuild.config.ts'),
-  isProduction: false,
-  enabledPlugins: [],
-  getInputsFromScripts: () => [],
-};
+const pluginOptions = createPluginOptions('rsbuild', cwd, join(cwd, 'rsbuild.config.ts'));
 
 test('Propagate Rspack callback errors instead of returning partial inputs', async () => {
   const error = new Error('Cannot resolve Rspack configuration');
@@ -115,8 +102,8 @@ test('Find dependencies with the rsbuild plugin', async () => {
     ...baseCounters,
     binaries: 1,
     unresolved: 1,
-    processed: 14,
-    total: 14,
+    processed: 18,
+    total: 18,
   });
 });
 
@@ -128,7 +115,7 @@ test('Find dependencies with the rsbuild plugin (production)', async () => {
   assert.equal(process.env.NODE_ENV, nodeEnv);
   assert.deepEqual(counters, {
     ...baseCounters,
-    processed: 13,
-    total: 13,
+    processed: 15,
+    total: 17,
   });
 });

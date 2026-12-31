@@ -17,7 +17,7 @@ export const getInputs = (
   const { configFileName } = options;
 
   if (extname(configFileName) === '.json' || !isFlatConfig(configFileName)) {
-    return getInputsDeprecated(config as ESLintConfigDeprecated | OverrideConfigDeprecated, options);
+    return getInputsDeprecated(config as ESLintConfigDeprecated | OverrideConfigDeprecated);
   }
 
   const configArray = Array.isArray(config) ? config : [config];
@@ -30,9 +30,8 @@ export const getInputs = (
   return compact(dependencies).map(id => toModule(id, { optional: true }));
 };
 
-const getInputsDeprecated = (
-  config: ESLintConfigDeprecated | OverrideConfigDeprecated,
-  options: PluginOptions
+export const getInputsDeprecated = (
+  config: ESLintConfigDeprecated | OverrideConfigDeprecated
 ): (Input | ConfigInput)[] => {
   const extendsList = config.extends ? [config.extends].flat() : [];
   const extendsSpecifiers = compact(extendsList.map(resolveExtendSpecifier));
@@ -50,7 +49,7 @@ const getInputsDeprecated = (
   const settings = config.settings ? getDependenciesFromSettings(config.settings) : [];
   // const rules = getDependenciesFromRules(config.rules); // TODO enable in next major? Unexpected/breaking in certain cases w/ eslint v8
   const rules = getDependenciesFromRules({});
-  const overrides = config.overrides ? [config.overrides].flat().flatMap(d => getInputsDeprecated(d, options)) : [];
+  const overrides = config.overrides ? [config.overrides].flat().flatMap(d => getInputsDeprecated(d)) : [];
   const dependencies = compact([...extendsSpecifiers, ...plugins, ...rules]).map(id => toDependency(id));
   const resolvers = compact(settings).map(id => toModule(id));
   return [...extendConfigs, ...dependencies, ...resolvers, ...parsers, ...babelDependencies, ...overrides];
@@ -92,7 +91,7 @@ const resolveSpecifier = (namespace: 'eslint-plugin' | 'eslint-config', rawSpeci
   return [scope, name ? `${namespace}-${name}` : namespace, ...rest].join('/');
 };
 
-const resolvePluginSpecifier = (specifier: string) => resolveSpecifier('eslint-plugin', specifier);
+export const resolvePluginSpecifier = (specifier: string) => resolveSpecifier('eslint-plugin', specifier);
 
 const resolveExtendSpecifier = (specifier: string) => {
   if (isInternal(specifier)) return;

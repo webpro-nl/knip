@@ -1,9 +1,12 @@
 import assert from 'node:assert/strict';
 import {
+  copyFileSync,
+  mkdirSync,
   mkdtempSync,
   readFileSync,
   readdirSync,
   realpathSync,
+  renameSync,
   rmSync,
   statSync,
   utimesSync,
@@ -47,11 +50,28 @@ test('Warm cache runs leave an unchanged cache untouched and store pristine anal
 
   writeFileSync(join(cwd, 'src/used.ts'), "export const used = () => 'used'; export const replaced = 2;");
   assert.deepEqual(Object.keys((await run()).issues.exports['src/used.ts']), ['replaced']);
-  const records = deserialize(readFileSync(cacheFile));
+  const [, records] = deserialize(readFileSync(cacheFile));
   assert.ok(records instanceof Map);
   assert.equal(records.size, 2);
   for (const meta of records.values()) {
     assert.equal(meta.data.importedBy, undefined);
     assert.equal(meta.data.internalImportCache, undefined);
   }
+});
+
+test('Cached importers follow a target that is shadowed, deleted or moved', async t => {
+  const cwd = await copyFixture('fixtures/imports/forward-imports');
+  t.after(() => rmSync(cwd, { recursive: true, force: true }));
+  const run = async () => Object.keys((await main(await createOptions({ cwd, args: { cache: true } }))).issues.files);
+  const target = join(cwd, 'target.ts');
+  const index = join(cwd, 'target/index.ts');
+  mkdirSync(join(cwd, 'target'));
+  renameSync(target, index);
+  assert.deepEqual(await run(), []);
+  copyFileSync(index, target);
+  assert.deepEqual(await run(), ['target/index.ts']);
+  rmSync(target);
+  assert.deepEqual(await run(), []);
+  renameSync(index, target);
+  assert.deepEqual(await run(), []);
 });

@@ -9,3 +9,11 @@ export enum Fruits {
   apple = 'apple',
   orange = 'orange',
 }
+
+export enum Status {
+  Draft,
+  Active,
+  Paused,
+  Archived = 10,
+  Deleted,
+}

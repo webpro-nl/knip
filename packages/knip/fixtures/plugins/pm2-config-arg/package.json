@@ -1,0 +1,11 @@
+{
+  "name": "@plugins/pm2-config-arg",
+  "scripts": {
+    "start": "pm2 start deploy/production.config.js --env production",
+    "start:cron": "pm2 start deploy/cron.yml",
+    "start:docker": "pm2-runtime deploy/workers.json"
+  },
+  "dependencies": {
+    "pm2": "*"
+  }
+}

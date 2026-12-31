@@ -1,6 +1,6 @@
 {
   "name": "globster",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Globbing with .gitignore support and reusable directory listings",
   "keywords": [
     "file-discovery",
@@ -46,7 +46,7 @@
   "devDependencies": {
     "@types/node": "^26.6.12",
     "@types/picomatch": "^4.0.3",
-    "tsx": "^4.23.15",
+    "tsx": "^4.23.16",
     "typescript": "7.1.2"
   },
   "engines": {

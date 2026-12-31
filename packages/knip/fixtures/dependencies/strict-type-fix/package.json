@@ -1,0 +1,9 @@
+{
+  "name": "@fixtures/strict-type-fix",
+  "private": true,
+  "dependencies": {
+    "@types/picomatch": "*",
+    "unused": "*",
+    "yaml": "*"
+  }
+}

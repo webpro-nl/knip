@@ -11,12 +11,25 @@ test('Find entry files and build command inputs with the wrangler plugin', async
   const options = await createOptions({ cwd });
   const { issues, counters } = await main(options);
 
-  assert.deepEqual(Object.keys(issues.files), ['v/worker.ts']);
+  assert.deepEqual(Object.keys(issues.files).sort(), ['site/index.js', 'v/worker.ts']);
 
   assert.deepEqual(counters, {
     ...baseCounters,
-    files: 1,
-    processed: 7,
-    total: 7,
+    files: 2,
+    processed: 10,
+    total: 10,
+  });
+});
+
+test('Find Worker entry files in scripts with the wrangler plugin (production)', async () => {
+  const options = await createOptions({ cwd, isProduction: true });
+  const { counters } = await main(options);
+
+  assert.deepEqual(counters, {
+    ...baseCounters,
+    files: 3,
+    dependencies: 1,
+    processed: 10,
+    total: 10,
   });
 });

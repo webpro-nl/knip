@@ -1,5 +1,9 @@
 {
   "name": "@plugins/release-it",
+  "scripts": {
+    "release:beta": "release-it --config=config/release-it/beta.cjs --preRelease=beta",
+    "release:stable": "release-it -c config/release-it/stable.json --ci"
+  },
   "devDependencies": {
     "release-it": "*"
   }

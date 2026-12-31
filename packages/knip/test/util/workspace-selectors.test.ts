@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import type { PackageJson, WorkspacePackage } from '../../src/types/package-json.ts';
 import {
   matchWorkspacesByDirGlob,
   matchWorkspacesByPkgName,
@@ -50,132 +49,34 @@ test('parseWorkspaceSelector: package name with glob', () => {
 });
 
 test('matchWorkspacesByPkgName: exact match', () => {
-  const packages = new Map<string, WorkspacePackage>([
-    [
-      'packages/a',
-      {
-        pkgName: '@test/a',
-        name: 'packages/a',
-        dir: '',
-        manifestPath: '',
-        manifestStr: '',
-        manifest: {} as PackageJson,
-      },
-    ],
-    [
-      'packages/b',
-      {
-        pkgName: '@test/b',
-        name: 'packages/b',
-        dir: '',
-        manifestPath: '',
-        manifestStr: '',
-        manifest: {} as PackageJson,
-      },
-    ],
+  const packages = new Map([
+    ['@test/a', 'packages/a'],
+    ['@test/b', 'packages/b'],
   ]);
 
-  const pkgNameToWorkspaceName = new Map<string, string>();
-  for (const [workspaceName, pkg] of packages.entries()) {
-    if (pkg.pkgName) pkgNameToWorkspaceName.set(pkg.pkgName, workspaceName);
-  }
-  const pkgNames = Array.from(pkgNameToWorkspaceName.keys());
-
-  const result = matchWorkspacesByPkgName('@test/a', pkgNames, pkgNameToWorkspaceName);
+  const result = matchWorkspacesByPkgName('@test/a', [...packages.keys()], packages);
   assert.deepEqual(result, ['packages/a']);
 });
 
 test('matchWorkspacesByPkgName: wildcard match', () => {
-  const packages = new Map<string, WorkspacePackage>([
-    [
-      'packages/a',
-      {
-        pkgName: '@test/a',
-        name: 'packages/a',
-        dir: '',
-        manifestPath: '',
-        manifestStr: '',
-        manifest: {} as PackageJson,
-      },
-    ],
-    [
-      'packages/b',
-      {
-        pkgName: '@test/b',
-        name: 'packages/b',
-        dir: '',
-        manifestPath: '',
-        manifestStr: '',
-        manifest: {} as PackageJson,
-      },
-    ],
-    [
-      'apps/web',
-      {
-        pkgName: '@web/app',
-        name: 'apps/web',
-        dir: '',
-        manifestPath: '',
-        manifestStr: '',
-        manifest: {} as PackageJson,
-      },
-    ],
+  const packages = new Map([
+    ['@test/a', 'packages/a'],
+    ['@test/b', 'packages/b'],
+    ['@web/app', 'apps/web'],
   ]);
 
-  const pkgNameToWorkspaceName = new Map<string, string>();
-  for (const [workspaceName, pkg] of packages.entries()) {
-    if (pkg.pkgName) pkgNameToWorkspaceName.set(pkg.pkgName, workspaceName);
-  }
-  const pkgNames = Array.from(pkgNameToWorkspaceName.keys());
-
-  const result = matchWorkspacesByPkgName('@test/*', pkgNames, pkgNameToWorkspaceName);
+  const result = matchWorkspacesByPkgName('@test/*', [...packages.keys()], packages);
   assert.deepEqual(result.sort(), ['packages/a', 'packages/b']);
 });
 
 test('matchWorkspacesByPkgName: brace expansion', () => {
-  const packages = new Map<string, WorkspacePackage>([
-    [
-      'packages/a',
-      {
-        pkgName: '@test/a',
-        name: 'packages/a',
-        dir: '',
-        manifestPath: '',
-        manifestStr: '',
-        manifest: {} as PackageJson,
-      },
-    ],
-    [
-      'packages/b',
-      {
-        pkgName: '@test/b',
-        name: 'packages/b',
-        dir: '',
-        manifestPath: '',
-        manifestStr: '',
-        manifest: {} as PackageJson,
-      },
-    ],
-    [
-      'packages/c',
-      {
-        pkgName: '@test/c',
-        name: 'packages/c',
-        dir: '',
-        manifestPath: '',
-        manifestStr: '',
-        manifest: {} as PackageJson,
-      },
-    ],
+  const packages = new Map([
+    ['@test/a', 'packages/a'],
+    ['@test/b', 'packages/b'],
+    ['@test/c', 'packages/c'],
   ]);
 
-  const pkgNameToWorkspaceName = new Map<string, string>();
-  for (const [workspaceName, pkg] of packages.entries()) {
-    if (pkg.pkgName) pkgNameToWorkspaceName.set(pkg.pkgName, workspaceName);
-  }
-  const pkgNames = Array.from(pkgNameToWorkspaceName.keys());
-
-  const result = matchWorkspacesByPkgName('@test/{a,c}', pkgNames, pkgNameToWorkspaceName);
+  const result = matchWorkspacesByPkgName('@test/{a,c}', [...packages.keys()], packages);
   assert.deepEqual(result.sort(), ['packages/a', 'packages/c']);
 });
 

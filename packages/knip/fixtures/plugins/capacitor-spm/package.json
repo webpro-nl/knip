@@ -3,6 +3,8 @@
   "dependencies": {
     "@capacitor/app": "*",
     "@capacitor/browser": "*",
+    "cordova-plugin-inappbrowser": "*",
+    "cordova-plugin-splashscreen": "*",
     "lodash": "*"
   },
   "devDependencies": {

@@ -29,6 +29,6 @@ test('Find dependencies with the git-hooks plugin (production)', async () => {
     ...baseCounters,
     files: 2,
     processed: 2,
-    total: 2,
+    total: 3,
   });
 });

@@ -27,7 +27,7 @@ test('Resolve package.json configPaths and await its configuration factory', asy
     ...baseCounters,
     files: 2,
     processed: 3,
-    total: 3,
+    total: 4,
   });
 });
 

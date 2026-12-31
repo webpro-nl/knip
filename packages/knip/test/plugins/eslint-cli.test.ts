@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { _getInputsFromScripts } from '../../src/binaries/index.ts';
-import { toBinary, toModule, toDependency } from '../../src/util/input.ts';
+import { toBinary, toModule, toDependency, toEntry } from '../../src/util/input.ts';
 import { createManifest } from '../../src/util/package-json.ts';
 import { join } from '../../src/util/path.ts';
 import { resolve } from '../helpers/resolve.ts';
@@ -81,6 +81,20 @@ test('Parse ESLint CLI formatter arguments', () => {
   assert.deepEqual(_getInputsFromScripts('eslint --format compact .', options), [
     toBinary('eslint'),
     toDependency('eslint-formatter-compact'),
+  ]);
+});
+
+test('Parse ESLint CLI rules directories', () => {
+  const options = getOptions('8.57.0');
+
+  assert.deepEqual(_getInputsFromScripts('eslint --rulesdir eslint-rules src', options), [
+    toBinary('eslint'),
+    toEntry('eslint-rules/*.js'),
+  ]);
+  assert.deepEqual(_getInputsFromScripts('eslint --rulesdir ./rules/ --rulesdir=tools/rules src', options), [
+    toBinary('eslint'),
+    toEntry('rules/*.js'),
+    toEntry('tools/rules/*.js'),
   ]);
 });
 

@@ -1,0 +1,3 @@
+{
+  "ignore": ["citrus.ts", "ping.ts", "pong.ts"]
+}

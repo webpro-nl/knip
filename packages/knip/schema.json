@@ -86,7 +86,7 @@
           "type": "boolean"
         },
         "allow": {
-          "title": "Allow (accept) specific cycles by exact path, relative to the root and omitting the closing repeat of the first file",
+          "title": "Allow (accept) specific cycles by path, relative to the root, starting at any file of the cycle and omitting the closing repeat of the first file",
           "type": "array",
           "items": {
             "type": "array",
@@ -471,6 +471,10 @@
           "title": "Babel plugin configuration (https://knip.dev/reference/plugins/babel)",
           "$ref": "#/definitions/plugin"
         },
+        "babel-node": {
+          "title": "babel-node plugin configuration (https://knip.dev/reference/plugins/babel-node)",
+          "$ref": "#/definitions/plugin"
+        },
         "biome": {
           "title": "biome plugin configuration (https://knip.dev/reference/plugins/biome)",
           "$ref": "#/definitions/plugin"
@@ -513,6 +517,10 @@
         },
         "changesets": {
           "title": "Changesets plugin configuration (https://knip.dev/reference/plugins/changesets)",
+          "$ref": "#/definitions/plugin"
+        },
+        "cloudflare": {
+          "title": "Cloudflare plugin configuration (https://knip.dev/reference/plugins/cloudflare)",
           "$ref": "#/definitions/plugin"
         },
         "commitizen": {
@@ -1069,6 +1077,10 @@
         },
         "start-server-and-test": {
           "title": "start-server-and-test plugin configuration (https://knip.dev/reference/plugins/start-server-and-test)",
+          "$ref": "#/definitions/plugin"
+        },
+        "steiger": {
+          "title": "steiger plugin configuration (https://knip.dev/reference/plugins/steiger)",
           "$ref": "#/definitions/plugin"
         },
         "stencil": {

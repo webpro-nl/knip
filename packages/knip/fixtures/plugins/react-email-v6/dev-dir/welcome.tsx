@@ -1,2 +1,3 @@
-export const Welcome = () => 'Welcome!';
-export default Welcome;
+import { Button } from '../src/components.tsx';
+
+export default () => `Welcome! ${Button()}`;

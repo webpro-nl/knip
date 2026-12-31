@@ -8,6 +8,7 @@ export type PluginName =
   | 'ava'
   | 'aws-cdk'
   | 'babel'
+  | 'babel-node'
   | 'biome'
   | 'borp'
   | 'buf'
@@ -19,6 +20,7 @@ export type PluginName =
   | 'changelogen'
   | 'changelogithub'
   | 'changesets'
+  | 'cloudflare'
   | 'commitizen'
   | 'commitlint'
   | 'convex'
@@ -161,6 +163,7 @@ export type PluginName =
   | 'sst'
   | 'starlight'
   | 'start-server-and-test'
+  | 'steiger'
   | 'stencil'
   | 'storybook'
   | 'stryker'
@@ -234,6 +237,7 @@ export const pluginNames = [
   'ava',
   'aws-cdk',
   'babel',
+  'babel-node',
   'biome',
   'borp',
   'buf',
@@ -245,6 +249,7 @@ export const pluginNames = [
   'changelogen',
   'changelogithub',
   'changesets',
+  'cloudflare',
   'commitizen',
   'commitlint',
   'convex',
@@ -387,6 +392,7 @@ export const pluginNames = [
   'sst',
   'starlight',
   'start-server-and-test',
+  'steiger',
   'stencil',
   'storybook',
   'stryker',

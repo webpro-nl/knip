@@ -93,7 +93,7 @@ export const resolve: BinaryResolver = (_binary, words, options) => {
     return inputs;
   }
 
-  if (command === 'node') return fromArgs(toWordArgs(parsed._, words));
+  if (command === 'node') return fromArgs(words.slice(commandIndex));
 
   if (command === 'dlx') {
     const wordsForDlx = words.filter(word => word.value !== 'dlx');

@@ -30,6 +30,7 @@
     "misplaced-public": "*",
     "private-pattern": "*",
     "private-source": "*",
-    "virtual-public": "*"
+    "virtual-public": "*",
+    "yaml": "*"
   }
 }

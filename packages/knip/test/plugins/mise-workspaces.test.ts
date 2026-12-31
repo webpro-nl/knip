@@ -5,6 +5,7 @@ import mise from '../../src/plugins/mise/index.ts';
 import { join } from '../../src/util/path.ts';
 import baseCounters from '../helpers/baseCounters.ts';
 import { createOptions } from '../helpers/create-options.ts';
+import { createIsEnabledOptions } from '../helpers/plugin-options.ts';
 import { resolve } from '../helpers/resolve.ts';
 
 const cwd = resolve('fixtures/plugins/mise-workspaces');
@@ -28,8 +29,8 @@ test('Resolve mise task directories and workspace-local configuration', async ()
 test('Enable mise from the root directory only', async () => {
   const isEnabled = mise.isEnabled;
   assert(isEnabled);
-  const options = { config: {}, dependencies: new Set<string>(), manifest: {}, rootCwd: cwd };
+  const options = createIsEnabledOptions(cwd);
 
-  assert.equal(await isEnabled({ ...options, cwd }), true);
+  assert.equal(await isEnabled(options), true);
   assert.equal(await isEnabled({ ...options, cwd: join(cwd, 'packages/tools') }), false);
 });

@@ -20,7 +20,7 @@ test('Flag stale @internal tags in production mode', async () => {
   assert.deepEqual(counters, {
     ...baseCounters,
     processed: 2,
-    total: 2,
+    total: 3,
   });
 
   assert.equal(Object.keys(issues.exports).length, 0);

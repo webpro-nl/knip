@@ -12,7 +12,9 @@
 @use "./layout/" as *;
 @forward "./mixins";
 @forward "./utils" as util-*;
-@import "./legacy";
+@import "./legacy", "print", // Loaded last
+  "shadows";
+@use "./style.css";
 
 .icon {
   @include fa-icon;

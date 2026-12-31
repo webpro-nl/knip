@@ -19,11 +19,16 @@ const resolve: Resolve = ({ manifest }) => [
   ...getIconSetDependencies(manifest),
 ];
 
+const args = {
+  config: true,
+};
+
 const plugin: Plugin = {
   title,
   enablers,
   entry,
   resolve,
+  args,
 };
 
 export default plugin;

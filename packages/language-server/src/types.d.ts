@@ -38,6 +38,9 @@ export type Config = {
       enabled: boolean;
     };
   };
+  suppressions?: {
+    enabled: boolean;
+  };
 };
 
 export type IssueForFile = {

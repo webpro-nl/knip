@@ -1,0 +1,6 @@
+{
+  "name": "@plugins/electron-vite-defaults",
+  "devDependencies": {
+    "electron-vite": "*"
+  }
+}

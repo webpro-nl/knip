@@ -1,0 +1,11 @@
+{
+  "name": "@plugins/cloudflare",
+  "type": "module",
+  "scripts": {
+    "dev": "cf dev",
+    "deploy": "cf deploy"
+  },
+  "devDependencies": {
+    "cf": "*"
+  }
+}

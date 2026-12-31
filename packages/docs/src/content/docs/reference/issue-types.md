@@ -40,7 +40,7 @@ Knip reports the following types of issues:
 2. Including or excluding `dependencies` (via CLI or configuration)
    automatically includes or excludes `devDependencies` and
    `optionalPeerDependencies`. In [rules][3], each key can be set individually.
-3. In [strict production mode][4], `devDependencies` are not included.
+3. [Production and strict modes][4] omit unused `devDependencies`.
 4. The `types` issue type includes `enum`, `interface` and `type` exports.
 5. `cycles` defaults to the `warn` [rule][3] (reported, but not counted as an
    error). Set `rules.cycles` to `error` to fail on circular dependencies.

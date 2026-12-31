@@ -17,7 +17,7 @@ test('Find dependencies with the Ava plugin', async () => {
   assert.deepEqual(counters, {
     ...baseCounters,
     unresolved: 2,
-    processed: 1,
-    total: 1,
+    processed: 4,
+    total: 4,
   });
 });

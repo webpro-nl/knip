@@ -1,13 +1,16 @@
 {
   "name": "@plugins/markdownlint-cli2",
   "scripts": {
-    "md": "markdownlint-cli2 \"**/*.md\""
+    "md": "markdownlint-cli2 \"**/*.md\"",
+    "md:cli": "markdownlint-cli2 --config config/cli.markdownlint-cli2.jsonc \"**/*.md\"",
+    "md:docs": "npx markdownlint-cli2 --fix --config config/local.markdownlint-cli2.mjs"
   },
   "devDependencies": {
     "markdown-it-anchor": "*",
     "markdownlint-cli2": "*",
     "markdownlint-cli2-formatter-summarize": "*",
     "markdownlint-config-prettier": "*",
+    "markdownlint-rule-relative-links": "*",
     "markdownlint-rule-titlecase": "*"
   }
 }

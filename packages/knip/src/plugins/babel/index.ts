@@ -1,7 +1,9 @@
+import type { Args } from '../../types/args.ts';
 import type { Plugin, ResolveConfig } from '../../types/config.ts';
-import { compact } from '../../util/array.ts';
+import { arrayify, compact } from '../../util/array.ts';
 import { type Input, toConfig, toModule, toDependency } from '../../util/input.ts';
 import { getPackageNameFromSpecifier } from '../../util/modules.ts';
+import type { ParsedArgs } from '../../util/parse-args.ts';
 import { isInNodeModules } from '../../util/path.ts';
 import { getSpecifiers } from '../../util/plugin.ts';
 import { api, resolveName } from './helpers.ts';
@@ -11,6 +13,7 @@ import type { BabelConfig, BabelConfigObj } from './types.ts';
 // https://babeljs.io/docs/options#name-normalization
 // https://github.com/babel/babel/blob/v7.28.5/packages/babel-core/src/config/config-chain.ts#L668-L705
 // https://github.com/babel/babel/blob/v7.28.5/packages/babel-core/src/config/files/configuration.ts#L27-L43
+// https://github.com/babel/babel/blob/v8.1.8/packages/babel-cli/src/babel/options.ts#L16-L25
 
 const title = 'Babel';
 
@@ -68,10 +71,25 @@ const resolveConfig: ResolveConfig<BabelConfig> = async config => {
   return [...getExtendedConfigs(config), ...getDependenciesFromConfig(config)];
 };
 
+const toList = (value: unknown) =>
+  arrayify(value)
+    .flatMap(item => item.split(','))
+    .filter(Boolean);
+
+export const getDependenciesFromArgs = (parsed: ParsedArgs) =>
+  getDependenciesFromConfig({ presets: toList(parsed.presets), plugins: toList(parsed.plugins) });
+
+const args: Args = {
+  config: ['config-file'],
+  string: ['presets', 'plugins'],
+  resolveInputs: getDependenciesFromArgs,
+};
+
 const plugin: Plugin = {
   title,
   enablers,
   config,
+  args,
   resolveConfig,
 };
 

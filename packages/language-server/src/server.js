@@ -58,6 +58,7 @@ const DEFAULT_CONFIG = {
   },
   imports: { enabled: true },
   exports: { enabled: true, contention: { enabled: true } },
+  suppressions: { enabled: true },
 };
 
 /** @param {string} value */
@@ -265,7 +266,11 @@ export class LanguageServer {
         : undefined;
 
       this.connection.console.log('Creating options');
-      const options = await knip.createOptions({ cwd: this.cwd, isSession: true, args: { config: configFilePath } });
+      const options = await knip.createOptions({
+        cwd: this.cwd,
+        isSession: true,
+        args: { config: configFilePath, 'no-suppressions': config.suppressions?.enabled === false },
+      });
       if (revision !== this.revision) return;
       this.rules = options.rules;
 
@@ -430,13 +435,14 @@ export class LanguageServer {
         issueType === 'namespaceMembers'
       ) {
         const removeExportEdit = createRemoveExportEdit(document, uri, issue);
-        if (!removeExportEdit) continue;
-        codeActions.push({
-          title: `Remove ${ISSUE_DESC[issueType]} (${issue.symbol})`,
-          kind: CodeActionKind.QuickFix,
-          diagnostics: [diagnostic],
-          edit: removeExportEdit,
-        });
+        if (removeExportEdit) {
+          codeActions.push({
+            title: `Remove ${ISSUE_DESC[issueType]} (${issue.symbol})`,
+            kind: CodeActionKind.QuickFix,
+            diagnostics: [diagnostic],
+            edit: removeExportEdit,
+          });
+        } else if (issueType !== 'enumMembers') continue;
 
         if (document) {
           for (const tag of jsdocTags) {

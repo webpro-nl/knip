@@ -31,6 +31,6 @@ test('Astro plugin finds the live config in production mode', async () => {
   assert.deepEqual(counters, {
     ...baseCounters,
     processed: 5,
-    total: 5,
+    total: 6,
   });
 });

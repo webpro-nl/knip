@@ -302,10 +302,17 @@ const match = (groups: Group[], name: string, isDir: boolean) => {
   }
 };
 
+const probe = (path: string, noFollow: boolean) => {
+  try {
+    return (noFollow ? lstatSync : statSync)(path, { throwIfNoEntry: false });
+  } catch (error) {
+    if (!(error instanceof Error && 'code' in error && error.code === 'ENOTDIR')) throw error;
+  }
+};
+
 const read = (filePath: string, isPresent?: boolean, unreadable?: string[]) => {
   const noFollow = filePath.endsWith('/.gitignore');
-  const probe = noFollow ? lstatSync : statSync;
-  if (!(isPresent ?? probe(filePath, { throwIfNoEntry: false })?.isFile())) return;
+  if (!(isPresent ?? probe(filePath, noFollow)?.isFile())) return;
   try {
     return readFileSync(filePath, { encoding: 'utf8', flag: noFollow ? constants.O_NOFOLLOW : 'r' });
   } catch {
@@ -466,7 +473,7 @@ export const createGitignore = (directory: string, options: Options = {}): Gitig
     const name = path.slice(path.lastIndexOf('/') + 1);
     let ignored = node.isIgnored(name, isDir ?? false);
     if (isDir === undefined && ignored !== node.isIgnored(name, true))
-      ignored = lstatSync(path, { throwIfNoEntry: false })?.isDirectory() ? !ignored : ignored;
+      ignored = probe(path, true)?.isDirectory() ? !ignored : ignored;
     return ignored && !isSameOrAncestor(path, cwd);
   };
 

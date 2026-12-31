@@ -5,4 +5,7 @@ export type StrykerConfig = {
   vitest?: {
     configFile?: string;
   };
+  jest?: {
+    configFile?: string;
+  };
 };

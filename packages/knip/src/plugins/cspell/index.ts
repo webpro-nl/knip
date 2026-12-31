@@ -28,11 +28,14 @@ const resolveConfig: ResolveConfig<CSpellConfig> = config => {
   return [config?.import ?? []].flat().map(id => toModule(id));
 };
 
+const args = { config: true };
+
 const plugin: Plugin = {
   title,
   enablers,
   config,
   resolveConfig,
+  args,
 };
 
 export default plugin;

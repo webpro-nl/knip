@@ -1,7 +1,7 @@
 import { readFile, rm, writeFile } from 'node:fs/promises';
 import type { Fixes } from './types/exports.ts';
-import type { Counters, Issue, Issues, IssueType } from './types/issues.ts';
-import { DEFAULT_CATALOG } from './util/catalog.ts';
+import type { Counters, Issues, IssueType } from './types/issues.ts';
+import { DEFAULT_CATALOG, getGroupedMap } from './util/catalog.ts';
 import type { MainOptions } from './util/create-options.ts';
 import { debugLogArray, debugLogObject } from './util/debug.ts';
 import { load, save } from './util/package-json.ts';
@@ -114,21 +114,26 @@ class IssueFixer {
     for (const filePath of filePaths) {
       const absFilePath = join(this.options.cwd, filePath);
       const pkg = await load(absFilePath);
+      let changed = false;
 
       const removeDependencies = (key: 'dependencies' | 'devDependencies') => {
         const deps = pkg[key];
-        if (!deps || !(filePath in issues[key])) return;
-        for (const dependency of Object.keys(issues[key][filePath])) {
+        const issueMap = issues[key][filePath];
+        if (!deps || !issueMap) return;
+        for (const dependency in issueMap) {
+          const issue = issueMap[dependency];
+          if (issue.isFixable === false) continue;
           delete deps[dependency];
-          issues[key][filePath][dependency].isFixed = true;
+          issue.isFixed = true;
+          changed = true;
         }
       };
 
       removeDependencies('dependencies');
       removeDependencies('devDependencies');
 
+      if (!changed) continue;
       await save(absFilePath, pkg);
-
       touchedFiles.add(absFilePath);
     }
 
@@ -145,15 +150,31 @@ class IssueFixer {
       if (['.yml', '.yaml'].includes(extname(filePath))) {
         const absFilePath = join(this.options.cwd, filePath);
         const fileContent = await readFile(absFilePath, 'utf-8');
-        const issuesForFile = Object.values(issues.catalog[filePath]);
-        const takeLine = (issue: Issue) => issue.fixes.map(fix => fix[0]);
-        const remove = new Set(issuesForFile.flatMap(takeLine));
+        const lines = fileContent.split('\n');
+        const { catalog, catalogs } = this.options.catalog.find(source => source.filePath === absFilePath) ?? {};
+        const remaining = new Map<string, number>();
+        const remove = new Set<number>();
+
+        for (const issue of Object.values(issues.catalog[filePath])) {
+          const line = issue.fixes[0]?.[0];
+          if (!line) continue;
+          issue.isFixed = true;
+          const name = issue.parentSymbol;
+          const entries =
+            name === DEFAULT_CATALOG ? getGroupedMap(catalog, 'entries') : name && (catalogs?.[name] ?? {});
+          if (name && entries) {
+            const count = remaining.get(name) ?? Object.keys(entries).length;
+            if (count === 1) {
+              lines[line - 1] = lines[line - 1].replace(/\S.*/, '{}');
+              continue;
+            }
+            remaining.set(name, count - 1);
+          }
+          remove.add(line);
+        }
+
         const keep = (_: string, i: number) => !remove.has(i + 1);
-
-        await writeFile(absFilePath, fileContent.split('\n').filter(keep).join('\n'));
-
-        for (const issue of issuesForFile) if (issue.fixes.length > 0) issue.isFixed = true;
-
+        await writeFile(absFilePath, lines.filter(keep).join('\n'));
         touchedFiles.add(filePath);
       } else {
         const absFilePath = join(this.options.cwd, filePath);

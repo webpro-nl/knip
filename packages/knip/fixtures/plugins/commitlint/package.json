@@ -1,7 +1,17 @@
 {
   "name": "@plugins/commitlint",
+  "scripts": {
+    "commit-msg": "commitlint -x angular --edit",
+    "commit-msg:angular": "commitlint --extends=@commitlint/config-angular -e",
+    "commit-msg:shared": "commitlint -x ./config/commitlint.shared.cjs --edit",
+    "commit-msg:ci": "commitlint -g config/commitlint.ci.cjs --edit",
+    "commit-msg:global": "commitlint --config config/commitlint.global.cjs --extends $(npm root -g)/@commitlint/config-conventional --from origin/main",
+    "commit-msg:report": "commitlint --edit --format ./scripts/formatter.js",
+    "commit-msg:preset": "commitlint -p conventional-changelog-angular -e"
+  },
   "devDependencies": {
-    "@commitlint/cli": "*"
+    "@commitlint/cli": "*",
+    "conventional-changelog-angular": "*"
   },
   "commitlint": {
     "extends": [

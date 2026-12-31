@@ -4,7 +4,8 @@
   "type": "module",
   "exports": "./index.ts",
   "dependencies": {
-    "@fixtures/workspaces-type-only-dev-dependencies__prod-types": "workspace:*"
+    "@fixtures/workspaces-type-only-dev-dependencies__prod-types": "workspace:*",
+    "@fixtures/workspaces-type-only-dev-dependencies__schema": "workspace:*"
   },
   "devDependencies": {
     "@fixtures/workspaces-type-only-dev-dependencies__runtime": "workspace:*",

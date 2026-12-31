@@ -1,3 +1,5 @@
+import { replacement } from 'adapters';
+
 export default function Page() {
-  return null;
+  return replacement();
 }

@@ -65,6 +65,10 @@ Read the writing-a-plugin docs first:
   workspace's manifest only: core credits ancestor workspaces itself, except
   under `--strict`. For a command that runs elsewhere, set `dir` on its inputs
   and don't rebuild the tool's project graph.
+- Count as used only what the tool loads. Read the names from its config instead
+  of crediting every installed package that matches a naming convention, and
+  leave out what the tool skips, so leftovers stay reported.
+- Don't validate config values or add code for shapes the tool itself rejects.
 
 ## Creating a new plugin
 

@@ -4,6 +4,7 @@ export type Entry = (string | Record<string, string[] | string>)[] | string | Re
 export type Options = {
   entry?: Entry;
   deps?: { neverBundle?: unknown };
+  onSuccess?: string | ((config: unknown, signal: AbortSignal) => unknown);
 };
 
 type MaybePromise<T> = T | Promise<T>;

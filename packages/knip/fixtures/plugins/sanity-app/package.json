@@ -4,6 +4,7 @@
     "@sanity/sdk-react": "*"
   },
   "devDependencies": {
+    "oxc-transform-react": "*",
     "sanity": "*"
   }
 }
