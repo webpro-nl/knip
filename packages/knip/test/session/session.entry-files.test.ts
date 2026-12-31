@@ -15,9 +15,9 @@ const setup = async (t: TestContext, options: Parameters<typeof createOptions>[0
   const session = await loadSession();
   const init = t.mock.method(ProjectPrincipal.prototype, 'init');
   const unused = () => Object.keys(session.getIssues().issues.files).sort();
-  const update = async (changes: WatchChange[]) => {
+  const update = async (...events: WatchChange[][]) => {
     const before = init.mock.callCount();
-    await session.handleFileChanges(changes);
+    await Promise.all(events.map(changes => session.handleFileChanges(changes)));
     const rebuilds = init.mock.callCount() - before;
     const fresh = await loadSession();
     assert.deepEqual(session.getIssues().issues, fresh.getIssues().issues);
@@ -81,6 +81,11 @@ test('a session follows a file that is deleted and written again with other cont
 test('a session rebuilds for a deleted file outside the project patterns that is imported', async t => {
   const { update, remove } = await setup(t);
   assert.equal(await update([await remove('generated/client.ts')]), 1);
+});
+
+test('a session handles changes that are waiting in one rebuild', async t => {
+  const { update, add } = await setup(t);
+  assert.equal(await update([await add('generated/one.ts')], [await add('generated/two.ts')]), 1);
 });
 
 test('a session does not rebuild for an added file that no longer exists', async t => {

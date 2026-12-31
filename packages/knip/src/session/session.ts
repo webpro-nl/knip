@@ -45,7 +45,11 @@ export const createSession = async (options: MainOptions): Promise<Session> => {
   let current = await initialize(options);
   const results = current.results;
   let pending = Promise.resolve();
-  const processChanges = async (changes: WatchChange[]) => {
+  let queued: WatchChange[] = [];
+  const processQueue = async () => {
+    if (queued.length === 0) return;
+    const changes = queued;
+    queued = [];
     try {
       const update = await current.session.handleFileChanges(changes);
       if (update) {
@@ -70,7 +74,8 @@ export const createSession = async (options: MainOptions): Promise<Session> => {
 
   return {
     handleFileChanges: changes => {
-      const update = pending.then(() => processChanges(changes));
+      queued.push(...changes);
+      const update = pending.then(processQueue);
       pending = update.then(
         () => {},
         () => {}
