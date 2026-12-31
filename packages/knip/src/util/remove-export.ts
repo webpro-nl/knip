@@ -23,14 +23,7 @@ const getOpeningBracketIndex = (text: string) => {
       bracketOpenIndex = j;
       break;
     }
-    if (!/\s/.test(char) && char !== ',') {
-      // A comma after `type` makes it a specifier of that name rather than the modifier
-      if (text.substring(j - 3, j + 1) === 'type' && !text.substring(j + 1).includes(',')) {
-        j = j - 4;
-        continue;
-      }
-      break;
-    }
+    if (!/\s/.test(char) && char !== ',') break;
     j--;
   }
   return bracketOpenIndex;
