@@ -12,8 +12,8 @@ const enablers = ['@rslib/core'];
 
 const config = ['rslib*.config.{mjs,ts,js,cjs,mts,cts}'];
 
-const resolveFromAST: ResolveFromAST = program =>
-  Array.from(collectPropertyValues(program, 'entry'), id =>
+const resolveFromAST: ResolveFromAST = (program, { configFileDir }) =>
+  Array.from(collectPropertyValues(program, 'entry', configFileDir), id =>
     toEntry(id, { production: true, allowIncludeExports: true })
   );
 

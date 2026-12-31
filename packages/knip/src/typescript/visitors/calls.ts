@@ -2,7 +2,13 @@ import type { Argument, CallExpression, Expression, NewExpression, VariableDecla
 import { IMPORT_FLAGS, OPAQUE } from '../../constants.ts';
 import { addValue } from '../../util/module-graph.ts';
 import { isStartsLikePackageName } from '../../util/modules.ts';
-import { getSafeScriptFromArgs, getScriptFromArg, getStringValue, isStringLiteral } from '../ast-nodes.ts';
+import {
+  getPathFromDirnameArgs,
+  getSafeScriptFromArgs,
+  getScriptFromArg,
+  getStringValue,
+  isStringLiteral,
+} from '../ast-nodes.ts';
 import { isShadowedIn } from './shadow.ts';
 import type { WalkState } from './walk.ts';
 
@@ -78,18 +84,8 @@ function extractInlineDirnamePath(node: any, s: WalkState): string | undefined {
     else if (callee.name === 'resolve' && s.hasPathResolveImport) isPathHelper = true;
   }
   if (!isPathHelper) return undefined;
-  const args = node.arguments;
-  if (!args || args.length < 2) return undefined;
-  if (args[0]?.type !== 'Identifier' || args[0].name !== '__dirname') return undefined;
-  const parts: string[] = [];
-  for (let i = 1; i < args.length; i++) {
-    if (!isStringLiteral(args[i])) return undefined;
-    const value = getStringValue(args[i]);
-    if (value == null) return undefined;
-    parts.push(value);
-  }
-  if (parts.length === 0) return undefined;
-  const joined = parts.join('/').replace(/\/+/g, '/');
+  const joined = getPathFromDirnameArgs(node.arguments);
+  if (joined === undefined) return undefined;
   return joined.startsWith('.') || joined.startsWith('/') ? joined : `./${joined}`;
 }
 

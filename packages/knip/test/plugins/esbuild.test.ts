@@ -16,8 +16,8 @@ test('Find entry files with the esbuild plugin', async () => {
   assert.deepEqual(counters, {
     ...baseCounters,
     files: 1,
-    processed: 9,
-    total: 9,
+    processed: 12,
+    total: 12,
   });
 });
 
@@ -29,7 +29,7 @@ test('Find entry files with the esbuild plugin (production)', async () => {
     ...baseCounters,
     dependencies: 1,
     files: 1,
-    processed: 8,
-    total: 8,
+    processed: 10,
+    total: 10,
   });
 });

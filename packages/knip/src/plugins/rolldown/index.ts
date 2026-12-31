@@ -13,8 +13,8 @@ const enablers = ['rolldown'];
 
 const config = ['rolldown.config.{js,cjs,mjs,ts,cts,mts}'];
 
-const resolveFromAST: ResolveFromAST = program =>
-  Array.from(collectPropertyValues(program, 'input'), id => toEntry(id, { production: true }));
+const resolveFromAST: ResolveFromAST = (program, { configFileDir }) =>
+  Array.from(collectPropertyValues(program, 'input', configFileDir), id => toEntry(id, { production: true }));
 
 const args: Args = {
   config: true,

@@ -89,6 +89,18 @@ export const getStringValue = (node: any): string | undefined => {
   return undefined;
 };
 
+/** The path that the arguments in `path.join(__dirname, 'a', 'b')` add to `__dirname` */
+export const getPathFromDirnameArgs = (args: any[]): string | undefined => {
+  if (args.length < 2 || args[0].type !== 'Identifier' || args[0].name !== '__dirname') return undefined;
+  const parts: string[] = [];
+  for (let i = 1; i < args.length; i++) {
+    const value = getStringValue(args[i]);
+    if (value === undefined) return undefined;
+    parts.push(value);
+  }
+  return parts.join('/').replace(/\/+/g, '/');
+};
+
 export const getScriptFromTemplate = (template: TemplateLiteral): string => {
   const { quasis } = template;
   let script = quasis[0].value.raw;

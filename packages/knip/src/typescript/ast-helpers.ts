@@ -1,8 +1,8 @@
 import type { CallExpression, Node, ParseResult, Program } from 'oxc-parser';
 import { Visitor } from 'oxc-parser';
 import stripJsonComments from 'strip-json-comments';
-import { extname, isInternal } from '../util/path.ts';
-import { _parseFile, getStringValue } from './ast-nodes.ts';
+import { extname, isInternal, join } from '../util/path.ts';
+import { _parseFile, getPathFromDirnameArgs, getStringValue } from './ast-nodes.ts';
 
 export const getPropertyKey = (prop: any): string | undefined =>
   prop?.key?.type === 'Identifier' ? prop.key.name : getStringValue(prop?.key);
@@ -38,12 +38,22 @@ export const getImportMap = (program: Program) => {
   return importMap;
 };
 
-const addStringValue = (values: Set<string>, node: any) => {
-  const value = getStringValue(node);
+const getDirnamePath = (node: any, dir: string) => {
+  if (node?.type !== 'CallExpression') return;
+  const { callee } = node;
+  const name = callee.type === 'MemberExpression' ? callee.property.name : callee.name;
+  if (name !== 'resolve' && name !== 'join') return;
+  const path = getPathFromDirnameArgs(node.arguments);
+  if (path !== undefined) return join(dir, path);
+};
+
+const addStringValue = (values: Set<string>, node: any, dir?: string) => {
+  const value = getStringValue(node) ?? (dir && getDirnamePath(node, dir));
   if (value != null) values.add(value);
 };
 
-export const getPropertyValues = (node: any, propertyName: string) => {
+/** With `dir`, the directory of the file, `path.resolve(__dirname, 'src/a.ts')` is a value too, as an absolute path */
+export const getPropertyValues = (node: any, propertyName: string, dir?: string) => {
   const values = new Set<string>();
   if (node?.type !== 'ObjectExpression') return values;
   for (const prop of node.properties ?? []) {
@@ -51,24 +61,24 @@ export const getPropertyValues = (node: any, propertyName: string) => {
     if (getPropertyKey(prop) !== propertyName) continue;
     const init = prop.value;
     if (init?.type === 'ArrayExpression') {
-      for (const el of init.elements ?? []) addStringValue(values, el);
+      for (const el of init.elements ?? []) addStringValue(values, el, dir);
     } else if (init?.type === 'ObjectExpression') {
       for (const p of init.properties ?? []) {
-        if (p.type === 'Property') addStringValue(values, p.value);
+        if (p.type === 'Property') addStringValue(values, p.value, dir);
       }
     } else {
-      addStringValue(values, init);
+      addStringValue(values, init, dir);
     }
   }
   return values;
 };
 
 /** Collect all values of a named property from any ObjectExpression in the program */
-export const collectPropertyValues = (program: Program, propertyName: string): Set<string> => {
+export const collectPropertyValues = (program: Program, propertyName: string, dir?: string): Set<string> => {
   const values = new Set<string>();
   const visitor = new Visitor({
     ObjectExpression(node) {
-      for (const v of getPropertyValues(node, propertyName)) values.add(v);
+      for (const v of getPropertyValues(node, propertyName, dir)) values.add(v);
     },
   });
   visitor.visit(program);

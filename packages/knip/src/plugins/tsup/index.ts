@@ -49,10 +49,10 @@ const resolveConfig: ResolveConfig<TsupConfig> = async (config, options) => {
 };
 
 const resolveFromAST: ResolveFromAST = (program, options) => [
-  ...Array.from(collectPropertyValues(program, 'entry'), id =>
+  ...Array.from(collectPropertyValues(program, 'entry', options.configFileDir), id =>
     toEntry(id, { production: true, allowIncludeExports: true })
   ),
-  ...toInjectEntries(collectPropertyValues(program, 'inject'), options.cwd),
+  ...toInjectEntries(collectPropertyValues(program, 'inject', options.configFileDir), options.cwd),
   ...getInputsFromCommands(collectPropertyValues(program, 'onSuccess'), options),
 ];
 

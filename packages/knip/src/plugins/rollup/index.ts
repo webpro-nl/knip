@@ -43,8 +43,8 @@ const args: Args = {
   ],
 };
 
-const resolveFromAST: ResolveFromAST = program =>
-  Array.from(collectPropertyValues(program, 'input'), id => toEntry(id, { production: true }));
+const resolveFromAST: ResolveFromAST = (program, { configFileDir }) =>
+  Array.from(collectPropertyValues(program, 'input', configFileDir), id => toEntry(id, { production: true }));
 
 const plugin: Plugin = {
   title,

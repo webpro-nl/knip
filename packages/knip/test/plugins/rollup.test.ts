@@ -20,8 +20,8 @@ test('Find dependencies with the Rollup plugin', async () => {
     ...baseCounters,
     devDependencies: 0,
     unlisted: 4,
-    processed: 8,
-    total: 8,
+    processed: 9,
+    total: 9,
   });
 });
 
@@ -32,7 +32,7 @@ test('Find input files with the Rollup plugin (production)', async () => {
   assert.deepEqual(counters, {
     ...baseCounters,
     files: 1,
-    processed: 6,
-    total: 7,
+    processed: 7,
+    total: 8,
   });
 });

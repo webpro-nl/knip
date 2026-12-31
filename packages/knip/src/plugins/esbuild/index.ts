@@ -3,7 +3,7 @@ import type { Plugin, ResolveFromAST } from '../../types/config.ts';
 import { collectPropertyValues } from '../../typescript/ast-helpers.ts';
 import { arrayify } from '../../util/array.ts';
 import { toEntry, toEntryPath } from '../../util/input.ts';
-import { join } from '../../util/path.ts';
+import { toAbsolute } from '../../util/path.ts';
 
 // https://esbuild.github.io/api/#entry-points
 // https://esbuild.github.io/api/#inject
@@ -15,10 +15,10 @@ const enablers = ['esbuild'];
 const config = ['esbuild.config.{js,mjs,cjs,ts,mts,cts}', 'esbuild.{js,mjs,cjs,ts,mts,cts}'];
 
 const resolveFromAST: ResolveFromAST = (program, { configFileDir }) => [
-  ...[...collectPropertyValues(program, 'entryPoints'), ...collectPropertyValues(program, 'in')].map(id =>
-    toEntry(join(configFileDir, id), { production: true })
+  ...[...collectPropertyValues(program, 'entryPoints', configFileDir), ...collectPropertyValues(program, 'in')].map(
+    id => toEntry(toAbsolute(id, configFileDir), { production: true })
   ),
-  ...Array.from(collectPropertyValues(program, 'inject'), id => toEntryPath(id, { production: true })),
+  ...Array.from(collectPropertyValues(program, 'inject', configFileDir), id => toEntryPath(id, { production: true })),
 ];
 
 const args: Args = {
