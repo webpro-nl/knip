@@ -257,7 +257,6 @@ export class DependencyDeputy {
     }: DependencyReferenceOptions
   ): boolean {
     if (isBuiltin(specifier)) return true;
-    if (IGNORED_RUNTIME_DEPENDENCIES.has(packageName)) return true;
 
     // Ignore self-referenced imports
     if (packageName === workspace.pkgName) return true;
@@ -277,6 +276,8 @@ export class DependencyDeputy {
 
     if (closestWorkspaceNameForTypes && !this.hasTypesIncluded.get(closestWorkspaceNameForTypes)?.has(packageName))
       this.addReference(closestWorkspaceNameForTypes, typesPackageName, isDevelopment, isTypeOnly);
+
+    if (IGNORED_RUNTIME_DEPENDENCIES.has(packageName)) return true;
 
     if (closestWorkspaceName) {
       this.addReference(closestWorkspaceName, packageName, isDevelopment, isTypeOnly);

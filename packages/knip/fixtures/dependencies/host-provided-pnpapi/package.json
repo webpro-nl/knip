@@ -1,0 +1,8 @@
+{
+  "name": "@dependencies/host-provided-pnpapi",
+  "main": "index.ts",
+  "type": "module",
+  "devDependencies": {
+    "@types/pnpapi": "*"
+  }
+}
