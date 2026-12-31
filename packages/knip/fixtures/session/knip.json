@@ -1,6 +1,6 @@
 {
   "entry": ["index.ts", "src/index.ts"],
-  "project": ["**/*.ts"],
+  "project": ["**/*.{ts,mdx}"],
   "compilers": {
     "mdx": true
   }

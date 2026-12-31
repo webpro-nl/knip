@@ -20,7 +20,7 @@ test('a changed importer discovers files added since the session started', async
   assert.deepEqual(unused(), ['animals/cat.ts']);
   await writeFile(join(cwd, 'animals/bird.ts'), 'export {};\n');
   await session.handleFileChanges([{ type: 'added', filePath: 'animals/bird.ts' }]);
-  assert.deepEqual(unused(), ['animals/bird.ts', 'animals/cat.ts']);
+  assert.deepEqual(unused(), ['animals/cat.ts']);
   await appendFile(join(cwd, 'index.ts'), '\n');
   await session.handleFileChanges([{ type: 'modified', filePath: 'index.ts' }]);
   assert.deepEqual(unused(), ['animals/cat.ts']);

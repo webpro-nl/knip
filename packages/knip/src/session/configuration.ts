@@ -1,19 +1,7 @@
 import picomatch from 'picomatch';
 import { KNIP_CONFIG_LOCATIONS } from '../constants.ts';
 import type { MainOptions } from '../util/create-options.ts';
-import { expandIgnorePatterns, removeProductionSuffix } from '../util/glob.ts';
-import {
-  basename,
-  dirname,
-  extname,
-  isAbsolute,
-  isInNodeModules,
-  join,
-  relative,
-  toAbsolute,
-  toPosix,
-  toRelative,
-} from '../util/path.ts';
+import { isAbsolute, isInNodeModules, join, relative, toAbsolute, toPosix, toRelative } from '../util/path.ts';
 import type { WatchChange } from '../util/watch.ts';
 
 export class SessionConfigurationChangedError extends Error {
@@ -22,14 +10,10 @@ export class SessionConfigurationChangedError extends Error {
   }
 }
 
-type Matcher = { dir: string; isMatch: (filePath: string) => boolean };
-
 export class ConfigurationFiles {
   paths = new Set<string>();
-  entryPaths = new Set<string>();
   private importers = new Map<string, Set<string>>();
-  private matchers: Matcher[] = [];
-  private entryMatchers: Matcher[] = [];
+  private matchers: Array<{ dir: string; isMatch: (filePath: string) => boolean }> = [];
 
   constructor(options: MainOptions) {
     const manifests = [];
@@ -39,26 +23,14 @@ export class ConfigurationFiles {
     for (const filePath of options.preprocessorInputs) if (isAbsolute(filePath)) this.paths.add(filePath);
   }
 
-  addPatterns(dir: string, patterns: string[], matchers = this.matchers) {
+  addPatterns(dir: string, patterns: string[]) {
     const included = [];
-    const excluded: string[] = [];
+    const excluded = [];
     for (const pattern of patterns) {
       if (pattern.startsWith('!')) excluded.push(toRelative(pattern.slice(1), dir));
       else included.push(toRelative(pattern, dir));
     }
-    if (included.length === 0) return;
-    matchers.push({ dir, isMatch: picomatch(included, { dot: true, ignore: expandIgnorePatterns(excluded) }) });
-  }
-
-  addEntryPatterns(dir: string, patterns: Iterable<string>) {
-    this.addPatterns(dir, Array.from(patterns, removeProductionSuffix), this.entryMatchers);
-  }
-
-  isEntryPath(filePath: string) {
-    const stem = filePath.slice(0, -extname(filePath).length);
-    if (this.entryPaths.has(filePath) || this.entryPaths.has(stem)) return true;
-    if (basename(stem) === 'index' && this.entryPaths.has(dirname(stem))) return true;
-    return this.entryMatchers.some(({ dir, isMatch }) => isMatch(relative(dir, filePath)));
+    if (included.length > 0) this.matchers.push({ dir, isMatch: picomatch(included, { dot: true, ignore: excluded }) });
   }
 
   addImport(importer: string, imported: string) {
