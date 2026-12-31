@@ -107,7 +107,7 @@ const staticShape = {
   globalTeardown: true,
   testDir: true,
   testMatch: true,
-  reporter: {},
+  reporter: [{}],
   webServer: webServerShape,
   projects: projectShape,
   expect: expectShape,

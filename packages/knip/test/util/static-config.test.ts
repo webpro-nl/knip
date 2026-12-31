@@ -49,6 +49,37 @@ test('Read a property that follows a spread', () => {
   );
 });
 
+test('Read both branches of a conditional where the shape is a list', () => {
+  const readReporter = (value: string) =>
+    getStaticConfig(
+      _parseFile('playwright.config.ts', `export default { reporter: ${value} };`).program,
+      { reporter: [{}] },
+      { module: '@playwright/test', name: 'defineConfig' }
+    );
+
+  assert.deepEqual(readReporter(`'html'`), { reporter: ['html'] });
+  assert.deepEqual(readReporter(`[['html', { open: 'never' }]]`), { reporter: [['html', {}]] });
+  assert.deepEqual(readReporter(`(isCI ? 'github' : 'html') as string`), { reporter: ['github', 'html'] });
+  assert.deepEqual(readReporter(`isCI ? [['list', { printSteps: true }], ['./ci.ts']] : 'html'`), {
+    reporter: [['list', {}], ['./ci.ts'], 'html'],
+  });
+  assert.deepEqual(readReporter(`isCI ? 'github' : undefined`), { reporter: ['github'] });
+
+  const notStatic = [
+    'reporter',
+    `isCI ? reporter : 'html'`,
+    `isCI ? 'github' : isLocal ? 'list' : 'html'`,
+    `isCI ? [['github'], [custom, {}]] : 'html'`,
+    `isCI ? reporter : undefined`,
+    `isCI ? [['github'], [custom, {}]] : [['html'], [custom, {}]]`,
+    `[['html'], [custom, {}]]`,
+    `[isCI ? ['github'] : ['list']]`,
+    `[...(isCI ? [['github']] : []), ['html']]`,
+    `isCI && 'github'`,
+  ];
+  for (const value of notStatic) assert.equal(readReporter(value), undefined, value);
+});
+
 test('Do not read a config that is not literal', () => {
   const notStatic = [
     '',
