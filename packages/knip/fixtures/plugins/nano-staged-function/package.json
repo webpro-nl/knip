@@ -1,0 +1,6 @@
+{
+  "name": "@plugins/nano-staged-function",
+  "devDependencies": {
+    "nano-staged": "*"
+  }
+}

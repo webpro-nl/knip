@@ -18,13 +18,14 @@ const config: string[] = [
 const resolveConfig: ResolveConfig<NanoStagedConfig> = async (config, options) => {
   if (options.isProduction) return [];
 
-  if (typeof config === 'function') config = config();
-
   if (!config) return [];
+
+  // A function is used as the command for all files, like `{ '*': config }`
+  const entries = typeof config === 'function' ? [config] : Object.values(config).flat();
 
   const inputs = new Set<Input>();
 
-  for (const entry of Object.values(config).flat()) {
+  for (const entry of entries) {
     const api = { filenames: ['./example.js'] };
     const scripts = [typeof entry === 'function' ? await entry(api) : entry].flat();
     for (const id of options.getInputsFromScripts(scripts)) inputs.add(id);
