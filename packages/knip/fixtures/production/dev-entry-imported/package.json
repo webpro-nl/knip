@@ -1,8 +1,0 @@
-{
-  "name": "@production/dev-entry-imported",
-  "main": "src/index.ts",
-  "devDependencies": {
-    "@storybook/react": "*",
-    "storybook": "*"
-  }
-}
