@@ -1,0 +1,6 @@
+{
+  "name": "@fixtures/playwright9__admin",
+  "devDependencies": {
+    "@playwright/test": "*"
+  }
+}

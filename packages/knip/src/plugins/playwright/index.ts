@@ -103,11 +103,16 @@ const args: Args = {
   },
 };
 
+const setup = () => {
+  Reflect.deleteProperty(process, '__pw_initiator__');
+};
+
 const plugin: Plugin = {
   title,
   enablers,
   config,
   entry,
+  setup,
   resolveConfig,
   args,
 };

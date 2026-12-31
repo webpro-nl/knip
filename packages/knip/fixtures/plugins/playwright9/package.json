@@ -1,0 +1,4 @@
+{
+  "name": "@fixtures/playwright9",
+  "workspaces": ["apps/*"]
+}
