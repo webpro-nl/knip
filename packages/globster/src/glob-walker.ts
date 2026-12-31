@@ -2,7 +2,7 @@ import * as nodeFs from 'node:fs';
 import picomatch from 'picomatch';
 import type { Dirent, FileSystemAdapter } from './fs.ts';
 import { createGitignore, type Gitignore, type GitignoreDir, type GlobExclude } from './gitignore.ts';
-import { dirname, isAbsolute, isSameOrAncestor, join, normalizeDirectory, relative, toPosix } from './path.ts';
+import { child, dirname, isAbsolute, isSameOrAncestor, join, normalizeDirectory, relative, toPosix } from './path.ts';
 
 type ListingFilter = Gitignore | GlobExclude;
 type VisibleListings = Map<string, { node?: GitignoreDir; entries: Dirent[] }>;
@@ -28,7 +28,6 @@ export interface GlobOptions {
 }
 
 const isGitignoreFile = (entry: Dirent) => entry.name === '.gitignore' && entry.isFile();
-const child = (dir: string, name: string) => (dir.endsWith('/') ? dir + name : `${dir}/${name}`);
 const relativeChild = (dir: string, name: string) => (dir ? `${dir}/${name}` : name);
 const realpath = (fs: FileSystemAdapter, path: string) => toPosix(fs.realpathSync(path));
 

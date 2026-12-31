@@ -1,7 +1,7 @@
 import * as nodeFs from 'node:fs';
 import type { FileSystemAdapter } from './fs.ts';
 import type { GlobInputs } from './glob-walker.ts';
-import { isSameOrAncestor, join, normalizeDirectory, parentOf, rootOf, toAbsolute, toPosix } from './path.ts';
+import { child, isSameOrAncestor, join, normalizeDirectory, parentOf, rootOf, toAbsolute, toPosix } from './path.ts';
 
 type Segment = {
   isGlobstar: boolean;
@@ -367,7 +367,7 @@ class Directory {
 const findGitRoot = (fs: FileSystemAdapter, cwd: string, metadataPaths: string[], found?: Set<string>) => {
   const rootLength = rootOf(cwd).length;
   for (let dir = cwd; ;) {
-    const dotGit = `${dir}/.git`;
+    const dotGit = child(dir, '.git');
     metadataPaths.push(dotGit);
     const stat = fs.statSync(dotGit, { throwIfNoEntry: false });
     if (stat?.isDirectory() || stat?.isFile()) found?.add(dotGit);

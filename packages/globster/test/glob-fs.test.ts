@@ -96,6 +96,18 @@ test('A custom fs serves point queries and the repository root', async t => {
   assert.equal(gitignore.isIgnored(`${cwd}/src/a.ts`), false);
 });
 
+test('A custom fs is asked for .git at the file system root by its exact path', async t => {
+  const fs = await mount(t, {});
+  const root = toPosix(path.resolve('/'));
+  const asked: string[] = [];
+  fs.statSync = path => {
+    asked.push(path);
+    return undefined;
+  };
+  getGitRoot(cwd, { fs });
+  assert.deepEqual(asked, [`${root}virtual/project/.git`, `${root}virtual/.git`, `${root}.git`]);
+});
+
 test('A custom fs resolves symbolic links', async t => {
   const fs = await mount(t, { 'real/x.ts': '', 'real/sub/y.ts': '' }, { alias: 'real', 'real/sub/up': '..' });
   const followed = new Set(['real/x.ts', 'real/sub/y.ts', 'alias/x.ts', 'alias/sub/y.ts']);
