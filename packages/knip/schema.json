@@ -827,6 +827,10 @@
           "title": "next-mdx plugin configuration (https://knip.dev/reference/plugins/next-mdx)",
           "$ref": "#/definitions/plugin"
         },
+        "ng-packagr": {
+          "title": "ng-packagr plugin configuration (https://knip.dev/reference/plugins/ng-packagr)",
+          "$ref": "#/definitions/plugin"
+        },
         "nitro": {
           "title": "nitro plugin configuration (https://knip.dev/reference/plugins/nitro)",
           "$ref": "#/definitions/plugin"
