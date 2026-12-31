@@ -6,7 +6,6 @@ on:
     paths: &paths # All package sources (knip lints across the monorepo and analyzes the repo itself)
       - 'packages/**'
       - '!packages/docs/**/*.md'
-      - '!packages/docs/**/*.mdx'
       # Root workspace / dependency / lint / knip-on-self config
       - 'package.json'
       - 'pnpm-lock.yaml'
