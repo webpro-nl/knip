@@ -305,7 +305,7 @@ const match = (groups: Group[], name: string, isDir: boolean) => {
 
 type ReadOptions = { encoding: 'utf8'; flag?: number };
 const FOLLOW: ReadOptions = { encoding: 'utf8' };
-const NO_FOLLOW: ReadOptions = { encoding: 'utf8', flag: nodeFs.constants.O_NOFOLLOW };
+const NO_FOLLOW: ReadOptions = { encoding: 'utf8', flag: nodeFs.constants?.O_NOFOLLOW };
 
 const probe = (fs: FileSystemAdapter, path: string, noFollow: boolean) => {
   try {

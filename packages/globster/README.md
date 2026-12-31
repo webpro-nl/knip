@@ -184,6 +184,9 @@ Paths are absolute with forward slashes. An engine also asks about paths above
 files from that root down. Outside a repository that root is the file system
 root.
 
+To bundle globster for a browser, provide `node:path` and `process.platform` and
+pass an `fs`. `node:fs` can then be an empty stub.
+
 ### Helpers and types
 
 - `getGitRoot(dir)`: the root `createGitignore` would use for `dir`.
