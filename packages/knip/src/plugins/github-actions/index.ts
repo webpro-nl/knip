@@ -50,6 +50,8 @@ export const resolveConfig: ResolveConfig = async (config, options) => {
 
   const jobs = findByKeyDeep<Job>(config, 'steps');
   const workflowWorkingDir = config?.defaults?.run?.['working-directory'];
+  const isBundle = (file: string) =>
+    !isSameOrAncestor(join(rootCwd, '.github'), configFileDir) && isAssumeArtifact(relative(configFileDir, file));
 
   for (const steps of jobs) {
     if (!Array.isArray(steps.steps)) continue;
@@ -78,16 +80,17 @@ export const resolveConfig: ResolveConfig = async (config, options) => {
             input.specifier = relative(join(dir, path), join(rootCwd, input.specifier));
           }
           if (isProduction) Object.assign(input, { optional: true });
-          inputs.add({ ...input, dir: input.dir ?? dir });
+          const file = join(input.dir ?? dir, input.specifier);
+          if (isDeferResolveEntry(input) && isBundle(file)) inputs.add(toProject(`!${relative(options.cwd, file)}`));
+          else inputs.add({ ...input, dir: input.dir ?? dir });
         }
       }
     }
   }
 
   for (const file of getActionDependencies(config, options)) {
-    if (!isSameOrAncestor(join(rootCwd, '.github'), configFileDir) && isAssumeArtifact(relative(configFileDir, file))) {
-      inputs.add(toProject(`!${relative(options.cwd, file)}`));
-    } else inputs.add(toEntryPath(file));
+    if (isBundle(file)) inputs.add(toProject(`!${relative(options.cwd, file)}`));
+    else inputs.add(toEntryPath(file));
   }
   return [...inputs];
 };

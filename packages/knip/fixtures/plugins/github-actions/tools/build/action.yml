@@ -6,3 +6,5 @@ runs:
     - uses: ./tools/prepare
     - run: node "$GITHUB_ACTION_PATH/build.js"
       shell: bash
+    - run: node "$GITHUB_ACTION_PATH/dist/index.js"
+      shell: bash
