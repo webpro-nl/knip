@@ -5,6 +5,7 @@
     "docs:build": "vitepress build docs"
   },
   "devDependencies": {
-    "vitepress": "*"
+    "vitepress": "*",
+    "vue": "*"
   }
 }

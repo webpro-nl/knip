@@ -430,8 +430,13 @@ export class WorkspaceWorker {
         }
       };
 
-      const label = 'config file';
-      const configFilePaths = _glob({ patterns, cwd: rootCwd, dir: cwd, gitignore: false, label });
+      const configFilePaths = _glob({
+        patterns,
+        cwd: rootCwd,
+        dir: cwd,
+        gitignore: patterns.some(id => id.startsWith('**/')),
+        label: 'config file',
+      });
       if (isResolvedConfigFiles) {
         for (const filePath of patterns) {
           if (!configFilePaths.has(filePath)) seenConfigFiles.add(filePath);

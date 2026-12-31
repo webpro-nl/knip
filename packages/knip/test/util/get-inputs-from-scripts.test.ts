@@ -1065,6 +1065,9 @@ test('getInputsFromScripts (double-dash)', () => {
   t('doppler run -- node server.ts', [toBinary('doppler'), toBinary('node'), toEntryPath('server.ts', opt)]);
   t('doppler run -c prod --project app -- tsx watch src/index.ts', [toBinary('doppler'), toBinary('tsx'), toEntryPath('src/index.ts', opt)]);
   t('infisical run --env=dev -- tsx src/seed.ts', [toBinary('infisical'), toBinary('tsx'), toEntryPath('src/seed.ts', opt)]);
+  t('percy exec -- cypress run --record', [toBinary('percy'), toBinary('cypress')]);
+  t("onchange '**/*.md' -- prettier --write {{changed}}", [toBinary('onchange'), toBinary('prettier')]);
+  t("onchange -i -k 'src/**/*.ts' -- node ./script.js", [toBinary('onchange'), toBinary('node'), js]);
   t('dotenvx run -- node ./script.js -- --import unused-dep', [toBinary('dotenvx'), toBinary('node'), js]);
   t('dotenvx run -- node -- ./script.js', [toBinary('dotenvx'), toBinary('node'), js]);
   t('dotenvx run -- node -r ./require.js -- ./script.js', [toBinary('dotenvx'), toBinary('node'), js, req]);
@@ -1133,6 +1136,11 @@ test('getInputsFromScripts (command flags)', () => {
   t(`pnpm --recursive --filter='./packages/*' exec sh -c 'out=$(mktemp -d) && publint run "$out"/*.tgz --strict'`, [toBinary('sh'), toBinary('mktemp'), toBinary('publint')]);
   t("bash -ec 'node ./script.js'", [toBinary('bash'), toBinary('node'), js]);
   t('bash ./build.sh -c release', [toBinary('bash')]);
+  t(`chokidar "src/babel/**/*.js" --initial -c "node ./script.js"`, [toBinary('chokidar'), toBinary('node'), js]);
+  t("chokidar '*.css' --ignore '*.min.css' --command 'node ./script.js'", [toBinary('chokidar'), toBinary('node'), js]);
+  t('tsc-watch --onSuccess "node ./script.js"', [toBinary('tsc-watch'), toBinary('node'), js]);
+  t('tsc-watch --onFirstSuccess "nodemon dist/server.js"', [toBinary('tsc-watch'), toBinary('nodemon')]);
+  t('tsc-watch -p tsconfig.build.json --onCompilationComplete "tsc-alias -p tsconfig.build.json"', [toBinary('tsc-watch'), toBinary('tsc-alias')]);
 });
 
 test('getInputsFromScripts (advanced bash syntax)', () => {
@@ -1154,6 +1162,7 @@ test('getInputsFromScripts (advanced bash syntax)', () => {
   t('until curl -s localhost:3000; do sleep 1; done', [toBinary('curl'), toBinary('sleep')]);
   t('coproc eslint .', [toBinary('eslint')]);
   t('#!/bin/sh\n. "$(dirname "$0")/_/husky.sh"\nnpx lint-staged', [toBinary('dirname'), toBinary('lint-staged', opt)]);
+  t('pnpm lint-staged\r\nnode ./script.js\r\n', [toBinary('lint-staged'), toBinary('node'), js]);
   t(`for S in "s"; do\n\tnpx rc@0.6.0\n\tnpx @scope/rc@0.6.0\ndone`, [toDependency('rc', opt), toDependency('@scope/rc', opt)]);
   t('curl', [], forwardedArgs);
   t('program -- mvn exec:java -Dexec.args="-g -f"', [], forwardedArgs);
@@ -1162,6 +1171,12 @@ test('getInputsFromScripts (advanced bash syntax)', () => {
   t('mocha --exit --reporter ${REPORTER:-spec}', [toBinary('mocha')]);
   t('node --require "$PRELOAD" ./script.js', [toBinary('node'), js]);
   t('node --import $(node ./main.ts) ./script.js', [toBinary('node'), js, toBinary('node'), ts]);
+});
+
+test('getInputsFromScripts (shell exec)', () => {
+  t('exec node ./script.js', [toBinary('exec'), toBinary('node'), js]);
+  t('exec tsx ./main.ts', [toBinary('exec'), toBinary('tsx'), ts]);
+  t('NODE_ENV=production exec node --require ./require.js ./script.js', [toBinary('exec'), toBinary('node'), js, req]);
 });
 
 test('getInputsFromScripts (redirects and shell command wrappers)', () => {

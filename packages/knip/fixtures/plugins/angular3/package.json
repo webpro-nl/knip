@@ -1,6 +1,7 @@
 {
   "name": "@plugins/angular3",
   "devDependencies": {
+    "@angular-builders/custom-webpack": "*",
     "@angular-devkit/build-angular": "*",
     "@angular/cli": "*",
     "jasmine-core": "*",
@@ -8,6 +9,8 @@
     "karma-coverage": "*",
     "karma-jasmine": "*",
     "karma-jasmine-html-reporter": "*",
+    "ngx-build-plus": "*",
+    "node-polyfill-webpack-plugin": "*",
     "typescript": "*"
   }
 }

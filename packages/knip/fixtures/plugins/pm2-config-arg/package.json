@@ -3,7 +3,14 @@
   "scripts": {
     "start": "pm2 start deploy/production.config.js --env production",
     "start:cron": "pm2 start deploy/cron.yml",
-    "start:docker": "pm2-runtime deploy/workers.json"
+    "start:docker": "pm2-runtime --json deploy/workers.json",
+    "start:api": "pm2 start src/api.js --name api -i max",
+    "start:all": "pm2 start --time src/search.js src/queue.js",
+    "start:worker": "pm2-docker src/worker.js",
+    "start:gateway": "pm2-runtime start src/gateway.js",
+    "start:tool": "pm2 start npm --name web -- run web",
+    "dev": "pm2-dev src/web.js",
+    "stop": "pm2 stop src/unused.js"
   },
   "dependencies": {
     "pm2": "*"

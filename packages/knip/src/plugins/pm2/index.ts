@@ -13,10 +13,12 @@ const enablers = ['pm2'];
 
 const config = ['pm2.config.{json,js,cjs,mjs}', 'ecosystem.config.{json,js,cjs,mjs}'];
 
+const isScriptFile = (value: string) => value.includes('/') || extname(value) !== '';
+
 const addApplicationEntry = (application: PM2Application, entries: Input[], cwd: string) => {
   const dir = application.cwd && !isAbsolute(application.cwd) ? join(cwd, application.cwd) : cwd;
   const { script } = application;
-  if (script && (script.includes('/') || extname(script))) entries.push(toEntryPath(script, { dir }));
+  if (script && isScriptFile(script)) entries.push(toEntryPath(script, { dir }));
 };
 
 const resolveConfig: ResolveConfig<PM2Config> = (config, { cwd }) => {
@@ -40,7 +42,10 @@ const resolveConfig: ResolveConfig<PM2Config> = (config, { cwd }) => {
 const isConfigFile = (id: string) => /\.(json|ya?ml|config\.[cm]?js)$/.test(id);
 
 const args: Args = {
-  binaries: ['pm2', 'pm2-runtime'],
+  binaries: ['pm2', 'pm2-dev', 'pm2-docker', 'pm2-runtime'],
+  boolean: ['attach', 'f', 'json', 'raw', 'time', 'update-env', 'wait-ready'],
+  positional: ({ _: [command, ...files] }) =>
+    (command === 'start' ? files : command ? [command] : []).filter(id => isScriptFile(id) && !isConfigFile(id)),
   resolveInputs: (parsed, { cwd }) => parsed._.filter(isConfigFile).map(id => toConfig('pm2', id, { dir: cwd })),
 };
 

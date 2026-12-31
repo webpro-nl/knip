@@ -1,3 +1,4 @@
+import type { Args } from '../../types/args.ts';
 import type { Plugin, ResolveConfig } from '../../types/config.ts';
 import { toModule, toDependency } from '../../util/input.ts';
 import { isInternal } from '../../util/path.ts';
@@ -16,10 +17,17 @@ const config = ['package.json', ...toCosmiconfig('npmpackagejsonlint')];
 
 const resolveConfig: ResolveConfig<NpmPkgJsonLintConfig> = (localConfig, options) => {
   if (!localConfig?.extends) return [];
-  return [localConfig.extends].flat().map(id => {
+  const ids = [localConfig.extends].flat().filter(id => !id.startsWith('npm-package-json-lint:'));
+  return ids.map(id => {
     if (!isInternal(id)) return toDependency(id);
     return id.startsWith('./') ? toModule(id, { dir: options.cwd }) : toModule(id);
   });
+};
+
+const args: Args = {
+  binaries: ['npmPkgJsonLint'],
+  alias: { configFile: ['c'] },
+  config: ['configFile'],
 };
 
 const plugin: Plugin = {
@@ -28,6 +36,7 @@ const plugin: Plugin = {
   packageJsonPath,
   config,
   resolveConfig,
+  args,
 };
 
 export default plugin;

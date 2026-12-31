@@ -191,7 +191,7 @@ export const getStringValues = (node: any): Set<string> => {
   return values;
 };
 
-export type StaticShape = true | { [name: string]: StaticShape };
+export type StaticShape = true | [StaticShape] | { [name: string]: StaticShape };
 
 const NOT_STATIC = Symbol('not static');
 
@@ -209,6 +209,17 @@ const getStaticProperty = (object: any, name: string) => {
 
 const getStaticValue = (expression: any, shape: StaticShape): any => {
   const node = unwrapExpression(expression);
+  if (Array.isArray(shape)) {
+    const branches = node?.type === 'ConditionalExpression' ? [node.consequent, node.alternate] : [node];
+    const values = [];
+    for (const branch of branches) {
+      if (branch?.type === 'Identifier' && branch.name === 'undefined') continue;
+      const value = getStaticValue(branch, shape[0]);
+      if (value === NOT_STATIC) return NOT_STATIC;
+      values.push(value);
+    }
+    return values.flat();
+  }
   if (node?.type === 'ArrayExpression') {
     const values = [];
     for (const element of node.elements) {
@@ -276,6 +287,7 @@ const isModuleExports = (node: any) =>
 /**
  * The config a file exports, read from literals: an object or array, directly or passed to the tool's `helper`.
  * Holds only the properties in `shape`; a `true` property is a string, a boolean or an array of those.
+ * A `[shape]` property is always an array; for a conditional, it holds the values of both branches.
  * Returns `undefined` for any other config, so the caller loads the file instead.
  */
 export const getStaticConfig = (program: Program, shape: StaticShape, helper: { module: string; name: string }) => {

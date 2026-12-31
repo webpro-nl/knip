@@ -13,8 +13,8 @@ test('Find dependencies with the react-email plugin', async () => {
 
   assert.deepEqual(counters, {
     ...baseCounters,
-    processed: 5,
-    total: 5,
+    processed: 6,
+    total: 6,
   });
 });
 

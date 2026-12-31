@@ -40,16 +40,19 @@ type ReporterDescription = Readonly<
 >;
 
 export type PlaywrightProject = {
-  name?: string;
-  use?: string;
   testDir?: string;
   testMatch?: string | RegExp | (string | RegExp)[]; // regexp not supported by Knip
   webServer?: TestConfigWebServer | TestConfigWebServer[];
+  expect?: TestConfigExpect;
 };
 
 type TestConfigWebServer = {
   command: string;
   cwd?: string;
+};
+
+type TestConfigExpect = {
+  toHaveScreenshot?: { stylePath?: string | Array<string> };
 };
 
 export type PlaywrightTestConfig = {
@@ -62,4 +65,5 @@ export type PlaywrightTestConfig = {
   globalSetup?: string | Array<string>;
   globalTeardown?: string | Array<string>;
   webServer?: TestConfigWebServer | TestConfigWebServer[];
+  expect?: TestConfigExpect;
 };

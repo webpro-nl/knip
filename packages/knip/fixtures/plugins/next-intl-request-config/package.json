@@ -1,0 +1,6 @@
+{
+  "name": "@fixtures/next-intl-request-config",
+  "dependencies": {
+    "next-intl": "*"
+  }
+}

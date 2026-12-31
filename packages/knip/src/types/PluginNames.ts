@@ -43,6 +43,7 @@ export type PluginName =
   | 'env-cmd'
   | 'esbuild'
   | 'eslint'
+  | 'eslint-doc-generator'
   | 'evalite'
   | 'eve'
   | 'execa'
@@ -98,6 +99,7 @@ export type PluginName =
   | 'next'
   | 'next-intl'
   | 'next-mdx'
+  | 'ng-packagr'
   | 'nitro'
   | 'node'
   | 'node-modules-inspector'
@@ -110,6 +112,7 @@ export type PluginName =
   | 'oclif'
   | 'openapi-ts'
   | 'openclaw'
+  | 'opennext'
   | 'orval'
   | 'osls'
   | 'oxc-node'
@@ -272,6 +275,7 @@ export const pluginNames = [
   'env-cmd',
   'esbuild',
   'eslint',
+  'eslint-doc-generator',
   'evalite',
   'eve',
   'execa',
@@ -327,6 +331,7 @@ export const pluginNames = [
   'next',
   'next-intl',
   'next-mdx',
+  'ng-packagr',
   'nitro',
   'node',
   'node-modules-inspector',
@@ -339,6 +344,7 @@ export const pluginNames = [
   'oclif',
   'openapi-ts',
   'openclaw',
+  'opennext',
   'orval',
   'osls',
   'oxc-node',

@@ -60,9 +60,10 @@ export const importsWithinFrontmatter = (text: string, keys: string[] = []) => {
   if (!frontmatter) return '';
 
   const imports = keys.flatMap(key => {
-    const valueMatcher = new RegExp(`${key}:\\s*["']([^"']+)["']`, 'i');
+    const valueMatcher = new RegExp(`^${key}:[ \\t]*(?:["']([^"']+)["']|([^"'\\s]*/[^"'\\s]+))`, 'im');
     const match = frontmatter.match(valueMatcher);
-    return match?.[1] ? [`import ${key} from "${match[1]}";`] : [];
+    const specifier = match?.[1] ?? match?.[2];
+    return specifier ? [`import ${key} from "${specifier}";`] : [];
   });
   return imports.join('\n');
 };

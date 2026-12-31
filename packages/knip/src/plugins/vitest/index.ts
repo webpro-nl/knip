@@ -2,6 +2,7 @@ import type { ParsedArgs } from '../../util/parse-args.ts';
 import { DEFAULT_EXTENSIONS } from '../../constants.ts';
 import type { Args } from '../../types/args.ts';
 import type { Plugin, PluginOptions, ResolveConfig } from '../../types/config.ts';
+import { arrayify } from '../../util/array.ts';
 import { filterTransitiveDependencies } from '../../util/filter-transitive-dependencies.ts';
 import { findFileWithExtensions } from '../../util/fs.ts';
 import { _dirGlob, _glob } from '../../util/glob.ts';
@@ -14,6 +15,7 @@ import { getPackInputs, getTaskInputs } from '../vite-plus/index.ts';
 import { getConfigEnvs } from '../vite/config-env.ts';
 import { getIndexHtmlInputs, toRootAlias } from '../vite/helpers.ts';
 import { getAliasInputs, getExternalReporters, getScssAdditionalDataInputs, toEnvDependency } from './helpers.ts';
+import { createImportActualVisitor } from './visitors/import-actual.ts';
 import type {
   AliasOptions,
   ConfigEnv,
@@ -249,10 +251,14 @@ export const resolveConfig: ResolveConfig<ViteConfigOrFn | VitestWorkspaceConfig
       const browser = cfg.test?.browser;
       if (browser && browser.enabled !== false) {
         const testers = new Set<string>();
-        const instances = browser.instances?.length ? browser.instances : [browser];
+        const instances = browser.instances?.length ? browser.instances : [{}];
         for (const instance of instances) {
           const path = instance.testerHtmlPath ?? browser.testerHtmlPath;
           if (path) testers.add(path);
+          for (const file of arrayify(instance.setupFiles)) inputs.add(toModule(file, { dir: vitestRoot }));
+          for (const pattern of instance.include ?? []) {
+            if (pattern[0] !== '!') inputs.add(toEntry(join(dir, pattern)));
+          }
         }
         for (const path of testers) inputs.add(toEntryPath(toPosix(path), { dir: vitestRoot }));
         if (testers.size && !options.isProduction && vitestRoot !== viteRoot) {
@@ -352,6 +358,7 @@ const args: Args = {
 
 const registerVisitors: Plugin['registerVisitors'] = ({ ctx, registerVisitor }) => {
   registerVisitor(createMockVisitor(ctx, { module: 'vitest', objects: ['vi'], methods: ['mock'] }));
+  registerVisitor(createImportActualVisitor(ctx));
 };
 
 const plugin: Plugin = {

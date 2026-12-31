@@ -13,10 +13,12 @@ test('Follow imports in Storybook MDX docs', async () => {
 
   assert(!issues.exports['src/api-link.ts']?.['getApiLink']);
   assert(!('src/api-link.ts' in issues.files));
+  assert('dialogs/legacy-dialog.tsx' in issues.files);
 
   assert.deepEqual(counters, {
     ...baseCounters,
-    processed: 5,
-    total: 5,
+    files: 1,
+    processed: 8,
+    total: 8,
   });
 });

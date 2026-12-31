@@ -1,0 +1,14 @@
+{
+  "name": "@plugins/tsdown-workspace-manifest",
+  "scripts": {
+    "build": "tsdown"
+  },
+  "devDependencies": {
+    "@arethetypeswrong/core": "*",
+    "publint": "*",
+    "tsdown": "*"
+  },
+  "tsdown": {
+    "attw": { "level": "error" }
+  }
+}

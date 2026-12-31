@@ -1,3 +1,4 @@
+import { importsWithinFrontmatter } from '../../compilers/compilers.ts';
 import type { Args } from '../../types/args.ts';
 import type { Plugin, RegisterCompilers, Resolve } from '../../types/config.ts';
 import { toConfig, toDependency } from '../../util/input.ts';
@@ -15,8 +16,10 @@ const enablers = ['astro'];
 export const config = ['astro.config.{js,cjs,mjs,ts,mts}'];
 
 // https://docs.astro.build/en/guides/integrations-guide/mdx/
-const registerCompilers: RegisterCompilers = ({ registerCompiler, hasDependency }) => {
+// https://docs.astro.build/en/guides/markdown-content/#frontmatter-layout-property
+const registerCompilers: RegisterCompilers = ({ registerCompiler, registerEntryCompiler, hasDependency }) => {
   if (hasDependency('astro')) registerCompiler({ extension: '.astro', compiler });
+  registerEntryCompiler({ extension: '.md', compiler: text => importsWithinFrontmatter(text, ['layout']) });
   if (hasDependency('@astrojs/mdx') || hasDependency('@astrojs/starlight')) {
     registerCompiler({ extension: '.mdx', compiler: mdxCompiler });
   }

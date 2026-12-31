@@ -1,12 +1,18 @@
 {
   "name": "@plugins/graphql-codegen-script-config",
   "scripts": {
-    "codegen": "graphql-codegen --config ./src/codegen.ts"
+    "codegen": "graphql-codegen --config ./src/codegen.ts",
+    "codegen:types": "graphql-code-generator --config ./src/codegen.types.ts",
+    "codegen:env": "gql-gen --require dotenv/config",
+    "codegen:esm": "graphql-codegen-esm -r ts-node/register",
+    "codegen:cjs": "graphql-codegen-cjs --config ./src/codegen.cjs"
   },
   "devDependencies": {
     "@graphql-codegen/cli": "*",
     "@graphql-codegen/typescript": "*",
     "@graphql-codegen/typescript-graphql-request": "*",
-    "@graphql-codegen/typescript-operations": "*"
+    "@graphql-codegen/typescript-operations": "*",
+    "dotenv": "*",
+    "ts-node": "*"
   }
 }

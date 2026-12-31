@@ -15,7 +15,7 @@ const enablers = ['esbuild'];
 const config = ['esbuild.config.{js,mjs,cjs,ts,mts,cts}', 'esbuild.{js,mjs,cjs,ts,mts,cts}'];
 
 const resolveFromAST: ResolveFromAST = (program, { configFileDir }) => [
-  ...Array.from(collectPropertyValues(program, 'entryPoints'), id =>
+  ...[...collectPropertyValues(program, 'entryPoints'), ...collectPropertyValues(program, 'in')].map(id =>
     toEntry(join(configFileDir, id), { production: true })
   ),
   ...Array.from(collectPropertyValues(program, 'inject'), id => toEntryPath(id, { production: true })),

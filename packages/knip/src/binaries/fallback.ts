@@ -11,7 +11,7 @@ import { argsFrom, getDirOption, isEnvAssignment, toCommandBinary } from './util
 
 export const shellSpawningBinaries = ['cross-env-shell'];
 
-export const spawningBinaries = ['cross-env', ...shellSpawningBinaries];
+export const spawningBinaries = ['cross-env', 'exec', ...shellSpawningBinaries];
 
 export const getEnvAssignmentCount = (values: string[]) => {
   let count = 0;
@@ -20,7 +20,7 @@ export const getEnvAssignmentCount = (values: string[]) => {
 };
 
 // Binaries that have a new script behind the double-dash/end-of-command
-const endOfCommandBinaries = ['doppler', 'dotenvx', 'infisical', 'op'];
+const endOfCommandBinaries = ['doppler', 'dotenvx', 'infisical', 'onchange', 'op', 'percy'];
 
 // Binaries that have a new script in a flag value
 const commandFlagBinaries = new Map([
@@ -28,6 +28,8 @@ const commandFlagBinaries = new Map([
   ['infisical', ['command', 'c']],
   ['bash', ['c']],
   ['sh', ['c']],
+  ['chokidar', ['command', 'c']],
+  ['tsc-watch', ['onFirstSuccess', 'onSuccess', 'onCompilationComplete']],
 ]);
 
 // Binaries where options after the first positional arg belong to the script

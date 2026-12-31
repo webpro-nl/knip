@@ -38,8 +38,8 @@ test('Find dependencies with the Nx plugin', async () => {
     binaries: 6,
     devDependencies: 7,
     unlisted: 7,
-    processed: 18,
-    total: 18,
+    processed: 20,
+    total: 20,
   });
 });
 
@@ -53,7 +53,7 @@ test('Find dependencies with the Nx plugin (production)', async () => {
   assert.deepEqual(counters, {
     ...baseCounters,
     files: 2,
-    processed: 9,
-    total: 18,
+    processed: 10,
+    total: 20,
   });
 });

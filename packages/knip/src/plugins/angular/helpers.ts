@@ -23,6 +23,8 @@ const getAssetInput = (value: unknown) => {
 
 const getReplacementPath = (value: unknown) => (isObject(value) ? (value.with ?? value.replaceWith) : undefined);
 
+const getWebpackConfigPath = (value: unknown) => (isObject(value) ? value.path : value);
+
 const toPaths = (value: unknown, getPath: (item: unknown) => unknown = item => item): string[] => {
   const paths: string[] = [];
   for (const item of Array.isArray(value) ? value : [value]) {
@@ -45,6 +47,7 @@ const entriesByOption = (opts: Record<string, unknown>): EntriesByOption =>
     ['ssrEntry', toPaths(isObject(opts.ssr) ? opts.ssr.entry : undefined)],
     ['providersFile', toPaths(opts.providersFile)],
     ['setupFiles', toPaths(opts.setupFiles)],
+    ['webpackConfig', toPaths([opts.customWebpackConfig, opts.extraWebpackConfig], getWebpackConfigPath)],
   ]);
 
 export const getBuilderEntries = (
@@ -65,7 +68,7 @@ export const getBuilderEntries = (
   const isBuildTarget = targetName === BUILD_TARGET_NAME;
   const toInput = (option: string, entry: string, isProduction: boolean): Input => {
     const specifier = toSpecifier(entry);
-    const opts = { dir, production: isProduction };
+    const opts = { dir, production: isProduction && option !== 'webpackConfig' };
     if (option === 'polyfills') return toModule(specifier, opts);
     if (option === 'assets') return toDependency(specifier, opts);
     return toEntryPath(specifier, opts);

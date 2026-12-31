@@ -9,7 +9,7 @@ import { isFile } from './fs.ts';
 import { isGitIgnored } from './glob.ts';
 import { fromBinary, type Input, isConfig, isDeferResolveEntry, toDebugString } from './input.ts';
 import { getPackageNameFromFilePath, getPackageNameFromSpecifier, isStartsLikePackageName } from './modules.ts';
-import { dirname, isAbsolute, isInNodeModules, isInternal, join } from './path.ts';
+import { dirname, isAbsolute, isInNodeModules, isInternal, join, toPosix } from './path.ts';
 import { _resolveModuleSync, _resolveSync, resolvePackageManifestPath } from './resolve.ts';
 import type { ToSourceFilePath } from './to-source-path.ts';
 
@@ -75,7 +75,7 @@ export const createInputHandler = (
   };
 
   const handleFile = (input: Input, containingFilePath: string, workspace: Workspace, recordedPackageName?: string) => {
-    const { specifier } = input;
+    const specifier = toPosix(input.specifier);
     const basePath = input.dir ? join(input.dir, 'file.ts') : containingFilePath;
     const filePath = isJoinable(specifier) ? join(input.dir ?? dirname(containingFilePath), specifier) : specifier;
     let resolvedFilePath =

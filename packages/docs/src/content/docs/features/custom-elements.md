@@ -107,5 +107,5 @@ export class MyCardElement extends HTMLElement {}
 [4]: ../reference/plugins/fast.md
 [5]: https://stenciljs.com
 [6]: ../reference/plugins/stencil.md
-[7]: https://catalyst.rocks
+[7]: https://github.github.io/catalyst/
 [8]: ../reference/plugins/catalyst.md

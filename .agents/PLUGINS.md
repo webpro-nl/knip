@@ -93,6 +93,8 @@ Read the writing-a-plugin docs first:
   auto-added as entries.
 - List every config file location the tool searches, taken from its discovery
   code (e.g. cosmiconfig `searchPlaces`), and link that code in the top comment.
+- A `config` pattern that starts with `**/` makes Core leave out gitignored
+  files for that plugin. Without one it reads them, like `lefthook-local.yml`.
 - Without `resolveConfig` or `resolveFromAST`, use `entry`, not `config`. Core
   only adds `config` files as entries anyway, after a wasted parse, and the docs
   would claim the plugin reads them. `args.config` works without `config`. Only

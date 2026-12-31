@@ -611,6 +611,10 @@
           "title": "ESLint plugin configuration (https://knip.dev/reference/plugins/eslint)",
           "$ref": "#/definitions/plugin"
         },
+        "eslint-doc-generator": {
+          "title": "eslint-doc-generator plugin configuration (https://knip.dev/reference/plugins/eslint-doc-generator)",
+          "$ref": "#/definitions/plugin"
+        },
         "evalite": {
           "title": "evalite plugin configuration (https://knip.dev/reference/plugins/evalite)",
           "$ref": "#/definitions/plugin"
@@ -827,6 +831,10 @@
           "title": "next-mdx plugin configuration (https://knip.dev/reference/plugins/next-mdx)",
           "$ref": "#/definitions/plugin"
         },
+        "ng-packagr": {
+          "title": "ng-packagr plugin configuration (https://knip.dev/reference/plugins/ng-packagr)",
+          "$ref": "#/definitions/plugin"
+        },
         "nitro": {
           "title": "nitro plugin configuration (https://knip.dev/reference/plugins/nitro)",
           "$ref": "#/definitions/plugin"
@@ -877,6 +885,10 @@
         },
         "openclaw": {
           "title": "openclaw plugin configuration (https://knip.dev/reference/plugins/openclaw)",
+          "$ref": "#/definitions/plugin"
+        },
+        "opennext": {
+          "title": "opennext plugin configuration (https://knip.dev/reference/plugins/opennext)",
           "$ref": "#/definitions/plugin"
         },
         "orval": {
