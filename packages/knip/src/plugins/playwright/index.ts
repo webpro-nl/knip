@@ -73,6 +73,11 @@ export const resolveConfig: ResolveConfig<PlaywrightTestConfig> = (localConfig, 
 
   const projects = localConfig.projects ?? [localConfig];
 
+  for (const project of projects) {
+    const stylePath = (project.expect ?? localConfig.expect)?.toHaveScreenshot?.stylePath;
+    for (const id of arrayify(stylePath)) inputs.push(toEntryPath(toAbsolute(id, configFileDir)));
+  }
+
   const reporters = [localConfig.reporter].flat().flatMap(reporter => {
     const name = typeof reporter === 'string' ? reporter : reporter?.[0];
     if (!name || builtinReporters.includes(name)) return [];
