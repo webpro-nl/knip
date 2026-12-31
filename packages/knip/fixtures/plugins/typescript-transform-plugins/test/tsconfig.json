@@ -1,0 +1,5 @@
+{
+  "compilerOptions": {
+    "plugins": [{ "transform": "./transform.ts" }]
+  }
+}

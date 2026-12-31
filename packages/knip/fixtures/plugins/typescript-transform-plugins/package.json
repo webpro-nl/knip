@@ -1,0 +1,14 @@
+{
+  "name": "@fixtures/typescript-transform-plugins",
+  "scripts": {
+    "prepare": "ts-patch install",
+    "build": "tsc",
+    "build:test": "tsc -p test"
+  },
+  "devDependencies": {
+    "ts-patch": "*",
+    "typescript": "*",
+    "typescript-transform-paths": "*",
+    "typia": "*"
+  }
+}
