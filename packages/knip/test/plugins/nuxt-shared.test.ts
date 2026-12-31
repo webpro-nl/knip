@@ -18,6 +18,7 @@ test('Resolve Nuxt #shared imports and server entries with an absolute serverDir
   assert.deepEqual(counters, {
     ...baseCounters,
     dependencies: 1,
+    devDependencies: 1,
     binaries: 1,
     processed: 4,
     total: 4,

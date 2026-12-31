@@ -1,7 +1,8 @@
 {
   "name": "@plugins/nuxtjs-i18n",
   "scripts": {
-    "build": "nuxt build"
+    "build": "nuxt build",
+    "typecheck": "nuxt typecheck"
   },
   "dependencies": {
     "nuxt": "*",
