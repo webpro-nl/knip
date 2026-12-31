@@ -40,8 +40,6 @@ type ReporterDescription = Readonly<
 >;
 
 export type PlaywrightProject = {
-  name?: string;
-  use?: string;
   testDir?: string;
   testMatch?: string | RegExp | (string | RegExp)[]; // regexp not supported by Knip
   webServer?: TestConfigWebServer | TestConfigWebServer[];
