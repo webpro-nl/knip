@@ -14,14 +14,7 @@ test('Retain added, deleted, and modified files when a compiler interrupts a ses
   const modifiedPath = join(cwd, 'apple.ts');
 
   try {
-    const options = await createOptions({ cwd, isSession: true });
-    options.parsedConfig.compilers = {
-      foo: async (text: string) => {
-        const name = text.trim();
-        if (name === 'invalid') throw new Error('Invalid fruit');
-        return `import { fruit } from './${name}.ts'; console.log(fruit);`;
-      },
-    };
+    const options = await createOptions({ cwd, isSession: true, args: { config: 'knip-compilers.cjs' } });
     const session = await createSession(options);
     assert.deepEqual(Object.keys(session.getIssues().issues.files).sort(), ['banana.ts', 'cherry.ts']);
 

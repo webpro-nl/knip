@@ -3,15 +3,16 @@ import type { SubpathReferences } from '../graph/SubpathReferences.ts';
 import { invalidateCache } from '../graph-explorer/cache.ts';
 import type { CollectorIssues, IssueCollector } from '../IssueCollector.ts';
 import type { ProjectPrincipal } from '../ProjectPrincipal.ts';
-import type { ConfigurationFiles } from '../session/configuration.ts';
+import { type ConfigurationFiles, SessionConfigurationChangedError } from '../session/configuration.ts';
 import { getFileTopology, hasSameTopology, isIncrementalFile } from '../session/incremental.ts';
 import type { ModuleGraph } from '../types/module-graph.ts';
 import type { ApplyResult } from '../types/suppressions.ts';
 import type { MainOptions } from './create-options.ts';
 import { debugLog } from './debug.ts';
+import { isFile } from './fs.ts';
 import { resetGlobs } from './glob.ts';
 import { updateImportMap } from './module-graph.ts';
-import { toAbsolute, toRelative } from './path.ts';
+import { isInNodeModules, toAbsolute, toRelative } from './path.ts';
 import { clearModuleResolutionCaches } from '../typescript/resolve-module-names.ts';
 import { clearResolverCache } from './resolve.ts';
 
@@ -67,6 +68,7 @@ export const getSessionHandler = (
   const added = new Set<string>();
   const deleted = new Set<string>();
   const modified = new Set<string>();
+  let rebuildPath: string | undefined;
   if (configurationFiles) principal.collectConfigurationImports(configurationFiles);
 
   const processFileChanges = async (changes: WatchChange[]) => {
@@ -87,6 +89,12 @@ export const getSessionHandler = (
 
       const workspace = chief.findWorkspaceByFilePath(filePath);
       if (!workspace) continue;
+      if (change.type === 'added' && !isFile(filePath)) continue;
+
+      const isKnown = principal.projectPaths.has(filePath) || principal.resolvedFiles.has(filePath);
+      const isNew = !isKnown && !isInNodeModules(filePath) && principal.hasAcceptedExtension(filePath);
+      if ((change.type === 'added' && isNew) || (change.type === 'deleted' && isKnown)) rebuildPath = relativePath;
+      if (rebuildPath) throw new SessionConfigurationChangedError(rebuildPath);
       hasRelevantChanges = true;
 
       switch (change.type) {
