@@ -18,6 +18,7 @@ const mergeTrees = require('./lib/mixed');
 const globals = require('./lib/computed');
 const reporters = require('./lib/exposed');
 require('./cast');
+require('./interop.mjs');
 require('./passed');
 
 let sandboxContext;

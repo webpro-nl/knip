@@ -94,6 +94,21 @@ export const isReferenced = (
               break aliasImports;
             }
           }
+        } else if (exportId === 'default' && !node.exports.has('default')) {
+          if (
+            file.enumerated?.has('default') ||
+            file.enumerated?.has(`default.${OPAQUE}`) ||
+            file.refs?.has(`default.${id}`)
+          ) {
+            isReferenced = true;
+            break aliasImports;
+          }
+          for (const alias of aliases.keys()) {
+            if (file.refs?.has(`${alias}.${id}`)) {
+              isReferenced = true;
+              break aliasImports;
+            }
+          }
         }
       }
       if (hasCompleteResult()) return true;

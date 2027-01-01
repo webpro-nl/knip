@@ -385,7 +385,8 @@ class name. Knip recognizes the registration and considers the class used. See
 ### CommonJS member access
 
 Named exports read as a member of a `require`d variable
-(`const mod = require('./mod'); mod.fn()`) are traced, and so is destructuring
+(`const mod = require('./mod'); mod.fn()`) or of a default import in an ES
+Module (`import mod from './mod.cjs'`) are traced, and so is destructuring
 (`const { fn } = require('./mod')`). A few patterns are not traced, so those
 exports may be reported as unused. See [Working with CommonJS][41] for these
 patterns and the conventions that avoid false positives.

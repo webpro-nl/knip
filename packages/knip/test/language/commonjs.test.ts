@@ -18,6 +18,9 @@ test('Support CommonJS-style imports and exports (w/o tsconfig.json)', async () 
   assert.deepEqual(Object.keys(issues.exports['lib/shorthand.js']), ['convertObjectToString']);
   assert.deepEqual(Object.keys(issues.exports['lib/mixed.js']), ['overrideEmptyTree']);
   assert.deepEqual(Object.keys(issues.exports['lib/typed.ts']), ['warnForEdgeRuntime']);
+  assert.deepEqual(Object.keys(issues.exports['lib/default-members.cjs']), ['noop']);
+  assert(issues.exports['lib/default-object.mjs']['color']);
+  assert(issues.exports['lib/aliased-named.mjs']['color']);
   for (const form of ['argument', 'value', 'arrow', 'return', 'element', 'property', 'spread', 'keys']) {
     assert(!(`lib/passed-${form}.js` in issues.exports));
   }
@@ -36,9 +39,9 @@ test('Support CommonJS-style imports and exports (w/o tsconfig.json)', async () 
 
   assert.deepEqual(counters, {
     ...baseCounters,
-    exports: 9,
+    exports: 12,
     unlisted: 8,
-    processed: 30,
-    total: 30,
+    processed: 36,
+    total: 36,
   });
 });

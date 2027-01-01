@@ -9,11 +9,14 @@ const cwd = resolve('fixtures/imports/import-equals');
 
 test('Find used exports through import-equal NS.member access', async () => {
   const options = await createOptions({ cwd });
-  const { counters } = await main(options);
+  const { issues, counters } = await main(options);
+
+  assert.deepEqual(Object.keys(issues.exports['utils.ts']), ['parse']);
 
   assert.deepEqual(counters, {
     ...baseCounters,
-    processed: 3,
-    total: 3,
+    exports: 1,
+    processed: 4,
+    total: 4,
   });
 });

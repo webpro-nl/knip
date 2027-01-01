@@ -54,6 +54,14 @@ exports.getModuleContext = () => {};
   );
 
   assert.equal(
+    await readFile(join(cwd, 'lib/default-members.cjs'), 'utf8'),
+    `exports.isString = obj => typeof obj === 'string';
+exports.createMap = () => Object.create(null);
+
+`
+  );
+
+  assert.equal(
     await readFile(join(cwd, 'lib/passed-spread.js'), 'utf8'),
     `exports.bdd = () => {};
 exports.tdd = () => {};

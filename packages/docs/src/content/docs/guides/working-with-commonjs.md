@@ -63,13 +63,23 @@ let late;
 late = require('./common.js');
 ```
 
+Members read from a default import in an ES Module are traced as well:
+
+```js
+import common from './common.js';
+const runtime = [common.A, common.B];
+```
+
 Named exports may still be reported as unused when they are only read through:
 
 - A `require`d variable that is passed to a constructor (`new Registry(common)`)
   or used in a logical expression (`common || {}`).
 - Code located above the `require()` call, such as a function declared earlier
   in the file.
-- A default import in an ES Module (`import common from './common.js'`).
+- A default import that is passed on other than as a function argument, such as
+  `export { common }` or `{ ...common }`.
+- A default import of a module that also has a default export
+  (`module.exports = fn` next to `module.exports.A`).
 
 Not recommended per se, but the following import syntax also results in the
 named export `A` being used:
