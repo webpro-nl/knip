@@ -51,8 +51,8 @@ test('Find dependencies with the SvelteKit plugin (config in vite.config)', asyn
 
   assert.deepEqual(counters, {
     ...baseCounters,
-    processed: 7,
-    total: 7,
+    processed: 9,
+    total: 9,
   });
 });
 
