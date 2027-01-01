@@ -256,10 +256,10 @@ require more development efforts and maintenance. Time is limited and
 
 Knip discovers them from defaults, `package.json`, enabled plugins, source-code
 imports and resolution calls (`require.resolve`, `import.meta.resolve`,
-`new URL`, `new Worker`, `module.register`), and parsed scripts. See [Entry
-Files][16] for the complete list. Entry files are added to the module graph, and
-[module resolution][17] may result in more entry files recursively until none
-remain.
+`new URL`, `path.join(__dirname, …)`, `module.register`), and parsed scripts.
+See [Entry Files][16] for the complete list. Entry files are added to the module
+graph, and [module resolution][17] may result in more entry files recursively
+until none remain.
 
 ### What does Knip look for in source files?
 
@@ -271,8 +271,8 @@ Knip visits all nodes of the generated AST to find:
 - Accessed properties on namespace imports and re-exports to track individual
   export usage
 - Entry files from `require.resolve`, `import.meta.resolve`,
-  `new URL(specifier, import.meta.url)`, `new Worker(…)`, `child_process`
-  `fork`/`spawn`/`execFile`, and `module.register()`
+  `new URL(specifier, import.meta.url)`, `path.join(__dirname, …)`, and
+  `module.register()`
 - Scripts passed to the [script parser][13]: tagged `$` templates (`bun`,
   `execa`, `zx`) and `node:child_process`, `execa` and `nano-spawn` calls
 

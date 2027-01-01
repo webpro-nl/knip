@@ -164,9 +164,9 @@ execSync('eslint --cache');
 execFile('boxen', ['I ❤ unicorns']);
 ```
 
-This marks the `eslint` and `boxen` binaries as referenced. An inline
-`path.join(__dirname, …)` argument to `spawn`, `execFile` or `fork` is added as
-an entry file instead.
+This marks the `eslint` and `boxen` binaries as referenced. A path joined to the
+module directory, such as `path.join(__dirname, 'worker.js')`, is added as an
+entry file instead, as it is anywhere else in source code.
 
 `process.execPath` is read as `node`, so
 `spawn(process.execPath, ['worker.js'])` adds `worker.js` as an entry file.

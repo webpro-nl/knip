@@ -80,14 +80,11 @@ interface WalkContext {
   localRefs: Set<string> | undefined;
   destructuredExports: Set<string>;
   hasNodeModuleImport: boolean;
-  hasWorkerThreadsImport: boolean;
   hasChildProcessImport: boolean;
   childProcessNamespaces: ReadonlySet<string>;
   childProcessMethods: ReadonlyMap<string, string>;
   /** Local class names kept alive by a runtime registration (`customElements.define`, plugin-contributed `@customElement`). */
   registeredCustomElements: Set<string>;
-  hasPathJoinImport: boolean;
-  hasPathResolveImport: boolean;
   programFiles: Set<string>;
   entryFiles: Set<string>;
   handledImportExpressions: Set<number>;

@@ -1,12 +1,15 @@
 import type { Argument, CallExpression, Expression, NewExpression, VariableDeclarator } from 'oxc-parser';
-import { IMPORT_FLAGS, OPAQUE, SYMBOL_TYPE } from '../../constants.ts';
+import { DEFAULT_EXTENSIONS, IMPORT_FLAGS, OPAQUE, SYMBOL_TYPE } from '../../constants.ts';
 import { addValue } from '../../util/module-graph.ts';
 import { isStartsLikePackageName } from '../../util/modules.ts';
+import { basename, extname, isInNodeModules } from '../../util/path.ts';
 import {
-  getPathFromDirnameArgs,
+  getCalleeName,
+  getModuleDirPath,
   getSafeScriptFromArgs,
   getScriptFromArg,
   getStringValue,
+  isImportMeta,
   isStringLiteral,
 } from '../ast-nodes.ts';
 import { isShadowedIn } from './shadow.ts';
@@ -66,30 +69,16 @@ export function trackCustomElementRegistry(node: VariableDeclarator, s: WalkStat
   }
 }
 
-function extractInlineDirnamePath(node: any, s: WalkState): string | undefined {
-  if (node?.type !== 'CallExpression') return undefined;
-  const callee = node.callee;
-  let isPathHelper = false;
-  if (
-    callee?.type === 'MemberExpression' &&
-    !callee.computed &&
-    callee.object?.type === 'Identifier' &&
-    callee.object.name === 'path' &&
-    callee.property?.type === 'Identifier' &&
-    (callee.property.name === 'join' || callee.property.name === 'resolve')
-  ) {
-    isPathHelper = true;
-  } else if (callee?.type === 'Identifier') {
-    if (callee.name === 'join' && s.hasPathJoinImport) isPathHelper = true;
-    else if (callee.name === 'resolve' && s.hasPathResolveImport) isPathHelper = true;
-  }
-  if (!isPathHelper) return undefined;
-  const joined = getPathFromDirnameArgs(node.arguments);
-  if (joined === undefined) return undefined;
-  return joined.startsWith('.') || joined.startsWith('/') ? joined : `./${joined}`;
+/** The specifier of the JS/TS file that `join(__dirname, 'worker.js')` points at, unless that is the module itself */
+function getModuleDirSpecifier(node: CallExpression, s: WalkState): string | undefined {
+  const name = getCalleeName(node.callee);
+  if (name !== 'join' && name !== 'resolve') return;
+  const path = getModuleDirPath(node, s);
+  if (path === undefined || !DEFAULT_EXTENSIONS.has(extname(path)) || isInNodeModules(path)) return;
+  if (path !== basename(s.filePath)) return `./${path}`;
 }
 
-const CHILD_PROCESS_FILE_METHODS = new Set(['fork', 'spawn', 'spawnSync', 'execFile', 'execFileSync']);
+const CHILD_PROCESS_FILE_METHODS = new Set(['spawn', 'spawnSync', 'execFile', 'execFileSync']);
 const CHILD_PROCESS_COMMAND_METHODS = new Set(['exec', 'execSync']);
 
 function getChildProcessMethod(node: CallExpression, s: WalkState): string | undefined {
@@ -106,11 +95,7 @@ function getChildProcessMethod(node: CallExpression, s: WalkState): string | und
   return undefined;
 }
 
-const isImportMetaUrl = (node: Argument | undefined) =>
-  node?.type === 'MemberExpression' &&
-  !node.computed &&
-  node.object.type === 'MetaProperty' &&
-  node.property.name === 'url';
+const isImportMetaUrl = (node: Argument | undefined) => isImportMeta(node, 'url');
 
 function getNodeModuleMethod({ callee }: CallExpression): string | undefined {
   if (callee.type === 'Identifier') return callee.name;
@@ -193,6 +178,13 @@ export function handleCallExpression(node: CallExpression, s: WalkState) {
     return;
   }
 
+  const moduleDirSpecifier = getModuleDirSpecifier(node, s);
+  if (moduleDirSpecifier) {
+    const flags = IMPORT_FLAGS.ENTRY | IMPORT_FLAGS.OPTIONAL;
+    s.addImport(moduleDirSpecifier, undefined, undefined, undefined, node.start, flags);
+    return;
+  }
+
   if (s.hasNodeModuleImport && node.arguments.length >= 1 && isStringLiteral(node.arguments[0])) {
     const nodeModuleMethod = getNodeModuleMethod(node);
     const specifier = getStringValue(node.arguments[0])!;
@@ -218,17 +210,10 @@ export function handleCallExpression(node: CallExpression, s: WalkState) {
         return;
       }
       if (CHILD_PROCESS_FILE_METHODS.has(method)) {
-        const specifier = extractInlineDirnamePath(arg, s);
-        if (specifier) {
-          s.addImport(specifier, undefined, undefined, undefined, arg.start, IMPORT_FLAGS.ENTRY);
+        const script = getSafeScriptFromArgs(arg, node.arguments[1]);
+        if (script) {
+          s.scripts.add(script);
           return;
-        }
-        if (method !== 'fork') {
-          const script = getSafeScriptFromArgs(arg, node.arguments[1]);
-          if (script) {
-            s.scripts.add(script);
-            return;
-          }
         }
       }
     }
@@ -326,18 +311,5 @@ export function handleNewExpression(node: NewExpression, s: WalkState) {
         undefined,
         s.getJSDocTags(node.start)
       );
-    return;
-  }
-
-  if (
-    s.hasWorkerThreadsImport &&
-    node.callee.type === 'Identifier' &&
-    node.callee.name === 'Worker' &&
-    node.arguments.length >= 1
-  ) {
-    const specifier = extractInlineDirnamePath(node.arguments[0], s);
-    if (specifier) {
-      s.addImport(specifier, undefined, undefined, undefined, node.arguments[0].start, IMPORT_FLAGS.ENTRY);
-    }
   }
 }

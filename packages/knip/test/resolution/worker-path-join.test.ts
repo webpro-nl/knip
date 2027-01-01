@@ -7,22 +7,30 @@ import { resolve } from '../helpers/resolve.ts';
 
 const cwd = resolve('fixtures/resolution/worker-path-join');
 
-test('Resolve inline path.join(__dirname, ...) in Worker and child_process calls', async () => {
+test('Resolve paths joined to the module directory', async () => {
   const options = await createOptions({ cwd });
   const { counters, issues } = await main(options);
 
-  assert('workers/bound.js' in issues.files);
-  assert('scripts/bare.js' in issues.files);
-  assert('workers/not-dirname.js' in issues.files);
-  assert('workers/dynamic.js' in issues.files);
-  assert('workers/aliased-worker-class.js' in issues.files);
-  assert('scripts/aliased-path-helper.js' in issues.files);
-  assert.equal(Object.keys(issues.files).length, 6);
+  assert.deepEqual(Object.keys(issues.files).sort(), [
+    'plugins/index.js',
+    'scripts/aliased-path-helper.js',
+    'scripts/bare.js',
+    'scripts/function-const.js',
+    'scripts/other-base.js',
+    'scripts/other-name.js',
+    'scripts/shadowed.js',
+    'workers/absolute.js',
+    'workers/const-directory.js',
+    'workers/dynamic.js',
+    'workers/not-dirname.js',
+  ]);
+  assert(issues.exports['scripts/cli.mjs']['unused']);
 
   assert.deepEqual(counters, {
     ...baseCounters,
-    files: 6,
-    processed: 14,
-    total: 14,
+    files: 11,
+    exports: 1,
+    processed: 37,
+    total: 37,
   });
 });

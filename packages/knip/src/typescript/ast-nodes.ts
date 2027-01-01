@@ -8,10 +8,12 @@ import {
   visitorKeys,
 } from 'oxc-parser';
 import { DEFAULT_EXTENSIONS, FIX_FLAGS, SCRIPT_INTERPOLATION, SYMBOL_TYPE } from '../constants.ts';
-import { extname } from '../util/path.ts';
+import { basename, extname, normalize } from '../util/path.ts';
 import type { GetImportsAndExportsOptions, IgnoreExportsUsedInFile } from '../types/config.ts';
 import { timerify } from '../util/Performance.ts';
 import { EMPTY_TAGS } from './visitors/jsdoc.ts';
+import { isShadowedIn } from './visitors/shadow.ts';
+import type { WalkState } from './visitors/walk.ts';
 import type { Fix } from '../types/exports.ts';
 import type { SymbolType } from '../types/issues.ts';
 import type { ExportMember } from '../types/module-graph.ts';
@@ -89,16 +91,56 @@ export const getStringValue = (node: any): string | undefined => {
   return undefined;
 };
 
-/** The path that the arguments in `path.join(__dirname, 'a', 'b')` add to `__dirname` */
-export const getPathFromDirnameArgs = (args: any[]): string | undefined => {
-  if (args.length < 2 || args[0].type !== 'Identifier' || args[0].name !== '__dirname') return undefined;
-  const parts: string[] = [];
-  for (let i = 1; i < args.length; i++) {
-    const value = getStringValue(args[i]);
-    if (value === undefined) return undefined;
-    parts.push(value);
+export const isImportMeta = (node: any, name: string): boolean =>
+  node?.type === 'MemberExpression' &&
+  !node.computed &&
+  node.object.type === 'MetaProperty' &&
+  node.property.name === name;
+
+export const getCalleeName = (callee: any): string | undefined =>
+  callee.type === 'Identifier'
+    ? callee.name
+    : callee.type === 'MemberExpression' && !callee.computed
+      ? callee.property.name
+      : undefined;
+
+const getModuleUrlPath = (node: any, s?: WalkState): string | undefined => {
+  if (node.type !== 'NewExpression' || node.callee.type !== 'Identifier' || node.callee.name !== 'URL') return;
+  const [url, base] = node.arguments;
+  if (!base) return isImportMeta(url, 'url') && s ? basename(s.filePath) : undefined;
+  const value = isImportMeta(base, 'url') ? getStringValue(url) : undefined;
+  return value === undefined ? undefined : normalize(value);
+};
+
+/**
+ * The path from the directory of the module to what an expression points at: `__dirname`, `import.meta.dirname`,
+ * `dirname(fileURLToPath(import.meta.url))`, `fileURLToPath(new URL('..', import.meta.url))`, and a `join()` or
+ * `resolve()` of such a path with string literals. The module's own file name is known only during the walk.
+ */
+export const getModuleDirPath = (node: any, s?: WalkState): string | undefined => {
+  if (node.type === 'Identifier')
+    return node.name === '__dirname' && !(s && isShadowedIn(s, node.name, node.start)) ? '.' : undefined;
+  if (node.type === 'MemberExpression') {
+    if (isImportMeta(node, 'dirname')) return '.';
+    return !node.computed && node.property.name === 'pathname' ? getModuleUrlPath(node.object, s) : undefined;
   }
-  return parts.join('/').replace(/\/+/g, '/');
+  if (node.type !== 'CallExpression' || node.arguments.length === 0) return;
+  const name = getCalleeName(node.callee);
+  const args = node.arguments;
+  if (name === 'join' || name === 'resolve') {
+    let path = getModuleDirPath(args[0], s);
+    for (let i = 1; path !== undefined && i < args.length; i++) {
+      const segment = getStringValue(args[i]);
+      path = segment === undefined || segment.startsWith('/') ? undefined : `${path}/${segment}`;
+    }
+    return path === undefined ? undefined : normalize(path);
+  }
+  if (name === 'dirname') {
+    const path = getModuleDirPath(args[0], s);
+    return path === undefined ? undefined : normalize(`${path}/..`);
+  }
+  if (name === 'fileURLToPath')
+    return isImportMeta(args[0], 'url') ? s && basename(s.filePath) : getModuleUrlPath(args[0], s);
 };
 
 export const getScriptFromTemplate = (template: TemplateLiteral): string => {

@@ -86,8 +86,8 @@ Putting it together, Knip discovers entry files from:
 - `createRequire(import.meta.url)(…)` and
   `createRequire(import.meta.url).resolve(…)`
 - `new URL('./file.js', import.meta.url)`
-- `new Worker(…)` and `child_process` `fork`/`spawn`/`execFile` when the target
-  is `path.join(__dirname, …)`
+- Paths joined to the module directory: `path.join(__dirname, 'worker.js')`,
+  `path.resolve(import.meta.dirname, 'cli.ts')`
 - `module.register('./loader.js')` loader registration
 - Scripts the [script parser][4] extracts: `package.json` scripts, CI workflow
   `run` commands, and source-code calls (tagged `$` templates,

@@ -2,7 +2,7 @@ import type { CallExpression, Node, ParseResult, Program } from 'oxc-parser';
 import { Visitor } from 'oxc-parser';
 import stripJsonComments from 'strip-json-comments';
 import { extname, isInternal, join } from '../util/path.ts';
-import { _parseFile, getPathFromDirnameArgs, getStringValue } from './ast-nodes.ts';
+import { _parseFile, getModuleDirPath, getStringValue } from './ast-nodes.ts';
 
 export const getPropertyKey = (prop: any): string | undefined =>
   prop?.key?.type === 'Identifier' ? prop.key.name : getStringValue(prop?.key);
@@ -39,11 +39,7 @@ export const getImportMap = (program: Program) => {
 };
 
 const getDirnamePath = (node: any, dir: string) => {
-  if (node?.type !== 'CallExpression') return;
-  const { callee } = node;
-  const name = callee.type === 'MemberExpression' ? callee.property.name : callee.name;
-  if (name !== 'resolve' && name !== 'join') return;
-  const path = getPathFromDirnameArgs(node.arguments);
+  const path = node?.type === 'CallExpression' ? getModuleDirPath(node) : undefined;
   if (path !== undefined) return join(dir, path);
 };
 
