@@ -11,9 +11,9 @@ export const exec = (command: string | string[], options: { cwd: string; env?: N
     cwd: options.cwd,
     env: {
       ...process.env,
-      ...options.env,
       NO_COLOR: '1',
       FORCE_COLOR: undefined,
+      ...options.env,
     },
   });
 

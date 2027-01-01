@@ -1,3 +1,4 @@
+import { stripVTControlCharacters } from 'node:util';
 import { ISSUE_TYPE_TITLE } from '../constants.ts';
 import type { Entries } from '../types/entries.ts';
 import type { InternalReporterOptions } from '../types/issues.ts';
@@ -130,7 +131,7 @@ export default ({
       const hintPrinter = hintPrinters.get(hint.type);
       const message = hintPrinter?.print({ ...hint, filePath: file, configFilePath }) ?? '';
 
-      const hintMessage = `${message}: ${hint.identifier}`;
+      const hintMessage = stripVTControlCharacters(`${message}: ${hint.identifier}`);
 
       if (isTreatConfigHintsAsErrors) {
         core.error(hintMessage, {
