@@ -10,6 +10,7 @@
     "external-dep": "*"
   },
   "devDependencies": {
+    "@astrojs/check": "*",
     "publint": "*",
     "vite-plus": "*"
   }

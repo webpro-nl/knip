@@ -21,6 +21,7 @@ export default defineConfig({
         command: 'node scripts/build-sprite.ts',
       },
       fonts: 'node scripts/subset-fonts.ts',
+      typecheck: 'astro check',
       ...sharedTasks,
     },
   },
