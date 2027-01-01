@@ -1,4 +1,5 @@
 import type {
+  Class,
   ExportNamedDeclaration,
   ExportDefaultDeclaration,
   ModuleExportName,
@@ -12,7 +13,13 @@ import type { ExportMember } from '../../types/module-graph.ts';
 import type { SymbolType } from '../../types/issues.ts';
 import { addNsValue, addValue } from '../../util/module-graph.ts';
 import { unwrapExpression } from '../ast-helpers.ts';
-import { extractEnumMembers, extractNamespaceMembers, getStringValue, isStringLiteral } from '../ast-nodes.ts';
+import {
+  extractClassMembers,
+  extractEnumMembers,
+  extractNamespaceMembers,
+  getStringValue,
+  isStringLiteral,
+} from '../ast-nodes.ts';
 import { EMPTY_TAGS } from './jsdoc.ts';
 import type { WalkState } from './walk.ts';
 
@@ -201,6 +208,7 @@ export function handleExportNamed(node: ExportNamedDeclaration, s: WalkState) {
     } else if (decl.type === 'ClassDeclaration' && decl.id) {
       const fix = s.getFix(exportStart, exportStart + 7);
       s.addExport(decl.id.name, SYMBOL_TYPE.CLASS, decl.id.start, [], fix, false, s.getJSDocTags(exportStart));
+      addClassMembers(s, decl.id.name, decl);
       s.collectRefsInType(decl, decl.id.name, true);
     } else if (decl.type === 'TSTypeAliasDeclaration') {
       const fix = s.getTypeFix(exportStart, exportStart + 7);
@@ -269,6 +277,12 @@ export function handleExportNamed(node: ExportNamedDeclaration, s: WalkState) {
   }
 }
 
+const addClassMembers = (s: WalkState, identifier: string, decl: Class) => {
+  if (!s.options.isReportClassMembers) return;
+  const item = s.exports.get(identifier);
+  if (item) item.classMembers = extractClassMembers(decl, s.lineStarts, s.getJSDocTags);
+};
+
 export function handleExportDefault(node: ExportDefaultDeclaration, s: WalkState) {
   if (s.skipExports || s.isInNamespace(node)) return;
 
@@ -332,6 +346,7 @@ export function handleExportDefault(node: ExportDefaultDeclaration, s: WalkState
   }
 
   s.addExport('default', type, pos, members, fix, false, s.getJSDocTags(node.start), binding);
+  if (decl.type === 'ClassDeclaration') addClassMembers(s, 'default', decl);
 }
 
 export function handleExportAssignment(node: TSExportAssignment, s: WalkState) {

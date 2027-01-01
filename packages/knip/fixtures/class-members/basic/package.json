@@ -1,0 +1,17 @@
+{
+  "name": "@fixtures/class-members",
+  "dependencies": {
+    "react": "*"
+  },
+  "knip": {
+    "entry": [
+      "index.ts"
+    ],
+    "project": [
+      "*.ts"
+    ],
+    "include": [
+      "classMembers"
+    ]
+  }
+}

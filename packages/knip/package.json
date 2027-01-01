@@ -118,6 +118,14 @@
     "typescript": "7.1.2",
     "webpack": "^5.113.0"
   },
+  "peerDependencies": {
+    "typescript": ">=7.1.0"
+  },
+  "peerDependenciesMeta": {
+    "typescript": {
+      "optional": true
+    }
+  },
   "engines": {
     "node": "^20.19.0 || >=22.12.0"
   },

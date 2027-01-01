@@ -15,7 +15,7 @@ export class CacheConsultant<T> {
 
   constructor(name: string, options: MainOptions) {
     if (!options.isCache) return;
-    const cacheName = `${name.replace(/[^a-z0-9]/g, '-').replace(/-*$/, '')}-${options.isProduction ? '-prod' : ''}-${version}`;
+    const cacheName = `${name.replace(/[^a-z0-9]/g, '-').replace(/-*$/, '')}-${options.isProduction ? '-prod' : ''}${options.includedIssueTypes.classMembers ? '-class' : ''}-${version}`;
     this.cache = new FileEntryCache(cacheName, options.cacheLocation);
     this.getFileDescriptor = timerify(this.cache.getFileDescriptor.bind(this.cache));
     this.reconcile = timerify(this.cache.reconcile.bind(this.cache));

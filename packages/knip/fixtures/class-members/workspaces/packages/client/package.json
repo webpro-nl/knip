@@ -1,0 +1,1 @@
+{ "name": "@fixtures/client", "main": "src/index.ts", "dependencies": { "@fixtures/api": "workspace:*" } }

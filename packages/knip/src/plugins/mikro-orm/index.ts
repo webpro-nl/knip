@@ -112,6 +112,7 @@ const plugin: Plugin = {
   config,
   args,
   resolveConfig,
+  classMembers: { decorators: enablers },
 };
 
 export default plugin;

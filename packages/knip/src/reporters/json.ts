@@ -29,6 +29,7 @@ export type JSONReportEntry = {
   catalog?: Array<JSONReportItem>;
   catalogReferences?: Array<JSONReportItem>;
   cycles?: Array<Array<JSONReportItem>>;
+  classMembers?: Array<JSONReportItem>;
   dependencies?: Array<JSONReportItem>;
   devDependencies?: Array<JSONReportItem>;
   duplicates?: Array<Array<JSONReportItem>>;
@@ -71,6 +72,7 @@ export default async ({ report, issues, suppressedIssues, options, cwd, write }:
       ...(report.catalog && { catalog: [] }),
       ...(report.catalogReferences && { catalogReferences: [] }),
       ...(report.cycles && { cycles: [] }),
+      ...(report.classMembers && { classMembers: [] }),
       ...(report.dependencies && { dependencies: [] }),
       ...(report.devDependencies && { devDependencies: [] }),
       ...(report.duplicates && { duplicates: [] }),

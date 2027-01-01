@@ -3,6 +3,7 @@ import type { ConfigurationChief, Workspace } from '../ConfigurationChief.ts';
 import { getUnusedIgnorePatternHints, settleConfigurationHints } from '../configuration-hints.ts';
 import type { ConsoleStreamer } from '../ConsoleStreamer.ts';
 import type { DependencyDeputy } from '../DependencyDeputy.ts';
+import { Plugins } from '../plugins.ts';
 import { createGraphExplorer } from '../graph-explorer/explorer.ts';
 import {
   getIgnoredCycleImportFlags,
@@ -12,16 +13,18 @@ import {
 } from '../graph-explorer/utils.ts';
 import type { IssueCollector } from '../IssueCollector.ts';
 import traceReporter from '../reporters/trace.ts';
-import type { CyclesConfig, IgnoreExportsUsedInFile } from '../types/config.ts';
+import type { CyclesConfig, IgnoreExportsUsedInFile, IgnorePatterns } from '../types/config.ts';
+import type { PluginName } from '../types/PluginNames.ts';
 import type { Export, ExportMember, ImportMaps, ModuleGraph } from '../types/module-graph.ts';
 import { shouldCountRefs } from '../typescript/ast-nodes.ts';
+import type { ClassMemberCandidate } from '../typescript/class-members.ts';
 import type { MainOptions } from '../util/create-options.ts';
 import { getPackageNameFromModuleSpecifier } from '../util/modules.ts';
-import { isInNodeModules, relative } from '../util/path.ts';
+import { extname, isInNodeModules, join, relative } from '../util/path.ts';
 import { perfObserver, timerify } from '../util/Performance.ts';
 import { findMatch } from '../util/regex.ts';
 import { getShouldIgnoreHandler, getShouldIgnoreTagHandler, hasTag, isAlwaysIgnored } from '../util/tag.ts';
-import { IMPORT_FLAGS, INTERNAL_TAG } from '../constants.ts';
+import { DEFAULT_EXTENSIONS, IMPORT_FLAGS, INTERNAL_TAG } from '../constants.ts';
 import type { SubpathReferences } from './SubpathReferences.ts';
 
 interface AnalyzeOptions {
@@ -30,6 +33,7 @@ interface AnalyzeOptions {
   chief: ConfigurationChief;
   collector: IssueCollector;
   deputy: DependencyDeputy;
+  enabledPluginsStore: Map<string, PluginName[]>;
   entryPaths: Set<string>;
   graph: ModuleGraph;
   streamer: ConsoleStreamer;
@@ -64,6 +68,7 @@ export const analyze = async ({
   chief,
   collector,
   deputy,
+  enabledPluginsStore,
   entryPaths,
   graph,
   streamer,
@@ -151,6 +156,69 @@ export const analyze = async ({
     return { issueType, unusedMembers, ignoredMembers };
   };
 
+  const memberNames: IgnorePatterns = [];
+  const memberDecorators: IgnorePatterns = [];
+  if (options.includedIssueTypes.classMembers) {
+    for (const name of new Set([...enabledPluginsStore.values()].flat())) {
+      const { names, decorators } = Plugins[name].classMembers ?? {};
+      if (names) memberNames.push(...names);
+      if (decorators) memberDecorators.push(...decorators);
+    }
+  }
+
+  const addClassMembers = (
+    exportedItem: Export,
+    filePath: string,
+    identifier: string,
+    workspace: Workspace,
+    candidates: ClassMemberCandidate[]
+  ) => {
+    if (!exportedItem.classMembers?.length) return;
+    const registrars = new Set<string>();
+    for (const _import of graph.get(filePath)?.imports.external ?? []) {
+      if (!findMatch(memberDecorators, _import.specifier)) continue;
+      const name = _import.alias ?? _import.identifier;
+      if (name) registrars.add(name);
+    }
+    for (const member of exportedItem.classMembers) {
+      if (findMatch(workspace.ignoreMembers, member.identifier)) continue;
+      if (findMatch(memberNames, member.identifier)) continue;
+      if (shouldIgnore(member.jsDocTags) || shouldIgnoreTags(member.jsDocTags)) continue;
+      if (member.decorators.some(name => registrars.has(name))) continue;
+      candidates.push({ filePath, identifier, workspaceName: workspace.name, member });
+    }
+  };
+
+  const reportClassMembers = async (candidates: ClassMemberCandidate[]) => {
+    const programs = new Map<string, { tsConfigFilePath: string; filePaths: string[] }>();
+    for (const filePath of analyzedFiles) {
+      if (!DEFAULT_EXTENSIONS.has(extname(filePath))) continue;
+      const workspace = chief.findWorkspaceByFilePath(filePath);
+      if (!workspace) continue;
+      const program = programs.get(workspace.name);
+      if (program) program.filePaths.push(filePath);
+      else {
+        const tsConfigFilePath = join(workspace.dir, options.tsConfigFile ?? 'tsconfig.json');
+        programs.set(workspace.name, { tsConfigFilePath, filePaths: [filePath] });
+      }
+    }
+    const { findUnusedClassMembers } = await import('../typescript/class-members.ts');
+    const unused = await findUnusedClassMembers(candidates, programs.values(), graph);
+    for (const { filePath, identifier, workspaceName, member } of unused) {
+      collector.addIssue({
+        type: 'classMembers',
+        filePath,
+        workspace: workspaceName,
+        symbol: member.identifier,
+        parentSymbol: identifier,
+        pos: member.pos,
+        line: member.line,
+        col: member.col,
+        fixes: [],
+      });
+    }
+  };
+
   const addMemberTagHints = (members: ExportMember[], filePath: string, identifier: string) => {
     for (const member of members) {
       for (const tagName of member.jsDocTags) {
@@ -162,6 +230,8 @@ export const analyze = async ({
   };
 
   const analyzeGraph = timerify(async () => {
+    const classMembers: ClassMemberCandidate[] = [];
+
     if (options.isReportValues || options.isReportTypes) {
       streamer.cast('Connecting the dots');
 
@@ -243,6 +313,8 @@ export const analyze = async ({
               }
 
               if (isReferenced) {
+                addClassMembers(exportedItem, filePath, identifier, workspace, classMembers);
+
                 const memberIssues = getMemberIssues(exportedItem, filePath, identifier, workspace, importsForExport);
 
                 if (memberIssues) {
@@ -365,6 +437,8 @@ export const analyze = async ({
         }
       }
     }
+
+    if (classMembers.length > 0) await reportClassMembers(classMembers);
 
     if (options.isReportCycles) {
       const cyclesConfig = chief.config.cycles;

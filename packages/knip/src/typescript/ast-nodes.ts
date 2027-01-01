@@ -1,4 +1,6 @@
 import {
+  type Class,
+  type Expression,
   parseSync,
   rawTransferSupported,
   type TemplateLiteral,
@@ -14,7 +16,7 @@ import { timerify } from '../util/Performance.ts';
 import { EMPTY_TAGS } from './visitors/jsdoc.ts';
 import type { Fix } from '../types/exports.ts';
 import type { SymbolType } from '../types/issues.ts';
-import type { ExportMember } from '../types/module-graph.ts';
+import type { ClassMember, ExportMember } from '../types/module-graph.ts';
 
 const defaultParseOptions = {
   sourceType: 'unambiguous' as const,
@@ -492,6 +494,41 @@ export const collectAugmentationRefs = (node: TSModuleDeclaration): string[] => 
 
   return refs;
 };
+
+const getRootName = (node: Expression): string | undefined => {
+  if (node.type === 'Identifier') return node.name;
+  if (node.type === 'CallExpression') return getRootName(node.callee);
+  if (node.type === 'MemberExpression') return getRootName(node.object);
+};
+
+export function extractClassMembers(
+  decl: Class,
+  lineStarts: number[],
+  getJSDocTags: (start: number) => Set<string>
+): ClassMember[] {
+  const members: ClassMember[] = [];
+  const seen = new Set<string>();
+  for (const element of decl.body.body) {
+    if (element.type === 'StaticBlock' || element.type === 'TSIndexSignature') continue;
+    if (element.computed || element.accessibility === 'private') continue;
+    if ('declare' in element && element.declare) continue;
+    if ('kind' in element && element.kind === 'constructor') continue;
+    const { key } = element;
+    const identifier = key.type === 'Identifier' ? key.name : getStringValue(key);
+    if (identifier === undefined) continue;
+    const id = `${element.static}:${identifier}`;
+    if (seen.has(id)) continue;
+    seen.add(id);
+    const decorators: string[] = [];
+    for (const decorator of element.decorators) {
+      const name = getRootName(decorator.expression);
+      if (name) decorators.push(name);
+    }
+    const { line, col } = getLineAndCol(lineStarts, key.start);
+    members.push({ identifier, pos: key.start, line, col, decorators, jsDocTags: getJSDocTags(element.start) });
+  }
+  return members;
+}
 
 export function extractEnumMembers(
   decl: TSEnumDeclaration,

@@ -28,6 +28,7 @@ const plugin: Plugin = {
   title,
   enablers,
   registerVisitors,
+  classMembers: { decorators: [/^lit\//, 'lit-element', /^@lit\//] },
 };
 
 export default plugin;

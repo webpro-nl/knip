@@ -193,7 +193,8 @@ like so:
 ```
 
 This way, you can either focus on or ignore specific tagged exports with tags
-you define yourself. This also works for individual enum and namespace members.
+you define yourself. This also works for individual enum, namespace and class
+members.
 
 The default directive is `+` (include) and the `@` prefix is ignored, so the
 notation below is valid and will report only exports tagged `@lintignore` or
@@ -366,7 +367,7 @@ Also see [Unused dependencies][12].
 
 ### `ignoreMembers`
 
-Array of enum and namespace members to exclude from the report. Regular
+Array of enum, namespace and class members to exclude from the report. Regular
 expressions allowed. Example:
 
 ```json title="knip.json"

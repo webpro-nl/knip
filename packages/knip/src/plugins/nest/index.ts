@@ -15,6 +15,18 @@ const title = 'Nest';
 
 const enablers = [/^@nestjs\/.*/];
 
+// https://docs.nestjs.com/fundamentals/lifecycle-events
+const classMembers = {
+  names: [
+    'onModuleInit',
+    'onApplicationBootstrap',
+    'onModuleDestroy',
+    'beforeApplicationShutdown',
+    'onApplicationShutdown',
+  ],
+  decorators: [/^@nestjs\//, 'class-transformer', 'class-validator', 'typeorm'],
+};
+
 const config = ['nest-cli.json', '.nestcli.json', '.nest-cli.json', 'nest.json'];
 
 const entry = ['**/*.e2e-spec.{js,ts}'];
@@ -62,6 +74,7 @@ const plugin: Plugin = {
   entry,
   resolveConfig,
   args,
+  classMembers,
 };
 
 export default plugin;

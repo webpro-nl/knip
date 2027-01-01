@@ -24,6 +24,7 @@ Knip reports the following types of issues:
 | Exported types in used namespace     | Namespace with type is referenced, but not type itself     | 🔧 🟠 | `nsTypes`           |
 | Unused exported enum members         | Unable to find a reference to this enum member             | 🔧    | `enumMembers`       |
 | Unused exported namespace members    | Unable to find a reference to this namespace member        | 🔧    | `namespaceMembers`  |
+| Unused exported class members        | Unable to find a reference to this class member            | 🟠    | `classMembers`      |
 | Duplicate exports                    | This is exported more than once                            |       | `duplicates`        |
 | Circular dependencies                | These files (in)directly import each other at runtime      | 🟠    | `cycles`            |
 
@@ -44,8 +45,10 @@ Knip reports the following types of issues:
 4. The `types` issue type includes `enum`, `interface` and `type` exports.
 5. `cycles` defaults to the `warn` [rule][3] (reported, but not counted as an
    error). Set `rules.cycles` to `error` to fail on circular dependencies.
+6. `classMembers` requires `typescript` v7.1 or later ([details][5]).
 
 [1]: ../features/auto-fix.mdx
 [2]: ../features/rules-and-filters.md#filters
 [3]: ../features/rules-and-filters.md#rules
 [4]: ../features/production-mode.md#strict-mode
+[5]: ../guides/handling-issues.mdx#class-members

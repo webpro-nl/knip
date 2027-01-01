@@ -37,11 +37,14 @@ knip --include files --exclude enumMembers,duplicates
 The `nsExports` and `nsTypes` types are [off by default][2]. Including only
 those _adds_ them to the default report, rather than narrowing it to just those.
 
+`classMembers` is also off by default and [requires TypeScript][3].
+`--include classMembers` reports only unused class members.
+
 `cycles` is also off by default. `--include cycles` (or `"include": ["cycles"]`
 in configuration) reports only circular dependencies. Use it with the [cycles
-reporter][3] for a detailed tree view.
+reporter][4] for a detailed tree view.
 
-Also see the [list of issue types][4].
+Also see the [list of issue types][5].
 
 ### Shorthands
 
@@ -102,7 +105,7 @@ Notes:
 - The rules are modeled after the ESLint `rules` configuration, and could be
   extended in the future.
 
-Also see the [issue types overview][4].
+Also see the [issue types overview][5].
 
 ## Rules or filters?
 
@@ -117,5 +120,6 @@ fine-grained configuration.
 
 [1]: ../reference/jsdoc-tsdoc-tags.md
 [2]: ../guides/namespace-imports.md
-[3]: ./reporters.md#cycles
-[4]: ../reference/issue-types.md
+[3]: ../guides/handling-issues.mdx#class-members
+[4]: ./reporters.md#cycles
+[5]: ../reference/issue-types.md

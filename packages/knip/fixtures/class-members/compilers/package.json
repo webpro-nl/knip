@@ -1,0 +1,1 @@
+{ "name": "@fixtures/class-members-compilers", "dependencies": { "vue": "*" }, "knip": { "entry": ["index.ts"] } }

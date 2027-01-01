@@ -71,6 +71,13 @@ export interface Export extends Position {
   readonly fixes: Fixes;
   isReExport: boolean;
   isBindingReExport: boolean;
+  classMembers?: ClassMember[];
+}
+
+export interface ClassMember extends Position {
+  readonly identifier: Identifier;
+  readonly decorators: string[];
+  readonly jsDocTags: Tags;
 }
 
 export interface ExportMember extends Position {
