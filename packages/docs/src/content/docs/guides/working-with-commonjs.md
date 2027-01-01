@@ -37,20 +37,37 @@ module.exports = { A, B };
 Anything else assigned to `module.exports` is considered a default export, and
 should be imported as such.
 
-The following **default import** of the **named exports** above will result in
-all those exports reported as unused, even when referenced like below:
+Named exports are used when destructured, or when read as a member of the
+variable the module is assigned to:
 
 ```js
-const DefaultImport = require('./common.js');
-const runtime = [DefaultImport.A, DefaultImport.B];
+const { A } = require('./common.js');
+const common = require('./common.js');
+const runtime = [A, common.B];
 ```
 
-Instead, do this:
+When that variable is passed on as a whole, all exports of the module are
+considered used:
 
 ```js
-const { A, B } = require('./common.js');
-const runtime = [A, B];
+const common = require('./common.js');
+register(common);
 ```
+
+Named exports may still be reported as unused when they are only read through:
+
+- A variable that is assigned after its declaration
+  (`common = require('./common.js')`).
+- A variable that is assigned one of two modules
+  (`isDev ? require('./dev.js') : require('./prod.js')` or
+  `require('./local.js') || require('./default.js')`).
+- A `require`d variable that is passed to a constructor (`new Registry(common)`)
+  or used in a logical expression (`common || {}`).
+- Code located above the `require()` call, such as a function declared earlier
+  in the file.
+- A `require()` call that is passed on directly, such as
+  `register(require('./common.js'))`.
+- A default import in an ES Module (`import common from './common.js'`).
 
 Not recommended per se, but the following import syntax also results in the
 named export `A` being used:

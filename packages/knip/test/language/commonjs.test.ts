@@ -14,6 +14,10 @@ test('Support CommonJS-style imports and exports (w/o tsconfig.json)', async () 
   assert(issues.exports['dir/exports.js']['unused']);
   assert(issues.exports['dir/mod1.js']['identifier2']);
   assert(issues.exports['dir/members.js']['unusedMember']);
+  assert.deepEqual(Object.keys(issues.exports['lib/assigned.js']), ['slug', 'clamp']);
+  assert.deepEqual(Object.keys(issues.exports['lib/shorthand.js']), ['convertObjectToString']);
+  assert.deepEqual(Object.keys(issues.exports['lib/mixed.js']), ['overrideEmptyTree']);
+  assert.deepEqual(Object.keys(issues.exports['lib/typed.ts']), ['warnForEdgeRuntime']);
 
   assert(issues.unlisted['index.js']['side-effects']);
   assert(issues.unlisted['index.js']['aliased-binding']);
@@ -26,9 +30,9 @@ test('Support CommonJS-style imports and exports (w/o tsconfig.json)', async () 
 
   assert.deepEqual(counters, {
     ...baseCounters,
-    exports: 3,
+    exports: 8,
     unlisted: 8,
-    processed: 9,
-    total: 9,
+    processed: 16,
+    total: 16,
   });
 });

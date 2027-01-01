@@ -12,6 +12,12 @@ const assigned = require('./dir/members').assigned;
 const inArray = [require('./dir/members').inArray];
 require('./dir/members').called();
 const computed = require('./dir/members')['computed'];
+const utils = require('./lib/assigned');
+const emberAppUtils = require('./lib/shorthand');
+const mergeTrees = require('./lib/mixed');
+const globals = require('./lib/computed');
+const reporters = require('./lib/exposed');
+require('./cast');
 
 const dynamicRequire = value => {
   return require(`./dir/${value}`);
@@ -49,6 +55,15 @@ const staticResolve3 = () => {
 const dynamicResolve = () => {
   return require.resolve(path.join(process.cwd(), 'package.json'));
 };
+
+const shadowed = utils => utils.clamp(1, [0, 2]);
+
+const latestGlobals = ecmaVersion => globals[`es${ecmaVersion}`];
+
+utils.isString(utils.missing);
+emberAppUtils.normalizeUrl('/');
+mergeTrees.isEmptyTree(mergeTrees([]));
+exports.reporters = reporters;
 
 renamed;
 defaultName;

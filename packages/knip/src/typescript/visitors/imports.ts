@@ -132,7 +132,7 @@ export function handleVariableDeclarator(node: VariableDeclarator, isVar: boolea
         }
       }
     } else if (node.id.type === 'Identifier') {
-      s.addImport(
+      const filePath = s.addImport(
         specifier,
         'default',
         node.id.name,
@@ -142,6 +142,7 @@ export function handleVariableDeclarator(node: VariableDeclarator, isVar: boolea
         undefined,
         reqTags
       );
+      if (filePath) setDynamicNamespace(node.id.name, filePath, getBlockScope(s), isVar, s);
     } else {
       s.addImport(
         specifier,

@@ -12,11 +12,12 @@ test('Find unused exports respecting an ignoreExportsUsedInFile (re-export of un
   const { issues, counters } = await main(options);
 
   assert('grape' in issues.exports['barrel.ts']);
+  assert('fruits' in issues.exports['basket.cjs']);
 
   assert.deepEqual(counters, {
     ...baseCounters,
-    exports: 1,
-    processed: 3,
-    total: 3,
+    exports: 2,
+    processed: 4,
+    total: 4,
   });
 });
