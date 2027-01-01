@@ -14,8 +14,8 @@ test('Resolve statically analyzable node:fs/promises glob patterns as entry file
   assert.deepEqual(counters, {
     ...baseCounters,
     files: 7,
-    processed: 13,
-    total: 13,
+    processed: 14,
+    total: 14,
   });
 
   // Unsupported forms remain uncredited
@@ -30,6 +30,7 @@ test('Resolve statically analyzable node:fs/promises glob patterns as entry file
   // Supported forms are credited
   assert(!('migrations/one.ts' in issues.files));
   assert(!('root/one.ts' in issues.files));
+  assert(!('seeds/one.ts' in issues.files));
   assert(!('workspace-cwd/one.ts' in issues.files));
   assert(!('workspace-default/one.ts' in issues.files));
 });
