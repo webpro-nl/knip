@@ -1079,10 +1079,10 @@ function walkAST(program: Program, sourceText: string, filePath: string, hasModu
   while (state.pendingCallRefs.length > 0 || state.pendingMemberCallRefs.length > 0) {
     while (state.pendingCallRefs.length > 0) {
       const { name, exportName, seen, kind } = state.pendingCallRefs.pop()!;
-      const key = `${kind}:${name}`;
-      if (seen.has(key)) continue;
       const decl = state.localDeclarations.get(name);
       if (!decl) continue;
+      const key = `${kind}:${name}`;
+      if (seen.has(key)) continue;
       seen.add(key);
       if (kind === 'callee') _collectRefsInCallResult(decl, exportName, seen);
       else _collectRefsInType(decl, exportName, true, seen);
