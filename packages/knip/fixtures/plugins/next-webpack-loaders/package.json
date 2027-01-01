@@ -1,0 +1,13 @@
+{
+  "name": "@plugins/next-webpack-loaders",
+  "devDependencies": {
+    "@svgr/webpack": "*",
+    "esbuild-loader": "*",
+    "file-loader": "*",
+    "markdown-loader": "*",
+    "next": "*",
+    "raw-loader": "*",
+    "unused-loader": "*",
+    "yaml-loader": "*"
+  }
+}
