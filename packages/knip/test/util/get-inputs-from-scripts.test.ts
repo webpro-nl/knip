@@ -32,6 +32,7 @@ type T = (
     cwd?: string;
     containingFilePath?: string;
     manifestDir?: string;
+    activeScript?: { name: string; dir: string };
     manifest?: Manifest;
     getManifest?: (dir: string) => Manifest | undefined;
   }
@@ -442,6 +443,14 @@ test('getInputsFromScripts (bun)', () => {
   t('bun check --no-script -p tsconfig.test.json', [toBinary('bun'), toConfig('typescript', 'tsconfig.test.json', { dir: cwd })], withCheck);
   t('bun check --no-script --cwd packages/app -p tests', [toBinary('bun'), toConfig('typescript', 'tests/tsconfig.json', { dir: join(cwd, 'packages/app') })], withCheck);
   t('bun --no-script check -p tsconfig.test.json', [toBinary('bun'), toConfig('typescript', 'tsconfig.test.json', { dir: cwd })], withCheck);
+  t('bun check -p tsconfig.test.json', [toBinary('bun'), toConfig('typescript', 'tsconfig.test.json', { dir: cwd })], {
+    ...withCheck,
+    activeScript: { name: 'check', dir: cwd },
+  });
+  t('bun check -p tsconfig.test.json', [toBinary('bun'), toBinary('node')], {
+    ...withCheck,
+    activeScript: { name: 'lint', dir: cwd },
+  });
   t('bun check --cwd packages/app -p tsconfig.test.json', [toBinary('bun'), toBinary('node'), toEntryPath('./script.js', opt)], {
     cwd,
     manifest: createManifest({ scripts: { check: 'node ./script.js' } }),

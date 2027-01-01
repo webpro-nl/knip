@@ -122,13 +122,16 @@ export const resolve: BinaryResolver = (_binary, words, options) => {
   }
 
   const manifest = (dir && options.getManifest(dir)) || options.manifest;
+  const manifestDir = dir && options.getManifest(dir) ? dir : (options.manifestDir ?? options.cwd);
   const opts = dir ? { cwd: dir, manifest } : {};
   if (command === 'x') return [binary, ...resolveX(words.slice(commandIndex + 1), options)];
   const separator = words.findIndex(word => word.value === '--');
   const noScript =
     command === 'check' &&
     (separator === -1 ? words : words.slice(0, separator)).some(word => word.value === '--no-script');
-  if (manifest.scriptNames.has(name) && !noScript) {
+  const active = options.activeScript;
+  const ownCheckScript = command === 'check' && active?.name === 'check' && active.dir === manifestDir;
+  if (manifest.scriptNames.has(name) && !noScript && !ownCheckScript) {
     const args = argsAfter(words.slice(index), name);
     return withBinary(expandScript(name, args, manifest.scripts, options, opts) ?? []);
   }

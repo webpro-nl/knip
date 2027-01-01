@@ -1,5 +1,7 @@
 {
   "compilerOptions": {
-    "types": ["@types/last-only"]
+    "types": [
+      "vitest/globals"
+    ]
   }
 }

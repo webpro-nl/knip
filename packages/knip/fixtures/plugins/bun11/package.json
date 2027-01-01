@@ -7,9 +7,9 @@
     "typecheck:last": "bun check -p tsconfig.discarded.json --project=tsconfig.last.json"
   },
   "devDependencies": {
-    "@types/app-only": "*",
-    "@types/last-only": "*",
+    "@types/node": "*",
     "bun-types": "*",
-    "vite": "*"
+    "vite": "*",
+    "vitest": "*"
   }
 }

@@ -1,0 +1,10 @@
+{
+  "name": "@plugins/bun13",
+  "scripts": {
+    "check": "bun check -p frontend && bun check -p webkit"
+  },
+  "devDependencies": {
+    "@types/node": "*",
+    "vitest": "*"
+  }
+}

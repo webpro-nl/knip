@@ -5,8 +5,17 @@ import { timerify } from '../util/Performance.ts';
 import { getDependenciesFromScript } from './bash-parser.ts';
 
 const getInputsFromScripts: GetInputsFromScripts = (npmScripts, options) => {
-  const scripts = typeof npmScripts === 'string' ? [npmScripts] : Array.from(npmScripts);
-  const results = scripts.flatMap(script => getDependenciesFromScript(script, options));
+  const results =
+    typeof npmScripts === 'string'
+      ? getDependenciesFromScript(npmScripts, options)
+      : Array.isArray(npmScripts) || npmScripts instanceof Set
+        ? Array.from(npmScripts).flatMap(script => getDependenciesFromScript(script, options))
+        : Object.entries(npmScripts).flatMap(([name, script]) =>
+            getDependenciesFromScript(script, {
+              ...options,
+              activeScript: { name, dir: options.manifestDir ?? options.cwd },
+            })
+          );
   const inputs = new Set<Input>();
 
   for (const input of results) {

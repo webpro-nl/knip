@@ -53,7 +53,7 @@ export const run = async (options: MainOptions) => {
     if (includedWorkspaceNames.has(name)) continue;
 
     const manifest = createManifest(workspace.manifest);
-    const inputs = _getInputsFromScripts(Object.values(manifest.scripts ?? {}), {
+    const inputs = _getInputsFromScripts(manifest.scripts ?? {}, {
       cwd: workspace.dir,
       rootCwd: options.cwd,
       containingFilePath: workspace.manifestPath,

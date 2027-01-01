@@ -1,5 +1,7 @@
 {
   "compilerOptions": {
-    "types": ["@types/app-only"]
+    "types": [
+      "node"
+    ]
   }
 }
