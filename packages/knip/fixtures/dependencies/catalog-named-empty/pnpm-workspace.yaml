@@ -3,6 +3,8 @@ packages:
 
 catalogs:
   dev:
+  default:
+    vue: ^3.0.0
   prod:
     express: ^4.18.0
     lodash: ^4.17.21

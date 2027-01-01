@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readFile, rm } from 'node:fs/promises';
 import { test } from 'node:test';
 import { main } from '../../src/index.ts';
 import { join } from '../../src/util/path.ts';
@@ -43,6 +43,29 @@ catalogs:
 
 overrides:
   '@nu/xt@^3': 'catalog:frontend'
+`
+  );
+});
+
+test('Keep an empty catalogs.default after removing its last entry', async t => {
+  const cwd = await copyFixture('fixtures/dependencies/catalog-named-empty');
+  t.after(() => rm(cwd, { recursive: true, force: true }));
+  const options = await createOptions({ cwd, isFix: true, fixTypes: ['catalog'] });
+  const { issues, counters } = await main(options);
+
+  assert(issues.catalog['pnpm-workspace.yaml']['default.vue'].isFixed);
+  assert.equal(counters.catalog, 0);
+  assert.equal(
+    await readFile(join(cwd, 'pnpm-workspace.yaml'), 'utf8'),
+    `packages:
+  - 'packages/*'
+
+catalogs:
+  dev:
+  default:
+    {}
+  prod:
+    express: ^4.18.0
 `
   );
 });
