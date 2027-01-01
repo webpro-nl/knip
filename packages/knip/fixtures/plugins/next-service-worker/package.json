@@ -1,0 +1,6 @@
+{
+  "name": "@plugins/next-service-worker",
+  "dependencies": {
+    "next": "*"
+  }
+}

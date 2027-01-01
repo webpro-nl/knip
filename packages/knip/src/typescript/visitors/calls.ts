@@ -123,6 +123,14 @@ function isInlineRequire(callee: Expression): boolean {
   );
 }
 
+const isServiceWorkerRegister = (callee: Expression) =>
+  callee.type === 'MemberExpression' &&
+  !callee.computed &&
+  callee.property.name === 'register' &&
+  callee.object.type === 'MemberExpression' &&
+  !callee.object.computed &&
+  callee.object.property.name === 'serviceWorker';
+
 export function handleCallExpression(node: CallExpression, s: WalkState) {
   if (node.arguments.length >= 2) {
     const registered = getRegisteredCustomElement(node, s);
@@ -182,6 +190,19 @@ export function handleCallExpression(node: CallExpression, s: WalkState) {
     const specifier = getStringValue(node.arguments[0])!;
     s.addImport(specifier, undefined, undefined, undefined, node.arguments[0].start, IMPORT_FLAGS.ENTRY);
     return;
+  }
+
+  if (isServiceWorkerRegister(node.callee) && isStringLiteral(node.arguments[0])) {
+    const specifier = getStringValue(node.arguments[0])!.replace(/\?.*/, '');
+    if (specifier.startsWith('/'))
+      s.addImport(
+        specifier,
+        undefined,
+        undefined,
+        undefined,
+        node.arguments[0].start,
+        IMPORT_FLAGS.ENTRY | IMPORT_FLAGS.OPTIONAL
+      );
   }
 
   if (s.hasNodeModuleImport && node.arguments.length >= 1 && isStringLiteral(node.arguments[0])) {

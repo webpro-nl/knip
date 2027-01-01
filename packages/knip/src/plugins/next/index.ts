@@ -271,7 +271,7 @@ const useDefaultEntries = (dir: string, rootCwd: string) => {
 const providedModules = ['client-only', 'server-only'];
 
 const resolve: Resolve = ({ configArgs, config, cwd, rootCwd, manifest }) => {
-  const inputs: Input[] = [];
+  const inputs: Input[] = [toAlias('/*', ['./public/*'])];
   for (const id of providedModules) {
     if (!manifest.allDependencies.has(id)) inputs.push(toIgnore(id, 'unlisted'));
   }

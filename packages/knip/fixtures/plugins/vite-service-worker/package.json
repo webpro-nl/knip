@@ -1,0 +1,6 @@
+{
+  "name": "@plugins/vite-service-worker",
+  "dependencies": {
+    "vite": "*"
+  }
+}
