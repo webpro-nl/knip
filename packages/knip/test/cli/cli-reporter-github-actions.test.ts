@@ -202,6 +202,17 @@ test('knip --reporter github-actions (treatConfigHintsAsErrors: true)', () => {
   assert.equal(actual, expected);
 });
 
+test('knip --reporter github-actions (configuration hints without colors)', () => {
+  const actual = exec('knip --reporter github-actions', {
+    cwd: treatConfigHintsAsErrors2Cwd,
+    env: { NO_COLOR: undefined, FORCE_COLOR: '1' },
+  }).stdout;
+  const expected = `Configuration hints (1)
+::error file=package.json,line=1,endLine=1,col=1,endColumn=1,title=✂️ Knip / Configuration hints::Remove from package.json → knip → ignoreDependencies: bananas`;
+  if (actual !== expected) showDiff(actual, expected);
+  assert.equal(actual, expected);
+});
+
 const treatTagHintsAsErrorsCwd = resolve('fixtures/treat-tag-hints-as-errors');
 
 test('knip --reporter github-actions --treat-tag-hints-as-errors', () => {
