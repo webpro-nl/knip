@@ -76,7 +76,7 @@ const getInputs = (
   const extensions = pageExtensions.length > 0 ? pageExtensions : defaultPageExtensions;
   const patterns = [...getEntryFilePatterns(extensions, configFileDir), 'next-env.d.ts'];
   const inputs = patterns.map(id => toEntry(join(configFileDir, id), { production: true }));
-  for (const loader of loaders) inputs.push(toModule(loader));
+  for (const loader of loaders) inputs.push(toModule(loader.replace(/\?.*/, '')));
   for (const target of aliasTargets) {
     if (target.startsWith('@vercel/turbopack-next/')) continue;
     if (target.includes('*') && !getPackageNameFromModuleSpecifier(target)) continue;
@@ -222,8 +222,16 @@ const resolveFromAST: ResolveFromAST = (program, { configFileDir }) => {
     }
   };
 
+  let webpack: Expression | undefined;
+
   const visitor = new Visitor({
     ObjectExpression(node) {
+      if (webpack && node.start > webpack.start && node.end < webpack.end) {
+        collectLoaders(findProperty(node, 'use'));
+        if (findProperty(node, 'test')) collectLoaders(node);
+        return;
+      }
+      webpack = findProperty(node, 'webpack') ?? webpack;
       for (const extension of getPropertyValues(node, 'pageExtensions')) pageExtensions.add(extension);
       const turbopack = findProperty(node, 'turbopack');
       const turbo = findProperty(findProperty(node, 'experimental'), 'turbo');
@@ -292,7 +300,8 @@ const args: Args = {
 
 const note = `Knip loads \`next.config.*\` to read Turbopack loaders and alias targets, the custom image loader
 (\`images.loaderFile\`) and cache handlers (\`cacheHandler\`, \`cacheHandlers\`) from the composed configuration,
-including values a shared configuration factory adds. A configuration file that fails to load is analyzed statically.`;
+including values a shared configuration factory adds. A configuration file that fails to load is analyzed statically.
+Loaders in the \`webpack\` function are read from the source, the function itself is not called.`;
 
 /** @public */
 export const docs = { note };
