@@ -248,6 +248,11 @@ Issue-type items are objects with position info:
 
 See [Issue types][11] for the full set of issue-type keys.
 
+Configuration hints are part of the report: `configurationHints` holds their
+`type`, `identifier`, `message` and the `filePath` they point at. `compact`,
+`markdown`, `codeclimate` and `sarif` include them too, and `--no-config-hints`
+leaves them out everywhere.
+
 For a typed object instead of JSON to parse, write a [custom reporter][15].
 Coding agents can also call Knip through the [MCP server][16], which returns
 structured results and configuration hints directly.
