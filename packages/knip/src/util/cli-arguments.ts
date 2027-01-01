@@ -87,7 +87,7 @@ $ knip --workspace @myorg/* --workspace '!@myorg/legacy'
 $ knip --workspace './apps/*' --workspace '@shared/utils'
 $ knip -c ./config/knip.json --reporter compact
 $ knip --reporter codeowners --reporter-options '{"path":".github/CODEOWNERS"}'
-$ knip --reporter symbols --reporter json --output-file json=knip.json
+$ knip --reporter symbols --reporter json --output-file json=knip-report.json
 $ knip --tags=-lintignore
 
 Website: https://knip.dev`;
