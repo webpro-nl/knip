@@ -731,6 +731,10 @@
           "title": "lefthook plugin configuration (https://knip.dev/reference/plugins/lefthook)",
           "$ref": "#/definitions/plugin"
         },
+        "lighthouse-ci": {
+          "title": "lighthouse-ci plugin configuration (https://knip.dev/reference/plugins/lighthouse-ci)",
+          "$ref": "#/definitions/plugin"
+        },
         "lingui": {
           "title": "lingui plugin configuration (https://knip.dev/reference/plugins/lingui)",
           "$ref": "#/definitions/plugin"

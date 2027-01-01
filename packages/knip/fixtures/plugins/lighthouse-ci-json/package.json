@@ -1,0 +1,9 @@
+{
+  "name": "@plugins/lighthouse-ci-json",
+  "scripts": {
+    "lighthouse": "lhci autorun"
+  },
+  "devDependencies": {
+    "@lhci/cli": "*"
+  }
+}

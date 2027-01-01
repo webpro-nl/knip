@@ -74,6 +74,7 @@ export type PluginName =
   | 'ladle'
   | 'laravel-vite-plugin'
   | 'lefthook'
+  | 'lighthouse-ci'
   | 'lingui'
   | 'lint-staged'
   | 'linthtml'
@@ -310,6 +311,7 @@ export const pluginNames = [
   'ladle',
   'laravel-vite-plugin',
   'lefthook',
+  'lighthouse-ci',
   'lingui',
   'lint-staged',
   'linthtml',

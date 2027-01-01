@@ -1,0 +1,12 @@
+{
+  "name": "@plugins/lighthouse-ci",
+  "scripts": {
+    "lighthouse": "lhci autorun",
+    "lighthouse:mobile": "lhci autorun --config=config/lighthouse-mobile.cjs"
+  },
+  "devDependencies": {
+    "@lhci/cli": "*",
+    "http-server": "*",
+    "puppeteer": "*"
+  }
+}
