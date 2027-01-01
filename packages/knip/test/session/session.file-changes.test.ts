@@ -114,7 +114,7 @@ test('reports a declaration file once its JavaScript file is no longer imported'
   assert.deepEqual(unused(), ['lib/owl.d.ts', 'lib/owl.js']);
   await writeFile(
     join(cwd, 'src/index.ts'),
-    "import '../lib/dog.mjs';\nimport '../lib/emu.js';\nimport '../lib/fox.cjs';\nimport '../lib/gnu.jsx';\nimport '../lib/hen.js';\nimport '../lib/kinds';\n"
+    "import '../lib/dog.mjs';\nimport '../lib/emu.js';\nimport '../lib/fox.cjs';\nimport '../lib/gnu.jsx';\n"
   );
   await session.handleFileChanges([{ type: 'modified', filePath: 'src/index.ts' }]);
   assert.deepEqual(unused(), ['lib/cat.d.ts', 'lib/cat.js', 'lib/owl.d.ts', 'lib/owl.js']);

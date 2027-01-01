@@ -23,7 +23,6 @@ import { SourceFileManager } from './typescript/SourceFileManager.ts';
 import { compact } from './util/array.ts';
 import type { MainOptions } from './util/create-options.ts';
 import { debugLog } from './util/debug.ts';
-import { declarationExtensionMap } from './util/package-json.ts';
 import { timerify } from './util/Performance.ts';
 import { extname, isInNodeModules, toAbsolute } from './util/path.ts';
 import type { ToSourceFilePath, WorkspacePackageTargetHandler } from './util/to-source-path.ts';
@@ -209,14 +208,6 @@ export class ProjectPrincipal {
     this.onPathAdded?.(filePath);
   }
 
-  private claimDeclarationFile(filePath: string) {
-    const ext = extname(filePath);
-    const declarationExtension = declarationExtensionMap.get(ext);
-    if (!declarationExtension) return;
-    const declarationPath = filePath.slice(0, -ext.length) + declarationExtension;
-    if (this.projectPaths.has(declarationPath)) this.claimEntryPath(declarationPath);
-  }
-
   releaseEntryClaims() {
     for (const [filePath, isProjectPath] of this.claimedEntryPaths) {
       this.entryPaths.delete(filePath);
@@ -265,7 +256,6 @@ export class ProjectPrincipal {
     try {
       for (let i = 0; i < queue.length; i++) {
         const filePath = queue[i];
-        this.claimDeclarationFile(filePath);
         const isProjectPath = this.projectPaths.has(filePath);
         if (!isProjectPath) extracted.add(filePath);
 
@@ -316,7 +306,6 @@ export class ProjectPrincipal {
 
     try {
       for (const filePath of visited) {
-        this.claimDeclarationFile(filePath);
         const loaded = this.fileManager.loadSourceText(filePath);
         const sourceText = typeof loaded === 'string' ? loaded : await loaded;
         if (!sourceText) continue;

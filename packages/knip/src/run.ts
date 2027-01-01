@@ -120,6 +120,7 @@ export const run = async (options: MainOptions) => {
     deputy,
     entryPaths,
     graph,
+    principal,
     streamer,
     subpathReferences,
     unreferencedFiles,
