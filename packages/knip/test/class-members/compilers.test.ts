@@ -13,11 +13,13 @@ test('Find class members used in non-TypeScript files', { skip }, async () => {
   const { issues, counters } = await main(options);
 
   assert(issues.classMembers['store.ts']['Store.unused']);
+  assert(issues.classMembers['store.ts']['Store.unusedInStyle']);
+  assert(issues.classMembers['store.ts']['Store.unusedInText']);
 
   assert.deepEqual(counters, {
     ...baseCounters,
-    classMembers: 1,
-    processed: 3,
-    total: 3,
+    classMembers: 3,
+    processed: 6,
+    total: 6,
   });
 });

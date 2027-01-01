@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import type { Node } from 'typescript/ast';
 import type { NodeHandle, Project, Type } from 'typescript/async';
+import { fencedCodeBlockMatcher, frontmatterMatcher, inlineCodeMatcher } from '../compilers/compilers.ts';
 import { DEFAULT_EXTENSIONS } from '../constants.ts';
 import type { ClassMember, ModuleGraph } from '../types/module-graph.ts';
 import { ConfigurationError } from '../util/errors.ts';
@@ -22,6 +23,9 @@ interface ProgramInput {
 }
 
 const wordPattern = /[\p{ID_Start}$_][\p{ID_Continue}$]*/gu;
+
+// Mostly prose or styles, can only use members if it imports code
+const textPattern = /\.(mdx?|css|scss|sass|less|styl|stylus)$/;
 
 const assignmentPattern = /^\s*=(?![=>])/;
 
@@ -59,8 +63,30 @@ const someAsync = async (handles: readonly NodeHandle[], predicate: (handle: Nod
 
 const getKey = (handle: NodeHandle) => `${handle.path}:${handle.index}`;
 
+/** Keep `{expressions}` and import/export statements, drop prose and code examples. */
+const getMarkdownCode = (sourceText: string) => {
+  const text = sourceText
+    .replace(frontmatterMatcher, '')
+    .replace(fencedCodeBlockMatcher, '')
+    .replace(inlineCodeMatcher, '');
+  let code = '';
+  let depth = 0;
+  for (const block of text.split(/\n\s*\n/)) {
+    const isStatement = /^\s*(import|export)\b/.test(block);
+    for (const char of block) {
+      if (char === '{') depth++;
+      code += isStatement || depth > 0 ? char : ' ';
+      if (char === '}' && depth > 0) depth--;
+    }
+    code += '\n';
+  }
+  return code;
+};
+
 const addWords = (filePath: string, words: Set<string>) => {
-  for (const match of readFileSync(filePath, 'utf8').matchAll(wordPattern)) words.add(match[0]);
+  const sourceText = readFileSync(filePath, 'utf8');
+  const code = /\.mdx?$/.test(filePath) ? getMarkdownCode(sourceText) : sourceText;
+  for (const match of code.matchAll(wordPattern)) words.add(match[0]);
 };
 
 const findUnused = async (
@@ -291,9 +317,17 @@ const findUnused = async (
     return false;
   };
 
+  const isImportCode = (filePath: string) => {
+    for (const id of graph.get(filePath)?.internalImportCache?.keys() ?? []) {
+      if (DEFAULT_EXTENSIONS.has(extname(id))) return true;
+    }
+    return false;
+  };
+
   const foreignWords = new Set<string>();
   for (const filePath of graph.keys()) {
-    if (!DEFAULT_EXTENSIONS.has(extname(filePath)) && isFile(filePath)) addWords(filePath, foreignWords);
+    if (DEFAULT_EXTENSIONS.has(extname(filePath)) || !isFile(filePath)) continue;
+    if (!textPattern.test(filePath) || isImportCode(filePath)) addWords(filePath, foreignWords);
   }
   dropByWords(foreignWords, () => true);
 
