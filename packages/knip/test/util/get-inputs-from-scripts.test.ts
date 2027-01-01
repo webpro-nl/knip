@@ -436,6 +436,16 @@ test('getInputsFromScripts (bun)', () => {
   t('bun check --project tsconfig.test.json --noEmit', [toBinary('bun'), toConfig('typescript', 'tsconfig.test.json', { dir: cwd })]);
   t('bun check --project=tsconfig.test.json', [toBinary('bun'), toConfig('typescript', 'tsconfig.test.json', { dir: cwd })]);
   t('bun --cwd packages/app check -p tsconfig.test.json', [toBinary('bun'), toConfig('typescript', 'tsconfig.test.json', { dir: join(cwd, 'packages/app') })]);
+  t('bun check --cwd packages/app -p tsconfig.test.json', [toBinary('bun'), toConfig('typescript', 'tsconfig.test.json', { dir: join(cwd, 'packages/app') })]);
+  t('bun check --cwd packages/app -p tests', [toBinary('bun'), toConfig('typescript', 'tests/tsconfig.json', { dir: join(cwd, 'packages/app') })]);
+  t('bun check -p tsconfig.test.json --project=test/tsconfig.json', [toBinary('bun'), toConfig('typescript', 'test/tsconfig.json', { dir: cwd })]);
+  t('bun check --no-script -p tsconfig.test.json', [toBinary('bun'), toConfig('typescript', 'tsconfig.test.json', { dir: cwd })], withCheck);
+  t('bun check --no-script --cwd packages/app -p tests', [toBinary('bun'), toConfig('typescript', 'tests/tsconfig.json', { dir: join(cwd, 'packages/app') })], withCheck);
+  t('bun --no-script check -p tsconfig.test.json', [toBinary('bun'), toConfig('typescript', 'tsconfig.test.json', { dir: cwd })], withCheck);
+  t('bun check --cwd packages/app -p tsconfig.test.json', [toBinary('bun'), toBinary('node'), toEntryPath('./script.js', opt)], {
+    cwd,
+    manifest: createManifest({ scripts: { check: 'node ./script.js' } }),
+  });
   t('bun dedupe', [toBinary('bun')]);
   t('bun fmt', [toBinary('bun')]);
   t('bun fmt --check .', [toBinary('bun')]);

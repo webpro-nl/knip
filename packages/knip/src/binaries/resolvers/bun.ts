@@ -1,7 +1,6 @@
 import type { Word } from 'unbash';
 import parseArgs from '../../util/parse-args.ts';
 import type { BinaryResolver } from '../../types/config.ts';
-import { compact } from '../../util/array.ts';
 import { type Input, toAlias, toBinary, toConfig, toEntry, toEntryPath, toModule } from '../../util/input.ts';
 import { join, toAbsolute } from '../../util/path.ts';
 import { _resolveSync } from '../../util/resolve.ts';
@@ -125,16 +124,24 @@ export const resolve: BinaryResolver = (_binary, words, options) => {
   const manifest = (dir && options.getManifest(dir)) || options.manifest;
   const opts = dir ? { cwd: dir, manifest } : {};
   if (command === 'x') return [binary, ...resolveX(words.slice(commandIndex + 1), options)];
-  if (manifest.scriptNames.has(name)) {
+  const separator = words.findIndex(word => word.value === '--');
+  const noScript =
+    command === 'check' &&
+    (separator === -1 ? words : words.slice(0, separator)).some(word => word.value === '--no-script');
+  if (manifest.scriptNames.has(name) && !noScript) {
     const args = argsAfter(words.slice(index), name);
     return withBinary(expandScript(name, args, manifest.scripts, options, opts) ?? []);
   }
   if (command === 'check') {
     const { project } = parseArgs(words.slice(commandIndex + 1), { string: ['project'], alias: { project: 'p' } });
-    const configs = compact([project].flat()).map(id =>
-      toConfig('typescript', id.endsWith('.json') ? id : join(id, 'tsconfig.json'), { dir: cwd })
-    );
-    return withBinary(configs);
+    const id = [project].flat().at(-1);
+    if (!id) return withBinary([]);
+    const checkCwd = [parsed.cwd].flat().at(-1);
+    return withBinary([
+      toConfig('typescript', id.endsWith('.json') ? id : join(id, 'tsconfig.json'), {
+        dir: checkCwd ? toAbsolute(checkCwd, options.cwd) : cwd,
+      }),
+    ]);
   }
   if (command !== 'run' && commands.has(command)) return [binary];
 
