@@ -227,6 +227,7 @@ export type PluginName =
   | 'wireit'
   | 'wrangler'
   | 'wxt'
+  | 'x18n'
   | 'xo'
   | 'yarn'
   | 'yorkie'
@@ -460,6 +461,7 @@ export const pluginNames = [
   'wireit',
   'wrangler',
   'wxt',
+  'x18n',
   'xo',
   'yarn',
   'yorkie',

@@ -1331,6 +1331,10 @@
           "title": "wrangler plugin configuration (https://knip.dev/reference/plugins/wrangler)",
           "$ref": "#/definitions/plugin"
         },
+        "x18n": {
+          "title": "x18n plugin configuration (https://knip.dev/reference/plugins/x18n)",
+          "$ref": "#/definitions/plugin"
+        },
         "xo": {
           "title": "xo plugin configuration (https://knip.dev/reference/plugins/xo)",
           "$ref": "#/definitions/plugin"
