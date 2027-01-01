@@ -7,7 +7,19 @@ const getIssueRecordLines = (issues: Issue[], cwd: string) => {
   return sortedByFilePath.map(issue => getIssueLine(issue, cwd));
 };
 
-export default ({ report, issues, isShowProgress, cwd, write }: InternalReporterOptions) => {
+export default ({
+  report,
+  issues,
+  isShowProgress,
+  cwd,
+  write,
+  isDisableConfigHints,
+  isDisableTagHints,
+  isTreatConfigHintsAsErrors,
+  isTreatTagHintsAsErrors,
+  configurationHints,
+  tagHints,
+}: InternalReporterOptions) => {
   const lines: string[] = [];
   let totalIssues = 0;
 
@@ -33,7 +45,12 @@ export default ({ report, issues, isShowProgress, cwd, write }: InternalReporter
     }
   }
 
-  if (totalIssues === 0 && isShowProgress) {
+  if (
+    totalIssues === 0 &&
+    isShowProgress &&
+    (isDisableConfigHints || !isTreatConfigHintsAsErrors || configurationHints.length === 0) &&
+    (isDisableTagHints || !isTreatTagHintsAsErrors || tagHints.size === 0)
+  ) {
     lines.push('✂️  Excellent, Knip found no issues.');
   }
 

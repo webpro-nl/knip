@@ -1,5 +1,6 @@
 /* oxlint-disable no-console */
 import { fix } from './IssueFixer.ts';
+import { printConfigurationHints, printTagHints } from './reporters/util/configuration-hints.ts';
 import { run } from './run.ts';
 import type { IssueType } from './types/issues.ts';
 import type { ParsedCLIArgs } from './util/cli-arguments.ts';
@@ -57,7 +58,18 @@ export const runCLI = async (args: ParsedCLIArgs) => {
 
     if (options.isFix) await fix(finalData.issues, finalData.counters, options);
 
-    await runReporters(args.reporter ?? ['symbols'], args['output-file'] ?? [], finalData);
+    const reporters = args.reporter ?? ['symbols'];
+    await runReporters(reporters, args['output-file'] ?? [], finalData);
+
+    const hasConfigHintErrors =
+      !options.isDisableConfigHints && options.isTreatConfigHintsAsErrors && finalData.configurationHints.length > 0;
+    const hasTagHintErrors =
+      !options.isDisableTagHints && options.isTreatTagHintsAsErrors && finalData.tagHints.size > 0;
+
+    if (!reporters.includes('symbols') && !reporters.includes('github-actions')) {
+      if (hasConfigHintErrors) printConfigurationHints(finalData);
+      if (hasTagHintErrors) printTagHints(finalData);
+    }
 
     if (staleSuppressionsCount > 0) {
       const label = staleSuppressionsCount === 1 ? 'suppression no longer applies' : 'suppressions no longer apply';
@@ -91,10 +103,8 @@ export const runCLI = async (args: ParsedCLIArgs) => {
       !args['no-exit-code'] &&
       (totalErrorCount > options.maxIssues ||
         (options.checkSuppressions && staleSuppressionsCount > 0) ||
-        (!options.isDisableConfigHints &&
-          options.isTreatConfigHintsAsErrors &&
-          finalData.configurationHints.length > 0) ||
-        (!options.isDisableTagHints && options.isTreatTagHintsAsErrors && finalData.tagHints.size > 0))
+        hasConfigHintErrors ||
+        hasTagHintErrors)
     ) {
       process.exitCode = 1;
       return;
