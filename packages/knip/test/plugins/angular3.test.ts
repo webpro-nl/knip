@@ -16,8 +16,8 @@ test('Find dependencies with the Angular plugin (non-production)', async () => {
   assert.deepEqual(counters, {
     ...baseCounters,
     devDependencies: 1,
-    processed: 12,
-    total: 12,
+    processed: 14,
+    total: 14,
   });
 });
 
@@ -28,6 +28,6 @@ test('Find dependencies with the Angular plugin (production)', async () => {
   assert.deepEqual(counters, {
     ...baseCounters,
     processed: 5,
-    total: 12,
+    total: 14,
   });
 });

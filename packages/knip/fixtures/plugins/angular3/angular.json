@@ -30,6 +30,20 @@
             }
           }
         },
+        "serve": {
+          "builder": "@angular-devkit/build-angular:dev-server",
+          "options": {
+            "proxyConfig": "src/proxy.conf.js"
+          },
+          "configurations": {
+            "staging": {
+              "proxyConfig": "src/proxy.staging.conf.mjs"
+            },
+            "mock": {
+              "proxyConfig": "src/proxy.mock.conf.json"
+            }
+          }
+        },
         "a-non-prod-target": {
           "builder": "@angular-devkit/build-angular:browser",
           "options": {
