@@ -162,7 +162,7 @@ class IssueFixer {
           const name = issue.parentSymbol;
           const entries =
             name === DEFAULT_CATALOG
-              ? (getGroupedMap(catalog, 'entries') ?? catalogs?.[name])
+              ? (getGroupedMap(catalog, 'entries') ?? (catalog?.[issue.symbol] ? undefined : catalogs?.[name]))
               : name && catalogs?.[name];
           if (name && entries) {
             const count = remaining.get(name) ?? Object.keys(entries).length;

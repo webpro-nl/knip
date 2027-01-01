@@ -84,7 +84,10 @@ test('Fix catalog entries (.yarnrc.yml)', async () => {
 
 catalog:
   solid-js: 1.9.10
-  typescript: ^5.0.0
+
+catalogs:
+  default:
+    typescript: ^5.0.0
 `
   );
 });
