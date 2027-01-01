@@ -1,0 +1,6 @@
+{
+  "name": "@plugins/x18n-core",
+  "devDependencies": {
+    "@x18n/core": "*"
+  }
+}

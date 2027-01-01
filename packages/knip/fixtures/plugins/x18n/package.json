@@ -1,0 +1,6 @@
+{
+  "name": "@plugins/x18n",
+  "devDependencies": {
+    "@x18n/cli": "*"
+  }
+}
