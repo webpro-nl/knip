@@ -64,6 +64,7 @@ export function handleMemberExpression(node: MemberExpression, s: WalkState) {
         undefined,
         reqTags
       );
+      s.handledImportExpressions.add(object.start);
     }
     return;
   }

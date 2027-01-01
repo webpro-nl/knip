@@ -23,7 +23,7 @@ test('Ignore re-exports from entry files (CommonJS', async () => {
   assert.deepEqual(counters, {
     ...baseCounters,
     exports: 8,
-    processed: 4,
-    total: 4,
+    processed: 5,
+    total: 5,
   });
 });

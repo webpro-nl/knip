@@ -357,6 +357,12 @@ export function handleExportAssignment(node: TSExportAssignment, s: WalkState) {
 export function handleExpressionStatement(node: ExpressionStatement, s: WalkState) {
   if (node.expression.type === 'Identifier') {
     if (s.destructuredExports.has(node.expression.name)) s.bareExprRefs.add(node.expression.name);
+  } else if (
+    node.expression.type === 'CallExpression' &&
+    node.expression.callee.type === 'Identifier' &&
+    node.expression.callee.name === 'require'
+  ) {
+    s.handledImportExpressions.add(node.expression.start);
   }
   if (!s.isJS) return;
   const expr = node.expression;
@@ -451,6 +457,7 @@ export function handleExpressionStatement(node: ExpressionStatement, s: WalkStat
             prop.argument.arguments[0].start,
             IMPORT_FLAGS.RE_EXPORT
           );
+          s.handledImportExpressions.add(prop.argument.start);
         }
       }
     } else if (
@@ -461,6 +468,7 @@ export function handleExpressionStatement(node: ExpressionStatement, s: WalkStat
       if (isStringLiteral(right.arguments[0])) {
         const specifier = getStringValue(right.arguments[0])!;
         s.addImport(specifier, IMPORT_STAR, undefined, undefined, right.arguments[0].start, IMPORT_FLAGS.RE_EXPORT);
+        s.handledImportExpressions.add(right.start);
       }
     } else if (!s.skipExports) {
       s.addExport('default', SYMBOL_TYPE.UNKNOWN, right.start, [], undefined, false, EMPTY_TAGS);

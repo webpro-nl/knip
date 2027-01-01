@@ -1,0 +1,2 @@
+exports.clearAllModuleContexts = () => {};
+exports.getModuleContext = () => {};

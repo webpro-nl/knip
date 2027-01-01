@@ -97,6 +97,7 @@ export function handleVariableDeclarator(node: VariableDeclarator, isVar: boolea
   ) {
     const specifier = getStringValue(requireInit.arguments[0])!;
     const reqTags = s.currentVarDeclStart >= 0 ? s.getJSDocTags(s.currentVarDeclStart) : undefined;
+    s.handledImportExpressions.add(requireInit.start);
     if (node.id.type === 'ObjectPattern') {
       for (const prop of node.id.properties) {
         if (prop.type === 'Property') {

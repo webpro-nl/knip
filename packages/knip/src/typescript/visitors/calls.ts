@@ -152,13 +152,14 @@ export function handleCallExpression(node: CallExpression, s: WalkState) {
   ) {
     const specifier = getStringValue(node.arguments[0])!;
     const reqTags = s.currentVarDeclStart >= 0 ? s.getJSDocTags(s.currentVarDeclStart) : undefined;
+    const isHandled = s.handledImportExpressions.has(node.start);
     s.addImport(
       specifier,
-      'default',
+      isHandled ? 'default' : undefined,
       undefined,
       undefined,
       node.arguments[0].start,
-      IMPORT_FLAGS.NONE,
+      isHandled ? IMPORT_FLAGS.NONE : IMPORT_FLAGS.OPAQUE,
       undefined,
       reqTags
     );

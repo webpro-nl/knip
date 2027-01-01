@@ -47,26 +47,28 @@ const runtime = [A, common.B];
 ```
 
 When that variable is passed on as a whole, all exports of the module are
-considered used:
+considered used. The same goes for a `require()` call whose result is passed on
+or stored in any other way, such as a function argument, a return value, a
+conditional expression or an assignment after the declaration:
 
 ```js
 const common = require('./common.js');
 register(common);
+
+register(require('./common.js'));
+const load = () => require('./common.js');
+const env = isDev ? require('./dev.js') : require('./prod.js');
+
+let late;
+late = require('./common.js');
 ```
 
 Named exports may still be reported as unused when they are only read through:
 
-- A variable that is assigned after its declaration
-  (`common = require('./common.js')`).
-- A variable that is assigned one of two modules
-  (`isDev ? require('./dev.js') : require('./prod.js')` or
-  `require('./local.js') || require('./default.js')`).
 - A `require`d variable that is passed to a constructor (`new Registry(common)`)
   or used in a logical expression (`common || {}`).
 - Code located above the `require()` call, such as a function declared earlier
   in the file.
-- A `require()` call that is passed on directly, such as
-  `register(require('./common.js'))`.
 - A default import in an ES Module (`import common from './common.js'`).
 
 Not recommended per se, but the following import syntax also results in the

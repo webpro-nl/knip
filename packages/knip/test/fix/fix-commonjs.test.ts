@@ -45,4 +45,20 @@ module.exports.isEmptyTree = tree => tree === EMPTY_TREE;
 
 `
   );
+
+  assert.equal(
+    await readFile(join(cwd, 'lib/late.js'), 'utf8'),
+    `exports.clearAllModuleContexts = () => {};
+exports.getModuleContext = () => {};
+`
+  );
+
+  assert.equal(
+    await readFile(join(cwd, 'lib/passed-spread.js'), 'utf8'),
+    `exports.bdd = () => {};
+exports.tdd = () => {};
+`
+  );
+
+  assert.equal(await readFile(join(cwd, 'lib/bare.js'), 'utf8'), '\n');
 });

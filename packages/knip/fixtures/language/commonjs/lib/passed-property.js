@@ -1,0 +1,1 @@
+exports.getStringWidth = () => 0;

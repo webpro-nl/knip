@@ -18,6 +18,12 @@ test('Support CommonJS-style imports and exports (w/o tsconfig.json)', async () 
   assert.deepEqual(Object.keys(issues.exports['lib/shorthand.js']), ['convertObjectToString']);
   assert.deepEqual(Object.keys(issues.exports['lib/mixed.js']), ['overrideEmptyTree']);
   assert.deepEqual(Object.keys(issues.exports['lib/typed.ts']), ['warnForEdgeRuntime']);
+  for (const form of ['argument', 'value', 'arrow', 'return', 'element', 'property', 'spread', 'keys']) {
+    assert(!(`lib/passed-${form}.js` in issues.exports));
+  }
+  assert(!('lib/typed-lazy.ts' in issues.exports));
+  assert(!('lib/conditional.js' in issues.exports));
+  assert(issues.exports['lib/bare.js']['sideEffect']);
 
   assert(issues.unlisted['index.js']['side-effects']);
   assert(issues.unlisted['index.js']['aliased-binding']);
@@ -30,9 +36,9 @@ test('Support CommonJS-style imports and exports (w/o tsconfig.json)', async () 
 
   assert.deepEqual(counters, {
     ...baseCounters,
-    exports: 8,
+    exports: 9,
     unlisted: 8,
-    processed: 16,
-    total: 16,
+    processed: 30,
+    total: 30,
   });
 });

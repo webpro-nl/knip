@@ -18,6 +18,10 @@ const mergeTrees = require('./lib/mixed');
 const globals = require('./lib/computed');
 const reporters = require('./lib/exposed');
 require('./cast');
+require('./passed');
+
+let sandboxContext;
+if (process.env.NODE_ENV !== 'production') sandboxContext = require('./lib/late');
 
 const dynamicRequire = value => {
   return require(`./dir/${value}`);
@@ -64,6 +68,7 @@ utils.isString(utils.missing);
 emberAppUtils.normalizeUrl('/');
 mergeTrees.isEmptyTree(mergeTrees([]));
 exports.reporters = reporters;
+sandboxContext?.clearAllModuleContexts();
 
 renamed;
 defaultName;
