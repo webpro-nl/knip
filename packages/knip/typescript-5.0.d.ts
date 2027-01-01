@@ -12,7 +12,7 @@ declare module 'fs' {
   function readFileSync(path: PathOrFileDescriptor, options: { encoding: BufferEncoding; flag: OpenMode }): string;
 }
 
-declare module 'typescript/sync' {
+declare module 'typescript/async' {
   export const API: any;
   export const IndexKind: any;
   export type NodeHandle = any;

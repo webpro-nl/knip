@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import type { Node } from 'typescript/ast';
-import type { NodeHandle, Project, Type } from 'typescript/sync';
+import type { NodeHandle, Project, Type } from 'typescript/async';
 import { DEFAULT_EXTENSIONS } from '../constants.ts';
 import type { ClassMember, ModuleGraph } from '../types/module-graph.ts';
 import { ConfigurationError } from '../util/errors.ts';
@@ -30,11 +30,9 @@ const dynamicPattern = /[\w)\]]\[[^\]'"\d]|\.\.\.|\bJSON\.stringify\b|\bObject\.
 const objectMethods = new Set(['Object.assign', 'Object.entries', 'Object.keys', 'Object.values']);
 
 const loadTypeScript = async () => {
-  // The TypeScript API uses Node.js internals to talk to its process
-  if (process.versions.bun) throw new ConfigurationError('Issue type classMembers is not supported in Bun');
   try {
     const [{ API, IndexKind }, is, { getTokenAtPosition, SyntaxKind }] = await Promise.all([
-      import('typescript/sync'),
+      import('typescript/async'),
       import('typescript/ast/is'),
       import('typescript/ast'),
     ]);
@@ -42,6 +40,21 @@ const loadTypeScript = async () => {
   } catch {
     throw new ConfigurationError('Issue type classMembers requires typescript v7.1 or later');
   }
+};
+
+const getNodes = (root: Node) => {
+  const nodes: Node[] = [];
+  const visit = (node: Node) => {
+    nodes.push(node);
+    node.forEachChild(visit);
+  };
+  visit(root);
+  return nodes;
+};
+
+const someAsync = async (handles: readonly NodeHandle[], predicate: (handle: NodeHandle) => Promise<boolean>) => {
+  for (const handle of handles) if (await predicate(handle)) return true;
+  return false;
 };
 
 const getKey = (handle: NodeHandle) => `${handle.path}:${handle.index}`;
@@ -75,9 +88,9 @@ const findUnused = async (
     );
   };
 
-  const isUsage = (handle: NodeHandle, isSetter: boolean) => {
+  const isUsage = async (handle: NodeHandle, isSetter: boolean) => {
     if (isInNodeModules(handle.path)) return true;
-    const node = handle.resolve();
+    const node = await handle.resolve();
     return !node || (!isMemberName(node) && (isSetter || !isWriteOnly(node)));
   };
 
@@ -87,7 +100,7 @@ const findUnused = async (
     }
   };
 
-  const dropReferenced = ({ program, checker, languageService }: Project, programFiles: Set<string>) => {
+  const dropReferenced = async ({ program, checker, languageService }: Project, programFiles: Set<string>) => {
     const candidatesByFile = new Map<string, ClassMemberCandidate[]>();
     const names = new Set<string>();
     for (const candidate of unused) {
@@ -103,7 +116,7 @@ const findUnused = async (
     const setters = new Set<ClassMemberCandidate>();
     for (const [filePath, items] of candidatesByFile) {
       const positions = items.map(item => item.member.pos);
-      for (const [index, symbol] of checker.getSymbolAtPosition(filePath, positions).entries()) {
+      for (const [index, symbol] of (await checker.getSymbolAtPosition(filePath, positions)).entries()) {
         for (const handle of symbol?.declarations ?? []) {
           candidatesByDeclaration.set(getKey(handle), items[index]);
           if (handle.kind === SyntaxKind.SetAccessor) setters.add(items[index]);
@@ -111,7 +124,7 @@ const findUnused = async (
       }
     }
 
-    const isCertain = (
+    const isCertain = async (
       filePath: string,
       sourceText: string,
       pos: number,
@@ -120,7 +133,7 @@ const findUnused = async (
     ) => {
       const isAssigned = assignmentPattern.test(sourceText.slice(pos + word.length, pos + word.length + 20));
       if (candidate.filePath !== filePath && !isAssigned) return true;
-      const sourceFile = program.getSourceFile(filePath);
+      const sourceFile = await program.getSourceFile(filePath);
       if (!sourceFile) return false;
       const node = getTokenAtPosition(sourceFile, pos);
       return !isMemberName(node) && !isWriteOnly(node);
@@ -129,7 +142,7 @@ const findUnused = async (
     const untypedWords = new Set<string>();
     const signatures = new Map<string, Map<string, NodeHandle>>();
 
-    const dropDirectlyReferenced = (filePath: string, sourceText: string) => {
+    const dropDirectlyReferenced = async (filePath: string, sourceText: string) => {
       const positions: number[] = [];
       const words: string[] = [];
       for (const { 0: word, index } of sourceText.matchAll(wordPattern)) {
@@ -138,7 +151,7 @@ const findUnused = async (
         words.push(word);
       }
       if (positions.length === 0) return;
-      for (const [index, symbol] of checker.getSymbolAtPosition(filePath, positions).entries()) {
+      for (const [index, symbol] of (await checker.getSymbolAtPosition(filePath, positions)).entries()) {
         if (!symbol && sourceText[positions[index] - 1] === '.') untypedWords.add(words[index]);
         for (const handle of symbol?.declarations ?? []) {
           if (handle.kind === SyntaxKind.PropertySignature || handle.kind === SyntaxKind.MethodSignature) {
@@ -147,36 +160,37 @@ const findUnused = async (
           }
           const candidate = candidatesByDeclaration.get(getKey(handle));
           if (!candidate || !unused.has(candidate)) continue;
-          if (isCertain(filePath, sourceText, positions[index], words[index], candidate)) unused.delete(candidate);
+          if (await isCertain(filePath, sourceText, positions[index], words[index], candidate))
+            unused.delete(candidate);
         }
       }
     };
 
-    const dropInheritedImplementations = (node: Node) => {
+    const dropInheritedImplementations = async (node: Node) => {
       if (is.isClassLikeDeclaration(node) && node.heritageClauses?.length === 2) {
-        const classType = checker.getTypeAtLocation(node);
+        const classType = await checker.getTypeAtLocation(node);
         for (const type of node.heritageClauses[1].types) {
-          const contract = checker.getTypeAtLocation(type);
-          for (const { name } of contract ? checker.getPropertiesOfType(contract) : []) {
+          const contract = await checker.getTypeAtLocation(type);
+          for (const { name } of contract ? await checker.getPropertiesOfType(contract) : []) {
             if (!classType || !names.has(name)) continue;
-            for (const handle of checker.getPropertyOfType(classType, name)?.declarations ?? []) {
+            for (const handle of (await checker.getPropertyOfType(classType, name))?.declarations ?? []) {
               const candidate = candidatesByDeclaration.get(getKey(handle));
               if (candidate) unused.delete(candidate);
             }
           }
         }
       }
-      node.forEachChild(dropInheritedImplementations);
     };
 
     /** Without `implements`, an instance may still be passed as `{ name: string }`. */
-    const isStructurallyUsed = (member: Node, name: string) => {
+    const isStructurallyUsed = async (member: Node, name: string) => {
       const items = signatures.get(name);
       if (!items || !member.parent) return false;
-      const classType = checker.getTypeAtLocation(member.parent);
+      const classType = await checker.getTypeAtLocation(member.parent);
       for (const handle of items.values()) {
-        const contract = handle.resolve()?.parent;
-        if (contract && checker.isTypeAssignableTo(classType, checker.getTypeAtLocation(contract))) return true;
+        const contract = (await handle.resolve())?.parent;
+        if (contract && (await checker.isTypeAssignableTo(classType, await checker.getTypeAtLocation(contract))))
+          return true;
       }
       return false;
     };
@@ -184,20 +198,20 @@ const findUnused = async (
     const seenTypes = new Set<string>();
 
     /** Drop properties of a type of which the values are read without naming them. */
-    const dropProperties = (type: Type | undefined, isDeep: boolean, isMethods: boolean) => {
+    const dropProperties = async (type: Type | undefined, isDeep: boolean, isMethods: boolean) => {
       if (!type) return;
       const id = `${type.id}:${isDeep}:${isMethods}`;
       if (seenTypes.has(id)) return;
       seenTypes.add(id);
       if (type.isUnionType() || type.isIntersectionType()) {
-        for (const item of type.getTypes()) dropProperties(item, isDeep, isMethods);
+        for (const item of await type.getTypes()) await dropProperties(item, isDeep, isMethods);
         return;
       }
-      if (checker.isArrayLikeType(type)) {
-        if (isDeep) dropProperties(checker.getIndexTypeOfType(type, IndexKind.Number), isDeep, isMethods);
+      if (await checker.isArrayLikeType(type)) {
+        if (isDeep) await dropProperties(await checker.getIndexTypeOfType(type, IndexKind.Number), isDeep, isMethods);
         return;
       }
-      for (const symbol of checker.getPropertiesOfType(checker.getApparentType(type))) {
+      for (const symbol of await checker.getPropertiesOfType(await checker.getApparentType(type))) {
         const handles = symbol.declarations ?? [];
         if (!handles.some((handle: NodeHandle) => !isInNodeModules(handle.path) && !handle.path.startsWith('bundled:')))
           continue;
@@ -206,66 +220,65 @@ const findUnused = async (
           if (!candidate || !unused.has(candidate)) continue;
           if (isMethods || handle.kind !== SyntaxKind.MethodDeclaration) unused.delete(candidate);
         }
-        if (isDeep) dropProperties(checker.getTypeOfSymbol(symbol), isDeep, isMethods);
+        if (isDeep) await dropProperties(await checker.getTypeOfSymbol(symbol), isDeep, isMethods);
       }
     };
 
-    const dropDynamicallyReferenced = (node: Node) => {
+    const dropDynamicallyReferenced = async (node: Node) => {
       if (is.isElementAccessExpression(node)) {
         const key = node.argumentExpression;
         if (!is.isStringLiteral(key) && !is.isNoSubstitutionTemplateLiteral(key) && !is.isNumericLiteral(key)) {
-          dropProperties(checker.getTypeAtLocation(node.expression), false, true);
+          await dropProperties(await checker.getTypeAtLocation(node.expression), false, true);
         }
       } else if (is.isForInStatement(node) || is.isSpreadAssignment(node)) {
-        dropProperties(checker.getTypeAtLocation(node.expression), false, false);
+        await dropProperties(await checker.getTypeAtLocation(node.expression), false, false);
       } else if (is.isCallExpression(node) && is.isPropertyAccessExpression(node.expression)) {
         const callee = node.expression.getText();
         if (callee === 'JSON.stringify' || objectMethods.has(callee)) {
           for (const arg of node.arguments) {
-            dropProperties(checker.getTypeAtLocation(arg), callee === 'JSON.stringify', false);
+            await dropProperties(await checker.getTypeAtLocation(arg), callee === 'JSON.stringify', false);
           }
         }
       }
-      node.forEachChild(dropDynamicallyReferenced);
     };
 
     for (const filePath of programFiles) {
       const sourceText = readFileSync(filePath, 'utf8');
-      dropDirectlyReferenced(filePath, sourceText);
+      await dropDirectlyReferenced(filePath, sourceText);
       if (dynamicPattern.test(sourceText)) {
-        const sourceFile = program.getSourceFile(filePath);
-        if (sourceFile) dropDynamicallyReferenced(sourceFile);
+        const sourceFile = await program.getSourceFile(filePath);
+        if (sourceFile) for (const node of getNodes(sourceFile)) await dropDynamicallyReferenced(node);
       }
       if (sourceText.includes('extends') && sourceText.includes('implements')) {
-        const sourceFile = program.getSourceFile(filePath);
-        if (sourceFile) dropInheritedImplementations(sourceFile);
+        const sourceFile = await program.getSourceFile(filePath);
+        if (sourceFile) for (const node of getNodes(sourceFile)) await dropInheritedImplementations(node);
       }
     }
 
     dropByWords(untypedWords, candidate => programFiles.has(candidate.filePath));
 
     for (const [filePath, items] of candidatesByFile) {
-      const sourceFile = program.getSourceFile(filePath);
+      const sourceFile = await program.getSourceFile(filePath);
       if (!sourceFile) continue;
       for (const item of items) {
         if (!unused.has(item)) continue;
         const node = getTokenAtPosition(sourceFile, item.member.pos);
-        if (node.parent && isStructurallyUsed(node.parent, item.member.identifier)) {
+        if (node.parent && (await isStructurallyUsed(node.parent, item.member.identifier))) {
           unused.delete(item);
           continue;
         }
-        const isOwnDeclaration = (handle: NodeHandle) => {
-          const pos = handle.resolve()?.end ?? -1;
+        const isOwnDeclaration = async (handle: NodeHandle) => {
+          const pos = (await handle.resolve())?.end ?? -1;
           return handle.path === sourceFile.path && item.member.fixes.some(fix => fix[0] < pos && pos < fix[1]);
         };
         const isSetter = setters.has(item);
-        for (const { references } of languageService.getReferencedSymbolsForNode(node, item.member.pos)) {
-          if (references.some((handle: NodeHandle) => isUsage(handle, isSetter))) {
+        for (const { references } of await languageService.getReferencedSymbolsForNode(node, item.member.pos)) {
+          if (await someAsync(references, handle => isUsage(handle, isSetter))) {
             unused.delete(item);
             break;
           }
           // Overrides and assignments would break if the member is removed
-          if (!references.every(isOwnDeclaration)) referenced.add(item);
+          if (await someAsync(references, async handle => !(await isOwnDeclaration(handle)))) referenced.add(item);
         }
       }
     }
@@ -287,9 +300,9 @@ const findUnused = async (
   for (const { tsConfigFilePath, filePaths } of programInputs) {
     const api = new API({ cwd: dirname(tsConfigFilePath) });
     try {
-      const options = isFile(tsConfigFilePath) ? api.parseConfigFile(tsConfigFilePath).options : {};
+      const options = isFile(tsConfigFilePath) ? (await api.parseConfigFile(tsConfigFilePath)).options : {};
       const { paths } = await loadTSConfig(tsConfigFilePath);
-      const program = api.createProgram(filePaths, {
+      const program = await api.createProgram(filePaths, {
         ...options,
         paths,
         allowJs: true,
@@ -297,9 +310,9 @@ const findUnused = async (
         skipLibCheck: true,
       });
       const programFiles = new Set<string>();
-      for (const filePath of program.getSourceFileNames()) if (graph.has(filePath)) programFiles.add(filePath);
+      for (const filePath of await program.getSourceFileNames()) if (graph.has(filePath)) programFiles.add(filePath);
 
-      dropReferenced(program.getProject(), programFiles);
+      await dropReferenced(program.getProject(), programFiles);
 
       if (filePaths.some(filePath => hasImportOutside(filePath, programFiles))) {
         const words = new Set<string>();
@@ -307,7 +320,7 @@ const findUnused = async (
         dropByWords(words, candidate => !programFiles.has(candidate.filePath));
       }
     } finally {
-      api.close();
+      await api.close();
     }
   }
 
