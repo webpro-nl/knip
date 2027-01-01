@@ -7,6 +7,7 @@ import { join } from '../../util/path.ts';
 import type { NestConfig } from './types.ts';
 
 // https://docs.nestjs.com
+// https://docs.nestjs.com/fundamentals/testing#end-to-end-testing
 // https://github.com/nestjs/nest-cli/blob/12.1.0/commands/start.command.ts
 // https://github.com/nestjs/nest-cli/blob/12.1.0/actions/start.action.ts
 
@@ -16,10 +17,13 @@ const enablers = [/^@nestjs\/.*/];
 
 const config = ['nest-cli.json', '.nestcli.json', '.nest-cli.json', 'nest.json'];
 
+const entry = ['**/*.e2e-spec.{js,ts}'];
+
 const getEntryFile = (args: ParsedArgs) => arrayify(args.entryFile).at(-1);
 
 const resolveConfig: ResolveConfig<NestConfig> = async (config, options) => {
   const inputs: Input[] = config?.collection ? [toDependency(config.collection)] : [];
+  if (!options.config.entry) for (const id of entry) inputs.push(toEntry(id));
   const entryFile = config?.entryFile ?? 'main';
   const sourceRoot = config?.sourceRoot ?? 'src';
   inputs.push(toEntry(join(options.cwd, sourceRoot, `${entryFile}.{js,ts}`), { production: true }));
@@ -55,6 +59,7 @@ const plugin: Plugin = {
   title,
   enablers,
   config,
+  entry,
   resolveConfig,
   args,
 };
