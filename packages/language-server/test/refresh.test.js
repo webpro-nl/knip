@@ -18,6 +18,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import {
   NOTIFICATION_MODULE_GRAPH_BUILT,
   REQUEST_FILE_NODE,
+  REQUEST_PACKAGE_JSON,
   REQUEST_RESTART,
   REQUEST_RESULTS,
 } from '../src/constants.js';
@@ -151,9 +152,11 @@ test('source updates refresh descriptors and notify clients with unchanged empty
 test('workspace folders reached through a symlink use client paths', async t => {
   const dir = realpathSync(mkdtempSync(path.join(tmpdir(), 'knip-ls-symlink-')));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
-  const target = path.join(dir, 'project');
+  const target = path.join(dir, 'disk', 'project');
+  const shared = path.join(dir, 'disk', 'shared.ts');
   const cwd = path.join(dir, 'link');
   cpSync(new URL('../../knip/fixtures/namespaces/namespace-enumerated', import.meta.url), target, { recursive: true });
+  writeFileSync(shared, 'export const shared = 1;\n');
   symlinkSync(target, cwd, 'junction');
   const server = startServer(cwd, t);
   await server.initialize();
@@ -161,7 +164,10 @@ test('workspace folders reached through a symlink use client paths', async t => 
   const indexPath = path.join(cwd, 'index.ts');
   const descriptor = await server.request(REQUEST_FILE_NODE, { uri });
   assert.equal(descriptor.exports[0].importLocations[0].filePath, indexPath);
-  writeFileSync(indexPath, "import { red } from './colors.ts';\n\nconsole.log(red);\n");
+  writeFileSync(
+    indexPath,
+    "import isOdd from 'is-odd';\nimport { shared } from '../shared.ts';\nimport { red } from './colors.ts';\n\nconsole.log(isOdd, shared, red);\n"
+  );
   const changes = [{ uri: pathToFileURL(indexPath).href, type: 2 }];
   server.send({ method: 'workspace/didChangeWatchedFiles', params: { changes } });
   const message = await server.wait(
@@ -171,6 +177,12 @@ test('workspace folders reached through a symlink use client paths', async t => 
       msg.params.diagnostics.some(diagnostic => diagnostic.message.includes('green'))
   );
   assert.equal(message.params.diagnostics.length, 2);
+  const { internalImports } = await server.request(REQUEST_FILE_NODE, { uri: pathToFileURL(indexPath).href });
+  assert.deepEqual(internalImports.map(item => item.filePath).sort(), [shared, path.join(cwd, 'colors.ts')].sort());
+  const { issues } = await server.request(REQUEST_RESULTS);
+  assert.equal(issues.exports['colors.ts'].green.filePath, path.join(cwd, 'colors.ts'));
+  const { dependenciesUsage } = await server.request(REQUEST_PACKAGE_JSON);
+  assert.equal(dependenciesUsage['is-odd'].imports[0].filePath, indexPath);
 });
 
 test('older local Knip sessions keep the existing manifest reload fallback without exiting the server', async t => {

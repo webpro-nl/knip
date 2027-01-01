@@ -40,4 +40,8 @@ test('Move absolute config and trace file paths to the real project folder', asy
   const real = resolveCwd(realpathSync(fixture));
   assert.equal(options.configFilePath, join(real, 'knip.json'));
   assert.equal(options.traceFile, join(real, 'index.ts'));
+
+  const config = join(fixture, 'knip.json');
+  const { configFilePath } = await createOptions({ cwd, args: { config } });
+  assert.equal(configFilePath, config);
 });
