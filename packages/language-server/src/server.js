@@ -65,6 +65,18 @@ const DEFAULT_CONFIG = {
 const toPosix = value => value.split(path.sep).join(path.posix.sep);
 
 /**
+ * @param {string} filePath
+ * @param {string} from
+ * @param {string} to
+ */
+const rebase = (filePath, from, to) => {
+  if (path.relative(from, to) === '') return filePath;
+  const relPath = path.relative(from, filePath);
+  if (relPath === '..' || relPath.startsWith(`..${path.sep}`) || path.isAbsolute(relPath)) return filePath;
+  return path.join(to, relPath);
+};
+
+/**
  * @import { Issues, Rules } from 'knip/session';
  * @import { Connection, Diagnostic, CodeAction } from 'vscode-languageserver';
  * @import { CodeActionParams, DidChangeWatchedFilesParams } from 'vscode-languageserver';
@@ -93,6 +105,9 @@ export class LanguageServer {
 
   /** @type {undefined | string} */
   cwd;
+
+  /** @type {undefined | string} */
+  root;
 
   /** @type Set<string> */
   published = new Set();
@@ -204,11 +219,14 @@ export class LanguageServer {
     /** @type {Map<string, Diagnostic[]>} */
     const diagnostics = new Map();
     this.issuesByUri.clear();
+    const cwd = this.cwd ?? process.cwd();
+    const root = this.root ?? cwd;
 
     for (const issuesForType of Object.values(issues)) {
       for (const issuesForFile of Object.values(issuesForType)) {
         for (const issue of Object.values(issuesForFile)) {
-          const uri = pathToFileURL(issue.filePath).toString();
+          const filePath = rebase(issue.filePath, root, cwd);
+          const uri = pathToFileURL(filePath).toString();
           if (!diagnostics.has(uri)) diagnostics.set(uri, []);
           const document = this.documents.get(uri);
           const diagnostic = issueToDiagnostic(issue, rules, config, document);
@@ -273,6 +291,7 @@ export class LanguageServer {
       });
       if (revision !== this.revision) return;
       this.rules = options.rules;
+      this.root = options.cwd;
 
       this.connection.console.log('Building module graph...');
       const start = Date.now();
@@ -308,7 +327,21 @@ export class LanguageServer {
 
   getResults() {
     if (!this.session) return null;
-    return this.session.getResults();
+    return this.toClient(this.session.getResults());
+  }
+
+  /**
+   * @template T
+   * @param {T} value
+   * @returns {T}
+   */
+  toClient(value) {
+    const cwd = this.cwd ?? process.cwd();
+    const root = this.root ?? cwd;
+    if (value === undefined || path.relative(root, cwd) === '') return value;
+    return JSON.parse(JSON.stringify(value), (_key, item) =>
+      typeof item === 'string' && path.isAbsolute(item) ? rebase(item, root, cwd) : item
+    );
   }
 
   /**
@@ -332,7 +365,7 @@ export class LanguageServer {
       if (RESTART_FOR.has(path.basename(change.uri))) return this.restart();
       const type = FILE_CHANGE_TYPES.get(change.type);
       if (!type) continue;
-      changes.push({ type, filePath });
+      changes.push({ type, filePath: rebase(filePath, cwd, this.root ?? cwd) });
     }
 
     if (!session || changes.length === 0) return;
@@ -370,7 +403,7 @@ export class LanguageServer {
     if (relPath.startsWith('..')) return;
     if (this.fileCache?.filePath === relPath) return this.fileCache.file;
     const startTime = performance.now();
-    const file = this.session.describeFile(relPath, options);
+    const file = this.toClient(this.session.describeFile(relPath, options));
     if (file) {
       const duration = Math.round(performance.now() - startTime);
       const mem = process.memoryUsage().heapUsed;
@@ -396,7 +429,7 @@ export class LanguageServer {
     if (this.packageJsonCache) return this.packageJsonCache;
     const result = this.session.describePackageJson();
     // Convert Map to object for JSON serialization
-    this.packageJsonCache = { dependenciesUsage: Object.fromEntries(result.dependenciesUsage) };
+    this.packageJsonCache = this.toClient({ dependenciesUsage: Object.fromEntries(result.dependenciesUsage) });
     return this.packageJsonCache;
   }
 
