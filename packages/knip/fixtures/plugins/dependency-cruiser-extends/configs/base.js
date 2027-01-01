@@ -1,3 +1,3 @@
 module.exports = {
-  extends: './parser.json',
+  extends: require.resolve('./parser.json'),
 };

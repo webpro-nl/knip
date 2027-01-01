@@ -295,12 +295,12 @@ const isModuleExports = (node: any) =>
   node.property.name === 'exports';
 
 /**
- * The config a file exports, read from literals: an object or array, directly or passed to the tool's `helper`.
+ * The config a file exports, read from literals: an object or array, directly or passed to the tool's `helper`, if any.
  * Holds only the properties in `shape`; a `true` property is a string, a boolean or an array of those.
  * A `[shape]` property is always an array; for a conditional, it holds the values of both branches.
  * Returns `undefined` for any other config, so the caller loads the file instead.
  */
-export const getStaticConfig = (program: Program, shape: StaticShape, helper: { module: string; name: string }) => {
+export const getStaticConfig = (program: Program, shape: StaticShape, helper?: { module: string; name: string }) => {
   let node: any;
   for (const statement of program.body) {
     if (statement.type === 'ExportDefaultDeclaration') node = statement.declaration;
@@ -317,7 +317,8 @@ export const getStaticConfig = (program: Program, shape: StaticShape, helper: { 
   node = unwrapExpression(node);
   if (node?.type === 'CallExpression') {
     const { callee } = node;
-    if (callee.type !== 'Identifier' || !isImportedAs(program, helper.module, helper.name, callee.name)) return;
+    if (!helper || callee.type !== 'Identifier' || !isImportedAs(program, helper.module, helper.name, callee.name))
+      return;
     node = unwrapExpression(node.arguments[0]);
   }
   if (node?.type !== 'ObjectExpression' && node?.type !== 'ArrayExpression') return;

@@ -118,3 +118,10 @@ test('Do not read a config that is not literal', () => {
   ];
   for (const sourceText of notStatic) assert.equal(read(sourceText), undefined, sourceText);
 });
+
+test('Read a config without a helper, and load a config passed to any function', () => {
+  const readPlain = (sourceText: string) =>
+    getStaticConfig(_parseFile('.dependency-cruiser.js', sourceText).program, { extends: true });
+  assert.deepEqual(readPlain("module.exports = { extends: './base' };"), { extends: './base' });
+  assert.equal(readPlain("module.exports = create({ extends: './base' });"), undefined);
+});

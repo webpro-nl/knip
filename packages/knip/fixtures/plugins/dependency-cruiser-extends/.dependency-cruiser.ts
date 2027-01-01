@@ -1,3 +1,3 @@
-module.exports = {
+export default {
   extends: ['dependency-cruiser/configs/recommended', '@org/dependency-cruiser-config/layers', './configs/base'],
 };
