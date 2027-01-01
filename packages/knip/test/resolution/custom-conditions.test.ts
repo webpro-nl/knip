@@ -18,13 +18,14 @@ test('Resolve an unbuilt workspace package through its source condition', async 
     'authors',
     'default',
     'homepage',
+    'keywords',
     'license',
     'version',
   ]);
 
   assert.deepEqual(counters, {
     ...baseCounters,
-    exports: 5,
+    exports: 6,
     unresolved: 2,
     processed: 5,
     total: 5,

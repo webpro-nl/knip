@@ -303,10 +303,6 @@ const getImportsAndExports = (
     }
 
     const resolved = resolveModule(specifier, filePath);
-    const internalPath =
-      resolved && !resolved.isExternalLibraryImport && !isInNodeModules(resolved.resolvedFileName)
-        ? resolved.resolvedFileName
-        : undefined;
     const isBuiltinImport = !resolved && isBuiltin(specifier);
 
     for (const entry of _imports.entries) {
@@ -315,7 +311,7 @@ const getImportsAndExports = (
 
       if (entry.importName.kind === 'NamespaceObject') {
         if (isChildProcessImport) (childProcessNamespaces ??= new Set()).add(localName);
-        addImport(
+        const internalPath = addImport(
           specifier,
           IMPORT_STAR,
           localName,
@@ -331,7 +327,17 @@ const getImportsAndExports = (
       } else if (entry.importName.kind === 'Default') {
         if (isChildProcessImport) (childProcessNamespaces ??= new Set()).add(localName);
         const alias = localName !== 'default' ? localName : undefined;
-        addImport(specifier, 'default', alias, undefined, entry.localName.start, modifiers, pos, jsdocTags, resolved);
+        const internalPath = addImport(
+          specifier,
+          'default',
+          alias,
+          undefined,
+          entry.localName.start,
+          modifiers,
+          pos,
+          jsdocTags,
+          resolved
+        );
         if (internalPath)
           localImportMap.set(localName, { importedName: 'default', filePath: internalPath, isNamespace: false });
       } else {
@@ -342,7 +348,7 @@ const getImportsAndExports = (
           if (importedName === 'join') hasPathJoinImport = true;
           else if (importedName === 'resolve') hasPathResolveImport = true;
         }
-        addImport(
+        const internalPath = addImport(
           specifier,
           importedName,
           alias,
