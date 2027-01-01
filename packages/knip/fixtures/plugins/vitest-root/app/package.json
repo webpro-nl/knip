@@ -1,0 +1,10 @@
+{
+  "name": "@plugins/vitest-root__app",
+  "scripts": {
+    "test": "vitest",
+    "test:e2e": "vitest --root e2e"
+  },
+  "devDependencies": {
+    "vitest": "*"
+  }
+}
