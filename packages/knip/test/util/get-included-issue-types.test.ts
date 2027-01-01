@@ -119,6 +119,7 @@ test('Resolve included issue types (all)', async () => {
   const config = getIncludedIssueTypes({
     ...base,
     includeOverrides: [
+      'classMembers',
       'nsExports',
       'nsTypes',
       'dependencies',

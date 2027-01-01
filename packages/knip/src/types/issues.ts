@@ -48,6 +48,7 @@ export type Issues = {
   duplicates: IssueRecords;
   enumMembers: IssueRecords;
   namespaceMembers: IssueRecords;
+  classMembers: IssueRecords;
   catalog: IssueRecords;
   catalogReferences: IssueRecords;
   cycles: IssueRecords;

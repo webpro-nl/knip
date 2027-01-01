@@ -211,6 +211,7 @@ export const createOptions = timerify(async (options: CreateOptions, isReload = 
       includedIssueTypes.nsTypes ||
       includedIssueTypes.enumMembers ||
       includedIssueTypes.namespaceMembers ||
+      includedIssueTypes.classMembers ||
       includedIssueTypes.duplicates,
     isReportCycles: includedIssueTypes.cycles,
     isReportFiles: includedIssueTypes.files,
@@ -219,7 +220,7 @@ export const createOptions = timerify(async (options: CreateOptions, isReload = 
       includedIssueTypes.nsTypes ||
       includedIssueTypes.enumMembers ||
       includedIssueTypes.namespaceMembers,
-    isReportValues: includedIssueTypes.exports || includedIssueTypes.nsExports,
+    isReportValues: includedIssueTypes.exports || includedIssueTypes.nsExports || includedIssueTypes.classMembers,
     isSession: options.isSession ?? args.watch ?? options.isWatch ?? false,
     isShowProgress:
       !isDebug &&

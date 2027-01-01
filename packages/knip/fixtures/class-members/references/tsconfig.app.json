@@ -1,0 +1,1 @@
+{ "compilerOptions": { "composite": true, "module": "esnext", "moduleResolution": "bundler", "jsx": "preserve", "paths": { "~/*": ["./src/*"] } }, "include": ["src"] }

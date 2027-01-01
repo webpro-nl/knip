@@ -30,6 +30,7 @@ const options: GetImportsAndExportsOptions = {
   isFixExports: false,
   isFixTypes: false,
   isReportExports: false,
+  isReportClassMembers: false,
   tags: [[], []],
 };
 

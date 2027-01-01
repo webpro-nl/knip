@@ -11,7 +11,7 @@ type GetIncludedIssueTypesOptions = {
 };
 
 /** @internal */
-export const defaultExcludedIssueTypes = ['nsExports', 'nsTypes', 'cycles'];
+export const defaultExcludedIssueTypes = ['classMembers', 'nsExports', 'nsTypes', 'cycles'];
 const defaultAddOnIssueTypes = ['nsExports', 'nsTypes'];
 const defaultIssueTypes = ISSUE_TYPES.filter(type => !defaultExcludedIssueTypes.includes(type));
 

@@ -487,6 +487,34 @@ Namespaces exported from entry files are ignored, and so are their members. Use
 [`--include-entry-exports`][40b] to make Knip also report members of unused
 exports in entry files.
 
+### Class members
+
+Unused members of exported classes are not reported by default. This requires
+`typescript` v7.1 or later to be installed:
+
+```sh
+knip --include classMembers
+```
+
+Knip uses TypeScript to find references, so this takes longer than other issue
+types. Good to know:
+
+- A member that is only assigned a value (`object.member = 1`) is reported.
+- Implementing an interface or overriding a member of an external class counts
+  as using it. So does passing an instance where a matching type is expected.
+- Private members are not reported. Use `noUnusedLocals` in `tsconfig.json`.
+- Members with a decorator count as used, since the decorator receives the member.
+- Plugins such as Nest and Angular mark lifecycle methods as used.
+- Dynamic access such as `object[key]`, `{ ...object }` and `JSON.stringify`
+  counts as using the members of that object. Members used only after the object
+  is passed on as e.g. `any` or `unknown` are reported.
+
+Use [`ignoreMembers`][40c] or [JSDoc tags][46] to exclude members from the
+report.
+
+With `--fix`, unused members are removed, except when they're still assigned or
+overridden elsewhere, or when the initial value might have side effects.
+
 ## Unused dependencies
 
 Dependencies imported in unused files are reported as unused dependencies.
@@ -766,4 +794,5 @@ issue on GitHub. It'll make Knip better for everyone!
 [58]: ../features/monorepos-and-workspaces.md#filter-workspaces
 [59]: ../guides/issue-reproduction.md
 [40b]: ../reference/cli.md#--include-entry-exports
+[40c]: ../reference/configuration.md#ignoremembers
 [55b]: ../reference/known-issues.md#ambient-modules

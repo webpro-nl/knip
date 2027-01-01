@@ -1,8 +1,10 @@
 import type {
+  Class,
   ExportNamedDeclaration,
   ExportDefaultDeclaration,
   ModuleExportName,
   ObjectExpression,
+  Program,
   TSExportAssignment,
   ExpressionStatement,
 } from 'oxc-parser';
@@ -12,7 +14,13 @@ import type { ExportMember } from '../../types/module-graph.ts';
 import type { SymbolType } from '../../types/issues.ts';
 import { addNsValue, addValue } from '../../util/module-graph.ts';
 import { unwrapExpression } from '../ast-helpers.ts';
-import { extractEnumMembers, extractNamespaceMembers, getStringValue, isStringLiteral } from '../ast-nodes.ts';
+import {
+  extractClassMembers,
+  extractEnumMembers,
+  extractNamespaceMembers,
+  getStringValue,
+  isStringLiteral,
+} from '../ast-nodes.ts';
 import { EMPTY_TAGS } from './jsdoc.ts';
 import type { WalkState } from './walk.ts';
 
@@ -268,6 +276,32 @@ export function handleExportNamed(node: ExportNamedDeclaration, s: WalkState) {
     }
   }
 }
+
+/** Runs after the walk, since `export { A }` may come before `class A {}`. */
+export const addClassMembers = (body: Program['body'], s: WalkState) => {
+  const classes = new Map<string, Class>();
+  let defaultName = 'default';
+  for (const node of body) {
+    const isExport = node.type === 'ExportNamedDeclaration' || node.type === 'ExportDefaultDeclaration';
+    const decl = isExport ? node.declaration : node;
+    if (node.type === 'ExportDefaultDeclaration') {
+      if (decl?.type === 'Identifier') defaultName = decl.name;
+      else if (decl?.type === 'ClassDeclaration' && decl.id) defaultName = decl.id.name;
+    }
+    if (decl?.type === 'ClassDeclaration') {
+      classes.set(decl.id?.name ?? 'default', decl);
+    } else if (decl?.type === 'VariableDeclaration') {
+      for (const { id, init } of decl.declarations) {
+        if (id.type === 'Identifier' && init?.type === 'ClassExpression') classes.set(id.name, init);
+      }
+    }
+  }
+  if (classes.size === 0) return;
+  for (const item of s.exports.values()) {
+    const decl = item.isReExport ? undefined : classes.get(item.identifier === 'default' ? defaultName : item.binding);
+    if (decl) item.classMembers = extractClassMembers(decl, s.options, s.sourceText, s.lineStarts, s.getJSDocTags);
+  }
+};
 
 export function handleExportDefault(node: ExportDefaultDeclaration, s: WalkState) {
   if (s.skipExports || s.isInNamespace(node)) return;

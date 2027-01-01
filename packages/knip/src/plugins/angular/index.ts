@@ -88,6 +88,7 @@ const plugin: Plugin = {
   config,
   resolveConfig,
   registerVisitors,
+  classMembers: [/^ng(On|Do|After)[A-Z]/],
 };
 
 export default plugin;

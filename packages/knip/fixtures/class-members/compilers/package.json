@@ -1,0 +1,1 @@
+{ "name": "@fixtures/class-members-compilers", "dependencies": { "@mdx-js/mdx": "*", "sass": "*", "vue": "*" }, "knip": { "entry": ["index.ts"] } }

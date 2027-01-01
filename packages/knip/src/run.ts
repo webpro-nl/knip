@@ -118,6 +118,7 @@ export const run = async (options: MainOptions) => {
     chief,
     collector,
     deputy,
+    enabledPluginsStore,
     entryPaths,
     graph,
     principal,

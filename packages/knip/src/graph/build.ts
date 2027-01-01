@@ -88,7 +88,7 @@ export const build = timerify(async function build({
   const configFilesMap = new Map<string, Map<PluginName, Set<string>>>();
   const configurationFiles = options.isSession ? new ConfigurationFiles(options) : undefined;
 
-  const enabledPluginsStore = new Map<string, string[]>();
+  const enabledPluginsStore = new Map<string, PluginName[]>();
   const registeredVisitorPlugins = new Set<string>();
 
   const toSourceFilePaths = getToSourcePathsHandler(chief);
@@ -580,11 +580,17 @@ export const build = timerify(async function build({
 
   const graph: ModuleGraph = new Map();
   const keepForwardImports =
-    options.isCache || options.isSession || options.isWatch || options.isTrace || options.isReportCycles;
+    options.isCache ||
+    options.isSession ||
+    options.isWatch ||
+    options.isTrace ||
+    options.isReportCycles ||
+    options.includedIssueTypes.classMembers;
   const analyzedFiles = new Set<string>();
   const unreferencedFiles = new Set<string>();
 
   const analyzeOpts: GetImportsAndExportsOptions = {
+    isReportClassMembers: options.includedIssueTypes.classMembers,
     isFixExports: options.isFixUnusedExports,
     isFixTypes: options.isFixUnusedTypes,
     isReportExports: options.isReportExports,

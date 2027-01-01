@@ -40,6 +40,7 @@ const plugin: Plugin = {
   resolveFromAST,
   registerCompilers,
   registerVisitors,
+  classMembers: ['connectedCallback', 'disconnectedCallback', 'render', /^component(Will|Did|Should|On)[A-Z]/],
 };
 
 export default plugin;

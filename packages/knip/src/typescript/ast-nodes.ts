@@ -1,4 +1,6 @@
 import {
+  type Class,
+  type Expression,
   parseSync,
   rawTransferSupported,
   type TemplateLiteral,
@@ -14,7 +16,7 @@ import { timerify } from '../util/Performance.ts';
 import { EMPTY_TAGS } from './visitors/jsdoc.ts';
 import type { Fix } from '../types/exports.ts';
 import type { SymbolType } from '../types/issues.ts';
-import type { ExportMember } from '../types/module-graph.ts';
+import type { ClassMember, ExportMember } from '../types/module-graph.ts';
 
 const defaultParseOptions = {
   sourceType: 'unambiguous' as const,
@@ -492,6 +494,65 @@ export const collectAugmentationRefs = (node: TSModuleDeclaration): string[] => 
 
   return refs;
 };
+
+const precedingJSDoc = /\/\*\*(?:(?!\*\/)[\s\S])*\*\/\s*$/;
+
+const getClassMemberFix = (sourceText: string, start: number, end: number): Fix => {
+  const before = sourceText.slice(0, start);
+  const from = before
+    .replace(precedingJSDoc, '')
+    .replace(/[ \t]+$/, '')
+    .replace(/(\n)[ \t]*\r?\n$/, '$1').length;
+  const trailing = /^[ \t]*(?:\r?\n)?/.exec(sourceText.slice(end))![0].length;
+  return [from, end + trailing, FIX_FLAGS.NONE];
+};
+
+// Removing an initializer like `id = register()` might remove a side effect
+const isPureInitializer = (node: Expression | null | undefined) =>
+  !node ||
+  node.type === 'Literal' ||
+  node.type === 'Identifier' ||
+  node.type === 'ArrowFunctionExpression' ||
+  node.type === 'FunctionExpression';
+
+// Called by the runtime, without a reference in code
+const implicitMembers = new Set(['toJSON', 'toString', 'valueOf', 'then']);
+
+export function extractClassMembers(
+  decl: Class,
+  options: GetImportsAndExportsOptions,
+  sourceText: string,
+  lineStarts: number[],
+  getJSDocTags: (start: number) => Set<string>
+): ClassMember[] {
+  const members = new Map<string, ClassMember>();
+  for (const element of decl.body.body) {
+    if (element.type === 'StaticBlock' || element.type === 'TSIndexSignature') continue;
+    if (element.computed || element.accessibility === 'private') continue;
+    if (element.decorators.length > 0) continue;
+    if ('declare' in element && element.declare) continue;
+    if ('kind' in element && element.kind === 'constructor') continue;
+    const { key } = element;
+    const identifier = key.type === 'Identifier' ? key.name : getStringValue(key);
+    if (identifier === undefined || implicitMembers.has(identifier)) continue;
+    const id = `${element.static}:${identifier}`;
+    const isProperty = element.type === 'PropertyDefinition' || element.type === 'AccessorProperty';
+    const fix =
+      options.isFixTypes && (!isProperty || isPureInitializer(element.value))
+        ? getClassMemberFix(sourceText, element.start, element.end)
+        : undefined;
+    const member = members.get(id);
+    if (member) {
+      // Overloads and get/set pairs
+      if (fix) member.fixes.push(fix);
+      continue;
+    }
+    const { line, col } = getLineAndCol(lineStarts, key.start);
+    const jsDocTags = getJSDocTags(element.start);
+    members.set(id, { identifier, pos: key.start, line, col, jsDocTags, fixes: fix ? [fix] : [] });
+  }
+  return Array.from(members.values());
+}
 
 export function extractEnumMembers(
   decl: TSEnumDeclaration,

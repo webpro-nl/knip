@@ -156,6 +156,9 @@
         "namespaceMembers": {
           "$ref": "#/definitions/ruleValue"
         },
+        "classMembers": {
+          "$ref": "#/definitions/ruleValue"
+        },
         "exports": {
           "$ref": "#/definitions/ruleValue"
         },
@@ -319,6 +322,7 @@
           "duplicates",
           "enumMembers",
           "namespaceMembers",
+          "classMembers",
           "catalog",
           "catalogReferences",
           "cycles"

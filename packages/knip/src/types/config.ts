@@ -74,6 +74,7 @@ export type GetImportsAndExportsOptions = {
   isFixExports: boolean;
   isFixTypes: boolean;
   isReportExports: boolean;
+  isReportClassMembers: boolean;
   tags: Tags;
 };
 
@@ -255,6 +256,8 @@ export interface Plugin {
   isFilterTransitiveDependencies?: boolean;
   registerCompilers?: RegisterCompilers;
   registerVisitors?: RegisterVisitors;
+  /** Names of class members the framework calls at runtime, such as lifecycle methods */
+  classMembers?: IgnorePatterns;
 }
 
 export type PluginMap = Record<PluginName, Plugin>;
