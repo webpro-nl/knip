@@ -1,4 +1,4 @@
-import { glob } from 'node:fs/promises';
+import fs, { glob } from 'node:fs/promises';
 import * as fsPromises from 'node:fs/promises';
 import './nested/index.ts';
 import path from 'node:path';
@@ -13,6 +13,7 @@ const spreadOptions = {};
 export const migrationFiles = glob('*.ts', { cwd: './migrations' });
 export const namespaceMigrationFiles = fsPromises.glob('*.ts', { cwd: './migrations' });
 export const commonJsMigrationFiles = requireGlob('*.ts', { cwd: './migrations' });
+export const seedFiles = fs.glob('seeds/*.ts');
 export const rootFiles = glob('root/*.ts');
 export const emptyOptionsRootFiles = glob('root/*.ts', {});
 export const staticArrayFiles = glob(['root/*.ts', 'migrations/*.ts']);
