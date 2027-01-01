@@ -40,8 +40,8 @@ test('Find entry files with the pm2 plugin from ecosystem config', async () => {
     ...baseCounters,
     files: 2,
     devDependencies: 1,
-    processed: 13,
-    total: 13,
+    processed: 14,
+    total: 14,
   });
 });
 
