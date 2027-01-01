@@ -1,0 +1,15 @@
+{
+  "name": "@plugins/metro-config-arg",
+  "scripts": {
+    "start": "react-native start --reset-cache --config config/metro.dev.js",
+    "bundle": "react-native bundle --config=config/metro.web.js --platform web --entry-file index.js",
+    "serve": "metro serve -c config/metro.serve.js"
+  },
+  "dependencies": {
+    "@react-native/metro-config": "*",
+    "metro": "*",
+    "react-native": "*",
+    "react-native-sass-transformer": "*",
+    "react-native-svg-transformer": "*"
+  }
+}

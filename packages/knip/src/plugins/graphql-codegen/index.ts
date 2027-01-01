@@ -2,7 +2,7 @@ import type { Plugin, ResolveConfig } from '../../types/config.ts';
 import { toModule, toEntryPath, toDependency, toEntry } from '../../util/input.ts';
 import { get } from '../../util/object.ts';
 import type { Manifest } from '../../util/package-json.ts';
-import { isInternal, join, normalize } from '../../util/path.ts';
+import { isInternal, join, normalize, toAbsolute } from '../../util/path.ts';
 import type {
   ConfiguredOutput,
   ConfiguredPlugin,
@@ -31,7 +31,9 @@ const title = 'GraphQL Codegen';
 const enablers = [/^@graphql-codegen\//, 'graphql-config'];
 
 const args = {
+  binaries: ['graphql-codegen', 'graphql-code-generator', 'gql-gen', 'graphql-codegen-esm', 'graphql-codegen-cjs'],
   config: true,
+  passToConfig: true,
   resolve: ['require'],
   alias: { require: ['r'] },
 };
@@ -98,9 +100,17 @@ const resolveConfig: ResolveConfig<GraphqlCodegenTypes | GraphqlConfigTypes | Gr
   const generateConfigs = codegenConfigs.filter((config): config is GraphqlCodegenTypes => Boolean(config?.generates));
   const generateSet = generateConfigs.flatMap(config => Object.values(config.generates));
 
+  // https://github.com/dotansimha/graphql-code-generator/blob/9c88b5fea6a5582aadabf87dbc059a709cbf80a3/packages/graphql-codegen-cli/src/config.ts
+  // Outputs are relative to the directory of a graphql-config file, or else to the working directory of the command
+  const command = options.configArgs?.find(
+    ({ args, cwd }) => typeof args.config === 'string' && toAbsolute(args.config, cwd) === options.configFilePath
+  );
+  const isGraphqlConfig = isGraphqlProjectsConfigTypes(config) || isGraphqlConfigTypes(config);
+  const outputDir = isGraphqlConfig ? options.configFileDir : (command?.cwd ?? options.cwd);
+
   const outputs = generateConfigs
     .flatMap(config => Object.entries(config.generates))
-    .map(([output, outputConfig]) => getOutputInput(output, outputConfig, options.configFileDir));
+    .map(([output, outputConfig]) => getOutputInput(output, outputConfig, outputDir));
 
   const configurationOutput = generateSet.filter(isConfigurationOutput);
 

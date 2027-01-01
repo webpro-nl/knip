@@ -17,7 +17,7 @@ import type { Export, ExportMember, ImportMaps, ModuleGraph } from '../types/mod
 import { shouldCountRefs } from '../typescript/ast-nodes.ts';
 import type { MainOptions } from '../util/create-options.ts';
 import { getPackageNameFromModuleSpecifier } from '../util/modules.ts';
-import { relative } from '../util/path.ts';
+import { isInNodeModules, relative } from '../util/path.ts';
 import { perfObserver, timerify } from '../util/Performance.ts';
 import { findMatch } from '../util/regex.ts';
 import { getShouldIgnoreHandler, getShouldIgnoreTagHandler, hasTag, isAlwaysIgnored } from '../util/tag.ts';
@@ -40,18 +40,23 @@ interface AnalyzeOptions {
 
 const toCyclePathKey = (path: string[]) => {
   const length = path.length > 1 && path[0] === path[path.length - 1] ? path.length - 1 : path.length;
-  return path.slice(0, length).join('\0');
+  let start = 0;
+  for (let i = 1; i < length; i++) if (path[i] < path[start]) start = i;
+  return [...path.slice(start, length), ...path.slice(0, start)].join('\0');
 };
 
 const getAllowedCyclePaths = (cycles: CyclesConfig) => {
-  if (!cycles.allow?.length) return;
-  const paths = new Set<string>();
-  for (const path of cycles.allow) if (path.length > 0) paths.add(toCyclePathKey(path));
+  const paths = new Map<string, string[][]>();
+  if (!cycles.allow) return paths;
+  for (const path of cycles.allow) {
+    if (path.length === 0) continue;
+    const key = toCyclePathKey(path);
+    const entries = paths.get(key);
+    if (entries) entries.push(path);
+    else paths.set(key, [path]);
+  }
   return paths;
 };
-
-const isAllowedCycle = (symbols: { symbol: string }[], paths: Set<string> | undefined) =>
-  paths?.has(toCyclePathKey(symbols.map(s => s.symbol))) ?? false;
 
 export const analyze = async ({
   analyzedFiles,
@@ -178,6 +183,7 @@ export const analyze = async ({
           }
 
           const importsForExport = file.importedBy;
+          const declarationSources = isEntry ? subpathReferences.declarationSources.get(filePath) : undefined;
 
           for (const [identifier, exportedItem] of exportItems) {
             // Skip exports tagged @public/@beta/@alias entirely (no refs check)
@@ -271,6 +277,9 @@ export const analyze = async ({
               isIgnored ||
               exportedItem.hasRefsInFile ||
               exportedItem.isRegistered ||
+              declarationSources?.some(
+                source => explorer.isReferenced(source, identifier, { traverseEntries: true })[0]
+              ) ||
               isReferencedInUsedExport(exportedItem, filePath, isIncludeEntryExports, ignoreExportsUsedInFile) ||
               (hasStrictlyNsRefs &&
                 ((!options.includedIssueTypes.nsTypes && isType) || !(options.includedIssueTypes.nsExports || isType)))
@@ -317,6 +326,10 @@ export const analyze = async ({
               deputy.maybeAddReferencedExternalDependency(ws, packageName, {
                 specifier: extImport.specifier,
                 isTypeOnly: extImport.isTypeOnly,
+                isDevelopment:
+                  options.isStrict &&
+                  extImport.isTypeOnly &&
+                  (extImport.filePath === undefined || isInNodeModules(extImport.filePath)),
                 isResolved: extImport.filePath !== undefined,
                 isCaught: !!(extImport.modifiers & IMPORT_FLAGS.CAUGHT),
               });
@@ -355,20 +368,34 @@ export const analyze = async ({
 
     if (options.isReportCycles) {
       const cyclesConfig = chief.config.cycles;
-      const allowedCyclePaths = getAllowedCyclePaths(cyclesConfig);
+      const unusedAllowedCyclePaths = getAllowedCyclePaths(cyclesConfig);
       const ignoredFlags = getIgnoredCycleImportFlags(cyclesConfig.dynamicImports ?? false);
       for (const cycle of timerify(explorer.findAllCycles, 'findAllCycles')(ignoredFlags)) {
-        const filePath = cycle[0];
-        const ws = chief.findWorkspaceByFilePath(filePath);
-        if (!ws) continue;
-        const symbols = cycle.slice(0, -1).map((file, index) => {
+        const edges = cycle.slice(0, -1).map((file, index) => {
           const node = graph.get(file);
           const edge = node && getRuntimeImport(node, cycle[index + 1], ignoredFlags);
           return edge ? { symbol: relative(options.cwd, file), ...edge } : { symbol: relative(options.cwd, file) };
         });
-        if (isAllowedCycle(symbols, allowedCyclePaths)) continue;
+        const files = edges.map(edge => edge.symbol);
+        if (unusedAllowedCyclePaths.size > 0 && unusedAllowedCyclePaths.delete(toCyclePathKey(files))) continue;
+        let owner = 0;
+        let workspace: Workspace | undefined;
+        for (let i = 0; i < files.length; i++) {
+          if (workspace && files[owner] < files[i]) continue;
+          const ws = chief.findWorkspaceByFilePath(cycle[i]);
+          if (!ws || collector.isIgnored(files[i], 'cycles')) continue;
+          owner = i;
+          workspace = ws;
+        }
+        if (!workspace) continue;
+        const filePath = cycle[owner];
+        const symbols = [...edges.slice(owner), ...edges.slice(0, owner)];
         const symbol = symbols.map(s => s.symbol).join(' → ');
-        collector.addIssue({ type: 'cycles', filePath, workspace: ws.name, symbol, symbols, fixes: [] });
+        collector.addIssue({ type: 'cycles', filePath, workspace: workspace.name, symbol, symbols, fixes: [] });
+      }
+      for (const paths of unusedAllowedCyclePaths.values()) {
+        for (const path of paths)
+          collector.addConfigurationHint({ type: 'cycles.allow', identifier: path.join(' → ') });
       }
     }
 

@@ -11,15 +11,18 @@ test('Find dependencies with the Cspell plugin', async () => {
   const options = await createOptions({ cwd });
   const { issues, counters } = await main(options);
 
-  assert(issues.unlisted['.cspell.json']['@cspell/dict-cryptocurrencies']);
+  assert(issues.unlisted['.config/cspell.json']['@cspell/dict-cryptocurrencies']);
   assert(!issues.devDependencies['package.json']['@cspell/dict-typescript']);
   assert(issues.unlisted['package.json']['@cspell/dict-node']);
+  assert(!issues.devDependencies['package.json']['@cspell/dict-fr-fr']);
+  assert(issues.unresolved['shared/cspell.base.json']['./missing.json']);
 
   assert.deepEqual(counters, {
     ...baseCounters,
     devDependencies: 1,
     unlisted: 2,
-    processed: 0,
-    total: 0,
+    unresolved: 1,
+    processed: 1,
+    total: 1,
   });
 });

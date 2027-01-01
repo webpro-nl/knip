@@ -1,0 +1,11 @@
+{
+  "name": "@panda-css/web",
+  "scripts": {
+    "codegen": "panda codegen",
+    "codegen:local": "panda codegen --config config/panda.local.config.ts"
+  },
+  "dependencies": {
+    "@panda-css/ui": "workspace:*",
+    "lodash": "*"
+  }
+}

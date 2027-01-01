@@ -1,0 +1,5 @@
+name: Prepare
+description: Prepare the build
+runs:
+  using: node24
+  main: prepare.js

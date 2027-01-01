@@ -55,7 +55,7 @@ test('Find exports from jsdoc @type tags (production)', async () => {
     exports: 4,
     types: 2,
     processed: 2,
-    total: 2,
+    total: 3,
   });
 });
 

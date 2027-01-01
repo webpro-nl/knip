@@ -1,0 +1,8 @@
+{
+  "name": "@plugins/panda-css-workspace",
+  "private": true,
+  "devDependencies": {
+    "@pandacss/dev": "*",
+    "postcss": "*"
+  }
+}

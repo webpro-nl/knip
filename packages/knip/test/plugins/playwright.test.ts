@@ -23,6 +23,5 @@ test('Find dependencies with the Playwright plugin', async () => {
 
 test('Keep literal Playwright setup paths out of production', async () => {
   const { issues } = await main(await createOptions({ cwd, isProduction: true }));
-  assert(issues.files['setup/b/prepare.ts']);
-  assert(!issues.files['setup/[browser]/prepare.ts']);
+  assert.deepEqual(Object.keys(issues.files), ['setup/b/prepare.ts']);
 });

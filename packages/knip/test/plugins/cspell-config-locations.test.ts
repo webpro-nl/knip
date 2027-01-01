@@ -13,10 +13,11 @@ test('Find CSpell dependencies in .cspell.jsonc', async () => {
   assert(!issues.devDependencies['package.json']['@cspell/dict-typescript']);
   assert(issues.unlisted['.cspell.jsonc']['@cspell/dict-cryptocurrencies']);
   assert(issues.devDependencies['package.json']['@cspell/dict-node']);
+  assert(!issues.devDependencies['package.json']['@cspell/dict-go']);
 
   assert.deepEqual(counters, {
     ...baseCounters,
-    devDependencies: 2,
+    devDependencies: 1,
     unlisted: 1,
     processed: 0,
     total: 0,

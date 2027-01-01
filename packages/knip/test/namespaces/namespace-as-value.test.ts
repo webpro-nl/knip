@@ -7,7 +7,7 @@ import { resolve } from '../helpers/resolve.ts';
 
 const cwd = resolve('fixtures/namespaces/namespace-as-value');
 
-test('Treat namespace in default-exported object or return statement as used', async () => {
+test('Treat namespace in object literal or return statement as used', async () => {
   const options = await createOptions({ cwd });
   const { issues, counters } = await main(options);
 
@@ -19,7 +19,7 @@ test('Treat namespace in default-exported object or return statement as used', a
   assert.deepEqual(counters, {
     ...baseCounters,
     exports: 4,
-    processed: 8,
-    total: 8,
+    processed: 12,
+    total: 12,
   });
 });

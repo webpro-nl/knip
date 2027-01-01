@@ -79,7 +79,7 @@ const resolveConfig: ResolveConfig<MiseConfig> = async (localConfig, options) =>
     };
     for (const script of [taskConfig.run ?? [], taskConfig.run_windows ?? []].flat()) {
       if (typeof script !== 'string' || hasTemplate(script)) continue;
-      for (const input of getInputsFromMiseScript(script, scriptOptions, hasLocalBinPath)) {
+      for (const input of getInputsFromMiseScript(script.replace(/\r\n/g, '\n'), scriptOptions, hasLocalBinPath)) {
         if (isProduction) input.optional = true;
         input.dir ??= dir;
         inputs.push(input);

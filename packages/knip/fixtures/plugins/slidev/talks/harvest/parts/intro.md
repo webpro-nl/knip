@@ -1,0 +1,3 @@
+---
+src: /parts/pick.md
+---

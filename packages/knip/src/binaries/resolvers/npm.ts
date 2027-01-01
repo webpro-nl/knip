@@ -67,9 +67,11 @@ export const resolve: BinaryResolver = (_binary, words, options) => {
 
   const _childArgs =
     parsed['--'] && parsed['--'].length > 0 ? fromArgs(argsAfter(words, '--'), { isForwardedArgs: true }) : [];
-  const name = runCommands.has(command) ? script : lifecycleScripts.get(command);
+  const isRun = runCommands.has(command);
+  const name = isRun ? script : lifecycleScripts.get(command);
   if (name && manifest.scriptNames.has(name)) {
-    return expandScript(name, argsAfter(words, '--'), manifest.scripts, options) ?? _childArgs;
+    const args = parsed.positionalIndices!.slice(isRun ? 2 : 1).map(index => words[index]);
+    return expandScript(name, [...args, ...argsAfter(words, '--')], manifest.scripts, options) ?? _childArgs;
   }
   return [];
 };

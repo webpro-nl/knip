@@ -58,6 +58,6 @@ test('Find dependencies with the ESLint plugin (deprecated/1, production)', asyn
     ...baseCounters,
     dependencies: 1,
     processed: 1,
-    total: 1,
+    total: 2,
   });
 });

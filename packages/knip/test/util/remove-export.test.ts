@@ -246,3 +246,15 @@ test('Clean export (FIX_FLAGS.EMPTY_DECLARATION)', () => {
     assert.deepEqual(removeExport(getOpts(once, 'AB')), ';');
   }
 });
+
+test('Keep a specifier named `type` when the specifier after it is removed', () => {
+  {
+    const text = 'export { type, AB };';
+    assert.deepEqual(removeExport(getOpts(text, 'AB')), 'export { type,  };');
+  }
+
+  {
+    const text = "export { type, AB } from 'specifier';";
+    assert.deepEqual(removeExport(getOpts(text, 'AB')), "export { type,  } from 'specifier';");
+  }
+});

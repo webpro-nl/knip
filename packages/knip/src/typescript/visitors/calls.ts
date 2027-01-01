@@ -1,8 +1,14 @@
-import type { CallExpression, NewExpression, VariableDeclarator } from 'oxc-parser';
-import { IMPORT_FLAGS, OPAQUE } from '../../constants.ts';
+import type { Argument, CallExpression, Expression, NewExpression, VariableDeclarator } from 'oxc-parser';
+import { IMPORT_FLAGS, OPAQUE, SYMBOL_TYPE } from '../../constants.ts';
 import { addValue } from '../../util/module-graph.ts';
 import { isStartsLikePackageName } from '../../util/modules.ts';
-import { getSafeScriptFromArgs, getScriptFromArg, getStringValue, isStringLiteral } from '../ast-nodes.ts';
+import {
+  getPathFromDirnameArgs,
+  getSafeScriptFromArgs,
+  getScriptFromArg,
+  getStringValue,
+  isStringLiteral,
+} from '../ast-nodes.ts';
 import { isShadowedIn } from './shadow.ts';
 import type { WalkState } from './walk.ts';
 
@@ -78,18 +84,8 @@ function extractInlineDirnamePath(node: any, s: WalkState): string | undefined {
     else if (callee.name === 'resolve' && s.hasPathResolveImport) isPathHelper = true;
   }
   if (!isPathHelper) return undefined;
-  const args = node.arguments;
-  if (!args || args.length < 2) return undefined;
-  if (args[0]?.type !== 'Identifier' || args[0].name !== '__dirname') return undefined;
-  const parts: string[] = [];
-  for (let i = 1; i < args.length; i++) {
-    if (!isStringLiteral(args[i])) return undefined;
-    const value = getStringValue(args[i]);
-    if (value == null) return undefined;
-    parts.push(value);
-  }
-  if (parts.length === 0) return undefined;
-  const joined = parts.join('/').replace(/\/+/g, '/');
+  const joined = getPathFromDirnameArgs(node.arguments);
+  if (joined === undefined) return undefined;
   return joined.startsWith('.') || joined.startsWith('/') ? joined : `./${joined}`;
 }
 
@@ -108,6 +104,35 @@ function getChildProcessMethod(node: CallExpression, s: WalkState): string | und
   )
     return callee.property.name;
   return undefined;
+}
+
+const isImportMetaUrl = (node: Argument | undefined) =>
+  node?.type === 'MemberExpression' &&
+  !node.computed &&
+  node.object.type === 'MetaProperty' &&
+  node.property.name === 'url';
+
+function getNodeModuleMethod({ callee }: CallExpression): string | undefined {
+  if (callee.type === 'Identifier') return callee.name;
+  if (
+    callee.type === 'MemberExpression' &&
+    !callee.computed &&
+    callee.object.type === 'Identifier' &&
+    callee.object.name === 'module' &&
+    callee.property.type === 'Identifier'
+  )
+    return callee.property.name;
+  return undefined;
+}
+
+function isInlineRequire(callee: Expression): boolean {
+  const isResolve = callee.type === 'MemberExpression' && !callee.computed && callee.property.name === 'resolve';
+  const call = isResolve ? callee.object : callee;
+  return (
+    call.type === 'CallExpression' &&
+    getNodeModuleMethod(call) === 'createRequire' &&
+    isImportMetaUrl(call.arguments[0])
+  );
 }
 
 export function handleCallExpression(node: CallExpression, s: WalkState) {
@@ -168,27 +193,14 @@ export function handleCallExpression(node: CallExpression, s: WalkState) {
   }
 
   if (s.hasNodeModuleImport && node.arguments.length >= 1 && isStringLiteral(node.arguments[0])) {
-    const { callee } = node;
-    const nodeModuleMethod =
-      callee.type === 'Identifier'
-        ? callee.name
-        : callee.type === 'MemberExpression' &&
-          !callee.computed &&
-          callee.object.type === 'Identifier' &&
-          callee.object.name === 'module' &&
-          callee.property.type === 'Identifier' &&
-          callee.property.name;
+    const nodeModuleMethod = getNodeModuleMethod(node);
     const specifier = getStringValue(node.arguments[0])!;
-    const arg1 = node.arguments[1];
     if (
       (nodeModuleMethod === 'register' &&
         specifier &&
-        (!specifier.startsWith('.') ||
-          (arg1?.type === 'MemberExpression' &&
-            !arg1.computed &&
-            arg1.object.type === 'MetaProperty' &&
-            arg1.property.name === 'url'))) ||
-      (nodeModuleMethod === 'findPackageJSON' && isStartsLikePackageName(specifier) && !URL.canParse(specifier))
+        (!specifier.startsWith('.') || isImportMetaUrl(node.arguments[1]))) ||
+      (nodeModuleMethod === 'findPackageJSON' && isStartsLikePackageName(specifier) && !URL.canParse(specifier)) ||
+      isInlineRequire(node.callee)
     ) {
       s.addImport(specifier, undefined, undefined, undefined, node.arguments[0].start, IMPORT_FLAGS.ENTRY);
       return;
@@ -244,23 +256,30 @@ export function handleCallExpression(node: CallExpression, s: WalkState) {
               (internalImport.enumerated ??= new Set()).add(_import.importedName);
             }
           }
+        } else if (!isShadowedIn(s, arg.name, arg.start)) {
+          s.memberRefsInFile.push(arg.name, OPAQUE);
         }
       }
     }
     return;
   }
 
-  const markRefIfNs = (name: string, pos: number) => {
+  const markArgument = (name: string, pos: number) => {
     const _import = s.localImportMap.get(name);
-    if (_import?.isNamespace) {
+    if (_import) {
       const internalImport = s.internal.get(_import.filePath);
       if (!internalImport) return;
-      if (!_import.isDynamicImport) (internalImport.refs ??= new Set()).add(name);
-      else if (!isShadowedIn(s, name, pos)) addValue((internalImport.import ??= new Map()), OPAQUE, s.importerPaths);
+      if (_import.isNamespace && !_import.isDynamicImport) (internalImport.refs ??= new Set()).add(name);
+      else if (!isShadowedIn(s, name, pos)) {
+        if (_import.isNamespace) addValue((internalImport.import ??= new Map()), OPAQUE, s.importerPaths);
+        else (internalImport.enumerated ??= new Set()).add(`${_import.importedName}.${OPAQUE}`);
+      }
+    } else if (s.exports.get(name)?.type === SYMBOL_TYPE.ENUM && !isShadowedIn(s, name, pos)) {
+      s.memberRefsInFile.push(name, OPAQUE);
     }
   };
   for (const arg of node.arguments) {
-    if (arg.type === 'Identifier') markRefIfNs(arg.name, arg.start);
+    if (arg.type === 'Identifier') markArgument(arg.name, arg.start);
     else if (arg.type === 'ArrowFunctionExpression' && arg.expression) {
       const body = arg.body.type === 'AwaitExpression' ? arg.body.argument : arg.body;
       if (body.type === 'ImportExpression' && isStringLiteral(body.source)) {
@@ -277,14 +296,7 @@ export function handleCallExpression(node: CallExpression, s: WalkState) {
       }
     } else if (arg.type === 'ArrayExpression') {
       for (const el of arg.elements ?? []) {
-        if (el?.type === 'Identifier') markRefIfNs(el.name, el.start);
-      }
-    } else if (arg.type === 'ObjectExpression') {
-      for (const prop of arg.properties ?? []) {
-        if (prop.type === 'Property' && !prop.computed && prop.value?.type === 'Identifier')
-          markRefIfNs(prop.value.name, prop.value.start);
-        if (prop.type === 'SpreadElement' && prop.argument?.type === 'Identifier')
-          markRefIfNs(prop.argument.name, prop.argument.start);
+        if (el?.type === 'Identifier') markArgument(el.name, el.start);
       }
     }
   }

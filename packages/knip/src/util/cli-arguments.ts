@@ -20,8 +20,8 @@ Mode
       --include-entry-exports  Include entry files when reporting unused exports
       --include-subpath-exports  Report unused subpaths in package.json#exports
       --no-gitignore           Don't respect .gitignore
-  -p, --production             Analyze only production source files (e.g. no test files, devDependencies)
-  -s, --strict                 Consider only direct dependencies of workspace (not devDependencies, not other workspaces)
+  -p, --production             Analyze production source files and omit unused devDependencies
+  -s, --strict                 Check each workspace's own dependencies (implies --production)
   -w, --watch                  Watch mode
 
 Scope
@@ -74,7 +74,7 @@ Troubleshooting
       --trace-export [name]    Show trace output for named export(s)
       --trace-file [file]      Show trace output for exports in file
 
-(1) Issue types: files, subpaths, dependencies, unlisted, unresolved, exports, nsExports, types, nsTypes, enumMembers, namespaceMembers, duplicates, catalog, catalogReferences, cycles
+(1) Issue types: files, subpaths, dependencies, unlisted, binaries, unresolved, exports, nsExports, types, nsTypes, enumMembers, namespaceMembers, duplicates, catalog, catalogReferences, cycles
 (2) Fixable issue types: dependencies, exports, types, files, catalog
 (3) Built-in reporters: symbols (default), compact, codeowners, cycles, json, codeclimate, markdown, disclosure, github-actions, sarif
 

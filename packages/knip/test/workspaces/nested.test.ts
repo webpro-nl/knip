@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { ConfigurationChief } from '../../src/ConfigurationChief.ts';
 import { main } from '../../src/index.ts';
 import baseCounters from '../helpers/baseCounters.ts';
 import { createOptions } from '../helpers/create-options.ts';
@@ -74,4 +75,24 @@ test('Find unused dependencies in nested workspaces with default config in produ
     processed: 3,
     total: 3,
   });
+});
+
+test('Find nearest workspace by file path', async () => {
+  const chief = new ConfigurationChief(await createOptions({ cwd }));
+  await chief.getWorkspaces();
+  const find = (filePath: string) => chief.findWorkspaceByFilePath(filePath)?.name;
+
+  assert.equal(find(`${cwd}/index.ts`), '.');
+  assert.equal(find(`${cwd}/L-1-1/index.ts`), 'L-1-1');
+  assert.equal(find(`${cwd}/L-1-1/src/dir/index.ts`), 'L-1-1');
+  assert.equal(find(`${cwd}/L-1-1/L-1-2/L-1-3/index.ts`), 'L-1-1/L-1-2/L-1-3');
+  assert.equal(find(`${cwd}/L-1-1/L-1-2/`), 'L-1-1/L-1-2');
+  assert.equal(find(`${cwd}/L-1-1-sibling/index.ts`), '.');
+  assert.equal(find(`${cwd}-sibling/index.ts`), undefined);
+});
+
+test('Stop at an unselected nested workspace', async () => {
+  const chief = new ConfigurationChief(await createOptions({ cwd, workspace: 'L-1-1' }));
+  await chief.getWorkspaces();
+  assert.equal(chief.findWorkspaceByFilePath(`${cwd}/L-1-1/L-1-2/index.ts`), undefined);
 });

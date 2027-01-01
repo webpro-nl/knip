@@ -5,13 +5,13 @@ import { compact } from '../util/array.ts';
 import { toModule, toEntry } from '../util/input.ts';
 import { isValidBinary } from '../util/modules.ts';
 import { isAbsolute } from '../util/path.ts';
-import { argsFrom, isEnvAssignment, toCommandBinary } from './util.ts';
+import { argsFrom, getDirOption, isEnvAssignment, toCommandBinary } from './util.ts';
 
 // Generic fallbacks for basic handling of binaries that don't have a plugin nor a custom resolver
 
 export const shellSpawningBinaries = ['cross-env-shell'];
 
-export const spawningBinaries = ['cross-env', ...shellSpawningBinaries];
+export const spawningBinaries = ['cross-env', 'exec', ...shellSpawningBinaries];
 
 export const getEnvAssignmentCount = (values: string[]) => {
   let count = 0;
@@ -20,13 +20,20 @@ export const getEnvAssignmentCount = (values: string[]) => {
 };
 
 // Binaries that have a new script behind the double-dash/end-of-command
-const endOfCommandBinaries = ['doppler', 'dotenvx', 'infisical', 'op'];
+const endOfCommandBinaries = ['doppler', 'dotenvx', 'infisical', 'onchange', 'op', 'percy'];
 
 // Binaries that have a new script in a flag value
 const commandFlagBinaries = new Map([
   ['doppler', ['command']],
   ['infisical', ['command', 'c']],
+  ['bash', ['c']],
+  ['sh', ['c']],
+  ['chokidar', ['command', 'c']],
+  ['tsc-watch', ['onFirstSuccess', 'onSuccess', 'onCompilationComplete']],
 ]);
+
+// Binaries where options after the first positional arg belong to the script
+const stopEarlyBinaries = ['bash', 'sh'];
 
 // Binaries with entry at first positional arg
 const positionals = new Set(['execa', 'jiti']);
@@ -63,6 +70,7 @@ const parse = (binary: string, words: Word[]) =>
     boolean: ['quiet', 'verbose', ...(booleanFlagBinaries.get(binary) ?? [])],
     string: commandFlagBinaries.get(binary) ?? [],
     '--': endOfCommandBinaries.includes(binary),
+    stopEarly: stopEarlyBinaries.includes(binary),
   });
 
 const toWrappedScripts = (binary: string, words: Word[], parsed: ParsedArgs) => {
@@ -83,7 +91,7 @@ export const resolve: BinaryResolver = (binary, words, options) => {
   const parsed = parse(binary, words);
   const bin =
     binary.startsWith('.') || (binary.includes('/') && !isAbsolute(binary))
-      ? toEntry(binary)
+      ? toEntry(binary, getDirOption(options))
       : isValidBinary(binary)
         ? toCommandBinary(binary, options)
         : undefined;

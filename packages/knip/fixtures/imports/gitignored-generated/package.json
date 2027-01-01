@@ -1,3 +1,10 @@
 {
-  "name": "@fixtures/gitignored-generated"
+  "name": "@fixtures/gitignored-generated",
+  "dependencies": {
+    "@protobuf-ts/runtime": "*",
+    "kleur": "*"
+  },
+  "knip": {
+    "project": ["index.ts!"]
+  }
 }

@@ -231,7 +231,7 @@ that owns the file, so either one can list it.
 
 By default, exports of entry files such as `src/index.ts` or the files in
 `package.json#exports` are not reported as unused. When using the
-`--include-entry-exports` flag or `isIncludeExports: true` option, unused
+`--include-entry-exports` flag or `includeEntryExports: true` option, unused
 exports on such entry files are also reported.
 
 Exports of entry files coming from plugins are not included in the analysis,

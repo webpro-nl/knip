@@ -9,11 +9,26 @@ const cwd = resolve('fixtures/plugins/webpack-cli');
 
 test('Find dependencies with the Webpack plugin (webpack-cli only)', async () => {
   const options = await createOptions({ cwd });
+  const { counters, issues } = await main(options);
+
+  assert(issues.files['build.js']);
+
+  assert.deepEqual(counters, {
+    ...baseCounters,
+    files: 1,
+    processed: 4,
+    total: 4,
+  });
+});
+
+test('Find entry files with the Webpack plugin (webpack-cli only, production)', async () => {
+  const options = await createOptions({ cwd, isProduction: true });
   const { counters } = await main(options);
 
   assert.deepEqual(counters, {
     ...baseCounters,
-    processed: 1,
-    total: 1,
+    files: 1,
+    processed: 3,
+    total: 3,
   });
 });

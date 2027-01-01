@@ -29,6 +29,9 @@ run = "type-check"
 extends = "typecheck"
 run = []
 
+[tasks.notify]
+run = "node scripts/notify.ts\r\necho done\r\n"
+
 [task_templates.verify]
 run = "node scripts/unused.ts"
 

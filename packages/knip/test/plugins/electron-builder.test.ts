@@ -13,7 +13,7 @@ test('Find dependencies with the electron-builder plugin', async () => {
 
   assert.deepEqual(counters, {
     ...baseCounters,
-    processed: 4,
-    total: 4,
+    processed: 7,
+    total: 7,
   });
 });

@@ -18,7 +18,7 @@ import { getAliasInputs } from '../vitest/helpers.ts';
 export const entry = ['src/content/config.{js,mjs,mts,ts}', 'src/content.config.{js,mjs,mts,ts}'];
 
 export const production = [
-  'src/pages/**/*.{astro,mdx,js,ts}',
+  'src/pages/**/*.{astro,md,mdx,js,ts}',
   '!src/pages/**/_*', // negate files prefixed with _.
   '!src/pages/**/_*/**', // negate folders prefixed with _. The pattern _** would be collapsed into _* so we have to use **/_*/**
   'src/content/**/*.mdx',

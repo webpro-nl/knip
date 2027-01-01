@@ -1,31 +1,9 @@
-import type { Export, FileNode, Import, ImportMaps } from '../../src/types/module-graph.ts';
+import type { Export, Import } from '../../src/types/module-graph.ts';
+import { createFileNode, createImports } from '../../src/util/module-graph.ts';
 
-export const baseImportMaps: ImportMaps = {
-  refs: new Set(),
-  import: new Map(),
-  importAs: new Map(),
-  importNs: new Map(),
-  reExport: new Map(),
-  reExportAs: new Map(),
-  reExportNs: new Map(),
-};
+export const baseImportMaps = createImports();
 
-export const baseFileNode: FileNode = {
-  imports: {
-    internal: new Map(),
-    external: new Set(),
-    unresolved: new Set(),
-    imports: new Set(),
-    externalRefs: new Set(),
-    programFiles: new Set(),
-    entryFiles: new Set(),
-  },
-  exports: new Map(),
-  duplicates: [],
-  scripts: new Set(),
-  importedBy: baseImportMaps,
-  internalImportCache: undefined,
-};
+export const baseFileNode = { ...createFileNode(), importedBy: baseImportMaps };
 
 export const baseExport: Export = {
   identifier: 'identifier',
@@ -37,13 +15,14 @@ export const baseExport: Export = {
   members: [],
   jsDocTags: new Set(),
   hasRefsInFile: false,
+  isRegistered: false,
   referencedIn: new Set(),
   isReExport: false,
   isBindingReExport: false,
   fixes: [],
 };
 
-export const getBaseImport = (filePath: string): Import => ({
+export const getBaseImport = (filePath: Import['filePath']): Import => ({
   specifier: './module-1',
   filePath,
   identifier: 'identifier',

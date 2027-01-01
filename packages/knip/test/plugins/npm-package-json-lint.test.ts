@@ -14,7 +14,6 @@ test('Find dependencies with the npm-package-json-lint plugin', async () => {
 
   assert.deepEqual(counters, {
     ...baseCounters,
-    devDependencies: 1,
     unlisted: 1,
     processed: 0,
     total: 0,

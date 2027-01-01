@@ -25,7 +25,7 @@ test('Resolve local nuxt modules in production mode', async () => {
   assert.deepEqual(counters, {
     ...baseCounters,
     processed: 6,
-    total: 6,
+    total: 7,
   });
 });
 
@@ -37,7 +37,7 @@ test('Classify package nuxt modules as production dependencies in strict mode', 
     ...baseCounters,
     unlisted: 1,
     processed: 6,
-    total: 6,
+    total: 7,
   });
   assert.deepEqual(Object.keys(issues.unlisted['nuxt.config.ts']), ['nuxt-module']);
 });

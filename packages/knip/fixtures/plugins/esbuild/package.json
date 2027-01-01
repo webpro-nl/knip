@@ -1,6 +1,9 @@
 {
   "name": "@plugins/esbuild",
   "type": "module",
+  "scripts": {
+    "build:preview": "esbuild src/preview.tsx --bundle --inject:src/react-shim.ts --outfile=dist/preview.js"
+  },
   "dependencies": {
     "esbuild": "*"
   }

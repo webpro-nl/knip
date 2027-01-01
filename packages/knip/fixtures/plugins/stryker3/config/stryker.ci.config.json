@@ -1,0 +1,5 @@
+{
+  "testRunner": "command",
+  "reporters": ["ci"],
+  "plugins": ["@stryker-mutator/*", "./stryker/ci-reporter.js"]
+}

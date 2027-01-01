@@ -15,6 +15,10 @@ test('Should track referenced default catalog entries', async () => {
   assert(!issues.catalog['pnpm-workspace.yaml']['default.ms']);
   assert(!issues.catalog['pnpm-workspace.yaml']['default.bar']);
   assert(!issues.catalog['pnpm-workspace.yaml']['default.kleur']);
+  assert(!issues.catalog['pnpm-workspace.yaml']['default.eslint']);
+  assert(!issues.catalog['pnpm-workspace.yaml']['default.fsevents']);
+  assert(!issues.catalog['pnpm-workspace.yaml']['default.scheduler']);
+  assert(!issues.catalog['pnpm-workspace.yaml']['default.zod']);
 
   assert.deepEqual(counters, {
     ...baseCounters,
@@ -36,7 +40,7 @@ test('Should track referenced named catalog entries', async () => {
 
   assert.deepEqual(counters, {
     ...baseCounters,
-    catalog: 3,
+    catalog: 5,
     processed: 1,
     total: 1,
   });
@@ -56,7 +60,7 @@ test('Should report unused entries and unresolved references independently', asy
   assert.deepEqual({ line: defaultReference.line, col: defaultReference.col }, { line: 4, col: 6 });
   assert.deepEqual({ line: namedReference.line, col: namedReference.col }, { line: 5, col: 6 });
   assert.deepEqual({ line: packageOverrideReference.line, col: packageOverrideReference.col }, { line: 9, col: 8 });
-  assert.deepEqual({ line: overrideReference.line, col: overrideReference.col }, { line: 12, col: 3 });
+  assert.deepEqual({ line: overrideReference.line, col: overrideReference.col }, { line: 14, col: 3 });
 
   assert.deepEqual(counters, {
     ...baseCounters,

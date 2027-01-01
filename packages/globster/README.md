@@ -150,14 +150,51 @@ the file verdict, as it does in Git.
   outside `inputs.directories`. A glob with `inputs` calls it; for point
   queries, call it directly.
 
+### `fs`
+
+`new GlobWalker({ fs })`, `createGitignore(cwd, { fs })` and
+`getGitRoot(dir, { fs })` read through `fs` instead of `node:fs`, for example
+from an in-memory file system. The standalone `glob` and `globSync` take `fs` as
+an option. Give a walker and the engines it globs with the same `fs`.
+
+```ts
+const walker = new GlobWalker({ fs });
+const gitignore = createGitignore(cwd, { fs });
+const files = await walker.glob(['src/**/*.ts'], { cwd, gitignore });
+```
+
+`fs` implements six `node:fs` methods, typed as `FileSystemAdapter`:
+
+- `readdir(path, { withFileTypes: true }, callback)` and
+  `readdirSync(path, { withFileTypes: true })` return entries with `name`,
+  `isFile()`, `isDirectory()` and `isSymbolicLink()`. `readdir` calls back
+  asynchronously and reports a failure through its callback.
+- `statSync(path, { throwIfNoEntry: false })` and
+  `lstatSync(path, { throwIfNoEntry: false })` return an object with `isFile()`
+  and `isDirectory()`, or `undefined` for a missing path.
+- `realpathSync(path)` and `statSync` resolve the entries that report
+  `isSymbolicLink()`. That is how the walker skips links back to an ancestor, so
+  a link has to be reported as a link and not as the directory it points to.
+- `readFileSync(path, { encoding: 'utf8' })` returns the content or throws. For
+  `.gitignore` files the options also carry `flag: O_NOFOLLOW` where the
+  platform has it.
+
+Paths are absolute with forward slashes. An engine also asks about paths above
+`cwd`: `.git` in each directory up to the repository root, then the `.gitignore`
+files from that root down. Outside a repository that root is the file system
+root.
+
+To bundle globster for a browser, provide `node:path` and `process.platform` and
+pass an `fs`. `node:fs` can then be an empty stub.
+
 ### Helpers and types
 
 - `getGitRoot(dir)`: the root `createGitignore` would use for `dir`.
 - `isDynamicPattern(pattern)`: whether picomatch reads `pattern` as a glob or a
   negation.
 - `escapePath(path)`: escapes glob syntax in a literal path.
-- The package exports `GlobOptions`, `GlobInputs`, `Gitignore`, `GitignoreDir`
-  and `GlobExclude`.
+- The package exports `GlobOptions`, `GlobInputs`, `Gitignore`, `GitignoreDir`,
+  `GlobExclude` and `FileSystemAdapter`.
 
 ## Why
 

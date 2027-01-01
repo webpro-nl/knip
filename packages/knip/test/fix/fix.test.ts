@@ -17,6 +17,8 @@ test('Fix exports and dependencies', async () => {
   assert(issues.exports['default-class.mjs']['default']);
   assert(issues.exports['default-decorated.ts']['default']);
   assert(issues.exports['default-function.mjs']['default']);
+  assert(issues.types['default-interface.ts']['default']);
+  assert(issues.exports['default-overload.ts']['default']);
   assert(issues.exports['mod.ts']['a']);
   assert(issues.exports['mod.ts']['b']);
   assert(issues.exports['mod.ts']['c']);
@@ -102,6 +104,44 @@ export const dx = 1;
 
 
 export const dd = 1;
+`
+  );
+
+  assert.equal(
+    await readFile(join(cwd, 'default-interface.ts'), 'utf8'),
+    `interface Props {
+  name: string;
+}
+
+export function greet({ name }: Props) {
+  return \`Hello, \${name}\`;
+}
+`
+  );
+
+  assert.equal(
+    await readFile(join(cwd, 'default-merged.ts'), 'utf8'),
+    `interface Emitter {
+  on(event: string): void;
+}
+
+function Emitter(): Emitter {
+  return { on() {} };
+}
+
+export const emitter = Emitter();
+`
+  );
+
+  assert.equal(
+    await readFile(join(cwd, 'default-overload.ts'), 'utf8'),
+    `function parse(input: string): string[];
+function parse(input: string[]): string[];
+function parse(input: string | string[]) {
+  return Array.isArray(input) ? input : input.split(',');
+}
+
+export const parsed = parse('a,b');
 `
   );
 
@@ -263,6 +303,44 @@ export const One = 1;
 const fn = () => ({ get: () => 1, set: () => 1 });
 
 export const { get: getter, set: setter } = fn();
+`
+  );
+
+  assert.equal(
+    await readFile(join(cwd, 'default-interface.ts'), 'utf8'),
+    `interface Props {
+  name: string;
+}
+
+export function greet({ name }: Props) {
+  return \`Hello, \${name}\`;
+}
+`
+  );
+
+  assert.equal(
+    await readFile(join(cwd, 'default-merged.ts'), 'utf8'),
+    `interface Emitter {
+  on(event: string): void;
+}
+
+function Emitter(): Emitter {
+  return { on() {} };
+}
+
+export const emitter = Emitter();
+`
+  );
+
+  assert.equal(
+    await readFile(join(cwd, 'default-overload.ts'), 'utf8'),
+    `export default function parse(input: string): string[];
+export default function parse(input: string[]): string[];
+export default function parse(input: string | string[]) {
+  return Array.isArray(input) ? input : input.split(',');
+}
+
+export const parsed = parse('a,b');
 `
   );
 });

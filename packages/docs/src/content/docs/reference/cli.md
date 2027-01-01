@@ -143,7 +143,7 @@ Lint only production source files. This excludes:
   - test files
   - configuration files
   - Storybook stories
-- `devDependencies` from `package.json`
+- unused `devDependencies`
 
 Read more at [Production Mode][9].
 
@@ -229,6 +229,7 @@ Available [issue types][13] when filtering output using `--include` or
 - `duplicates`
 - `catalog`
 - `catalogReferences`
+- `cycles`
 
 ### `--dependencies`
 
@@ -357,6 +358,7 @@ Available reporters:
 - `symbols` (default)
 - `compact`
 - `codeowners`
+- `cycles`
 - `json`
 - `codeclimate`
 - `markdown`

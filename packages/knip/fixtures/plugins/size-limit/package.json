@@ -1,7 +1,8 @@
 {
   "name": "@plugins/size-limit",
   "scripts": {
-    "size": "size-limit"
+    "size": "size-limit",
+    "size:custom": "size-limit --config configs/size-limit.mjs"
   },
   "dependencies": {
     "size-limit": "*",

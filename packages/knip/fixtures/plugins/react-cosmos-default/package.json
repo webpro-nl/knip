@@ -1,0 +1,9 @@
+{
+  "name": "@plugins/react-cosmos-default",
+  "scripts": {
+    "cosmos": "cosmos"
+  },
+  "devDependencies": {
+    "react-cosmos": "*"
+  }
+}

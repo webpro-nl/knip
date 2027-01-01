@@ -4,6 +4,7 @@
     "nx": "nx"
   },
   "devDependencies": {
+    "@angular-builders/custom-webpack": "*",
     "@angular-devkit/build-angular": "*",
     "@nx/angular": "*",
     "@nx/next": "*",
@@ -25,6 +26,7 @@
     "jasmine-core": "*",
     "karma": "*",
     "karma-jasmine": "*",
+    "ngx-build-plus": "*",
     "rimraf": "*",
     "ts-jest": "*",
     "tslib": "*",

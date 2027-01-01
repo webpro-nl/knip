@@ -183,7 +183,7 @@ test('Exclude the files of a handed root development pattern in production mode'
   const { issues, counters } = await run(t, [toEntry('packages/app/keep.ts')], { isProduction: true });
 
   assert.deepEqual(Object.keys(issues.files).sort(), ['keep.ts', 'packages/app/skip.ts', 'skip.ts']);
-  assert.deepEqual(counters, { ...baseCounters, files: 3, processed: 3, total: 3 });
+  assert.deepEqual(counters, { ...baseCounters, files: 3, processed: 3, total: 4 });
 });
 
 test('Resolve plugin entry patterns from the dir of a sibling workspace', async t => {

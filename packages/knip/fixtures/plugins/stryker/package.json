@@ -3,7 +3,8 @@
   "scripts": {
     "stryker": "stryker",
     "stryker:custom": "stryker run --incremental stryker.custom.conf.ts",
-    "stryker:vitest": "stryker run config/stryker.config.mjs"
+    "stryker:vitest": "stryker run config/stryker.config.mjs",
+    "stryker:jest": "stryker run config/stryker.jest.config.mjs"
   },
   "type": "module",
   "dependencies": {
@@ -11,6 +12,8 @@
   },
   "devDependencies": {
     "happy-dom": "*",
+    "jest": "*",
+    "jest-environment-jsdom": "*",
     "vitest": "*"
   }
 }

@@ -67,7 +67,8 @@ Defined in [`types/module-graph.ts`][types]; assembled in
 `ImportMaps` is the per-edge usage record: `import` / `importAs` / `importNs` /
 `reExport` / `reExportNs` / `reExportAs` (id → source file(s)), plus `refs`
 (member / property-access usage like `NS.member`) and `enumerated` (id fully
-consumed via `Object.keys`/`values`/`entries`).
+consumed via `Object.keys`/`values`/`entries`, or `id.__opaque` when passed to
+any other call, which counts for enums only).
 
 `updateImportMap` is the heart of it: as each file is analyzed, it folds that
 file's internal imports into **both** the source node's `internal` (forward)
@@ -107,7 +108,8 @@ analyze depends on it being complete by the time build finishes.
   `SubpathReferences` on every run, so sessions never retain `subpaths` issues.
 - **Cache short-circuits read+parse** for unchanged files (`CacheConsultant`).
   Warm runs jump straight to the cached `FileNode`; cold and warm timings differ
-  a lot, so benchmark warm runs (see [PERFORMANCE.md][perf]).
+  a lot, so benchmark warm runs (see [PERFORMANCE.md][perf]). Adding or removing
+  a project file discards the cached nodes.
 - **Analyze never re-parses.** `is-referenced` walks `importedBy` following
   re-export / alias / namespace chains, so a bug in the reverse-index assembly
   surfaces as wrong unused-export results, not a crash.

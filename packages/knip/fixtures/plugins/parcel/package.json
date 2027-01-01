@@ -9,9 +9,14 @@
   },
   "scripts": {
     "start": "parcel src/index.html",
-    "build": "parcel build src/index.html"
+    "build": "parcel build src/index.html",
+    "build:report": "parcel build src/index.html --reporter parcel-reporter-static-files-copy --reporter ./reporters/size.js",
+    "build:extension": "parcel build src/index.html --config @parcel/config-webextension",
+    "build:legacy": "parcel build src/index.html --config .legacy.parcelrc"
   },
   "devDependencies": {
-    "parcel": "*"
+    "@parcel/config-webextension": "*",
+    "parcel": "*",
+    "parcel-reporter-static-files-copy": "*"
   }
 }

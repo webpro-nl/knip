@@ -7,7 +7,7 @@ import { resolve } from '../helpers/resolve.ts';
 
 const cwd = resolve('fixtures/plugin-config/plugin-entry-ignored-workspace');
 
-test('Keep plugin entry patterns with the dir of an ignored workspace out of it', async () => {
+test('Keep plugin entry and config patterns out of an ignored workspace', async () => {
   const { issues, counters } = await main(await createOptions({ cwd }));
 
   assert.deepEqual(issues.unlisted, {});

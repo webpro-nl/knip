@@ -1,6 +1,7 @@
 {
   "name": "@fixtures/cross-workspace-inputs__components",
   "devDependencies": {
+    "@org/vitest-config": "*",
     "vitest": "*"
   }
 }

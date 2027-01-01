@@ -4,6 +4,8 @@
     "build": "rollup",
     "build:web": "rollup --config configs/rollup.web.config.mjs",
     "build:watch": "rollup --config -w",
+    "build:widget": "rollup src/widget.js --file dist/widget.js --format iife",
+    "build:workers": "rollup -i src/sync-worker -i search=src/search-worker.js --dir dist",
     "build:ts": "rollup --config --configPlugin typescript -p json-plugin"
   },
   "devDependencies": {

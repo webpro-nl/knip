@@ -86,7 +86,7 @@
           "type": "boolean"
         },
         "allow": {
-          "title": "Allow (accept) specific cycles by exact path, relative to the root and omitting the closing repeat of the first file",
+          "title": "Allow (accept) specific cycles by path, relative to the root, starting at any file of the cycle and omitting the closing repeat of the first file",
           "type": "array",
           "items": {
             "type": "array",
@@ -611,6 +611,10 @@
           "title": "ESLint plugin configuration (https://knip.dev/reference/plugins/eslint)",
           "$ref": "#/definitions/plugin"
         },
+        "eslint-doc-generator": {
+          "title": "eslint-doc-generator plugin configuration (https://knip.dev/reference/plugins/eslint-doc-generator)",
+          "$ref": "#/definitions/plugin"
+        },
         "evalite": {
           "title": "evalite plugin configuration (https://knip.dev/reference/plugins/evalite)",
           "$ref": "#/definitions/plugin"
@@ -827,6 +831,10 @@
           "title": "next-mdx plugin configuration (https://knip.dev/reference/plugins/next-mdx)",
           "$ref": "#/definitions/plugin"
         },
+        "ng-packagr": {
+          "title": "ng-packagr plugin configuration (https://knip.dev/reference/plugins/ng-packagr)",
+          "$ref": "#/definitions/plugin"
+        },
         "nitro": {
           "title": "nitro plugin configuration (https://knip.dev/reference/plugins/nitro)",
           "$ref": "#/definitions/plugin"
@@ -877,6 +885,10 @@
         },
         "openclaw": {
           "title": "openclaw plugin configuration (https://knip.dev/reference/plugins/openclaw)",
+          "$ref": "#/definitions/plugin"
+        },
+        "opennext": {
+          "title": "opennext plugin configuration (https://knip.dev/reference/plugins/opennext)",
           "$ref": "#/definitions/plugin"
         },
         "orval": {
@@ -1063,6 +1075,10 @@
           "title": "size-limit plugin configuration (https://knip.dev/reference/plugins/size-limit)",
           "$ref": "#/definitions/plugin"
         },
+        "slidev": {
+          "title": "slidev plugin configuration (https://knip.dev/reference/plugins/slidev)",
+          "$ref": "#/definitions/plugin"
+        },
         "solidjs-vite-plugin": {
           "title": "solidjs-vite-plugin plugin configuration (https://knip.dev/reference/plugins/solidjs-vite-plugin)",
           "$ref": "#/definitions/plugin"
@@ -1077,6 +1093,10 @@
         },
         "start-server-and-test": {
           "title": "start-server-and-test plugin configuration (https://knip.dev/reference/plugins/start-server-and-test)",
+          "$ref": "#/definitions/plugin"
+        },
+        "steiger": {
+          "title": "steiger plugin configuration (https://knip.dev/reference/plugins/steiger)",
           "$ref": "#/definitions/plugin"
         },
         "stencil": {

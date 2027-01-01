@@ -8,6 +8,8 @@ export const dirname = path.posix.dirname;
 
 export const join = path.posix.join;
 
+export const child = (dir: string, name: string) => (dir.endsWith('/') ? dir + name : `${dir}/${name}`);
+
 export const toPosix = isWin ? (value: string) => value.split(path.sep).join(path.posix.sep) : (value: string) => value;
 
 export const normalizeDirectory = (dir: string) => {

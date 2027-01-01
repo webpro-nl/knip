@@ -9,7 +9,8 @@ const compiler = (text: string, hasPrismaClient: boolean) => {
   generatorMatcher.lastIndex = 0;
   while ((match = generatorMatcher.exec(text))) {
     const provider = providerMatcher.exec(match[1])?.[1];
-    if (provider === 'prisma-client' || provider === 'prisma-client-js') {
+    if (provider === 'prisma-client') continue;
+    if (provider === 'prisma-client-js') {
       if (hasPrismaClient) imports.push("import '@prisma/client';");
     } else if (provider?.includes(' ')) {
       imports.push(`$\`${provider}\`;`);

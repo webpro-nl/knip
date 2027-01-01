@@ -38,7 +38,7 @@ const changelogPlugins = [analyzer, '@semantic-release/release-notes-generator']
 
 const exec = '@semantic-release/exec';
 
-const execHooks = [
+const steps = [
   'verifyConditions',
   'analyzeCommits',
   'verifyRelease',
@@ -63,8 +63,13 @@ const resolveConfig: ResolveConfig<SemanticReleaseConfig> = (config, options) =>
     if (isInternal(id)) inputs.push(toConfig('semantic-release', id, { containingFilePath: options.configFilePath }));
     else inputs.push(toDependency(id));
   }
-  const plugins = (config?.plugins ?? defaultPlugins).map((plugin): [string, PluginOptions?] =>
-    Array.isArray(plugin) ? plugin : [plugin]
+  const stepPlugins = steps.flatMap(step => [config?.[step] ?? []].flat());
+  const plugins = [...(config?.plugins ?? defaultPlugins), ...stepPlugins].flatMap(
+    (plugin): [string, PluginOptions?][] => {
+      if (Array.isArray(plugin)) return [plugin];
+      if (typeof plugin === 'string') return [[plugin]];
+      return typeof plugin?.path === 'string' ? [[plugin.path, plugin]] : [];
+    }
   );
   if (!plugins.some(([id]) => id === analyzer)) plugins.push([analyzer]);
   for (const [id, local] of plugins) {
@@ -72,7 +77,7 @@ const resolveConfig: ResolveConfig<SemanticReleaseConfig> = (config, options) =>
     if (id === exec) {
       const execOptions: PluginOptions = { ...config, ...local };
       const cwd = execOptions.execCwd ? toAbsolute(execOptions.execCwd, options.cwd) : options.cwd;
-      const commands = execHooks.map(hook => execOptions[`${hook}Cmd`]);
+      const commands = steps.map(step => execOptions[`${step}Cmd`]);
       // `cmd` runs for each hook without a command of its own
       if (commands.some(command => !command)) commands.push(execOptions.cmd);
       const scripts = commands.filter((command): command is string => typeof command === 'string');
@@ -80,7 +85,15 @@ const resolveConfig: ResolveConfig<SemanticReleaseConfig> = (config, options) =>
         inputs.push({ ...input, dir: input.dir ?? cwd });
     }
     if (!changelogPlugins.includes(id)) continue;
-    const { preset, config: changelogConfig } = { preset: config?.preset, config: config?.config, ...local };
+    const step = config?.[id === analyzer ? 'analyzeCommits' : 'generateNotes'];
+    // A step's options without `path` go to the plugins that provide the step
+    const stepOptions = step && typeof step === 'object' && !Array.isArray(step) && !step.path ? step : undefined;
+    const { preset, config: changelogConfig } = {
+      preset: config?.preset,
+      config: config?.config,
+      ...local,
+      ...stepOptions,
+    };
     if (preset) {
       const name = `conventional-changelog-${preset.toLowerCase()}`;
       if (!excludePackages.includes(name)) inputs.push(toDependency(name));

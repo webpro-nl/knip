@@ -1,0 +1,7 @@
+{
+  "targets": {
+    "test": {
+      "executor": "@nx/rollup:rollup"
+    }
+  }
+}

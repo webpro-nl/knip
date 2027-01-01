@@ -43,6 +43,29 @@
           }
         }
       }
+    },
+    "knip-angular-webpack-example": {
+      "projectType": "application",
+      "root": "",
+      "sourceRoot": "src",
+      "architect": {
+        "build": {
+          "builder": "@angular-builders/custom-webpack:browser",
+          "options": {
+            "main": "src/main.ts",
+            "customWebpackConfig": {
+              "path": "./webpack/custom.config.js"
+            }
+          }
+        },
+        "test": {
+          "builder": "ngx-build-plus:karma",
+          "options": {
+            "main": "src/main-for-testing.ts",
+            "extraWebpackConfig": "webpack/extra.config.js"
+          }
+        }
+      }
     }
   }
 }

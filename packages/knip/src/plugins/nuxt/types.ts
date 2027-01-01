@@ -22,4 +22,5 @@ export interface NuxtConfig {
   css?: string[];
   serverHandlers?: Array<{ route?: string; handler: string }>;
   alias?: Record<string, string>;
+  typescript?: { typeCheck?: boolean | 'build' | 'dev' };
 }

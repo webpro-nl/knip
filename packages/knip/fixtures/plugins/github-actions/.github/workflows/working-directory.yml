@@ -9,6 +9,7 @@ jobs:
 
     steps:
       - uses: actions/checkout@d632683dd7b4114ad314bca15554477dd762a938
+      - uses: ./tools/build
 
       - run: node scripts/no-working-dir
 
@@ -39,6 +40,7 @@ jobs:
       - uses: actions/checkout@4
         with:
           path: repo
+      - uses: ./repo/tools/deploy
 
       - run: node from-nested-working-dir-with-path
         working-directory: repo/scripts

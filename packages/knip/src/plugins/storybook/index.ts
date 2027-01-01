@@ -1,3 +1,4 @@
+import { isDynamicPattern } from 'globster';
 import MDX from '../../compilers/mdx.ts';
 import type { Args } from '../../types/args.ts';
 import type { Plugin, RegisterCompilers, ResolveConfig, ResolveFromAST } from '../../types/config.ts';
@@ -9,6 +10,7 @@ import type { StorybookConfig } from './types.ts';
 
 // https://storybook.js.org/docs/react/configure/overview
 // https://github.com/storybookjs/storybook/blob/v10.6.5/code/core/src/shared/constants/extensions.ts
+// https://github.com/storybookjs/storybook/blob/v10.6.5/code/core/src/common/utils/normalize-stories.ts
 
 const title = 'Storybook';
 
@@ -35,9 +37,11 @@ const project = ['.{storybook,rnstorybook}/**/*.{js,jsx,ts,tsx,mjs,mts,cjs,cts}'
 const resolveConfig: ResolveConfig<StorybookConfig> = async (localConfig, options) => {
   const { cwd, configFileDir } = options;
   const strs = typeof localConfig?.stories === 'function' ? await localConfig.stories(stories) : localConfig?.stories;
-  const storyPatterns = strs?.map(pattern => {
-    if (typeof pattern === 'string') return toAbsolute(pattern, configFileDir);
-    return join(toAbsolute(pattern.directory, configFileDir), pattern.files ?? stories[0]);
+  const storyPatterns = strs?.flatMap(pattern => {
+    if (typeof pattern !== 'string')
+      return join(toAbsolute(pattern.directory, configFileDir), pattern.files ?? stories[0]);
+    const path = toAbsolute(pattern, configFileDir);
+    return isDynamicPattern(pattern) ? path : [path, join(path, stories[0])];
   });
   const patterns = [
     ...(options.config.entry ?? [...restEntry, join(configFileDir, configDirEntry)]),

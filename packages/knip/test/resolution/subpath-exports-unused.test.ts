@@ -16,6 +16,14 @@ const unusedFiles = [
   'packages/unused/lib.js',
 ];
 
+test('Count imports of a workspace subpath against its separate declaration target', async () => {
+  const { issues } = await main(await createOptions({ cwd, isIncludeEntryExports: true }));
+  const declaration = 'packages/lib/feature.d.ts';
+
+  assert.deepEqual(Object.keys(issues.types[declaration]), ['Unused']);
+  assert(!issues.exports[declaration]?.feature);
+});
+
 test('Report unused subpath exports of workspaces with includeSubpathExports', async () => {
   const options = await createOptions({ cwd });
   const { issues, counters } = await main(options);

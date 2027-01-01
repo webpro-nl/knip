@@ -20,7 +20,7 @@ test('Find dependencies with the Release It plugin', async () => {
     ...baseCounters,
     binaries: 1,
     unlisted: 3,
-    processed: 4,
-    total: 4,
+    processed: 5,
+    total: 5,
   });
 });

@@ -30,8 +30,8 @@ test('Find dependencies with the Parcel plugin', async () => {
     devDependencies: 1,
     binaries: 1,
     unlisted: 8,
-    processed: 10,
-    total: 10,
+    processed: 12,
+    total: 12,
   });
 });
 

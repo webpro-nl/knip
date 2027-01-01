@@ -5,4 +5,5 @@ export default defineNuxtConfig({
     'github:nuxt-themes/docus',
     'a-nuxt-theme',
   ],
+  typescript: { typeCheck: true },
 });

@@ -1,10 +1,13 @@
 import { Rectangle } from './class.js';
-import { Directions, Fruits } from './enums.js';
+import { Directions, Fruits, Status } from './enums.js';
 import { Animals, Shapes } from './namespaces.js';
 
 Directions.East;
 
 Fruits.apple;
+
+Status.Active;
+Status.Archived;
 
 Animals.cat;
 Animals.swim();

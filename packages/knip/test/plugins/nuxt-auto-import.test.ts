@@ -25,7 +25,7 @@ test('Find dependencies and entries through generated definitions in .nuxt dir',
     files: 1,
     dependencies: 2,
     exports: 2,
-    processed: 9,
-    total: 9,
+    processed: 10,
+    total: 10,
   });
 });

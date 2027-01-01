@@ -1,0 +1,11 @@
+{
+  "name": "@plugins/release-it-extends",
+  "scripts": {
+    "release:package": "release-it --config .release-it.package.json",
+    "release:remote": "release-it --config .release-it.remote.json"
+  },
+  "devDependencies": {
+    "@oorabona/release-it-preset": "*",
+    "release-it": "*"
+  }
+}

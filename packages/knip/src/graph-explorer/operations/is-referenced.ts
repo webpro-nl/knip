@@ -130,11 +130,8 @@ export const isReferenced = (
     const directSources = getPassThroughReExportSources(file, identifier);
     const starSources = getStarReExportSources(file);
 
-    if (directSources) {
-      if (follow(directSources, id)) return true;
-    } else if (starSources) {
-      if (follow(starSources, id, true)) return true;
-    }
+    if (directSources && follow(directSources, id)) return true;
+    if (starSources && follow(starSources, id, true)) return true;
 
     for (const [namespace, sources] of file.reExportNs ?? []) {
       if (follow(sources, `${namespace}.${id}`, true)) return true;

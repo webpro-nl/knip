@@ -1,0 +1,11 @@
+{
+  "name": "@plugins/tsdown-workspace-json",
+  "scripts": {
+    "build": "tsdown"
+  },
+  "devDependencies": {
+    "@arethetypeswrong/core": "*",
+    "publint": "*",
+    "tsdown": "*"
+  }
+}

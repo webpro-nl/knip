@@ -5,4 +5,6 @@ export default defineConfig({
   deps: {
     neverBundle: ['wasm-sandbox', /^@native\//],
   },
+  publint: true,
+  attw: true,
 });

@@ -1,19 +1,21 @@
 import type { ParsedArgs } from '../../util/parse-args.ts';
 import { DEFAULT_EXTENSIONS } from '../../constants.ts';
 import type { Args } from '../../types/args.ts';
-import type { Plugin, PluginOptions, ResolveConfig } from '../../types/config.ts';
+import type { Plugin, PluginOptions, Resolve, ResolveConfig } from '../../types/config.ts';
+import { arrayify } from '../../util/array.ts';
 import { filterTransitiveDependencies } from '../../util/filter-transitive-dependencies.ts';
 import { findFileWithExtensions } from '../../util/fs.ts';
 import { _dirGlob, _glob } from '../../util/glob.ts';
 import { type Input, toBinary, toConfig, toModule, toEntryPath, toDependency, toEntry } from '../../util/input.ts';
 import { extractBinary, getPackageNameFromModuleSpecifier, isInNodeModulesBin } from '../../util/modules.ts';
-import { basename, isAbsolute, isInternal, join, toAbsolute, toPosix } from '../../util/path.ts';
+import { basename, isAbsolute, isInternal, isSameOrAncestor, join, toAbsolute, toPosix } from '../../util/path.ts';
 import { createMockVisitor } from '../_test-runner/mock-visitor.ts';
 import { resolveExtendedConfig } from '../oxlint/index.ts';
 import { getPackInputs, getTaskInputs } from '../vite-plus/index.ts';
 import { getConfigEnvs } from '../vite/config-env.ts';
 import { getIndexHtmlInputs, toRootAlias } from '../vite/helpers.ts';
-import { getAliasInputs, getExternalReporters, toEnvDependency } from './helpers.ts';
+import { getAliasInputs, getExternalReporters, getScssAdditionalDataInputs, toEnvDependency } from './helpers.ts';
+import { createImportActualVisitor } from './visitors/import-actual.ts';
 import type {
   AliasOptions,
   ConfigEnv,
@@ -35,6 +37,10 @@ const configExtensions = ['.ts', '.mts', '.cts', '.js', '.mjs', '.cjs'];
 const projectConfigFile = /^vite(?:st)?(?:\.[\w-]+)?\.config\./;
 
 const config = ['vitest.config.{js,mjs,ts,cjs,mts,cts}', 'vitest.{workspace,projects}.{js,mjs,ts,cjs,mts,cts,json}'];
+
+const findConfigFile = (dir: string) =>
+  findFileWithExtensions(join(dir, 'vitest.config'), configExtensions) ??
+  findFileWithExtensions(join(dir, 'vite.config'), configExtensions);
 
 const mocks = ['**/__mocks__/**/*.?(c|m)[jt]s?(x)'];
 
@@ -171,7 +177,7 @@ export const resolveConfig: ResolveConfig<ViteConfigOrFn | VitestWorkspaceConfig
 
   if (options.enabledPlugins.includes('vite-plus')) {
     for (const input of getTaskInputs(configs, options)) inputs.add(input);
-    for (const input of getPackInputs(configs)) inputs.add(input);
+    for (const input of getPackInputs(configs, options)) inputs.add(input);
   }
 
   const patterns = new Set<string>();
@@ -192,9 +198,7 @@ export const resolveConfig: ResolveConfig<ViteConfigOrFn | VitestWorkspaceConfig
     }
     for (const dir of dirs) {
       const projectRoot = toAbsolute(dir, options.cwd);
-      const configFile =
-        findFileWithExtensions(join(projectRoot, 'vitest.config'), configExtensions) ??
-        findFileWithExtensions(join(projectRoot, 'vite.config'), configExtensions);
+      const configFile = findConfigFile(projectRoot);
       if (configFile) inputs.add(toConfig('vitest', configFile));
     }
   }
@@ -249,10 +253,14 @@ export const resolveConfig: ResolveConfig<ViteConfigOrFn | VitestWorkspaceConfig
       const browser = cfg.test?.browser;
       if (browser && browser.enabled !== false) {
         const testers = new Set<string>();
-        const instances = browser.instances?.length ? browser.instances : [browser];
+        const instances = browser.instances?.length ? browser.instances : [{}];
         for (const instance of instances) {
           const path = instance.testerHtmlPath ?? browser.testerHtmlPath;
           if (path) testers.add(path);
+          for (const file of arrayify(instance.setupFiles)) inputs.add(toModule(file, { dir: vitestRoot }));
+          for (const pattern of instance.include ?? []) {
+            if (pattern[0] !== '!') inputs.add(toEntry(join(dir, pattern)));
+          }
         }
         for (const path of testers) inputs.add(toEntryPath(toPosix(path), { dir: vitestRoot }));
         if (testers.size && !options.isProduction && vitestRoot !== viteRoot) {
@@ -262,6 +270,7 @@ export const resolveConfig: ResolveConfig<ViteConfigOrFn | VitestWorkspaceConfig
     }
 
     if (cfg.resolve?.alias) addAliases(cfg.resolve.alias);
+    for (const input of getScssAdditionalDataInputs(cfg, options.cwd)) inputs.add(input);
     const ssrExternal = cfg.ssr?.external;
     if (Array.isArray(ssrExternal)) {
       for (const dependency of ssrExternal) {
@@ -322,8 +331,37 @@ export const resolveConfig: ResolveConfig<ViteConfigOrFn | VitestWorkspaceConfig
   return Array.from(inputs);
 };
 
+const getRoots = ({ configArgs = [], cwd: packageDir, getManifest, manifest }: PluginOptions) => {
+  const roots: { dir: string; configFilePath: string | undefined }[] = [];
+  for (const { args, cwd } of configArgs) {
+    if (!args.root) continue;
+    const dir = join(toAbsolute(args.root, cwd), '.');
+    if (getManifest(dir) !== manifest) continue;
+    const configFilePath = args.config ? toAbsolute(args.config, dir) : findConfigFile(dir);
+    if (!configFilePath || (dir !== packageDir && isSameOrAncestor(dir, configFilePath)))
+      roots.push({ dir, configFilePath });
+  }
+  return roots;
+};
+
+const resolveVitestConfig: typeof resolveConfig = (localConfig, options) => {
+  const root = getRoots(options).find(root => root.configFilePath === options.configFilePath);
+  const rootOptions = root && { cwd: root.dir, isResolvedConfigFile: false };
+  return resolveConfig(localConfig, { ...options, configArgs: undefined, ...rootOptions });
+};
+
+const resolve: Resolve = options => {
+  const inputs: Input[] = [];
+  for (const { dir, configFilePath } of getRoots(options)) {
+    if (configFilePath) inputs.push(toConfig('vitest', configFilePath));
+    else for (const id of options.config.entry ?? entry) inputs.push(toEntry(id, { dir }));
+  }
+  return inputs;
+};
+
 const args: Args = {
   config: true,
+  passToConfig: true,
   alias: { root: ['r'] },
   resolveInputs: (parsed: ParsedArgs, { cwd }) => {
     const inputs: Input[] = [];
@@ -351,6 +389,7 @@ const args: Args = {
 
 const registerVisitors: Plugin['registerVisitors'] = ({ ctx, registerVisitor }) => {
   registerVisitor(createMockVisitor(ctx, { module: 'vitest', objects: ['vi'], methods: ['mock'] }));
+  registerVisitor(createImportActualVisitor(ctx));
 };
 
 const plugin: Plugin = {
@@ -358,7 +397,8 @@ const plugin: Plugin = {
   enablers,
   config,
   entry,
-  resolveConfig,
+  resolveConfig: resolveVitestConfig,
+  resolve,
   args,
   registerVisitors,
 };

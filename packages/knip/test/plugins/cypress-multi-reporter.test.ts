@@ -23,7 +23,7 @@ test('Find dependencies with the cypress-multi-reporter plugin', async () => {
     devDependencies: 0,
     unlisted: 5,
     unresolved: 1,
-    processed: 5,
-    total: 5,
+    processed: 6,
+    total: 6,
   });
 });

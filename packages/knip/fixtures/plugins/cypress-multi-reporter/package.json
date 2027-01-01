@@ -1,12 +1,15 @@
 {
   "name": "@plugins/cypress-multi-reporter",
   "scripts": {
-    "test:ci": "cypress run --config-file cypress.ci.config.ts"
+    "test:ci": "cypress run --config-file cypress.ci.config.ts",
+    "test:inline": "cypress run --config-file cypress.inline.config.ts"
   },
   "devDependencies": {
     "cypress": "*",
+    "cypress-mochawesome-reporter": "*",
     "cypress-multi-reporters": "*",
     "mocha-junit-reporter": "*",
+    "mocha-teamcity-reporter": "*",
     "mochawesome": "*"
   }
 }

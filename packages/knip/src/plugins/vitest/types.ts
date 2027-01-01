@@ -18,7 +18,7 @@ interface VitestConfig {
     browser?: {
       enabled?: boolean;
       testerHtmlPath?: string;
-      instances?: { testerHtmlPath?: string }[];
+      instances?: { testerHtmlPath?: string; setupFiles?: string | string[]; include?: string[] }[];
     };
     coverage?: {
       enabled?: boolean;
@@ -87,6 +87,11 @@ export interface ViteConfig extends VitestConfig, VitePlusConfig, EnvironmentOpt
   };
   resolve?: EnvironmentResolveOptions & {
     alias?: AliasOptions;
+  };
+  css?: {
+    preprocessorOptions?: {
+      scss?: { additionalData?: unknown; loadPaths?: string[] };
+    };
   };
 }
 
