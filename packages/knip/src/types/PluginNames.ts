@@ -21,6 +21,7 @@ export type PluginName =
   | 'changelogen'
   | 'changelogithub'
   | 'changesets'
+  | 'checkly'
   | 'cloudflare'
   | 'commitizen'
   | 'commitlint'
@@ -256,6 +257,7 @@ export const pluginNames = [
   'changelogen',
   'changelogithub',
   'changesets',
+  'checkly',
   'cloudflare',
   'commitizen',
   'commitlint',
