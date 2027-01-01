@@ -1,0 +1,6 @@
+{
+  "name": "@plugins/vitepress-data-loaders",
+  "dependencies": {
+    "vitepress": "*"
+  }
+}
