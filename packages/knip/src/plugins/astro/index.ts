@@ -29,10 +29,12 @@ const resolve: Resolve = ({ cwd, enabledPlugins }) => (enabledPlugins.includes('
 
 const args: Args = {
   string: ['config', 'root'],
-  resolveInputs: (parsed, { cwd }) => {
+  resolveInputs: (parsed, { cwd, manifest }) => {
     const inputs = [];
     if (parsed.config && !parsed.root) inputs.push(toConfig('astro', parsed.config, { dir: cwd }));
-    if (parsed._[0] === 'check') inputs.push(toDependency('@astrojs/check'));
+    if (parsed._[0] === 'check') {
+      inputs.push(toDependency('@astrojs/check', { optional: !manifest.allDependencies.has('astro') }));
+    }
     return inputs;
   },
 };
