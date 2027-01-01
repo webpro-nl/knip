@@ -40,12 +40,12 @@ export class YamlCatalogPeeker {
   public getLocation(parentSymbol: string, symbol: string) {
     if (!this.ready) this.init();
 
-    const isDefault = parentSymbol === DEFAULT_CATALOG;
-    const startLine = this.sections[isDefault ? 'catalog' : 'catalogs'];
+    const isTopLevel = parentSymbol === DEFAULT_CATALOG && this.sections.catalog !== undefined;
+    const startLine = this.sections[isTopLevel ? 'catalog' : 'catalogs'];
 
     if (typeof startLine === 'undefined') return;
 
-    if (isDefault && !this.isGrouped) {
+    if (isTopLevel && !this.isGrouped) {
       for (let i = startLine + 1; i < this.lines.length; i++) {
         const line = this.lines[i];
         if (BLANK_OR_COMMENT.test(line)) continue;
@@ -55,7 +55,7 @@ export class YamlCatalogPeeker {
         }
       }
     } else {
-      const catalogKey = isDefault ? 'entries' : parentSymbol;
+      const catalogKey = isTopLevel ? 'entries' : parentSymbol;
       let inTargetCatalog = false;
       for (let i = startLine + 1; i < this.lines.length; i++) {
         const line = this.lines[i];

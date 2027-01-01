@@ -4,6 +4,6 @@
     "solid-js": "catalog:"
   },
   "devDependencies": {
-    "typescript": "catalog:"
+    "typescript": "catalog:default"
   }
 }
