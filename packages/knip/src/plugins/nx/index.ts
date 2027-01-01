@@ -84,21 +84,22 @@ const resolveConfig: ResolveConfig<NxProjectConfiguration | NxConfigRoot> = asyn
 
   const inputs = targets
     .filter(target => target.executor === 'nx:run-commands' || target.command)
-    .flatMap(target => {
-      const command = target.command || target.options?.command;
-      const commands = command
+    .flatMap(target => [
+      { ...target.options, command: target.command || target.options?.command },
+      ...Object.values(target.configurations ?? {}).map(config => ({ cwd: target.options?.cwd, ...config })),
+    ])
+    .flatMap(({ command, commands = [], cwd: targetCwd }) => {
+      const scripts = command
         ? [[command].flat().join(' ')]
-        : (target.options?.commands ?? []).map(commandConfig =>
-            typeof commandConfig === 'string' ? commandConfig : commandConfig.command
-          );
-      const cwd = resolveTargetCwd(target.options?.cwd);
+        : commands.map(commandConfig => (typeof commandConfig === 'string' ? commandConfig : commandConfig.command));
+      const cwd = resolveTargetCwd(targetCwd);
       // Relative roots keep a cwd with spaces or parentheses out of the command
-      const expandRelative = (command: string) =>
-        command
+      const expandRelative = (script: string) =>
+        script
           .replaceAll('{projectRoot}', relative(cwd, options.configFileDir))
           .replaceAll('{workspaceRoot}', relative(cwd, options.rootCwd));
-      const scriptInputs = options.getInputsFromScripts(commands.map(expandRelative), { cwd });
-      const binaryDir = target.options?.cwd ? cwd : options.cwd;
+      const scriptInputs = options.getInputsFromScripts(scripts.map(expandRelative), { cwd });
+      const binaryDir = targetCwd ? cwd : options.cwd;
       for (const input of scriptInputs) {
         if (!input.dir || input.dir === cwd) input.dir = isBinary(input) ? binaryDir : cwd;
       }

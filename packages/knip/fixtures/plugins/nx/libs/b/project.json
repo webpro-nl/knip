@@ -93,6 +93,15 @@
       "options": {
         "command": ["node", "./scripts/seed.mjs", "--verbose"],
         "cwd": "{projectRoot}"
+      },
+      "configurations": {
+        "reset": {
+          "command": "node ./scripts/reset.mjs"
+        },
+        "ci": {
+          "commands": ["node ./seed-ci.mjs"],
+          "cwd": "libs/b/scripts"
+        }
       }
     },
     "check-seed": {

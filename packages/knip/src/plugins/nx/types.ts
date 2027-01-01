@@ -1,12 +1,16 @@
+interface NxCommandOptions {
+  command?: string | string[];
+  commands?: Array<string | { command: string }>;
+  cwd?: string;
+}
+
 export interface NxProjectConfiguration {
   targets?: {
     [targetName: string]: {
       command?: string | string[];
       executor?: string;
-      options?: {
-        command?: string | string[];
-        commands?: Array<string | { command: string }>;
-        cwd?: string;
+      configurations?: { [name: string]: NxCommandOptions };
+      options?: NxCommandOptions & {
         eslintConfig?: string;
         jestConfig?: string;
         karmaConfig?: string;
