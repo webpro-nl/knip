@@ -7,13 +7,13 @@ import { resolve } from '../helpers/resolve.ts';
 
 const cwd = resolve('fixtures/plugins/playwright9');
 
-test('Load Playwright configs from workspaces with their own @playwright/test', async () => {
+test('Load Playwright end-to-end and component configs with separate Playwright copies', async () => {
   const options = await createOptions({ cwd });
   const { counters } = await main(options);
 
   assert.deepEqual(counters, {
     ...baseCounters,
-    processed: 4,
-    total: 4,
+    processed: 6,
+    total: 6,
   });
 });

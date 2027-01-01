@@ -103,7 +103,7 @@ const args: Args = {
   },
 };
 
-const setup = () => {
+export const setup = () => {
   Reflect.deleteProperty(process, '__pw_initiator__');
 };
 

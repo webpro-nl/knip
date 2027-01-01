@@ -1,6 +1,7 @@
 {
   "name": "@fixtures/playwright9__shop",
   "devDependencies": {
+    "@playwright/experimental-ct-react": "*",
     "@playwright/test": "*"
   }
 }
