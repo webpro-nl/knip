@@ -1,0 +1,11 @@
+{
+  "name": "@plugins/bun11",
+  "scripts": {
+    "typecheck": "bun check -p tsconfig.check.json",
+    "typecheck:test": "bun check -p test"
+  },
+  "devDependencies": {
+    "bun-types": "*",
+    "vite": "*"
+  }
+}

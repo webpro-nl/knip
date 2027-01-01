@@ -430,6 +430,12 @@ test('getInputsFromScripts (bun)', () => {
   t('bun --cwd packages/lib test', [toBinary('bun'), toEntry('**/*{.,_}{test,spec}.{js,jsx,ts,tsx,mjs,cjs,mts,cts}', { dir: join(cwd, 'packages/lib') })]);
   t('bun add zod', [toBinary('bun')]);
   t('bun check', [toBinary('bun')]);
+  t('bun check -p tsconfig.test.json', [toBinary('bun'), toConfig('typescript', 'tsconfig.test.json', { dir: cwd })]);
+  t('bun check -p packages/server', [toBinary('bun'), toConfig('typescript', 'packages/server/tsconfig.json', { dir: cwd })]);
+  t('bun check -p .', [toBinary('bun'), toConfig('typescript', 'tsconfig.json', { dir: cwd })]);
+  t('bun check --project tsconfig.test.json --noEmit', [toBinary('bun'), toConfig('typescript', 'tsconfig.test.json', { dir: cwd })]);
+  t('bun check --project=tsconfig.test.json', [toBinary('bun'), toConfig('typescript', 'tsconfig.test.json', { dir: cwd })]);
+  t('bun --cwd packages/app check -p tsconfig.test.json', [toBinary('bun'), toConfig('typescript', 'tsconfig.test.json', { dir: join(cwd, 'packages/app') })]);
   t('bun dedupe', [toBinary('bun')]);
   t('bun fmt', [toBinary('bun')]);
   t('bun fmt --check .', [toBinary('bun')]);

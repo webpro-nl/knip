@@ -1,8 +1,9 @@
 import type { Word } from 'unbash';
 import parseArgs from '../../util/parse-args.ts';
 import type { BinaryResolver } from '../../types/config.ts';
-import { type Input, toAlias, toBinary, toEntry, toEntryPath, toModule } from '../../util/input.ts';
-import { toAbsolute } from '../../util/path.ts';
+import { compact } from '../../util/array.ts';
+import { type Input, toAlias, toBinary, toConfig, toEntry, toEntryPath, toModule } from '../../util/input.ts';
+import { join, toAbsolute } from '../../util/path.ts';
 import { _resolveSync } from '../../util/resolve.ts';
 import { resolve as resolvePlugin } from '../plugins.ts';
 import { argsAfter, expandScript, toCommandBinary } from '../util.ts';
@@ -127,6 +128,13 @@ export const resolve: BinaryResolver = (_binary, words, options) => {
   if (manifest.scriptNames.has(name)) {
     const args = argsAfter(words.slice(index), name);
     return withBinary(expandScript(name, args, manifest.scripts, options, opts) ?? []);
+  }
+  if (command === 'check') {
+    const { project } = parseArgs(words.slice(commandIndex + 1), { string: ['project'], alias: { project: 'p' } });
+    const configs = compact([project].flat()).map(id =>
+      toConfig('typescript', id.endsWith('.json') ? id : join(id, 'tsconfig.json'), { dir: cwd })
+    );
+    return withBinary(configs);
   }
   if (command !== 'run' && commands.has(command)) return [binary];
 
