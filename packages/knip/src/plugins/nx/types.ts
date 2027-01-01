@@ -4,7 +4,7 @@ export interface NxProjectConfiguration {
       command?: string;
       executor?: string;
       options?: {
-        command?: string;
+        command?: string | string[];
         commands?: Array<string | { command: string }>;
         cwd?: string;
         eslintConfig?: string;

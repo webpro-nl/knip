@@ -85,7 +85,7 @@ const resolveConfig: ResolveConfig<NxProjectConfiguration | NxConfigRoot> = asyn
     .flatMap(target => {
       let commands: string[] = [];
       if (target.command) commands = [target.command];
-      else if (target.options?.command) commands = [target.options.command];
+      else if (target.options?.command) commands = [[target.options.command].flat().join(' ')];
       else if (target.options?.commands)
         commands = target.options.commands.map(commandConfig =>
           typeof commandConfig === 'string' ? commandConfig : commandConfig.command

@@ -38,8 +38,8 @@ test('Find dependencies with the Nx plugin', async () => {
     binaries: 6,
     devDependencies: 7,
     unlisted: 7,
-    processed: 22,
-    total: 22,
+    processed: 23,
+    total: 23,
   });
 });
 
@@ -49,11 +49,12 @@ test('Find dependencies with the Nx plugin (production)', async () => {
 
   assert('libs/b/build.mts' in issues.files);
   assert('libs/b/generate.mjs' in issues.files);
+  assert('libs/b/scripts/seed.mjs' in issues.files);
 
   assert.deepEqual(counters, {
     ...baseCounters,
-    files: 2,
-    processed: 10,
-    total: 22,
+    files: 3,
+    processed: 11,
+    total: 23,
   });
 });

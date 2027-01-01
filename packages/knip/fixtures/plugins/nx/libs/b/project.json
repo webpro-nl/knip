@@ -87,6 +87,13 @@
       "options": {
         "command": "node --import ./libs/b/register.mjs {projectRoot}/generate.mjs"
       }
+    },
+    "seed": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": ["node", "./scripts/seed.mjs", "--verbose"],
+        "cwd": "{projectRoot}"
+      }
     }
   }
 }
