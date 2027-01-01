@@ -198,6 +198,26 @@ export const finalizeConfigurationHints = (
   );
 };
 
+export const getConfigurationHintRows = ({
+  cwd,
+  counters,
+  issues,
+  configurationHints,
+  includedWorkspaceDirs,
+  configFilePath,
+  isDisableConfigHints,
+}: ReporterOptions) =>
+  isDisableConfigHints
+    ? []
+    : finalizeConfigurationHints(
+        { issues, counters, configurationHints, includedWorkspaceDirs },
+        { cwd, configFilePath }
+      );
+
+export const getConfigurationHintLines = (rows: ProcessedHint[]) => getTableForHints(rows).toString().split('\n');
+
+export const getConfigurationHintText = (row: ProcessedHint) => `${getIdentifier(row)}  ${row.message}`;
+
 export const printConfigurationHints = ({
   cwd,
   counters,
