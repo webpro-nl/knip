@@ -11,8 +11,7 @@ module.exports = {
       { test: /\.ya?ml$/, loader: 'yaml-loader' },
       { test: /\.mp4$/, loader: 'file-loader?name=videos/[name].[ext]' },
       { test: /\.csv$/, use: { loader: './loaders/csv.js' } },
-      { test: /\.js$/, use: { loader: 'esbuild-loader', options: { loader: 'jsx' } } },
-      { test: /\.png$/, loader: 'next-image-loader' }
+      { test: /\.js$/, use: { loader: 'esbuild-loader', options: { loader: 'jsx' } } }
     );
     fileLoaderRule.exclude = /\.svg$/i;
     return config;

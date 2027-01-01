@@ -1,9 +1,7 @@
 import {
-  type ArrowFunctionExpression,
   type AssignmentTarget,
   type ExportDefaultDeclarationKind,
   type Expression,
-  type Function as FunctionExpression,
   type Program,
   type SpreadElement,
   Visitor,
@@ -78,10 +76,7 @@ const getInputs = (
   const extensions = pageExtensions.length > 0 ? pageExtensions : defaultPageExtensions;
   const patterns = [...getEntryFilePatterns(extensions, configFileDir), 'next-env.d.ts'];
   const inputs = patterns.map(id => toEntry(join(configFileDir, id), { production: true }));
-  // Next.js has aliases for its own loaders, like `next-image-loader`
-  // https://github.com/vercel/next.js/blob/v16.2.6/packages/next/src/build/webpack-config.ts#L1351-L1389
-  for (const loader of loaders)
-    inputs.push(toModule(loader.replace(/\?.*/, ''), { optional: loader.startsWith('next-') }));
+  for (const loader of loaders) inputs.push(toModule(loader.replace(/\?.*/, '')));
   for (const target of aliasTargets) {
     if (target.startsWith('@vercel/turbopack-next/')) continue;
     if (target.includes('*') && !getPackageNameFromModuleSpecifier(target)) continue;
@@ -227,17 +222,16 @@ const resolveFromAST: ResolveFromAST = (program, { configFileDir }) => {
     }
   };
 
-  let webpackFn: ArrowFunctionExpression | FunctionExpression | undefined;
+  let webpack: Expression | undefined;
 
   const visitor = new Visitor({
     ObjectExpression(node) {
-      if (webpackFn && node.start > webpackFn.start && node.end < webpackFn.end) {
+      if (webpack && node.start > webpack.start && node.end < webpack.end) {
         collectLoaders(findProperty(node, 'use'));
         if (findProperty(node, 'test')) collectLoaders(node);
         return;
       }
-      const webpack = findProperty(node, 'webpack');
-      if (webpack?.type === 'ArrowFunctionExpression' || webpack?.type === 'FunctionExpression') webpackFn = webpack;
+      webpack = findProperty(node, 'webpack') ?? webpack;
       for (const extension of getPropertyValues(node, 'pageExtensions')) pageExtensions.add(extension);
       const turbopack = findProperty(node, 'turbopack');
       const turbo = findProperty(findProperty(node, 'experimental'), 'turbo');
