@@ -1,0 +1,14 @@
+{
+  "name": "@plugins/vitest-root",
+  "workspaces": ["app"],
+  "scripts": {
+    "test": "vitest -c vitest.config.ts --mode staging",
+    "test:app": "vitest --root app/smoke",
+    "test:ci": "vitest --root ci -c config/vitest.config.ts",
+    "test:e2e": "vitest --root e2e/",
+    "test:src": "vitest --root src -c ../vitest.config.ts"
+  },
+  "devDependencies": {
+    "vitest": "*"
+  }
+}
