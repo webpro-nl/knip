@@ -1,0 +1,5 @@
+config:
+  plugins:
+    fake-data: {}
+    ensure: {}
+    faker: {}

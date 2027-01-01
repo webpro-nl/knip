@@ -1,0 +1,13 @@
+{
+  "config": {
+    "target": "http://localhost:3000",
+    "environments": {
+      "production": {
+        "plugins": {
+          "statsd": { "host": "localhost" }
+        }
+      }
+    }
+  },
+  "scenarios": [{ "flow": [{ "get": { "url": "/api/health" } }] }]
+}
