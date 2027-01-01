@@ -69,13 +69,16 @@ export function trackCustomElementRegistry(node: VariableDeclarator, s: WalkStat
   }
 }
 
-/** The specifier of the JS/TS file that `join(__dirname, 'worker.js')` points at */
-function getModuleDirSpecifier(node: CallExpression, s: WalkState): string | undefined {
-  const name = getCalleeName(node.callee);
-  if (name !== 'join' && name !== 'resolve') return;
+/**
+ * Adds the JS/TS file that `join(__dirname, 'worker.js')` points at as an entry file.
+ * Kept out of `handleCallExpression`: `s.addImport` is a closure per file, and a call to it that only a few files
+ * reach binds the optimized code of its caller to one of them.
+ */
+function addModuleDirPath(node: CallExpression, s: WalkState): boolean {
   const path = getModuleDirPath(node, s);
-  if (path === undefined || !DEFAULT_EXTENSIONS.has(extname(path)) || isInNodeModules(path)) return;
-  return `./${path}`;
+  if (path === undefined || !DEFAULT_EXTENSIONS.has(extname(path)) || isInNodeModules(path)) return false;
+  s.addImport(`./${path}`, undefined, undefined, undefined, node.start, IMPORT_FLAGS.ENTRY | IMPORT_FLAGS.OPTIONAL);
+  return true;
 }
 
 const CHILD_PROCESS_FILE_METHODS = new Set(['spawn', 'spawnSync', 'execFile', 'execFileSync']);
@@ -128,12 +131,8 @@ export function handleCallExpression(node: CallExpression, s: WalkState) {
       return;
     }
 
-    const moduleDirSpecifier = getModuleDirSpecifier(node, s);
-    if (moduleDirSpecifier) {
-      const flags = IMPORT_FLAGS.ENTRY | IMPORT_FLAGS.OPTIONAL;
-      s.addImport(moduleDirSpecifier, undefined, undefined, undefined, node.start, flags);
-      return;
-    }
+    const name = getCalleeName(node.callee);
+    if ((name === 'join' || name === 'resolve') && addModuleDirPath(node, s)) return;
   }
 
   if (
