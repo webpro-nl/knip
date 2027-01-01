@@ -85,13 +85,12 @@ const resolveConfig: ResolveConfig<NxProjectConfiguration | NxConfigRoot> = asyn
   const inputs = targets
     .filter(target => target.executor === 'nx:run-commands' || target.command)
     .flatMap(target => {
-      let commands: string[] = [];
-      if (target.command) commands = [target.command];
-      else if (target.options?.command) commands = [[target.options.command].flat().join(' ')];
-      else if (target.options?.commands)
-        commands = target.options.commands.map(commandConfig =>
-          typeof commandConfig === 'string' ? commandConfig : commandConfig.command
-        );
+      const command = target.command || target.options?.command;
+      const commands = command
+        ? [[command].flat().join(' ')]
+        : (target.options?.commands ?? []).map(commandConfig =>
+            typeof commandConfig === 'string' ? commandConfig : commandConfig.command
+          );
       const cwd = resolveTargetCwd(target.options?.cwd);
       // Relative roots keep a cwd with spaces or parentheses out of the command
       const expandRelative = (command: string) =>

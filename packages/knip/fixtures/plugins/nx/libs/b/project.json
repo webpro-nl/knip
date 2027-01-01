@@ -94,6 +94,9 @@
         "command": ["node", "./scripts/seed.mjs", "--verbose"],
         "cwd": "{projectRoot}"
       }
+    },
+    "check-seed": {
+      "command": ["node", "{projectRoot}/scripts/check-seed.mjs"]
     }
   }
 }

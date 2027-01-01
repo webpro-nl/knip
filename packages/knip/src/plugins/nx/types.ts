@@ -1,7 +1,7 @@
 export interface NxProjectConfiguration {
   targets?: {
     [targetName: string]: {
-      command?: string;
+      command?: string | string[];
       executor?: string;
       options?: {
         command?: string | string[];
