@@ -4,8 +4,9 @@ import type { Tags } from '../types/options.ts';
 export const splitTags = (rawTags: string[]) => {
   const tags = rawTags.flatMap(tag => tag.split(','));
   return tags.reduce<Tags>(
-    ([incl, excl], tag) => {
-      const match = tag.match(/[a-zA-Z]+/);
+    ([incl, excl], rawTag) => {
+      const tag = rawTag.trim();
+      const match = tag.match(/\w+/);
       if (match) (tag.startsWith('-') ? excl : incl).push(`@${match[0]}`);
       return [incl, excl];
     },
