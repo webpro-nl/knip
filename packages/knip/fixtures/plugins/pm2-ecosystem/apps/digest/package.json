@@ -1,0 +1,6 @@
+{
+  "name": "@plugins/pm2-ecosystem__digest",
+  "devDependencies": {
+    "@babel/node": "*"
+  }
+}

@@ -1,5 +1,6 @@
 {
   "name": "@plugins/pm2-config-arg",
+  "workspaces": ["packages/*"],
   "scripts": {
     "start": "pm2 start deploy/production.config.js --env production",
     "start:cron": "pm2 start deploy/cron.yml",

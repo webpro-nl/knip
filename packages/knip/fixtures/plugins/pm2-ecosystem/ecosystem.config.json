@@ -11,7 +11,8 @@
     {
       "name": "worker",
       "cwd": "apps/worker",
-      "script": "./index.js"
+      "script": "./index.js",
+      "node_args": "-r dotenv/config"
     },
     {
       "name": "server",
@@ -28,7 +29,34 @@
     {
       "name": "web",
       "script": "npm",
-      "args": "start"
+      "args": "start",
+      "interpreter": "none"
+    },
+    {
+      "name": "mailer",
+      "script": "src/mailer.ts",
+      "interpreter": "pnpm",
+      "interpreter_args": "exec tsx"
+    },
+    {
+      "name": "events",
+      "script": "src/events.ts",
+      "exec_interpreter": "ts-node",
+      "node_args": ["-r", "tsconfig-paths/register"]
+    },
+    {
+      "name": "metrics",
+      "cwd": "apps/metrics",
+      "script": "./server.js",
+      "interpreter": "node@24.12.0",
+      "node_args": "--import ./instrumentation.js"
+    },
+    {
+      "name": "digest",
+      "cwd": "apps/digest",
+      "script": "./index.js",
+      "interpreter": "pnpm",
+      "interpreter_args": "exec babel-node"
     }
   ]
 }
