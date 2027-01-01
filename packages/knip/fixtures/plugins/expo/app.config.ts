@@ -17,12 +17,21 @@ const config = {
     [
       'expo-font',
       {
-        ios: { fonts: ['@expo-google-fonts/dm-sans/400Regular/DMSans_400Regular.ttf', 'assets/fonts/local.ttf'] },
+        fonts: ['./node_modules/@expo-google-fonts/inter/400Regular/Inter_400Regular.ttf', 'assets/fonts/local.ttf'],
+        ios: { fonts: ['@expo-google-fonts/dm-sans/400Regular/DMSans_400Regular.ttf'] },
         android: {
           fonts: [
+            '@expo-google-fonts/lora/400Regular/Lora_400Regular.ttf',
             {
-              fontFamily: 'DMSans-Regular',
-              fontDefinitions: [{ path: '@expo-google-fonts/inter/400Regular.ttf', weight: 400 }],
+              fontFamily: 'Geist',
+              path: '@expo-google-fonts/geist/400Regular/Geist_400Regular.ttf',
+              fontDefinitions: [
+                { weight: 400 },
+                {
+                  path: '../../node_modules/@expo-google-fonts/geist-mono/700Bold/GeistMono_700Bold.ttf',
+                  weight: 700,
+                },
+              ],
             },
           ],
         },

@@ -1,10 +1,8 @@
 import type { PluginOptions, ResolveConfig } from '../../types/config.ts';
 import { type Input, toEntryPath, toDependency } from '../../util/input.ts';
-import { isDirectory, isFile } from '../../util/fs.ts';
 import { getPackageNameFromModuleSpecifier } from '../../util/modules.ts';
 import { isInternal, join } from '../../util/path.ts';
-import { isObject } from '../../util/validation.ts';
-import type { ExpoConfig } from './types.ts';
+import type { ExpoConfig, FontOptions } from './types.ts';
 
 const getDummyConfigContext = (options: PluginOptions) => ({
   projectRoot: options.cwd,
@@ -21,23 +19,15 @@ export const getConfig = (localConfig: ExpoConfig, options: PluginOptions) => {
 };
 
 // https://docs.expo.dev/versions/latest/sdk/font/#configuration-in-app-config
-const getFontPaths = (options: Record<string, unknown>) => {
-  const paths: string[] = [];
-  const lists = [
-    options.fonts,
-    isObject(options.ios) && options.ios.fonts,
-    isObject(options.android) && options.android.fonts,
-  ];
-  for (const fonts of lists) {
-    if (!Array.isArray(fonts)) continue;
-    for (const font of fonts) {
-      if (typeof font === 'string') paths.push(font);
-      else if (isObject(font)) {
-        if (typeof font.path === 'string') paths.push(font.path);
-        if (!Array.isArray(font.fontDefinitions)) continue;
-        for (const definition of font.fontDefinitions) {
-          if (isObject(definition) && typeof definition.path === 'string') paths.push(definition.path);
-        }
+const getFontPaths = ({ fonts, ios, android }: FontOptions) => {
+  const paths = new Set(fonts);
+  for (const path of ios?.fonts ?? []) paths.add(path);
+  for (const font of android?.fonts ?? []) {
+    if (typeof font === 'string') paths.add(font);
+    else {
+      for (const definition of font.fontDefinitions) {
+        const path = definition.path ?? font.path;
+        if (path) paths.add(path);
       }
     }
   }
@@ -57,11 +47,9 @@ export const getDependencies: ResolveConfig<ExpoConfig> = async (localConfig, op
   for (const plugin of config.plugins ?? []) {
     const pluginName = Array.isArray(plugin) ? plugin[0] : plugin;
     if (typeof pluginName !== 'string') continue;
-    if (pluginName === 'expo-font' && Array.isArray(plugin) && isObject(plugin[1])) {
+    if (pluginName === 'expo-font' && Array.isArray(plugin) && plugin[1]) {
       for (const path of getFontPaths(plugin[1])) {
-        if (isInternal(path) || isFile(options.cwd, path) || isDirectory(options.cwd, path)) continue;
-        const packageName = getPackageNameFromModuleSpecifier(path);
-        if (packageName) inputs.add(toDependency(packageName, { production: true }));
+        if (!isInternal(path)) inputs.add(toEntryPath(path, { production: true }));
       }
     }
     if (isInternal(pluginName)) {
