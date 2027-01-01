@@ -13,11 +13,13 @@ test('Support compiler functions in config', async () => {
 
   assert('unused.css' in issues.files);
   assert('unused.md' in issues.files);
+  assert(issues.types['Lazy.vue']['Props']);
 
   assert.deepEqual(counters, {
     ...baseCounters,
     files: 2,
-    processed: 13,
-    total: 13,
+    types: 1,
+    processed: 14,
+    total: 14,
   });
 });

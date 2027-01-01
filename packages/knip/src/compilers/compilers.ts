@@ -51,6 +51,11 @@ export const scriptBodies: CompilerSync = (text: string) => {
   return scripts.join(';\n');
 };
 
+const defaultExportMatcher = /\bexport\s+default\b/;
+// A component is the default export of its module, also when its script has none; the tag keeps it out of the report
+export const withDefaultExport = (code: string) =>
+  defaultExportMatcher.test(code) ? code : `${code}\n/** @public */ export default {};`;
+
 export const getStyleLang = (attrs: string) => attrs.match(langAttrMatcher)?.[1]?.toLowerCase();
 
 // Extract paths as imports from frontmatter for given keys (e.g., 'layout')

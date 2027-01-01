@@ -1,4 +1,4 @@
-import { frontmatterMatcher, scriptBodies, srcBlockMatcher } from '../../compilers/compilers.ts';
+import { frontmatterMatcher, scriptBodies, srcBlockMatcher, withDefaultExport } from '../../compilers/compilers.ts';
 import { stylePreprocessorImports } from '../../compilers/style-preprocessors.ts';
 
 const propsDeclMatcher = /(?:^|[\s;])(?:interface|type)\s+Props\b/;
@@ -34,7 +34,7 @@ const compiler = (text: string, path: string) => {
   const styleImports = stylePreprocessorImports(template, path);
   if (styleImports) out = out ? `${out}\n${styleImports}` : styleImports;
 
-  return out;
+  return withDefaultExport(out);
 };
 
 export default compiler;

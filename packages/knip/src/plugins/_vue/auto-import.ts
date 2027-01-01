@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { type ParseResult, Visitor } from 'oxc-parser';
-import { fencedCodeBlockMatcher, scriptBodies, srcBlockMatcher } from '../../compilers/compilers.ts';
+import { fencedCodeBlockMatcher, scriptBodies, srcBlockMatcher, withDefaultExport } from '../../compilers/compilers.ts';
 import { stylePreprocessorImports } from '../../compilers/style-preprocessors.ts';
 import { DEFAULT_EXTENSIONS } from '../../constants.ts';
 import { _parseFile } from '../../typescript/ast-nodes.ts';
@@ -287,7 +287,7 @@ const getSrcImports = (source: string) => {
   return imports.join('\n');
 };
 
-const compileVueSfc = (source: string, path: string, maps: AutoImportMaps, root: string) => {
+const compileVueBlocks = (source: string, path: string, maps: AutoImportMaps, root: string) => {
   if (maps.importMap.size === 0 && maps.componentMap.size === 0) {
     return [scriptBodies(source, path), getSrcImports(source), stylePreprocessorImports(source, path)]
       .filter(Boolean)
@@ -337,6 +337,9 @@ const compileVueSfc = (source: string, path: string, maps: AutoImportMaps, root:
 
   return scripts.join(';\n');
 };
+
+const compileVueSfc = (source: string, path: string, maps: AutoImportMaps, root: string) =>
+  withDefaultExport(compileVueBlocks(source, path, maps, root));
 
 const compileTs = (source: string, path: string, maps: AutoImportMaps) => {
   if (
@@ -418,4 +421,4 @@ export const vueAutoImportCompiler = (source: string, path: string) =>
   compileVueSfc(source, path, mapsForFile(path), findRoot(dirname(path)));
 export const tsAutoImportCompiler = (source: string, path: string) => compileTs(source, path, mapsForFile(path));
 export const markdownAutoImportCompiler = (source: string, path: string) =>
-  compileMarkdown(source, path, mapsForFile(path));
+  withDefaultExport(compileMarkdown(source, path, mapsForFile(path)));
