@@ -14,10 +14,17 @@ test('Resolve an unbuilt workspace package through its source condition', async 
   assert(issues.unresolved['packages/analyzer/src/analyzer.ts']['#formats/../src/wave']);
   assert.equal(issues.unresolved['packages/analyzer/src/analyzer.ts']['#metadata'].line, 5);
   assert.deepEqual(issues.files, {});
-  assert.deepEqual(issues.exports, {});
+  assert.deepEqual(Object.keys(issues.exports['packages/analyzer/src/metadata.d.ts']).sort(), [
+    'authors',
+    'default',
+    'homepage',
+    'license',
+    'version',
+  ]);
 
   assert.deepEqual(counters, {
     ...baseCounters,
+    exports: 5,
     unresolved: 2,
     processed: 5,
     total: 5,
