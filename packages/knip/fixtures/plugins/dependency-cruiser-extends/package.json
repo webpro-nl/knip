@@ -1,0 +1,8 @@
+{
+  "name": "@plugins/dependency-cruiser-extends",
+  "devDependencies": {
+    "@org/dependency-cruiser-config": "*",
+    "@swc/core": "*",
+    "dependency-cruiser": "*"
+  }
+}
