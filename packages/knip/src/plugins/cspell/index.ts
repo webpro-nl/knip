@@ -1,5 +1,5 @@
 import type { Plugin, ResolveConfig } from '../../types/config.ts';
-import { toModule } from '../../util/input.ts';
+import { toConfig, toModule } from '../../util/input.ts';
 import type { CSpellConfig } from './types.ts';
 
 // https://cspell.org/configuration/
@@ -27,7 +27,9 @@ const config = [
 const resolveConfig: ResolveConfig<CSpellConfig> = config => {
   const imports = [config?.import ?? []].flat();
   const reporters = (config?.reporters ?? []).map(reporter => (Array.isArray(reporter) ? reporter[0] : reporter));
-  return [...imports, ...reporters.filter(id => id !== 'default')].map(id => toModule(id));
+  const inputs = [...imports, ...reporters.filter(id => id !== 'default')].map(id => toModule(id));
+  for (const id of imports) inputs.push(toConfig('cspell', id));
+  return inputs;
 };
 
 const args = { config: true };

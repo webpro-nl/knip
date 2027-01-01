@@ -2,6 +2,7 @@
   "name": "@plugins/cspell",
   "devDependencies": {
     "@cspell/cspell-json-reporter": "*",
+    "@cspell/dict-fr-fr": "*",
     "@cspell/dict-typescript": "*",
     "cspell": "*"
   },

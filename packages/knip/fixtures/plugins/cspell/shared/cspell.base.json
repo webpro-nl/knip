@@ -1,0 +1,3 @@
+{
+  "import": ["cspell.fr.json", "./missing.json"]
+}
