@@ -53,6 +53,66 @@ test('Read object and callback inputs from a tools.rspack array', async () => {
   assert(inputs.some(input => input.specifier.endsWith('/pre-entry-1.ts')));
 });
 
+class ProvidePlugin {
+  definitions: Record<string, string>;
+  constructor(definitions: Record<string, string>) {
+    this.definitions = definitions;
+  }
+  apply() {}
+}
+
+const getSpecifiers = async (rspack: NonNullable<RsbuildConfig['tools']>['rspack']) => {
+  assert(rsbuild.resolveConfig);
+  const inputs = await rsbuild.resolveConfig({ mode: 'production', tools: { rspack } }, pluginOptions);
+  return inputs.map(input => input.specifier);
+};
+
+test('Read rules and plugins added with the tools.rspack utils', async () => {
+  const specifiers = await getSpecifiers(async (config, utils) => {
+    config.output!.uniqueName = 'app';
+    config.optimization!.splitChunks = false;
+    utils.appendRules([{ loader: 'append-loader' }, { loader: 'append-last-loader' }]);
+    utils.addRules([{ loader: 'add-loader' }, { loader: utils.rspack.CssExtractRspackPlugin.loader }]);
+    utils.removePlugin('HtmlRspackPlugin');
+    utils.appendPlugins([
+      new utils.rspack.NormalModuleReplacementPlugin(/^node:path$/, 'path'),
+      new ProvidePlugin({ append: 'append-module' }),
+    ]);
+    utils.appendPlugins(await Promise.all([new utils.rspack.experiments.VirtualModulesPlugin({})]));
+    utils.prependPlugins(new ProvidePlugin({ prepend: 'prepend-module' }));
+  });
+  assert.deepEqual(specifiers, [
+    'add-loader',
+    'append-loader',
+    'append-last-loader',
+    'prepend-module',
+    'append-module',
+  ]);
+});
+
+test('Read a config merged with mergeConfig in tools.rspack', async () => {
+  const specifiers = await getSpecifiers((config, { addRules, mergeConfig }) => {
+    addRules({ loader: 'add-loader' });
+    return mergeConfig(
+      config,
+      false,
+      { entry: './worker-entry.ts', module: { rules: [{ loader: 'merge-loader' }] } },
+      {
+        entry: undefined,
+        module: { rules: [{ loader: 'merge-last-loader' }] },
+        plugins: [new ProvidePlugin({ merge: 'merge-module' })],
+      }
+    );
+  });
+  assert.deepEqual(specifiers, [
+    'add-loader',
+    'merge-loader',
+    'merge-last-loader',
+    'merge-module',
+    './worker-entry.ts',
+  ]);
+});
+
 const getAliases = async (config: RsbuildConfig) => {
   assert(rsbuild.resolveConfig);
   const inputs = await rsbuild.resolveConfig(config, pluginOptions);
