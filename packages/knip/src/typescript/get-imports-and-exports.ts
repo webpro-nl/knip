@@ -2,7 +2,7 @@ import type { ParseResult, Visitor } from 'oxc-parser';
 import { IMPORT_FLAGS, IMPORT_STAR, LOADER_DEFAULT, OPAQUE, SIDE_EFFECTS } from '../constants.ts';
 import type { GetImportsAndExportsOptions, IgnoreExportsUsedInFile, PluginVisitorContext } from '../types/config.ts';
 import type { IssueSymbol, SymbolType } from '../types/issues.ts';
-import type { Export, FileNode, Import, ImportGlob, ImportMap, ImportMaps, Imports } from '../types/module-graph.ts';
+import type { Export, FileNode, ImportGlob, ImportMap, ImportMaps, Imports } from '../types/module-graph.ts';
 import { addNsValue, addValue, createImports } from '../util/module-graph.ts';
 import {
   getPackageNameFromFilePath,
@@ -81,7 +81,7 @@ const getImportsAndExports = (
   };
 
   const localImportMap = new Map<string, LocalImport>();
-  let builtinImports: Map<string, Import> | undefined;
+  let builtinImports: Set<string> | undefined;
   const localDeclarationTypes = new Map<string, SymbolType>();
   const referencedInExport = new Map<string, Set<string>>();
   const destructuredExports = new Set<string>();
@@ -159,21 +159,22 @@ const getImportsAndExports = (
     if (!specifier) return;
     const isTypeOnly = isDts || !!(modifiers & IMPORT_FLAGS.TYPE_ONLY);
     if (isBuiltin(specifier)) {
-      const { line, col } = getLineAndCol(lineStarts, pos);
-      const _import: Import = {
-        filePath: undefined,
-        specifier: specifier.startsWith('node:') ? specifier : `node:${specifier}`,
-        identifier: identifier ?? SIDE_EFFECTS,
-        alias: namespace ?? alias,
-        pos,
-        line,
-        col,
-        isTypeOnly,
-        modifiers,
-        jsDocTags,
-      };
-      if (modifiers & IMPORT_FLAGS.RE_EXPORT) imports.add(_import);
-      return _import;
+      if (modifiers & IMPORT_FLAGS.RE_EXPORT) {
+        const { line, col } = getLineAndCol(lineStarts, pos);
+        imports.add({
+          filePath: undefined,
+          specifier: specifier.startsWith('node:') ? specifier : `node:${specifier}`,
+          identifier: identifier ?? SIDE_EFFECTS,
+          alias: namespace ?? alias,
+          pos,
+          line,
+          col,
+          isTypeOnly,
+          modifiers,
+          jsDocTags,
+        });
+      }
+      return;
     }
 
     const resolved = preResolvedModule ?? resolveModule(specifier, filePath);
@@ -305,15 +306,15 @@ const getImportsAndExports = (
       resolved && !resolved.isExternalLibraryImport && !isInNodeModules(resolved.resolvedFileName)
         ? resolved.resolvedFileName
         : undefined;
+    const isBuiltinImport = !resolved && isBuiltin(specifier);
 
     for (const entry of _imports.entries) {
       const modifiers = entry.isType ? IMPORT_FLAGS.TYPE_ONLY : IMPORT_FLAGS.NONE;
       const localName = entry.localName.value;
-      let builtinImport: Import | undefined;
 
       if (entry.importName.kind === 'NamespaceObject') {
         if (isChildProcessImport) (childProcessNamespaces ??= new Set()).add(localName);
-        builtinImport = addImport(
+        addImport(
           specifier,
           IMPORT_STAR,
           localName,
@@ -329,17 +330,7 @@ const getImportsAndExports = (
       } else if (entry.importName.kind === 'Default') {
         if (isChildProcessImport) (childProcessNamespaces ??= new Set()).add(localName);
         const alias = localName !== 'default' ? localName : undefined;
-        builtinImport = addImport(
-          specifier,
-          'default',
-          alias,
-          undefined,
-          entry.localName.start,
-          modifiers,
-          pos,
-          jsdocTags,
-          resolved
-        );
+        addImport(specifier, 'default', alias, undefined, entry.localName.start, modifiers, pos, jsdocTags, resolved);
         if (internalPath)
           localImportMap.set(localName, { importedName: 'default', filePath: internalPath, isNamespace: false });
       } else {
@@ -350,7 +341,7 @@ const getImportsAndExports = (
           if (importedName === 'join') hasPathJoinImport = true;
           else if (importedName === 'resolve') hasPathResolveImport = true;
         }
-        builtinImport = addImport(
+        addImport(
           specifier,
           importedName,
           alias,
@@ -363,7 +354,7 @@ const getImportsAndExports = (
         );
         if (internalPath) localImportMap.set(localName, { importedName, filePath: internalPath, isNamespace: false });
       }
-      if (builtinImport) (builtinImports ??= new Map()).set(localName, builtinImport);
+      if (isBuiltinImport) (builtinImports ??= new Set()).add(localName);
     }
   }
 
@@ -470,8 +461,7 @@ const getImportsAndExports = (
   extractImportsFromComments(result.comments, firstStmtStart, addImport);
 
   for (const [id, item] of exports) {
-    const builtinImport = specifierExportNames.has(id) ? builtinImports?.get(item.binding) : undefined;
-    if (builtinImport) {
+    if (specifierExportNames.has(id) && builtinImports?.has(item.binding)) {
       item.isReExport = true;
       item.isBindingReExport = true;
     }
