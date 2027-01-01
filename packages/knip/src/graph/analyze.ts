@@ -157,12 +157,9 @@ export const analyze = async ({
   };
 
   const memberNames: IgnorePatterns = [];
-  const memberDecorators: IgnorePatterns = [];
   if (options.includedIssueTypes.classMembers) {
     for (const name of new Set([...enabledPluginsStore.values()].flat())) {
-      const { names, decorators } = Plugins[name].classMembers ?? {};
-      if (names) memberNames.push(...names);
-      if (decorators) memberDecorators.push(...decorators);
+      for (const pattern of Plugins[name].classMembers ?? []) memberNames.push(pattern);
     }
   }
 
@@ -174,17 +171,10 @@ export const analyze = async ({
     candidates: ClassMemberCandidate[]
   ) => {
     if (!exportedItem.classMembers?.length) return;
-    const registrars = new Set<string>();
-    for (const _import of graph.get(filePath)?.imports.external ?? []) {
-      if (!findMatch(memberDecorators, _import.specifier)) continue;
-      const name = _import.alias ?? _import.identifier;
-      if (name) registrars.add(name);
-    }
     for (const member of exportedItem.classMembers) {
       if (findMatch(workspace.ignoreMembers, member.identifier)) continue;
       if (findMatch(memberNames, member.identifier)) continue;
       if (shouldIgnore(member.jsDocTags) || shouldIgnoreTags(member.jsDocTags)) continue;
-      if (member.decorators.some(name => registrars.has(name))) continue;
       candidates.push({ filePath, identifier, workspaceName: workspace.name, member });
     }
   };

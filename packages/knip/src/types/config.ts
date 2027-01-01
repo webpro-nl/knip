@@ -256,8 +256,8 @@ export interface Plugin {
   isFilterTransitiveDependencies?: boolean;
   registerCompilers?: RegisterCompilers;
   registerVisitors?: RegisterVisitors;
-  /** Class members used by the framework at runtime: lifecycle methods by name, and members with a decorator from any of the packages */
-  classMembers?: { names?: IgnorePatterns; decorators?: IgnorePatterns };
+  /** Names of class members the framework calls at runtime, such as lifecycle methods */
+  classMembers?: IgnorePatterns;
 }
 
 export type PluginMap = Record<PluginName, Plugin>;

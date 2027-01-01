@@ -185,7 +185,6 @@ const plugin: Plugin = {
   resolveOutDirs,
   registerCompilers,
   registerVisitors,
-  classMembers: { decorators: [/^@ember\//, '@glimmer/tracking'] },
 };
 
 export default plugin;

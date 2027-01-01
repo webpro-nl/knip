@@ -1,6 +1,5 @@
 import {
   type Class,
-  type Expression,
   parseSync,
   rawTransferSupported,
   type TemplateLiteral,
@@ -495,12 +494,6 @@ export const collectAugmentationRefs = (node: TSModuleDeclaration): string[] => 
   return refs;
 };
 
-const getRootName = (node: Expression): string | undefined => {
-  if (node.type === 'Identifier') return node.name;
-  if (node.type === 'CallExpression') return getRootName(node.callee);
-  if (node.type === 'MemberExpression') return getRootName(node.object);
-};
-
 export function extractClassMembers(
   decl: Class,
   lineStarts: number[],
@@ -511,6 +504,7 @@ export function extractClassMembers(
   for (const element of decl.body.body) {
     if (element.type === 'StaticBlock' || element.type === 'TSIndexSignature') continue;
     if (element.computed || element.accessibility === 'private') continue;
+    if (element.decorators.length > 0) continue;
     if ('declare' in element && element.declare) continue;
     if ('kind' in element && element.kind === 'constructor') continue;
     const { key } = element;
@@ -519,13 +513,8 @@ export function extractClassMembers(
     const id = `${element.static}:${identifier}`;
     if (seen.has(id)) continue;
     seen.add(id);
-    const decorators: string[] = [];
-    for (const decorator of element.decorators) {
-      const name = getRootName(decorator.expression);
-      if (name) decorators.push(name);
-    }
     const { line, col } = getLineAndCol(lineStarts, key.start);
-    members.push({ identifier, pos: key.start, line, col, decorators, jsDocTags: getJSDocTags(element.start) });
+    members.push({ identifier, pos: key.start, line, col, jsDocTags: getJSDocTags(element.start) });
   }
   return members;
 }

@@ -503,8 +503,8 @@ types. Good to know:
 - Implementing an interface or overriding a member of an external class counts
   as using it.
 - Private members are not reported. Use `noUnusedLocals` in `tsconfig.json`.
-- Plugins such as Nest and Angular mark lifecycle methods and members with a
-  decorator of the framework as used.
+- Members with a decorator count as used, since the decorator receives the member.
+- Plugins such as Nest and Angular mark lifecycle methods as used.
 - Members accessed only dynamically (e.g. `object[key]` or `JSON.stringify`) are
   reported.
 

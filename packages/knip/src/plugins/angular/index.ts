@@ -88,7 +88,7 @@ const plugin: Plugin = {
   config,
   resolveConfig,
   registerVisitors,
-  classMembers: { names: [/^ng(On|Do|After)[A-Z]/], decorators: ['@angular/core'] },
+  classMembers: [/^ng(On|Do|After)[A-Z]/],
 };
 
 export default plugin;
