@@ -332,6 +332,21 @@ test('getInputsFromScripts (env)', () => {
   t('env NODE_ENV=test node -C development ./script.js', [toBinary('env'), toBinary('node'), js]);
 });
 
+test('getInputsFromScripts (xargs)', () => {
+  t('git ls-files | xargs program --write', [toBinary('git'), toBinary('xargs'), toBinary('program')]);
+  t('git ls-files -z | xargs -0 program', [toBinary('git'), toBinary('xargs'), toBinary('program')]);
+  t('git ls-files | xargs -r npx program', [toBinary('git'), toBinary('xargs'), toBinary('program', { optional: true })]);
+  t('git ls-files | xargs -L 1 npm run script', [toBinary('git'), toBinary('xargs')]);
+  t('git ls-files | xargs -n1 program', [toBinary('git'), toBinary('xargs'), toBinary('program')]);
+  t('git ls-files -z | xargs -0 -n 1 -P 4 program', [toBinary('git'), toBinary('xargs'), toBinary('program')]);
+  t('git ls-files -z | xargs -0n 1 program', [toBinary('git'), toBinary('xargs'), toBinary('program')]);
+  t('git ls-files | xargs -t -I {} program -s ./script.js -d {}', [toBinary('git'), toBinary('xargs'), toBinary('program')]);
+  t('git ls-files | xargs -I{} sh -c "program {}"', [toBinary('git'), toBinary('xargs'), toBinary('sh'), toBinary('program')]);
+  t('git ls-files | xargs node ./script.js', [toBinary('git'), toBinary('xargs'), toBinary('node'), js]);
+  t('cat files.txt | xargs', [toBinary('cat'), toBinary('xargs')]);
+  t('xargs -n 1 program < files.txt', [toBinary('xargs'), toBinary('program')]);
+});
+
 test('getInputsFromScripts (cross-env/node)', () => {
   t('cross-env NODE_ENV=production node -r pkg/config ./script.js', [toBinary('cross-env'), toBinary('node'), js, toModule('pkg/config')]);
   t('cross-env NODE_ENV=production node -r node_modules/pkg/cfg ./script.js', [toBinary('cross-env'), toBinary('node'), js, toModule('node_modules/pkg/cfg')]);

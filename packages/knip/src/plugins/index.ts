@@ -229,6 +229,7 @@ import { default as wireit } from './wireit/index.ts';
 import { default as wrangler } from './wrangler/index.ts';
 import { default as wxt } from './wxt/index.ts';
 import { default as x18n } from './x18n/index.ts';
+import { default as xargs } from './xargs/index.ts';
 import { default as xo } from './xo/index.ts';
 import { default as yarn } from './yarn/index.ts';
 import { default as yorkie } from './yorkie/index.ts';
@@ -465,6 +466,7 @@ export const Plugins = {
   wrangler,
   wxt,
   x18n,
+  xargs,
   xo,
   yarn,
   yorkie,
