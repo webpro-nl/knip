@@ -23,6 +23,7 @@ export function createMockVisitor(
       addNamedImportLocals(objectNames, node, module, objects);
     },
     CallExpression(node) {
+      if (objectNames.size === 0) return;
       const argument = node.arguments[0];
       const factory = node.arguments[1];
       const factoryBody =
