@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
-import { cpSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import test from 'node:test';
 import { main } from '../../src/index.ts';
 import { join } from '../../src/util/path.ts';
+import { copyFixture } from '../helpers/copy-fixture.ts';
 import { createOptions } from '../helpers/create-options.ts';
 import { exec } from '../helpers/exec.ts';
 import { resolve } from '../helpers/resolve.ts';
@@ -27,6 +28,17 @@ test('Plugin config that throws on load exits 2 even with --no-exit-code', () =>
   const result = exec('knip --no-progress --no-exit-code', { cwd });
   assert.match(result.stderr, /^ERROR: Error loading vite\.config\.ts /m);
   assert.equal(result.status, 2);
+});
+
+test('Plugin config that throws on load should not let --fix remove files', async t => {
+  const copy = await copyFixture('fixtures/plugin-config/load-error');
+  t.after(() => rmSync(copy, { recursive: true, force: true }));
+  const unused = join(copy, 'src/unused.ts');
+  writeFileSync(unused, 'export {};');
+
+  const result = exec('knip --no-progress --fix --allow-remove-files', { cwd: copy });
+  assert.equal(result.status, 2);
+  assert(existsSync(unused));
 });
 
 test('Plugin config load errors are not cached, and recovery is cached', () => {
