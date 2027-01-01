@@ -38,7 +38,7 @@ example to keep the default report in the terminal while writing a JSON report
 for other tools:
 
 ```sh
-knip --reporter symbols --reporter json --output-file json=knip.json
+knip --reporter symbols --reporter json --output-file json=knip-report.json
 ```
 
 Reporters without an `--output-file` keep writing to `stdout`. Files are written
