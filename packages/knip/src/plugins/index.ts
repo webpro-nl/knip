@@ -19,6 +19,7 @@ import { default as catalyst } from './catalyst/index.ts';
 import { default as changelogen } from './changelogen/index.ts';
 import { default as changelogithub } from './changelogithub/index.ts';
 import { default as changesets } from './changesets/index.ts';
+import { default as checkly } from './checkly/index.ts';
 import { default as cloudflare } from './cloudflare/index.ts';
 import { default as commitizen } from './commitizen/index.ts';
 import { default as commitlint } from './commitlint/index.ts';
@@ -253,6 +254,7 @@ export const Plugins = {
   changelogen,
   changelogithub,
   changesets,
+  checkly,
   cloudflare,
   commitizen,
   commitlint,
