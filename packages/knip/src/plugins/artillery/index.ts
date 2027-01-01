@@ -8,47 +8,46 @@ import type { ArtilleryScript } from './types.ts';
 // https://www.artillery.io/docs/reference/test-script
 // https://github.com/artilleryio/artillery/blob/artillery-2.0.32/packages/core/lib/runner.js (engines)
 // https://github.com/artilleryio/artillery/blob/artillery-2.0.32/packages/artillery/lib/load-plugins.js (plugins)
+// https://github.com/artilleryio/artillery/blob/artillery-2.0.34/packages/artillery/lib/builtin-packages.ts (bundled)
 
 const title = 'Artillery';
 
 const enablers = ['artillery'];
 
-const runCommands = new Set(['run', 'run-aci', 'run-fargate', 'run-lambda']);
+const runCommands = new Set(['run', 'run-fargate', 'run-lambda']);
 
 const builtinEngines = new Set(['http', 'socketio', 'ws']);
 
-const builtinPlugins = new Set(['apdex', 'ensure', 'expect', 'metrics-by-endpoint', 'publish-metrics', 'slack']);
+const bundledPackages = new Set([
+  'artillery-engine-playwright',
+  'artillery-plugin-apdex',
+  'artillery-plugin-ensure',
+  'artillery-plugin-expect',
+  'artillery-plugin-fake-data',
+  'artillery-plugin-metrics-by-endpoint',
+  'artillery-plugin-publish-metrics',
+  'artillery-plugin-slack',
+]);
 
 const isLoadConfig: IsLoadConfig = ({ configFileName }) => /\.(json|ya?ml)$/.test(configFileName);
 
 type Section = NonNullable<ArtilleryScript['config']>;
 
-const addEngine = (inputs: Input[], name: string) => {
-  if (!builtinEngines.has(name)) inputs.push(toDependency(`artillery-engine-${name}`));
-};
+const toPackage = (name: string) => toDependency(name, { optional: bundledPackages.has(name) });
 
-const addSection = (inputs: Input[], section: Partial<Section> | undefined, pluginsScope?: string) => {
-  for (const name in section?.engines ?? {}) addEngine(inputs, name);
-  const plugins = section?.plugins ?? {};
-  for (const name in plugins) {
-    const scope = plugins[name]?.scope ?? pluginsScope;
-    if (scope) inputs.push(toDependency(scope + name));
-    else if (!builtinPlugins.has(name)) inputs.push(toDependency(`artillery-plugin-${name}`));
+const addSection = (inputs: Input[], section: Partial<Section> | undefined) => {
+  for (const name in section?.engines ?? {}) {
+    if (!builtinEngines.has(name)) inputs.push(toPackage(`artillery-engine-${name}`));
   }
+  for (const name in section?.plugins ?? {}) inputs.push(toPackage(`artillery-plugin-${name}`));
 };
 
 const resolveScript = (script: ArtilleryScript): Input[] => {
   const inputs: Input[] = [];
   const config = script.config;
-  addSection(inputs, config, config?.pluginsScope);
+  addSection(inputs, config);
   const environments = config?.environments ?? {};
-  for (const name in environments) addSection(inputs, environments[name], config?.pluginsScope);
-  if (Array.isArray(script.scenarios)) {
-    for (const scenario of script.scenarios) {
-      const engine = scenario?.engine;
-      if (engine) addEngine(inputs, engine);
-    }
-  }
+  for (const name in environments) addSection(inputs, environments[name]);
   const processor = config?.processor;
   if (processor) inputs.push(toEntryPath(processor));
   return inputs;
@@ -56,11 +55,6 @@ const resolveScript = (script: ArtilleryScript): Input[] => {
 
 const toValue = (expression: any): unknown => {
   const node = unwrapExpression(expression);
-  if (node?.type === 'ArrayExpression') {
-    const values = [];
-    for (const element of node.elements) values.push(toValue(element));
-    return values;
-  }
   if (node?.type === 'ObjectExpression') {
     const values: Record<string, unknown> = {};
     for (const prop of node.properties) {
@@ -73,7 +67,7 @@ const toValue = (expression: any): unknown => {
   return getStringValue(node);
 };
 
-const resolveConfig: ResolveConfig<ArtilleryScript> = script => resolveScript(script);
+const resolveConfig: ResolveConfig<ArtilleryScript> = resolveScript;
 
 const resolveFromAST: ResolveFromAST = program => {
   const script: Record<string, unknown> = {};
@@ -81,19 +75,19 @@ const resolveFromAST: ResolveFromAST = program => {
     if (statement.type !== 'ExportNamedDeclaration' || statement.declaration?.type !== 'VariableDeclaration') continue;
     for (const declarator of statement.declaration.declarations) {
       const name = declarator.id.type === 'Identifier' ? declarator.id.name : undefined;
-      if (name === 'config' || name === 'scenarios') script[name] = toValue(declarator.init);
+      if (name === 'config') script[name] = toValue(declarator.init);
     }
   }
   return resolveScript(script);
 };
 
 const args: Args = {
-  boolean: ['insecure', 'no-assign-public-ip', 'quiet', 'record', 'solo', 'spot'],
-  alias: { config: ['c'], insecure: ['k'], quiet: ['q'], solo: ['s'] },
+  boolean: ['insecure', 'record'],
+  alias: { insecure: ['k'], quiet: ['q'] },
+  config: true,
   resolveInputs: (parsed, { cwd }) => {
     if (!runCommands.has(parsed._[0])) return [];
     const scripts = [...parsed._.slice(1), ...(parsed['--'] ?? [])];
-    if (parsed.config) scripts.push(parsed.config);
     return scripts.map(id => toConfig('artillery', id, { dir: cwd }));
   },
 };

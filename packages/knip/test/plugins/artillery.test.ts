@@ -9,10 +9,15 @@ const cwd = resolve('fixtures/plugins/artillery');
 
 test('Find dependencies with the artillery plugin', async () => {
   const options = await createOptions({ cwd });
-  const { counters } = await main(options);
+  const { issues, counters, hasConfigLoadErrors } = await main(options);
+
+  assert.equal(hasConfigLoadErrors, false);
+
+  assert(issues.unlisted['load/common.yml']['artillery-plugin-faker']);
 
   assert.deepEqual(counters, {
     ...baseCounters,
+    unlisted: 1,
     processed: 3,
     total: 3,
   });

@@ -1,14 +1,10 @@
-type Plugins = Record<string, { scope?: string } | undefined>;
-
 type ScriptConfig = {
   engines?: Record<string, unknown>;
-  plugins?: Plugins;
-  pluginsScope?: string;
+  plugins?: Record<string, unknown>;
   processor?: string;
-  environments?: Record<string, { engines?: Record<string, unknown>; plugins?: Plugins } | undefined>;
+  environments?: Record<string, { engines?: Record<string, unknown>; plugins?: Record<string, unknown> } | undefined>;
 };
 
 export type ArtilleryScript = {
   config?: ScriptConfig;
-  scenarios?: ({ engine?: string } | undefined)[];
 };

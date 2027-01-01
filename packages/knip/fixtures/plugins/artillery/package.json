@@ -1,12 +1,15 @@
 {
   "name": "@plugins/artillery",
   "scripts": {
-    "load:browser": "ARTILLERY_TS_TARGET=cjs artillery run --env-file .env --output report.json -- ./load/browser.ts",
-    "load:api": "artillery run -q -c load/common.yml load/api.yml"
+    "load:browser": "artillery run --env-file .env --output report.json -- ./load/browser.ts",
+    "load:sockets": "artillery run-fargate --region eu-west-1 -k load/sockets.yaml",
+    "load:stats": "artillery run-lambda --record load/stats.json"
   },
   "devDependencies": {
+    "@playwright/test": "*",
     "artillery": "*",
     "artillery-engine-playwright": "*",
-    "artillery-plugin-fake-data": "*"
+    "artillery-engine-socketio-v3": "*",
+    "artillery-plugin-statsd": "*"
   }
 }

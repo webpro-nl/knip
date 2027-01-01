@@ -1,0 +1,5 @@
+jobs:
+  load:
+    runs-on: ubuntu-latest
+    steps:
+      - run: npx artillery run -c load/common.yml --solo -q load/api.yml
