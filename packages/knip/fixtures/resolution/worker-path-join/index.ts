@@ -38,6 +38,7 @@ fs.existsSync(path.resolve(__dirname, 'scripts/postinstall.js'));
 
 fork(path.join(__dirname, 'scripts/missing.js'));
 fs.readdirSync(path.join(__dirname, 'plugins'));
+fork(path.join(path.resolve(), 'scripts/cwd.js'));
 path.resolve(__dirname, '/workers/absolute.js');
 path.resolve(__dirname, './node_modules/react/jsx-runtime.js');
 

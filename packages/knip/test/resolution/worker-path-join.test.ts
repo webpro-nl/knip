@@ -15,6 +15,7 @@ test('Resolve paths joined to the module directory', async () => {
     'plugins/index.js',
     'scripts/aliased-path-helper.js',
     'scripts/bare.js',
+    'scripts/cwd.js',
     'scripts/function-const.js',
     'scripts/other-base.js',
     'scripts/other-name.js',
@@ -28,9 +29,9 @@ test('Resolve paths joined to the module directory', async () => {
 
   assert.deepEqual(counters, {
     ...baseCounters,
-    files: 11,
+    files: 12,
     exports: 1,
-    processed: 37,
-    total: 37,
+    processed: 38,
+    total: 38,
   });
 });

@@ -2,7 +2,7 @@ import type { Argument, CallExpression, Expression, NewExpression, VariableDecla
 import { DEFAULT_EXTENSIONS, IMPORT_FLAGS, OPAQUE, SYMBOL_TYPE } from '../../constants.ts';
 import { addValue } from '../../util/module-graph.ts';
 import { isStartsLikePackageName } from '../../util/modules.ts';
-import { basename, extname, isInNodeModules } from '../../util/path.ts';
+import { extname, isInNodeModules } from '../../util/path.ts';
 import {
   getCalleeName,
   getModuleDirPath,
@@ -69,13 +69,13 @@ export function trackCustomElementRegistry(node: VariableDeclarator, s: WalkStat
   }
 }
 
-/** The specifier of the JS/TS file that `join(__dirname, 'worker.js')` points at, unless that is the module itself */
+/** The specifier of the JS/TS file that `join(__dirname, 'worker.js')` points at */
 function getModuleDirSpecifier(node: CallExpression, s: WalkState): string | undefined {
   const name = getCalleeName(node.callee);
   if (name !== 'join' && name !== 'resolve') return;
   const path = getModuleDirPath(node, s);
   if (path === undefined || !DEFAULT_EXTENSIONS.has(extname(path)) || isInNodeModules(path)) return;
-  if (path !== basename(s.filePath)) return `./${path}`;
+  return `./${path}`;
 }
 
 const CHILD_PROCESS_FILE_METHODS = new Set(['spawn', 'spawnSync', 'execFile', 'execFileSync']);
@@ -127,6 +127,13 @@ export function handleCallExpression(node: CallExpression, s: WalkState) {
       s.registeredCustomElements.add(registered);
       return;
     }
+
+    const moduleDirSpecifier = getModuleDirSpecifier(node, s);
+    if (moduleDirSpecifier) {
+      const flags = IMPORT_FLAGS.ENTRY | IMPORT_FLAGS.OPTIONAL;
+      s.addImport(moduleDirSpecifier, undefined, undefined, undefined, node.start, flags);
+      return;
+    }
   }
 
   if (
@@ -175,13 +182,6 @@ export function handleCallExpression(node: CallExpression, s: WalkState) {
   ) {
     const specifier = getStringValue(node.arguments[0])!;
     s.addImport(specifier, undefined, undefined, undefined, node.arguments[0].start, IMPORT_FLAGS.ENTRY);
-    return;
-  }
-
-  const moduleDirSpecifier = getModuleDirSpecifier(node, s);
-  if (moduleDirSpecifier) {
-    const flags = IMPORT_FLAGS.ENTRY | IMPORT_FLAGS.OPTIONAL;
-    s.addImport(moduleDirSpecifier, undefined, undefined, undefined, node.start, flags);
     return;
   }
 
