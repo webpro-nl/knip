@@ -1,6 +1,5 @@
 import type { Entries } from '../types/entries.ts';
 import type { InternalReporterOptions, Issue } from '../types/issues.ts';
-import { printConfigurationHints } from './util/configuration-hints.ts';
 import { flattenIssues, getColoredTitle, getIssueLine, getIssueTypeTitle } from './util/util.ts';
 
 const getIssueRecordLines = (issues: Issue[], cwd: string) => {
@@ -8,8 +7,19 @@ const getIssueRecordLines = (issues: Issue[], cwd: string) => {
   return sortedByFilePath.map(issue => getIssueLine(issue, cwd));
 };
 
-export default (options: InternalReporterOptions) => {
-  const { report, issues, isShowProgress, cwd, write } = options;
+export default ({
+  report,
+  issues,
+  isShowProgress,
+  cwd,
+  write,
+  isDisableConfigHints,
+  isDisableTagHints,
+  isTreatConfigHintsAsErrors,
+  isTreatTagHintsAsErrors,
+  configurationHints,
+  tagHints,
+}: InternalReporterOptions) => {
   const lines: string[] = [];
   let totalIssues = 0;
 
@@ -38,14 +48,11 @@ export default (options: InternalReporterOptions) => {
   if (
     totalIssues === 0 &&
     isShowProgress &&
-    (options.isDisableConfigHints || !options.isTreatConfigHintsAsErrors || options.configurationHints.length === 0)
+    (isDisableConfigHints || !isTreatConfigHintsAsErrors || configurationHints.length === 0) &&
+    (isDisableTagHints || !isTreatTagHintsAsErrors || tagHints.size === 0)
   ) {
     lines.push('✂️  Excellent, Knip found no issues.');
   }
 
   write(lines.join('\n'));
-
-  if (!options.isDisableConfigHints) {
-    printConfigurationHints(options);
-  }
 };

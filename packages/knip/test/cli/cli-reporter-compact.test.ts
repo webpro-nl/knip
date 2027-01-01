@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import compact from '../../src/reporters/compact.ts';
 import { run } from '../../src/run.ts';
+import type { ReporterOptions } from '../../src/types/issues.ts';
 import { toReporterOptions } from '../../src/util/preprocessor.ts';
 import { createOptions } from '../helpers/create-options.ts';
 import { exec } from '../helpers/exec.ts';
@@ -27,31 +28,31 @@ package.json: unused-dep`;
   assert.equal(stdout, expected);
 });
 
-test('knip --reporter compact (configuration hints as errors)', () => {
-  const expected = `Configuration hints (1)
-bananas  Remove from package.json → knip → ignoreDependencies`;
+const getTerminalOutput = async (fixture: string, overrides?: Partial<ReporterOptions>) => {
+  const options = await createOptions({ cwd: resolve(fixture) });
+  const { results } = await run(options);
+  let output = '';
+  const write = (text: string) => {
+    output += text;
+  };
+  compact({ ...toReporterOptions(options, results), isShowProgress: true, ...overrides, write });
+  return output;
+};
 
-  const { stdout, stderr, status } = exec('knip --reporter compact', {
-    cwd: resolve('fixtures/treat-config-hints-as-errors2'),
-  });
-  assert.equal(stderr, expected);
-  assert.equal(stdout, '');
-  assert.equal(status, 1);
+const success = '✂️  Excellent, Knip found no issues.';
+
+test('compact reporter has no success message with configuration hints as errors', async () => {
+  const fixture = 'fixtures/treat-config-hints-as-errors2';
+  assert.equal(await getTerminalOutput(fixture), '');
+  assert.equal(await getTerminalOutput(fixture, { isDisableConfigHints: true }), success);
+  assert.equal(await getTerminalOutput(fixture, { isTreatConfigHintsAsErrors: false }), success);
+  assert.equal(await getTerminalOutput(fixture, { configurationHints: [] }), success);
 });
 
-for (const isDisableConfigHints of [false, true]) {
-  test(`compact reporter success message (configuration hints as errors, disabled: ${isDisableConfigHints})`, async () => {
-    const options = await createOptions({ cwd: resolve('fixtures/treat-config-hints-as-errors2') });
-    const { results } = await run(options);
-    let output = '';
-    compact({
-      ...toReporterOptions(options, results),
-      isDisableConfigHints,
-      isShowProgress: true,
-      write: text => {
-        output += text;
-      },
-    });
-    assert.equal(output, isDisableConfigHints ? '✂️  Excellent, Knip found no issues.' : '');
-  });
-}
+test('compact reporter has no success message with tag hints as errors', async () => {
+  const fixture = 'fixtures/treat-tag-hints-as-errors2';
+  assert.equal(await getTerminalOutput(fixture), '');
+  assert.equal(await getTerminalOutput(fixture, { isDisableTagHints: true }), success);
+  assert.equal(await getTerminalOutput(fixture, { isTreatTagHintsAsErrors: false }), success);
+  assert.equal(await getTerminalOutput(fixture, { tagHints: new Set() }), success);
+});

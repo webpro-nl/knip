@@ -3,7 +3,7 @@ import type { Entries } from '../types/entries.ts';
 import type { InternalReporterOptions } from '../types/issues.ts';
 import { relative } from '../util/path.ts';
 import { compareStrings } from '../util/string.ts';
-import { getHintsWithMessage } from './util/configuration-hints.ts';
+import { hintPrinters } from './util/configuration-hints.ts';
 import { flattenIssues, getIssueTypeTitle } from './util/util.ts';
 
 const createGitHubActionsLogger = (lines: string[]) => {
@@ -68,17 +68,19 @@ const createGitHubActionsLogger = (lines: string[]) => {
   };
 };
 
-export default (options: InternalReporterOptions) => {
-  const {
-    report,
-    issues,
-    cwd,
-    tagHints,
-    isDisableTagHints,
-    isTreatConfigHintsAsErrors,
-    isTreatTagHintsAsErrors,
-    write,
-  } = options;
+export default ({
+  report,
+  issues,
+  cwd,
+  configurationHints,
+  tagHints,
+  isDisableConfigHints,
+  isDisableTagHints,
+  isTreatConfigHintsAsErrors,
+  isTreatTagHintsAsErrors,
+  configFilePath,
+  write,
+}: InternalReporterOptions) => {
   const lines: string[] = [];
   const core = createGitHubActionsLogger(lines);
   const reportMultipleGroups = Object.values(report).filter(Boolean).length > 1;
@@ -113,14 +115,22 @@ export default (options: InternalReporterOptions) => {
     }
   }
 
-  const hints = getHintsWithMessage(options);
-  if (hints.length > 0) {
+  if (!isDisableConfigHints && configurationHints.length > 0) {
     const CONFIG_HINTS_TITLE = 'Configuration hints';
-    core.info(`${CONFIG_HINTS_TITLE} (${hints.length})`);
+    core.info(`${CONFIG_HINTS_TITLE} (${configurationHints.length})`);
 
-    for (const hint of hints) {
-      const file = hint.filePath;
-      const hintMessage = `${hint.message}: ${hint.identifier}`;
+    const sortedHints = configurationHints.toSorted((a, b) => compareStrings(a.filePath ?? '', b.filePath ?? ''));
+    for (const hint of sortedHints) {
+      const file = hint.filePath
+        ? relative(cwd, hint.filePath)
+        : configFilePath
+          ? relative(cwd, configFilePath)
+          : 'knip.json';
+
+      const hintPrinter = hintPrinters.get(hint.type);
+      const message = hintPrinter?.print({ ...hint, filePath: file, configFilePath }) ?? '';
+
+      const hintMessage = `${message}: ${hint.identifier}`;
 
       if (isTreatConfigHintsAsErrors) {
         core.error(hintMessage, {

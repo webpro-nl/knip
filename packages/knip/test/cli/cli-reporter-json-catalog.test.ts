@@ -28,7 +28,6 @@ test('knip --reporter json (catalog)', () => {
       },
     ],
     suppressed: [],
-    configurationHints: [],
   };
 
   const result: typeof json = JSON.parse(exec('knip --reporter json', { cwd }).stdout);

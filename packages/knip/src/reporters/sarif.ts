@@ -3,7 +3,6 @@ import type { Entries } from '../types/entries.ts';
 import type { InternalReporterOptions, Issue, IssueSeverity, IssueType, Report } from '../types/issues.ts';
 import { toPosix, toRelative } from '../util/path.ts';
 import { version } from '../version.ts';
-import { getHintsWithMessage } from './util/configuration-hints.ts';
 import { flattenIssues, getIssueDescription } from './util/util.ts';
 
 const schema = 'https://docs.oasis-open.org/sarif/sarif/v2.1.0/errata01/os/schemas/sarif-schema-2.1.0.json';
@@ -18,15 +17,6 @@ const getProblemSeverity = (severity?: IssueSeverity): ProblemSeverity =>
   severity === 'error' ? 'error' : severity === 'warn' ? 'warning' : 'recommendation';
 
 const getRuleId = (type: IssueType) => `knip/${type}`;
-
-const getRule = (id: string, name: string, title: string, helpUri: string, severity?: IssueSeverity) => ({
-  id,
-  name,
-  shortDescription: { text: title },
-  helpUri,
-  defaultConfiguration: { level: getLevel(severity) },
-  properties: { 'problem.severity': getProblemSeverity(severity) },
-});
 
 const getUri = (filePath: string, cwd: string) =>
   toPosix(toRelative(filePath, cwd))
@@ -55,8 +45,7 @@ const sortByLocation = (a: Issue, b: Issue) =>
   (a.col ?? 0) - (b.col ?? 0) ||
   a.symbol.localeCompare(b.symbol);
 
-export default (options: InternalReporterOptions) => {
-  const { report, issues, cwd, isTreatConfigHintsAsErrors, write } = options;
+export default ({ report, issues, cwd, write }: InternalReporterOptions) => {
   const groups: { type: IssueType; issues: Issue[] }[] = [];
 
   for (const [type, isReportType] of Object.entries(report) as Entries<Report>) {
@@ -65,9 +54,18 @@ export default (options: InternalReporterOptions) => {
     if (issuesForType.length > 0) groups.push({ type, issues: issuesForType });
   }
 
-  const rules = groups.map(({ type, issues }) =>
-    getRule(getRuleId(type), type, ISSUE_TYPE_TITLE[type], 'https://knip.dev/reference/issue-types', issues[0].severity)
-  );
+  const rules = groups.map(({ type, issues }) => {
+    const severity = issues[0].severity;
+    const title = ISSUE_TYPE_TITLE[type];
+    return {
+      id: getRuleId(type),
+      name: type,
+      shortDescription: { text: title },
+      helpUri: 'https://knip.dev/reference/issue-types',
+      defaultConfiguration: { level: getLevel(severity) },
+      properties: { 'problem.severity': getProblemSeverity(severity) },
+    };
+  });
 
   const results = groups.flatMap(({ type, issues }, ruleIndex) =>
     issues.map(issue => ({
@@ -78,25 +76,6 @@ export default (options: InternalReporterOptions) => {
       locations: [getLocation(issue, cwd)],
     }))
   );
-
-  const hints = getHintsWithMessage(options);
-  if (hints.length > 0) {
-    const ruleId = 'knip/configurationHints';
-    const severity = isTreatConfigHintsAsErrors ? 'error' : undefined;
-    const level = getLevel(severity);
-    const ruleIndex = rules.length;
-    const helpUri = 'https://knip.dev/reference/configuration-hints';
-    rules.push(getRule(ruleId, 'configurationHints', 'Configuration hints', helpUri, severity));
-    for (const { filePath, name, message } of hints) {
-      results.push({
-        ruleId,
-        ruleIndex,
-        level,
-        message: { text: `${message}: ${name}` },
-        locations: [{ physicalLocation: { artifactLocation: { uri: getUri(filePath, cwd) } } }],
-      });
-    }
-  }
 
   const output = JSON.stringify({
     $schema: schema,

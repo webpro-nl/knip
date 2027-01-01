@@ -215,13 +215,12 @@ Output is one line of JSON. Formatted here for readability:
       "unlisted": [{ "name": "rimraf" }]
     }
   ],
-  "suppressed": [],
-  "configurationHints": []
+  "suppressed": []
 }
 ```
 
-The top level has three arrays: `issues`, `suppressed` and `configurationHints`.
-Each element of `issues` groups every issue found in one file:
+The top level has an `issues` array and a `suppressed` array. Each element
+groups every issue found in one file:
 
 | Field        | Type         | Notes                                               |
 | :----------- | :----------- | :-------------------------------------------------- |
@@ -249,23 +248,13 @@ Issue-type items are objects with position info:
 
 See [Issue types][11] for the full set of issue-type keys.
 
-`configurationHints` holds the [configuration hints][15]. It is always empty with
-`--no-config-hints` or `--production`:
-
-| Field     | Type     | Notes                                                         |
-| :-------- | :------- | :------------------------------------------------------------ |
-| `type`    | `string` | Kind of hint, such as `ignoreDependencies`                    |
-| `name`    | `string` | The dependency, pattern or workspace it is about              |
-| `file`    | `string` | Configuration file, relative to the current working directory |
-| `message` | `string` | What to change                                                |
-
-For a typed object instead of JSON to parse, write a [custom reporter][16].
-Coding agents can also call Knip through the [MCP server][17], which returns
+For a typed object instead of JSON to parse, write a [custom reporter][15].
+Coding agents can also call Knip through the [MCP server][16], which returns
 structured results and configuration hints directly.
 
 ### SARIF
 
-The `sarif` reporter emits [SARIF 2.1.0][18] for code-scanning integrations:
+The `sarif` reporter emits [SARIF 2.1.0][17] for code-scanning integrations:
 
 ```sh
 knip --reporter sarif --output-file knip.sarif
@@ -455,7 +444,6 @@ Preprocessors can also be configured in the Knip configuration file:
 [12]: ../reference/configuration.md#cycles
 [13]: ./rules-and-filters.md
 [14]: ./bulk-suppressions.md
-[15]: ../reference/configuration-hints.md
-[16]: #custom-reporters
-[17]: ../reference/integrations.md
-[18]: https://docs.oasis-open.org/sarif/sarif/v2.1.0/sarif-v2.1.0.html
+[15]: #custom-reporters
+[16]: ../reference/integrations.md
+[17]: https://docs.oasis-open.org/sarif/sarif/v2.1.0/sarif-v2.1.0.html

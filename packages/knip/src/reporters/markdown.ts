@@ -1,19 +1,16 @@
 import type { Entries } from '../types/entries.ts';
 import type { InternalReporterOptions, Issue } from '../types/issues.ts';
 import { relative } from '../util/path.ts';
-import { getHintsWithMessage } from './util/configuration-hints.ts';
 import { flattenIssues, getIssueTypeTitle } from './util/util.ts';
 
-export default (options: InternalReporterOptions) => {
-  const { report, issues, cwd, write } = options;
+export default ({ report, issues, cwd, write }: InternalReporterOptions) => {
   const lines: string[] = ['# Knip report\n'];
 
   const getFilePath = (issue: Issue) => {
     if (!(issue.line && issue.col)) return relative(cwd, issue.filePath);
     return `${relative(cwd, issue.filePath)}:${issue.line}:${issue.col}`;
   };
-  const escapePipes = (text: string) => text.replaceAll('|', '\\|');
-  const getSymbol = (issue: Issue) => escapePipes(issue.symbol);
+  const getSymbol = (issue: Issue) => issue.symbol.replaceAll('|', '\\|');
   const sortLongestSymbol = (a: Issue, b: Issue) => getSymbol(b).length - getSymbol(a).length;
   const sortLongestFilePath = (a: Issue, b: Issue) => getFilePath(b).length - getFilePath(a).length;
 
@@ -40,28 +37,6 @@ export default (options: InternalReporterOptions) => {
         lines.push('');
       }
     }
-  }
-
-  const hints = getHintsWithMessage(options);
-  if (hints.length > 0) {
-    lines.push(`## Configuration hints (${hints.length})\n`);
-    const rows: [string, string][] = [];
-    let nameWidth = 'Name'.length;
-    let messageWidth = 'Message'.length;
-    for (const hint of hints) {
-      const name = escapePipes(hint.name);
-      const message = escapePipes(hint.message);
-      nameWidth = Math.max(nameWidth, name.length);
-      messageWidth = Math.max(messageWidth, message.length);
-      rows.push([name, message]);
-    }
-
-    lines.push(`| ${'Name'.padEnd(nameWidth)} | ${'Message'.padEnd(messageWidth)} |`);
-    lines.push(`| :${'-'.repeat(nameWidth - 1)} | :${'-'.repeat(messageWidth - 1)} |`);
-    for (const [name, message] of rows) {
-      lines.push(`| ${name.padEnd(nameWidth)} | ${message.padEnd(messageWidth)} |`);
-    }
-    lines.push('');
   }
 
   write(lines.join('\n'));

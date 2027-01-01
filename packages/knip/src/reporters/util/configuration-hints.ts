@@ -1,4 +1,3 @@
-import { stripVTControlCharacters } from 'node:util';
 import type { Results } from '../../run.ts';
 import { ROOT_WORKSPACE_NAME } from '../../constants.ts';
 import type {
@@ -8,7 +7,6 @@ import type {
   UnusedIgnorePatternReason,
 } from '../../types/issues.ts';
 import { basename, relative, toRelative } from '../../util/path.ts';
-import { compareStrings } from '../../util/string.ts';
 import { Table } from '../../util/table.ts';
 import { byPathDepth } from '../../util/workspace.ts';
 import { bright, dim, getColoredTitle, getDimmedTitle } from './util.ts';
@@ -95,7 +93,7 @@ const extensionUnregistered = (options: PrintHintOptions) =>
 const extensionExcluded = (options: PrintHintOptions) =>
   `Compiled extension excluded by ${location(options, 'project')} (imports not followed)`;
 
-const hintPrinters = new Map<ConfigurationHintType, { print: (options: PrintHintOptions) => string }>([
+export const hintPrinters = new Map<ConfigurationHintType, { print: (options: PrintHintOptions) => string }>([
   ['ignore', { print: unused }],
   ['ignoreFiles', { print: unused }],
   ['ignoreBinaries', { print: unused }],
@@ -116,22 +114,6 @@ const hintPrinters = new Map<ConfigurationHintType, { print: (options: PrintHint
   ['project-top-level', { print: topLevel }],
   ['package-entry', { print: packageEntry }],
 ]);
-
-export const getHintsWithMessage = ({
-  configurationHints,
-  cwd,
-  configFilePath,
-  isDisableConfigHints,
-}: ReporterOptions) => {
-  if (isDisableConfigHints) return [];
-  const sortedHints = configurationHints.toSorted((a, b) => compareStrings(a.filePath ?? '', b.filePath ?? ''));
-  return sortedHints.map(hint => {
-    const filePath = toRelative(hint.filePath || configFilePath || 'knip.json', cwd);
-    const message = hintPrinters.get(hint.type)?.print({ ...hint, filePath, configFilePath }) ?? '';
-    const name = stripVTControlCharacters(getIdentifier(hint));
-    return { ...hint, filePath, name, message: stripVTControlCharacters(message) };
-  });
-};
 
 const hintTypesOrder: ConfigurationHintType[][] = [
   ['top-level-unconfigured', 'workspace-unconfigured'],
