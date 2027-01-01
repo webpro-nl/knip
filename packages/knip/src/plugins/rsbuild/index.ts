@@ -5,7 +5,7 @@ import { type Input, toConfig, toModule, toEntry } from '../../util/input.ts';
 import { toAbsolute } from '../../util/path.ts';
 import { resolveConfig as resolveRspackConfig } from '../rspack/index.ts';
 import { getSwcPluginSpecifiers } from '../webpack/index.ts';
-import { getRspack, getRspackConfigHelpers } from './helpers.ts';
+import { getRspackConfigHelpers } from './helpers.ts';
 import type { AliasChain, RsbuildConfig, RsbuildConfigOrFn, RspackBaseConfig } from './types.ts';
 
 // https://rsbuild.rs/config/
@@ -91,6 +91,7 @@ export const resolveConfig: ResolveConfig<RsbuildConfigOrFn> = async (configOrFn
           mode: mode ?? (isProduction ? 'production' : 'development'),
           entry: {},
           output: {},
+          optimization: {},
           resolve: { alias: {} },
           module: { rules: [] },
           plugins: [],
@@ -102,9 +103,6 @@ export const resolveConfig: ResolveConfig<RsbuildConfigOrFn> = async (configOrFn
           target,
           isServer: target === 'node',
           isWebWorker: target === 'web-worker',
-          get rspack() {
-            return getRspack(options.configFilePath);
-          },
           ...getRspackConfigHelpers(baseConfig),
         };
         const resolvedConfig = typeof rspack === 'function' ? await rspack(baseConfig, utils) : rspack;

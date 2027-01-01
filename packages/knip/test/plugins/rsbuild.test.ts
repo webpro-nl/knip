@@ -68,15 +68,17 @@ const getSpecifiers = async (rspack: NonNullable<RsbuildConfig['tools']>['rspack
 };
 
 test('Read rules and plugins added with the tools.rspack utils', async () => {
-  const specifiers = await getSpecifiers((config, utils) => {
+  const specifiers = await getSpecifiers(async (config, utils) => {
     config.output!.uniqueName = 'app';
+    config.optimization!.splitChunks = false;
     utils.appendRules([{ loader: 'append-loader' }, { loader: 'append-last-loader' }]);
-    utils.addRules({ loader: 'add-loader' });
+    utils.addRules([{ loader: 'add-loader' }, { loader: utils.rspack.CssExtractRspackPlugin.loader }]);
     utils.removePlugin('HtmlRspackPlugin');
     utils.appendPlugins([
       new utils.rspack.NormalModuleReplacementPlugin(/^node:path$/, 'path'),
       new ProvidePlugin({ append: 'append-module' }),
     ]);
+    utils.appendPlugins(await Promise.all([new utils.rspack.experiments.VirtualModulesPlugin({})]));
     utils.prependPlugins(new ProvidePlugin({ prepend: 'prepend-module' }));
   });
   assert.deepEqual(specifiers, [
@@ -93,8 +95,13 @@ test('Read a config merged with mergeConfig in tools.rspack', async () => {
     addRules({ loader: 'add-loader' });
     return mergeConfig(
       config,
+      false,
       { entry: './worker-entry.ts', module: { rules: [{ loader: 'merge-loader' }] } },
-      { module: { rules: [{ loader: 'merge-last-loader' }] }, plugins: [new ProvidePlugin({ merge: 'merge-module' })] }
+      {
+        entry: undefined,
+        module: { rules: [{ loader: 'merge-last-loader' }] },
+        plugins: [new ProvidePlugin({ merge: 'merge-module' })],
+      }
     );
   });
   assert.deepEqual(specifiers, [
