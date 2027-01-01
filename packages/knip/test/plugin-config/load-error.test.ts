@@ -41,6 +41,15 @@ test('Plugin config that throws on load should not let --fix remove files', asyn
   assert(existsSync(unused));
 });
 
+test('Plugin config that throws on load should not let main() apply fixes', async t => {
+  const copy = await copyFixture('fixtures/plugin-config/load-error');
+  t.after(() => rmSync(copy, { recursive: true, force: true }));
+
+  const { issues, counters } = await main(await createOptions({ cwd: copy, isFix: true }));
+  assert(issues.devDependencies['package.json']['vite']);
+  assert.equal(counters.devDependencies, 1);
+});
+
 test('Plugin config load errors are not cached, and recovery is cached', () => {
   const cacheLocation = mkdtempSync(join(tmpdir(), 'knip-cache-'));
   const fixtureCopy = mkdtempSync(join(tmpdir(), 'knip-fixture-'));

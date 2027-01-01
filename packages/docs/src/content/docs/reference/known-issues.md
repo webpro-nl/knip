@@ -30,7 +30,9 @@ ERROR: Error loading vite.config.ts
 ```
 
 Knip exits with code `2` when a plugin config file fails to load.
-`--no-exit-code` does not suppress this error.
+`--no-exit-code` does not suppress this error. Without the config file, Knip may
+report files and dependencies that are in use, so `--fix` does not apply any
+fixes.
 
 Knip may load such files differently, in a different environment, with missing
 environment variables, missing path aliases, etcetera. Use `--debug` to locate
