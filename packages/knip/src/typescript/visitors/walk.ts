@@ -219,6 +219,14 @@ const _collectRefsInType = (
   if (!type) return;
 
   switch (type) {
+    case 'Identifier':
+      if (node.decorators) {
+        for (const decorator of node.decorators)
+          _collectRefsInType(decorator, exportName, signatureOnly, seen, inBody, thisType);
+      }
+      if (node.typeAnnotation)
+        _collectRefsInType(node.typeAnnotation, exportName, signatureOnly, seen, inBody, thisType);
+      return;
     case 'TSTypeQuery':
       if (node.exprName?.type === 'Identifier') _addRefInExport(node.exprName.name, exportName);
       return;
