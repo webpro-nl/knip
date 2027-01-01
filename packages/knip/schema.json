@@ -971,6 +971,10 @@
           "title": "Prisma plugin configuration (https://knip.dev/reference/plugins/prisma)",
           "$ref": "#/definitions/plugin"
         },
+        "puppeteer": {
+          "title": "puppeteer plugin configuration (https://knip.dev/reference/plugins/puppeteer)",
+          "$ref": "#/definitions/plugin"
+        },
         "purgecss": {
           "title": "purgecss plugin configuration (https://knip.dev/reference/plugins/purgecss)",
           "$ref": "#/definitions/plugin"

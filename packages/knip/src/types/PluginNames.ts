@@ -135,6 +135,7 @@ export type PluginName =
   | 'preconstruct'
   | 'prettier'
   | 'prisma'
+  | 'puppeteer'
   | 'purgecss'
   | 'quasar'
   | 'qwik'
@@ -371,6 +372,7 @@ export const pluginNames = [
   'preconstruct',
   'prettier',
   'prisma',
+  'puppeteer',
   'purgecss',
   'quasar',
   'qwik',
