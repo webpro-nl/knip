@@ -4,6 +4,7 @@ import type {
   ExportDefaultDeclaration,
   ModuleExportName,
   ObjectExpression,
+  Program,
   TSExportAssignment,
   ExpressionStatement,
 } from 'oxc-parser';
@@ -208,7 +209,6 @@ export function handleExportNamed(node: ExportNamedDeclaration, s: WalkState) {
     } else if (decl.type === 'ClassDeclaration' && decl.id) {
       const fix = s.getFix(exportStart, exportStart + 7);
       s.addExport(decl.id.name, SYMBOL_TYPE.CLASS, decl.id.start, [], fix, false, s.getJSDocTags(exportStart));
-      addClassMembers(s, decl.id.name, decl);
       s.collectRefsInType(decl, decl.id.name, true);
     } else if (decl.type === 'TSTypeAliasDeclaration') {
       const fix = s.getTypeFix(exportStart, exportStart + 7);
@@ -277,10 +277,30 @@ export function handleExportNamed(node: ExportNamedDeclaration, s: WalkState) {
   }
 }
 
-const addClassMembers = (s: WalkState, identifier: string, decl: Class) => {
-  if (!s.options.isReportClassMembers) return;
-  const item = s.exports.get(identifier);
-  if (item) item.classMembers = extractClassMembers(decl, s.lineStarts, s.getJSDocTags);
+/** Runs after the walk, since `export { A }` may come before `class A {}`. */
+export const addClassMembers = (body: Program['body'], s: WalkState) => {
+  const classes = new Map<string, Class>();
+  let defaultName = 'default';
+  for (const node of body) {
+    const isExport = node.type === 'ExportNamedDeclaration' || node.type === 'ExportDefaultDeclaration';
+    const decl = isExport ? node.declaration : node;
+    if (node.type === 'ExportDefaultDeclaration') {
+      if (decl?.type === 'Identifier') defaultName = decl.name;
+      else if (decl?.type === 'ClassDeclaration' && decl.id) defaultName = decl.id.name;
+    }
+    if (decl?.type === 'ClassDeclaration') {
+      classes.set(decl.id?.name ?? 'default', decl);
+    } else if (decl?.type === 'VariableDeclaration') {
+      for (const { id, init } of decl.declarations) {
+        if (id.type === 'Identifier' && init?.type === 'ClassExpression') classes.set(id.name, init);
+      }
+    }
+  }
+  if (classes.size === 0) return;
+  for (const item of s.exports.values()) {
+    const decl = item.isReExport ? undefined : classes.get(item.identifier === 'default' ? defaultName : item.binding);
+    if (decl) item.classMembers = extractClassMembers(decl, s.options, s.sourceText, s.lineStarts, s.getJSDocTags);
+  }
 };
 
 export function handleExportDefault(node: ExportDefaultDeclaration, s: WalkState) {
@@ -346,7 +366,6 @@ export function handleExportDefault(node: ExportDefaultDeclaration, s: WalkState
   }
 
   s.addExport('default', type, pos, members, fix, false, s.getJSDocTags(node.start), binding);
-  if (decl.type === 'ClassDeclaration') addClassMembers(s, 'default', decl);
 }
 
 export function handleExportAssignment(node: TSExportAssignment, s: WalkState) {

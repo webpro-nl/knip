@@ -167,6 +167,8 @@ export const analyze = async ({
     }
   }
 
+  const seenClassMembers = new Set<string>();
+
   const addClassMembers = (
     exportedItem: Export,
     filePath: string,
@@ -176,6 +178,10 @@ export const analyze = async ({
   ) => {
     if (!exportedItem.classMembers?.length) return;
     for (const member of exportedItem.classMembers) {
+      // The same class can be exported more than once
+      const id = `${filePath}:${member.pos}`;
+      if (seenClassMembers.has(id)) continue;
+      seenClassMembers.add(id);
       if (findMatch(workspace.ignoreMembers, member.identifier)) continue;
       if (findMatch(memberNames, member.identifier)) continue;
       if (shouldIgnore(member.jsDocTags) || shouldIgnoreTags(member.jsDocTags)) continue;
@@ -198,7 +204,7 @@ export const analyze = async ({
     }
     const { findUnusedClassMembers } = await import('../typescript/class-members.ts');
     const unused = await findUnusedClassMembers(candidates, programs.values(), graph);
-    for (const { filePath, identifier, workspaceName, member } of unused) {
+    for (const [{ filePath, identifier, workspaceName, member }, isFixable] of unused) {
       collector.addIssue({
         type: 'classMembers',
         filePath,
@@ -208,7 +214,7 @@ export const analyze = async ({
         pos: member.pos,
         line: member.line,
         col: member.col,
-        fixes: [],
+        fixes: isFixable ? member.fixes : [],
       });
     }
   };

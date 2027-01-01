@@ -15,7 +15,9 @@ test('Find unused class members', { skip }, async () => {
   assert(issues.classMembers['iterator-generator.ts']['AbstractClassGen.unimplemented']);
   assert(issues.classMembers['members.ts']['MyClass.unused']);
   assert(issues.classMembers['members.ts']['MyComponentClass.bUnusedPublic']);
+  assert(issues.classMembers['members.ts']['MyComponentClass.bWriteOnlyPublic']);
   assert(issues.classMembers['members.ts']['MyComponentClass.cUnusedProp']);
+  assert(issues.classMembers['members.ts']['MyComponentClass.cWriteOnlyPublic']);
   assert(issues.classMembers['members.ts']['MyComponentClass.dUnusedMember']);
   assert(issues.classMembers['members.ts']['MyComponentClass.eUnusedStatic']);
   assert(issues.classMembers['members.ts']['MyComponentClass.unusedGetter']);
@@ -23,7 +25,7 @@ test('Find unused class members', { skip }, async () => {
 
   assert.deepEqual(counters, {
     ...baseCounters,
-    classMembers: 8,
+    classMembers: 10,
     processed: 5,
     total: 5,
   });
@@ -37,7 +39,7 @@ test('Find unused class members (isIncludeEntryExports)', { skip }, async () => 
 
   assert.deepEqual(counters, {
     ...baseCounters,
-    classMembers: 9,
+    classMembers: 11,
     processed: 5,
     total: 5,
   });

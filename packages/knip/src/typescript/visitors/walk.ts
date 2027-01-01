@@ -32,6 +32,7 @@ import {
 import { EMPTY_TAGS } from './jsdoc.ts';
 import { handleCallExpression, handleNewExpression, trackCustomElementRegistry } from './calls.ts';
 import {
+  addClassMembers,
   handleExportAssignment,
   handleExportDefault,
   handleExportNamed,
@@ -1064,6 +1065,8 @@ function walkAST(program: Program, sourceText: string, filePath: string, hasModu
   };
 
   ctx.visitor.visit(program);
+
+  if (state.options.isReportClassMembers) addClassMembers(program.body, state);
 
   for (const { local, symbol, pos } of state.exportAliases) {
     let name = local;

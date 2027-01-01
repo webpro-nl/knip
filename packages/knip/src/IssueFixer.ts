@@ -60,7 +60,9 @@ class IssueFixer {
     const touchedFiles = new Set<string>();
 
     const types = [
-      ...(this.options.isFixUnusedTypes ? (['types', 'nsTypes', 'enumMembers', 'namespaceMembers'] as const) : []),
+      ...(this.options.isFixUnusedTypes
+        ? (['types', 'nsTypes', 'classMembers', 'enumMembers', 'namespaceMembers'] as const)
+        : []),
       ...(this.options.isFixUnusedExports ? (['exports', 'nsExports'] as const) : []),
     ];
 

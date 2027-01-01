@@ -77,6 +77,7 @@ export interface Export extends Position {
 export interface ClassMember extends Position {
   readonly identifier: Identifier;
   readonly jsDocTags: Tags;
+  readonly fixes: Fixes;
 }
 
 export interface ExportMember extends Position {
