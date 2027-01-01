@@ -56,7 +56,9 @@ export const runCLI = async (args: ParsedCLIArgs) => {
     const preprocess = await createPreprocessor(options.preprocessor);
     const finalData = await preprocess(toReporterOptions(options, results, args));
 
-    if (options.isFix) await fix(finalData.issues, finalData.counters, options);
+    if (options.isFix && !results.hasConfigLoadErrors && !hasUnhandledRejection()) {
+      await fix(finalData.issues, finalData.counters, options);
+    }
 
     const reporters = args.reporter ?? ['symbols'];
     await runReporters(reporters, args['output-file'] ?? [], finalData);
