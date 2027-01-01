@@ -38,3 +38,17 @@ test('Find dependencies copied by assets with the Angular plugin (production)', 
   assert(!issues.dependencies['package.json']?.['@fortawesome/fontawesome-free']);
   assert(!issues.dependencies['package.json']?.['monaco-editor']);
 });
+
+test('Find runner configs of the unit-test builder with the Angular plugin', async () => {
+  const options = await createOptions({ cwd: resolve('fixtures/plugins/angular-unit-test') });
+  const { issues, counters } = await main(options);
+
+  assert.deepEqual(Object.keys(issues.devDependencies['package.json']), ['@angular/cli', 'karma', 'vitest']);
+
+  assert.deepEqual(counters, {
+    ...baseCounters,
+    devDependencies: 3,
+    processed: 6,
+    total: 6,
+  });
+});

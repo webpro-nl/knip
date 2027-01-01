@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "projects": {
+    "app": {
+      "projectType": "application",
+      "root": "",
+      "sourceRoot": "src",
+      "architect": {
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "runnerConfig": true
+          }
+        }
+      }
+    },
+    "lib": {
+      "projectType": "library",
+      "root": "projects/lib",
+      "sourceRoot": "projects/lib/src",
+      "architect": {
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "configurations": {
+            "ci": {
+              "runnerConfig": "projects/lib/vitest.ci.config.ts"
+            }
+          }
+        }
+      }
+    },
+    "legacy": {
+      "projectType": "library",
+      "root": "projects/legacy",
+      "sourceRoot": "projects/legacy/src",
+      "architect": {
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "runner": "karma",
+            "runnerConfig": true
+          }
+        }
+      }
+    }
+  }
+}

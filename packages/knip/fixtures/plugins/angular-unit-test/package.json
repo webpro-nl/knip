@@ -1,0 +1,12 @@
+{
+  "name": "@plugins/angular-unit-test",
+  "devDependencies": {
+    "@angular/build": "*",
+    "@angular/cli": "*",
+    "@vitest/coverage-v8": "*",
+    "karma": "*",
+    "karma-mocha": "*",
+    "vitest": "*",
+    "vitest-sonar-reporter": "*"
+  }
+}
