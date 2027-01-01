@@ -1,0 +1,11 @@
+{
+  "name": "@plugins/stryker4",
+  "scripts": {
+    "mutate": "stryker run"
+  },
+  "devDependencies": {
+    "@hughescr/stryker-bun-runner": "*",
+    "@stryker-mutator/core": "*",
+    "@stryker-mutator/typescript-checker": "*"
+  }
+}
