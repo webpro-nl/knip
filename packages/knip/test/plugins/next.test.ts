@@ -13,6 +13,7 @@ test('Find dependencies with the Next.js plugin', async () => {
 
   assert.equal(hasConfigLoadErrors, false);
   assert('app/unused.ts' in issues.files);
+  assert('app/icon10.tsx' in issues.files);
   assert('pages/unused.jsx' in issues.files);
 
   assert(issues.unlisted['next.config.js']['next-transpile-modules']);
@@ -24,10 +25,10 @@ test('Find dependencies with the Next.js plugin', async () => {
 
   assert.deepEqual(counters, {
     ...baseCounters,
-    files: 2,
+    files: 3,
     devDependencies: 0,
     unlisted: 6,
-    processed: 16,
-    total: 16,
+    processed: 18,
+    total: 18,
   });
 });
