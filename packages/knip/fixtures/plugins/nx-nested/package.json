@@ -1,0 +1,6 @@
+{
+  "name": "@plugins/nx-nested",
+  "workspaces": [
+    "frontend"
+  ]
+}

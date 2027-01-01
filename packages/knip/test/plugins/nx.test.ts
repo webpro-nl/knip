@@ -58,3 +58,15 @@ test('Find dependencies with the Nx plugin (production)', async () => {
     total: 23,
   });
 });
+
+test('Find files of an Nx workspace below the root workspace', async () => {
+  const options = await createOptions({ cwd: resolve('fixtures/plugins/nx-nested') });
+  const { counters } = await main(options);
+
+  assert.deepEqual(counters, {
+    ...baseCounters,
+    devDependencies: 1,
+    processed: 1,
+    total: 1,
+  });
+});

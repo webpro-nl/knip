@@ -1,0 +1,8 @@
+{
+  "name": "web",
+  "targets": {
+    "generate-icons": {
+      "command": "node tools/generate-icons.mjs"
+    }
+  }
+}

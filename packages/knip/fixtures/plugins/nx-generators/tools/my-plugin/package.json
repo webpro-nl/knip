@@ -4,7 +4,17 @@
   "type": "module",
   "generators": "./generators.json",
   "executors": "./executors.json",
+  "nx": {
+    "targets": {
+      "docs": {
+        "command": "tsx tools/my-plugin/scripts/docs.mts"
+      }
+    }
+  },
   "dependencies": {
     "@schematics/angular": "*"
+  },
+  "devDependencies": {
+    "tsx": "*"
   }
 }

@@ -3,7 +3,7 @@ import type { Plugin, Resolve, ResolveConfig } from '../../types/config.ts';
 import type { PluginName } from '../../types/PluginNames.ts';
 import { compact } from '../../util/array.ts';
 import { isFile, loadJSON } from '../../util/fs.ts';
-import { type Input, toConfig, toModule, toEntryPath, toDependency } from '../../util/input.ts';
+import { type Input, isBinary, toConfig, toModule, toEntryPath, toDependency } from '../../util/input.ts';
 import { get } from '../../util/object.ts';
 import { dirname, isInternal, join, relative, toAbsolute } from '../../util/path.ts';
 import { substringBefore } from '../../util/string.ts';
@@ -77,8 +77,10 @@ const resolveConfig: ResolveConfig<NxProjectConfiguration | NxConfigRoot> = asyn
   const expand = (value: string) =>
     value.replaceAll('{projectRoot}', options.configFileDir).replaceAll('{workspaceRoot}', options.rootCwd);
 
-  const resolveTargetCwd = (targetCwd: string | undefined) =>
-    targetCwd ? toAbsolute(expand(targetCwd), options.rootCwd) : options.cwd;
+  const resolveTargetCwd = (targetCwd: string | undefined) => {
+    if (targetCwd) return toAbsolute(expand(targetCwd), options.rootCwd);
+    return configFileName === 'package.json' ? options.rootCwd : options.cwd;
+  };
 
   const inputs = targets
     .filter(target => target.executor === 'nx:run-commands' || target.command)
@@ -97,7 +99,10 @@ const resolveConfig: ResolveConfig<NxProjectConfiguration | NxConfigRoot> = asyn
           .replaceAll('{projectRoot}', relative(cwd, options.configFileDir))
           .replaceAll('{workspaceRoot}', relative(cwd, options.rootCwd));
       const scriptInputs = options.getInputsFromScripts(commands.map(expandRelative), { cwd });
-      for (const input of scriptInputs) input.dir ??= cwd;
+      const binaryDir = target.options?.cwd ? cwd : options.cwd;
+      for (const input of scriptInputs) {
+        if (!input.dir || input.dir === cwd) input.dir = isBinary(input) ? binaryDir : cwd;
+      }
       return scriptInputs;
     });
 
