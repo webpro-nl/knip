@@ -53,6 +53,7 @@ export function createFsPromisesGlobVisitor(ctx: PluginVisitorContext): PluginVi
       }
     },
     CallExpression(node) {
+      if (globNames.size === 0 && namespaceNames.size === 0) return;
       let isGlobCall = node.callee.type === 'Identifier' && globNames.has(node.callee.name);
       if (
         !isGlobCall &&
