@@ -1,0 +1,11 @@
+{
+  "name": "@fixtures/checkly",
+  "scripts": {
+    "monitor": "checkly deploy",
+    "monitor:staging": "checkly test --config staging/checkly.staging.ts"
+  },
+  "devDependencies": {
+    "@playwright/test": "*",
+    "checkly": "*"
+  }
+}

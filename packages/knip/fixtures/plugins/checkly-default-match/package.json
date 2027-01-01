@@ -1,0 +1,6 @@
+{
+  "name": "@fixtures/checkly-default-match",
+  "devDependencies": {
+    "checkly": "*"
+  }
+}

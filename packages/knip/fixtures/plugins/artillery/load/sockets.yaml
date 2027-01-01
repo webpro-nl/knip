@@ -1,0 +1,10 @@
+config:
+  target: http://localhost:3000
+  engines:
+    socketio-v3: {}
+    ws: {}
+scenarios:
+  - engine: socketio-v3
+    flow:
+      - emit:
+          channel: ping

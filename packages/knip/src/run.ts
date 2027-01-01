@@ -121,6 +121,7 @@ export const run = async (options: MainOptions) => {
     enabledPluginsStore,
     entryPaths,
     graph,
+    principal,
     streamer,
     subpathReferences,
     unreferencedFiles,

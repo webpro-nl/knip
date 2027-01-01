@@ -12,6 +12,7 @@ import {
   hasStrictlyEnumReferences,
 } from '../graph-explorer/utils.ts';
 import type { IssueCollector } from '../IssueCollector.ts';
+import type { ProjectPrincipal } from '../ProjectPrincipal.ts';
 import traceReporter from '../reporters/trace.ts';
 import type { CyclesConfig, IgnoreExportsUsedInFile, IgnorePatterns } from '../types/config.ts';
 import type { PluginName } from '../types/PluginNames.ts';
@@ -20,6 +21,7 @@ import { shouldCountRefs } from '../typescript/ast-nodes.ts';
 import type { ClassMemberCandidate } from '../typescript/class-members.ts';
 import type { MainOptions } from '../util/create-options.ts';
 import { getPackageNameFromModuleSpecifier } from '../util/modules.ts';
+import { declarationExtensionMap } from '../util/package-json.ts';
 import { extname, isInNodeModules, join, relative } from '../util/path.ts';
 import { perfObserver, timerify } from '../util/Performance.ts';
 import { findMatch } from '../util/regex.ts';
@@ -36,6 +38,7 @@ interface AnalyzeOptions {
   enabledPluginsStore: Map<string, PluginName[]>;
   entryPaths: Set<string>;
   graph: ModuleGraph;
+  principal: ProjectPrincipal;
   streamer: ConsoleStreamer;
   subpathReferences: SubpathReferences;
   unreferencedFiles: Set<string>;
@@ -71,6 +74,7 @@ export const analyze = async ({
   enabledPluginsStore,
   entryPaths,
   graph,
+  principal,
   streamer,
   subpathReferences,
   unreferencedFiles,
@@ -463,8 +467,16 @@ export const analyze = async ({
       }
     }
 
+    const isDeclarationOfReachedFile = (filePath: string) => {
+      for (const [extension, declarationExtension] of declarationExtensionMap) {
+        if (!filePath.endsWith(declarationExtension)) continue;
+        if (principal.resolvedFiles.has(filePath.slice(0, -declarationExtension.length) + extension)) return true;
+      }
+      return false;
+    };
+
     const unusedFiles = options.isReportFiles
-      ? [...unreferencedFiles].filter(filePath => !analyzedFiles.has(filePath))
+      ? [...unreferencedFiles].filter(filePath => !analyzedFiles.has(filePath) && !isDeclarationOfReachedFile(filePath))
       : [];
 
     if (options.isReportFiles) collector.addFilesIssues(unusedFiles);

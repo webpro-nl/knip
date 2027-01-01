@@ -1,6 +1,7 @@
 // This file is generated (no need to edit)
 export type PluginName =
   | 'angular'
+  | 'artillery'
   | 'astro'
   | 'astro-db'
   | 'astro-markdoc'
@@ -20,6 +21,7 @@ export type PluginName =
   | 'changelogen'
   | 'changelogithub'
   | 'changesets'
+  | 'checkly'
   | 'cloudflare'
   | 'commitizen'
   | 'commitlint'
@@ -235,6 +237,7 @@ export type PluginName =
 
 export const pluginNames = [
   'angular',
+  'artillery',
   'astro',
   'astro-db',
   'astro-markdoc',
@@ -254,6 +257,7 @@ export const pluginNames = [
   'changelogen',
   'changelogithub',
   'changesets',
+  'checkly',
   'cloudflare',
   'commitizen',
   'commitlint',
