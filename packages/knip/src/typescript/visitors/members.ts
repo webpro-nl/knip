@@ -28,9 +28,15 @@ function handleAwaitedImportMember(node: MemberExpression, importExpr: ImportExp
   if (!specifier || !memberName || s.handledImportExpressions.has(importExpr.start)) return;
   s.handledImportExpressions.add(importExpr.start);
   const caughtFlag = s.caughtTryBlockEnds.length > 0 ? IMPORT_FLAGS.CAUGHT : IMPORT_FLAGS.NONE;
-  s.addImport(specifier, memberName, undefined, undefined, importExpr.source.start, IMPORT_FLAGS.DYNAMIC | caughtFlag);
-  const resolved = s.resolveModule(specifier, s.filePath);
-  const internalImport = resolved && s.internal.get(resolved.resolvedFileName);
+  const filePath = s.addImport(
+    specifier,
+    memberName,
+    undefined,
+    undefined,
+    importExpr.source.start,
+    IMPORT_FLAGS.DYNAMIC | caughtFlag
+  );
+  const internalImport = filePath && s.internal.get(filePath);
   if (internalImport) markWholeObjectRead(internalImport, memberName);
 }
 

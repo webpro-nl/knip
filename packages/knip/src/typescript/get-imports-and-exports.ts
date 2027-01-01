@@ -196,12 +196,13 @@ const getImportsAndExports = (
     if (module) {
       const resolvedFileName = module.resolvedFileName;
       if (resolvedFileName) {
-        if (!isInNodeModules(resolvedFileName)) {
+        const isInternal = !isInNodeModules(resolvedFileName);
+        if (isInternal) {
           if (modifiers & IMPORT_FLAGS.ENTRY) entryFiles.add(resolvedFileName);
           if (modifiers & IMPORT_FLAGS.BRIDGE) programFiles.add(resolvedFileName);
         }
 
-        if (!module.isExternalLibraryImport || !isInNodeModules(resolvedFileName)) {
+        if (isInternal || !module.isExternalLibraryImport) {
           const { line, col } = getLineAndCol(lineStarts, pos);
           addInternalImport({
             identifier,
@@ -245,7 +246,7 @@ const getImportsAndExports = (
             modifiers,
             jsDocTags,
           });
-        }
+        } else if (isInternal) return resolvedFileName;
       }
     } else {
       if (hasProtocol(specifier)) return;
@@ -448,7 +449,6 @@ const getImportsAndExports = (
     registeredCustomElements,
     hasPathJoinImport,
     hasPathResolveImport,
-    resolveModule,
     programFiles,
     entryFiles,
     handledImportExpressions,

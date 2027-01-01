@@ -8,7 +8,6 @@ import type {
 } from 'oxc-parser';
 import { IMPORT_FLAGS, IMPORT_STAR, OPAQUE } from '../../constants.ts';
 import { addValue } from '../../util/module-graph.ts';
-import { isInNodeModules } from '../../util/path.ts';
 import { unwrapExpression } from '../ast-helpers.ts';
 import { getStringValue, isStringLiteral } from '../ast-nodes.ts';
 import { isShadowedIn } from './shadow.ts';
@@ -322,11 +321,6 @@ function handleDynamicImportBinding(
 ) {
   s.handledImportExpressions.add(importExpr.start);
   const specifier = getStringValue(importExpr.source)!;
-  const resolved = s.resolveModule(specifier, s.filePath);
-  const internalPath =
-    resolved && !resolved.isExternalLibraryImport && !isInNodeModules(resolved.resolvedFileName)
-      ? resolved.resolvedFileName
-      : undefined;
   if (id.type === 'ObjectPattern') {
     for (const prop of id.properties) {
       if (prop.type === 'Property') {
@@ -338,7 +332,7 @@ function handleDynamicImportBinding(
               : undefined;
         const localName = prop.value?.type === 'Identifier' ? prop.value.name : importedName;
         const alias = localName !== importedName ? localName : undefined;
-        s.addImport(
+        const filePath = s.addImport(
           specifier,
           importedName,
           alias,
@@ -346,16 +340,11 @@ function handleDynamicImportBinding(
           prop.key?.start ?? prop.start,
           IMPORT_FLAGS.DYNAMIC | caughtFlag
         );
-        if (internalPath && importedName && prop.value?.type === 'Identifier') {
-          bindLocalImport(
-            prop.value.name,
-            { importedName, filePath: internalPath, isNamespace: false, scope },
-            isVar,
-            s
-          );
+        if (filePath && importedName && prop.value?.type === 'Identifier') {
+          bindLocalImport(prop.value.name, { importedName, filePath, isNamespace: false, scope }, isVar, s);
         }
       } else if (prop.type === 'RestElement' && prop.argument?.type === 'Identifier') {
-        s.addImport(
+        const filePath = s.addImport(
           specifier,
           IMPORT_STAR,
           prop.argument.name,
@@ -363,17 +352,20 @@ function handleDynamicImportBinding(
           prop.start,
           IMPORT_FLAGS.DYNAMIC | caughtFlag
         );
-        if (internalPath) {
-          setDynamicNamespace(prop.argument.name, internalPath, scope, isVar, s);
-        }
+        if (filePath) setDynamicNamespace(prop.argument.name, filePath, scope, isVar, s);
       }
     }
   } else if (id.type === 'Identifier') {
     if (isAwaited) {
-      s.addImport(specifier, 'default', id.name, undefined, importExpr.source.start, IMPORT_FLAGS.DYNAMIC | caughtFlag);
-      if (internalPath) {
-        setDynamicNamespace(id.name, internalPath, scope, isVar, s);
-      }
+      const filePath = s.addImport(
+        specifier,
+        'default',
+        id.name,
+        undefined,
+        importExpr.source.start,
+        IMPORT_FLAGS.DYNAMIC | caughtFlag
+      );
+      if (filePath) setDynamicNamespace(id.name, filePath, scope, isVar, s);
     } else {
       s.addImport(
         specifier,

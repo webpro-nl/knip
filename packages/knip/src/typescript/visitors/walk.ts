@@ -20,15 +20,8 @@ import type { Fix } from '../../types/exports.ts';
 import type { IssueSymbol, SymbolType } from '../../types/issues.ts';
 import type { Export, ExportMember, ImportMap, ImportMaps } from '../../types/module-graph.ts';
 import { addValue } from '../../util/module-graph.ts';
-import { isInNodeModules } from '../../util/path.ts';
 import { timerify } from '../../util/Performance.ts';
-import {
-  collectAugmentationRefs,
-  getLineAndCol,
-  getStringValue,
-  isStringLiteral,
-  type ResolveModule,
-} from '../ast-nodes.ts';
+import { collectAugmentationRefs, getLineAndCol, getStringValue, isStringLiteral } from '../ast-nodes.ts';
 import { EMPTY_TAGS } from './jsdoc.ts';
 import { handleCallExpression, handleNewExpression, trackCustomElementRegistry } from './calls.ts';
 import {
@@ -75,7 +68,7 @@ interface WalkContext {
     modifiers: number,
     specifierPos?: number,
     jsDocTags?: Set<string>
-  ) => void;
+  ) => string | undefined;
   addNsMemberRefs: (internalImport: ImportMaps, namespace: string, member: string | string[]) => void;
   addImportAlias: (aliasName: string, id: string, _import: LocalImport) => void;
   internal: ImportMap;
@@ -95,7 +88,6 @@ interface WalkContext {
   registeredCustomElements: Set<string>;
   hasPathJoinImport: boolean;
   hasPathResolveImport: boolean;
-  resolveModule: ResolveModule;
   programFiles: Set<string>;
   entryFiles: Set<string>;
   handledImportExpressions: Set<number>;
@@ -760,10 +752,9 @@ const coreVisitorObject: VisitorObject = {
       const specifier = getStringValue(src)!;
       const qualifier = node.qualifier ? _splitQualifiedName(node.qualifier) : undefined;
       const rootName = qualifier?.root.type === 'Identifier' ? qualifier.root.name : undefined;
-      state.addImport(specifier, rootName, undefined, undefined, src.start, IMPORT_FLAGS.TYPE_ONLY);
-      if (qualifier && rootName) {
-        const module = state.resolveModule(specifier, state.filePath);
-        const internalImport = module && state.internal.get(module.resolvedFileName);
+      const filePath = state.addImport(specifier, rootName, undefined, undefined, src.start, IMPORT_FLAGS.TYPE_ONLY);
+      if (filePath && qualifier && rootName) {
+        const internalImport = state.internal.get(filePath);
         if (internalImport) _addQualifiedRefs(internalImport, rootName, qualifier.members);
       }
     }
@@ -775,16 +766,9 @@ const coreVisitorObject: VisitorObject = {
       if (isStringLiteral(expr)) {
         const specifier = getStringValue(expr)!;
         const localName = node.id.name;
-        state.addImport(specifier, 'default', localName, undefined, node.id.start, IMPORT_FLAGS.NONE);
-        if (localName) {
-          const module = state.resolveModule(specifier, state.filePath);
-          if (module && !module.isExternalLibraryImport && !isInNodeModules(module.resolvedFileName)) {
-            state.localImportMap.set(localName, {
-              importedName: 'default',
-              filePath: module.resolvedFileName,
-              isNamespace: false,
-            });
-          }
+        const filePath = state.addImport(specifier, 'default', localName, undefined, node.id.start, IMPORT_FLAGS.NONE);
+        if (filePath && localName) {
+          state.localImportMap.set(localName, { importedName: 'default', filePath, isNamespace: false });
         }
       }
     } else if (node.moduleReference.type === 'TSQualifiedName') {
