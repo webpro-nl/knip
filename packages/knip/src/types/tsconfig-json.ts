@@ -3,7 +3,7 @@ export interface TsConfigJson {
   compilerOptions?: {
     types?: string[];
     jsxImportSource?: string;
-    plugins?: Array<string | { name: string }>;
+    plugins?: Array<{ name?: string; transform?: string }>;
     [key: string]: unknown;
   };
   contentMappers?: {

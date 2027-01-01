@@ -4,7 +4,7 @@ import type { TsConfigJson } from '../../types/tsconfig-json.ts';
 import { compact } from '../../util/array.ts';
 import { type Input, toConfig, toModule, toDependency } from '../../util/input.ts';
 import type { ParsedArgs } from '../../util/parse-args.ts';
-import { join, toAbsolute } from '../../util/path.ts';
+import { isInternal, join, toAbsolute } from '../../util/path.ts';
 import { resolveTsNodeConfig } from '../ts-node/index.ts';
 import { contentMapperResolvers } from './content-mappers.ts';
 
@@ -55,9 +55,9 @@ export const resolveConfig: ResolveConfig<TsConfigJson> = (localConfig, options)
   );
 
   const types = compilerOptions.types?.filter(id => id !== '*') ?? [];
-  const plugins = Array.isArray(compilerOptions?.plugins)
-    ? compilerOptions.plugins.map(plugin => (typeof plugin === 'object' && 'name' in plugin ? plugin.name : ''))
-    : [];
+  const plugins = Array.isArray(compilerOptions.plugins) ? compilerOptions.plugins : [];
+  const pluginNames = compact(plugins.map(plugin => plugin?.name));
+  const transforms = compact(plugins.map(plugin => plugin?.transform));
   const importHelpers = compilerOptions?.importHelpers ? ['tslib'] : [];
 
   return compact([
@@ -66,7 +66,10 @@ export const resolveConfig: ResolveConfig<TsConfigJson> = (localConfig, options)
     ...extend,
     ...references,
     ...types.map(id => toModule(id, { isTypeOnly: true, dir: options.cwd, alsoReferenceOwner: true })),
-    ...plugins.map(id => toDependency(id, { dir: options.cwd, alsoReferenceOwner: true })),
+    ...pluginNames.map(id => toDependency(id, { dir: options.cwd, alsoReferenceOwner: true })),
+    ...transforms.map(id =>
+      toModule(id, { dir: isInternal(id) ? options.configFileDir : options.cwd, alsoReferenceOwner: true })
+    ),
     ...importHelpers.map(id => toDependency(id, { production: true, dir: options.cwd, alsoReferenceOwner: true })),
     ...jsx,
   ]);

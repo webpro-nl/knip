@@ -1,0 +1,10 @@
+{
+  "compilerOptions": {
+    "plugins": [
+      { "transform": "typescript-transform-paths" },
+      { "transform": "typescript-transform-paths", "afterDeclarations": true },
+      { "transform": "typia/lib/transform" },
+      { "transform": "unlisted-transform" }
+    ]
+  }
+}
