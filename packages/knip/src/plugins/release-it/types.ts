@@ -1,4 +1,8 @@
 export type ReleaseItConfig = {
+  extends?: string | string[];
+  git?: {
+    changelog?: string | null;
+  };
   github?: {
     releaseNotes?: string | (() => string) | null;
   };

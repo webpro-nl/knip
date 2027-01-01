@@ -1,4 +1,7 @@
 {
+  "git": {
+    "changelog": "node ./bin/changelog.js ${from}...${to}"
+  },
   "github": {
     "release": true,
     "releaseNotes": "node ./bin/release-notes.js ${version}"

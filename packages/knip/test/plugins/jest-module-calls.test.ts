@@ -17,15 +17,16 @@ test('Find modules used through Jest calls in tests and setup files', async () =
   assert(issues.unlisted['setup.ts']['unlisted-react']);
   assert('ignored-module.ts' in issues.files);
   assert(issues.exports['mocked-module.ts'].value);
+  assert(issues.exports['partial-module.ts'].unusedSend);
 
   assert.deepEqual(counters, {
     ...baseCounters,
     files: 1,
-    exports: 1,
+    exports: 2,
     dependencies: 1,
     devDependencies: 1,
     unlisted: 1,
-    processed: 6,
-    total: 6,
+    processed: 8,
+    total: 8,
   });
 });

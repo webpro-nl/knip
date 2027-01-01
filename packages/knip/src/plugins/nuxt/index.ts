@@ -1,3 +1,4 @@
+import type { Args } from '../../types/args.ts';
 import type { Plugin, RegisterCompilers, Resolve, ResolveConfig } from '../../types/config.ts';
 import { isDirectory } from '../../util/fs.ts';
 import { _syncGlob } from '../../util/glob.ts';
@@ -107,6 +108,7 @@ const findLayerConfigs = (cwd: string) => _syncGlob({ cwd, patterns: [`layers/*/
 const definitionFiles = [
   '.nuxt/imports.d.ts',
   '.nuxt/components.d.ts',
+  '.nuxt/types/components.d.ts',
   '.nuxt/types/nitro-routes.d.ts',
   '.nuxt/types/nitro-imports.d.ts',
   '.nuxt/types/server-imports.d.ts',
@@ -132,6 +134,8 @@ const resolveConfig: ResolveConfig<NuxtConfig> = async (localConfig, options) =>
   const srcDir = toAbsolute(localConfig.srcDir ?? (hasAppDir ? join(cwd, 'app') : cwd), cwd);
   const serverDir = toAbsolute(toPosix(localConfig.serverDir || 'server'), cwd);
   const inputs: Input[] = [];
+
+  if (localConfig.typescript?.typeCheck) inputs.push(toDependency('vue-tsc', { optional: true }));
 
   const addModule = (id: string) => {
     const specifier = resolveAlias(id, srcDir, cwd);
@@ -215,6 +219,11 @@ const resolveConfig: ResolveConfig<NuxtConfig> = async (localConfig, options) =>
   return inputs;
 };
 
+const args: Args = {
+  binaries: ['nuxt', 'nuxi'],
+  resolveInputs: parsed => (parsed._[0] === 'typecheck' ? [toDependency('vue-tsc', { optional: true })] : []),
+};
+
 const plugin: Plugin = {
   title,
   enablers,
@@ -225,6 +234,7 @@ const plugin: Plugin = {
   resolve,
   resolveConfig,
   registerCompilers,
+  args,
 };
 
 export default plugin;

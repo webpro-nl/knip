@@ -1,0 +1,14 @@
+{
+  "name": "@fixtures/cross-workspace-inputs__site",
+  "scripts": {
+    "build": "vite build",
+    "preview": "vite preview",
+    "release": "wrangler deploy",
+    "start": "vite"
+  },
+  "devDependencies": {
+    "prettier": "*",
+    "vite": "*",
+    "wrangler": "*"
+  }
+}

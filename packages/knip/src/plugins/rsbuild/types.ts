@@ -1,11 +1,27 @@
-import type { Configuration } from 'webpack';
+import type { Configuration, ModuleOptions } from 'webpack';
 import type { SWCConfig } from '../swc/types.ts';
 
 type EntryDescription = Record<string, unknown>;
 
 type Entry = Record<string, string | string[] | (EntryDescription & { html?: boolean })>;
 
-type RspackConfigUtils = {
+type Rules = NonNullable<ModuleOptions['rules']>;
+
+type Plugins = NonNullable<Configuration['plugins']>;
+
+export type RspackBaseConfig = Configuration & { module: { rules: Rules }; plugins: Plugins };
+
+export type RspackConfigHelpers = {
+  rspack: any;
+  addRules: (rules: Rules[number] | Rules) => void;
+  appendRules: (rules: Rules[number] | Rules) => void;
+  prependPlugins: (plugins: Plugins[number] | Plugins) => void;
+  appendPlugins: (plugins: Plugins[number] | Plugins) => void;
+  removePlugin: (name: string) => void;
+  mergeConfig: (...configs: (Configuration | Configuration[] | false)[]) => Configuration;
+};
+
+type RspackConfigUtils = RspackConfigHelpers & {
   env: string;
   isDev: boolean;
   isProd: boolean;

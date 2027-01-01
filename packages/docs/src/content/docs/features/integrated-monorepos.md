@@ -37,7 +37,7 @@ In that case, we could configure the ESLint and Cypress plugins like this:
 ```json title="knip.json"
 {
   "eslint": {
-    "config": ["{apps,libs}/**/.eslintrc.json"]
+    "config": ["{apps,libs}/**/eslint.config.mjs"]
   },
   "cypress": {
     "entry": ["apps/**/cypress.config.ts", "apps/**/cypress/e2e/*.spec.ts"]

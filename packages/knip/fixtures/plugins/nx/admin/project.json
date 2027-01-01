@@ -1,0 +1,12 @@
+{
+  "sourceRoot": "admin/src",
+  "projectType": "application",
+  "targets": {
+    "build": {
+      "executor": "@angular-devkit/build-angular:application",
+      "options": {
+        "browser": "admin/src/app.ts"
+      }
+    }
+  }
+}

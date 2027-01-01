@@ -17,7 +17,7 @@ export function createFsPromisesGlobVisitor(ctx: PluginVisitorContext): PluginVi
     ImportDeclaration(node: ImportDeclaration) {
       if (!FS_PROMISES.has(node.source.value)) return;
       for (const specifier of node.specifiers ?? []) {
-        if (specifier.type === 'ImportNamespaceSpecifier') {
+        if (specifier.type === 'ImportNamespaceSpecifier' || specifier.type === 'ImportDefaultSpecifier') {
           namespaceNames.add(specifier.local.name);
         } else if (
           specifier.type === 'ImportSpecifier' &&

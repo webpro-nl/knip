@@ -1,7 +1,9 @@
 {
   "name": "@plugins/webpack-cli",
   "scripts": {
-    "build": "webpack"
+    "build": "webpack",
+    "build:embed": "webpack build ./src/embed.js --mode production",
+    "build:worker": "webpack --entry ./src/worker.js --output-path dist/worker"
   },
   "dependencies": {},
   "devDependencies": {

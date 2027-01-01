@@ -9,6 +9,8 @@ jobs:
       - uses: actions/checkout@v6
       - run: mocha "specs/*.js"
         working-directory: packages/app
+      - run: npx astro check
+        working-directory: docs
       - run: pnpm --dir packages/app node scripts/build.js
       - run: |
           cd packages/app

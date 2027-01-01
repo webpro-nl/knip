@@ -1,0 +1,6 @@
+{
+  "name": "@plugins/nitro-vite",
+  "devDependencies": {
+    "nitro": "*"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "name": "@fixtures/package-entry-points-test-script",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "test": "bun test"
+  }
+}

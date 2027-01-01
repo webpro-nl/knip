@@ -1,7 +1,7 @@
 import type { Plugin, ResolveConfig } from '../../types/config.ts';
 import { isFile, loadJSON } from '../../util/fs.ts';
 import { toDependency } from '../../util/input.ts';
-import { toAbsolute } from '../../util/path.ts';
+import { dirname, toAbsolute } from '../../util/path.ts';
 import { resolvePackageManifestPath } from '../../util/resolve.ts';
 import type { CapacitorConfig, CapacitorPlatform, CapacitorPluginPackage } from './types.ts';
 
@@ -13,6 +13,24 @@ const title = 'Capacitor';
 const enablers = [/^@capacitor\//];
 
 const config = ['capacitor.config.{json,js,ts}'];
+
+// Cordova plugins that Capacitor finds but doesn't install, on both platforms
+// https://github.com/ionic-team/capacitor/blob/9.2.1/cli/src/cordova.ts#L533-L548
+const incompatiblePlugins = [
+  'cordova-plugin-splashscreen',
+  'cordova-plugin-ionic-webview',
+  'cordova-plugin-crosswalk-webview',
+  'cordova-plugin-wkwebview-engine',
+  'cordova-plugin-console',
+  'cordova-plugin-music-controls',
+  'cordova-plugin-add-swift-support',
+  'cordova-plugin-ionic-keyboard',
+  'cordova-plugin-braintree',
+  '@ionic-enterprise/filesystem',
+  '@ionic-enterprise/keyboard',
+  '@ionic-enterprise/splashscreen',
+  'cordova-support-google-services',
+];
 
 const resolveConfig: ResolveConfig<CapacitorConfig> = async (config, { configFileDir, cwd, manifest }) => {
   const platforms: CapacitorPlatform[] = [];
@@ -39,7 +57,10 @@ const resolveConfig: ResolveConfig<CapacitorConfig> = async (config, { configFil
         const path = resolvePackageManifestPath(name, cwd);
         if (!path) continue;
         const pkg: CapacitorPluginPackage = await loadJSON(path);
-        if (automatic.some(platform => pkg.capacitor?.[platform])) plugins.add(name);
+        const isPlugin = pkg.capacitor
+          ? automatic.some(platform => pkg.capacitor?.[platform])
+          : !incompatiblePlugins.includes(name) && isFile(dirname(path), 'plugin.xml');
+        if (isPlugin) plugins.add(name);
       }
     }
   }

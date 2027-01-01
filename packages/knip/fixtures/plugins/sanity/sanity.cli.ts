@@ -5,4 +5,5 @@ export default defineCliConfig({
     projectId: 'project-id',
     dataset: 'production',
   },
+  reactCompiler: { target: '19' },
 });

@@ -36,6 +36,7 @@ test('Use the published declaration graph for dependency placement', async () =>
   assert(issues.unlisted['dist/index.d.ts']['@types/legacy']);
   assert(issues.unlisted['dist/index.d.ts']['@types/manifest-only']);
   assert(issues.unlisted['dist/index.d.ts']['virtual-public']);
+  assert(issues.unlisted['dist/reference.d.ts']?.yaml);
   assert(!issues.unlisted['dist/features/private.d.ts']?.['private-pattern']);
   assert(!issues.unlisted['src/index.ts']?.['private-source']);
   assert.deepEqual(Object.keys(issues.files), ['dist/features/private.d.ts']);
@@ -44,7 +45,7 @@ test('Use the published declaration graph for dependency placement', async () =>
     ...baseCounters,
     dependencies: 1,
     files: 1,
-    unlisted: 5,
+    unlisted: 6,
     processed: 6,
     total: 6,
   });
@@ -68,13 +69,14 @@ test('Use the published declaration graph for dependency placement', async () =>
   assert.deepEqual(Object.keys(defaults.issues.unlisted['dist/index.d.ts']), ['missing-public']);
 });
 
-test('Skip published declaration analysis for private workspaces', async () => {
+test('Treat imports in private declarations as type-only in strict mode', async () => {
   const cwd = resolve('fixtures/dependencies/declaration-dependencies-private');
   const { issues, counters } = await main(await createOptions({ cwd, isProduction: true, isStrict: true }));
 
-  assert.deepEqual(issues.unlisted, {});
+  assert(issues.dependencies['package.json']?.yaml);
   assert.deepEqual(counters, {
     ...baseCounters,
+    dependencies: 1,
     processed: 2,
     total: 2,
   });

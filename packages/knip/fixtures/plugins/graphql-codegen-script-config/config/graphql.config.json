@@ -1,0 +1,12 @@
+{
+  "schema": "../src/schema.graphql",
+  "extensions": {
+    "codegen": {
+      "generates": {
+        "./generated/schema.ts": {
+          "plugins": ["typescript"]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "name": "@plugins/swc-workspace__app",
+  "scripts": {
+    "build": "swc --config-file ../swcrc ./src -d dist"
+  },
+  "dependencies": {
+    "@swc/helpers": "*"
+  },
+  "devDependencies": {
+    "@swc/cli": "*",
+    "@swc/core": "*",
+    "@swc/plugin-emotion": "*"
+  }
+}

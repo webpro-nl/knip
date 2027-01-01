@@ -120,6 +120,7 @@ test('new plugin configs are discovered using the enabled plugin configuration p
 test('unrelated config basenames and plugin entry files do not reload options', async t => {
   const cwd = await setup(t);
   await mkdir(join(cwd, 'unrelated'));
+  await writeFile(join(cwd, 'unrelated/vite.config.ts'), '');
   const session = await createSession(await createOptions({ cwd, isSession: true }));
   assert.deepEqual(Object.keys(session.getIssues().issues.files).sort(), ['src/first.ts', 'src/second.ts']);
   // A silent config edit only takes effect when the session reloads its options
@@ -130,7 +131,7 @@ test('unrelated config basenames and plugin entry files do not reload options', 
   await writeFile(join(cwd, 'unrelated/vite.config.ts'), 'export {};\n');
   await writeFile(join(cwd, 'unrelated/package.json'), '{}');
   await session.handleFileChanges([
-    { type: 'added', filePath: 'unrelated/vite.config.ts' },
+    { type: 'modified', filePath: 'unrelated/vite.config.ts' },
     { type: 'added', filePath: 'unrelated/package.json' },
   ]);
   assert.ok(session.getIssues().issues.files['src/first.ts']);

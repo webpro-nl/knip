@@ -42,6 +42,7 @@ import { default as env } from './env/index.ts';
 import { default as envCmd } from './env-cmd/index.ts';
 import { default as esbuild } from './esbuild/index.ts';
 import { default as eslint } from './eslint/index.ts';
+import { default as eslintDocGenerator } from './eslint-doc-generator/index.ts';
 import { default as evalite } from './evalite/index.ts';
 import { default as eve } from './eve/index.ts';
 import { default as execa } from './execa/index.ts';
@@ -97,6 +98,7 @@ import { default as netlify } from './netlify/index.ts';
 import { default as next } from './next/index.ts';
 import { default as nextIntl } from './next-intl/index.ts';
 import { default as nextMdx } from './next-mdx/index.ts';
+import { default as ngPackagr } from './ng-packagr/index.ts';
 import { default as nitro } from './nitro/index.ts';
 import { default as node } from './node/index.ts';
 import { default as nodeModulesInspector } from './node-modules-inspector/index.ts';
@@ -109,6 +111,7 @@ import { default as nyc } from './nyc/index.ts';
 import { default as oclif } from './oclif/index.ts';
 import { default as openapiTs } from './openapi-ts/index.ts';
 import { default as openclaw } from './openclaw/index.ts';
+import { default as opennext } from './opennext/index.ts';
 import { default as orval } from './orval/index.ts';
 import { default as osls } from './osls/index.ts';
 import { default as oxcNode } from './oxc-node/index.ts';
@@ -158,10 +161,12 @@ import { default as sentry } from './sentry/index.ts';
 import { default as serverlessFramework } from './serverless-framework/index.ts';
 import { default as simpleGitHooks } from './simple-git-hooks/index.ts';
 import { default as sizeLimit } from './size-limit/index.ts';
+import { default as slidev } from './slidev/index.ts';
 import { default as solidjsVitePlugin } from './solidjs-vite-plugin/index.ts';
 import { default as sst } from './sst/index.ts';
 import { default as starlight } from './starlight/index.ts';
 import { default as startServerAndTest } from './start-server-and-test/index.ts';
+import { default as steiger } from './steiger/index.ts';
 import { default as stencil } from './stencil/index.ts';
 import { default as storybook } from './storybook/index.ts';
 import { default as stryker } from './stryker/index.ts';
@@ -221,6 +226,7 @@ import { default as webpack } from './webpack/index.ts';
 import { default as wireit } from './wireit/index.ts';
 import { default as wrangler } from './wrangler/index.ts';
 import { default as wxt } from './wxt/index.ts';
+import { default as x18n } from './x18n/index.ts';
 import { default as xo } from './xo/index.ts';
 import { default as yarn } from './yarn/index.ts';
 import { default as yorkie } from './yorkie/index.ts';
@@ -270,6 +276,7 @@ export const Plugins = {
   'env-cmd': envCmd,
   esbuild,
   eslint,
+  'eslint-doc-generator': eslintDocGenerator,
   evalite,
   eve,
   execa,
@@ -325,6 +332,7 @@ export const Plugins = {
   next,
   'next-intl': nextIntl,
   'next-mdx': nextMdx,
+  'ng-packagr': ngPackagr,
   nitro,
   node,
   'node-modules-inspector': nodeModulesInspector,
@@ -337,6 +345,7 @@ export const Plugins = {
   oclif,
   'openapi-ts': openapiTs,
   openclaw,
+  opennext,
   orval,
   osls,
   'oxc-node': oxcNode,
@@ -386,10 +395,12 @@ export const Plugins = {
   'serverless-framework': serverlessFramework,
   'simple-git-hooks': simpleGitHooks,
   'size-limit': sizeLimit,
+  slidev,
   'solidjs-vite-plugin': solidjsVitePlugin,
   sst,
   starlight,
   'start-server-and-test': startServerAndTest,
+  steiger,
   stencil,
   storybook,
   stryker,
@@ -449,6 +460,7 @@ export const Plugins = {
   wireit,
   wrangler,
   wxt,
+  x18n,
   xo,
   yarn,
   yorkie,

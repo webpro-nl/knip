@@ -9,6 +9,7 @@ const theme = { default: 'system' };
 <template>
   <div>
     <AppHeader :title="date" />
+    <LazyPromoModal />
     {{ count }} {{ theme.default }}
   </div>
 </template>

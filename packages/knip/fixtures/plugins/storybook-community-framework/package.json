@@ -1,0 +1,11 @@
+{
+  "name": "@fixtures/storybook-community-framework",
+  "main": "src/index.js",
+  "scripts": {
+    "storybook": "storybook dev"
+  },
+  "devDependencies": {
+    "storybook": "*",
+    "storybook-solidjs-vite": "*"
+  }
+}

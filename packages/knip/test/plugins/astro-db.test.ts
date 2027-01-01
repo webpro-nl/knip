@@ -9,10 +9,13 @@ const cwd = resolve('fixtures/plugins/astro-db');
 
 test('Find dependencies with the astro-db plugin', async () => {
   const options = await createOptions({ cwd });
-  const { counters } = await main(options);
+  const { issues, counters } = await main(options);
+
+  assert(issues.unlisted['package.json']['@astrojs/check']);
 
   assert.deepEqual(counters, {
     ...baseCounters,
+    unlisted: 1,
     processed: 4,
     total: 4,
   });

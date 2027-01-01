@@ -1,0 +1,10 @@
+{
+  "name": "@fixtures/strict-source-types",
+  "private": true,
+  "dependencies": {
+    "oxc-resolver": "*"
+  },
+  "devDependencies": {
+    "oxc-parser": "*"
+  }
+}

@@ -101,6 +101,18 @@ skipIfBun('Immediate floating rejection in a config fails the run after reportin
   });
 });
 
+skipIfBun('Floating rejection in a config should not let --fix change package.json', async t => {
+  const cwd = await copyFixture('fixtures/plugin-config/floating-rejections');
+  t.after(() => rm(cwd, { recursive: true, force: true }));
+  const manifest = join(cwd, 'packages/later-load/package.json');
+  const before = await readFile(manifest, 'utf8');
+
+  const result = exec('knip --no-progress --fix --workspace packages/later-load', { cwd });
+  assert.equal(result.status, 2);
+  assert.match(result.stdout, /^Unused dependencies \(1\)$/m);
+  assert.equal(await readFile(manifest, 'utf8'), before);
+});
+
 skipIfBun('Late floating rejection in a config fails the run after reporting', () => {
   const result = exec('knip --no-progress --no-exit-code --reporter json --include files --workspace packages/late', {
     cwd: rejections,

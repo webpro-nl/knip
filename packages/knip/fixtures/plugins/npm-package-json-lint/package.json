@@ -1,6 +1,12 @@
 {
   "name": "@plugins/npm-package-json-lint",
+  "scripts": {
+    "lint:pkg": "npmPkgJsonLint --configFile ./config/npmpackagejsonlint.config.json .",
+    "lint:pkg:strict": "npmPkgJsonLint -c ./config/strict.json ."
+  },
   "devDependencies": {
-    "npm-package-json-lint": "*"
+    "@wordpress/npm-package-json-lint-config": "*",
+    "npm-package-json-lint": "*",
+    "npm-package-json-lint-config-tc": "*"
   }
 }

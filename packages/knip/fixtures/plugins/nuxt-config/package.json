@@ -1,7 +1,8 @@
 {
   "name": "@plugins/nuxt-config",
   "scripts": {
-    "build": "nuxt build"
+    "build": "nuxt build",
+    "typecheck": "nuxi typecheck"
   },
   "dependencies": {
     "nuxt": "*",
@@ -9,5 +10,8 @@
     "a-nuxt-theme": "*",
     "animate.css": "*",
     "@fontsource/roboto": "*"
+  },
+  "devDependencies": {
+    "vue-tsc": "*"
   }
 }

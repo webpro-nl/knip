@@ -1,4 +1,5 @@
 import pino, { transport } from 'pino';
+import './named.ts';
 const OpenobserveTransport = require('@openobserve/pino-openobserve');
 
 pino.transport({ target: 'pino-pretty' });
@@ -41,6 +42,21 @@ pino({
   transport: {
     target: OpenobserveTransport,
   },
+});
+
+pino({
+  transport: process.env.NODE_ENV === 'production' ? { target: 'pino-seq' } : { target: 'pino-roll' },
+});
+
+pino({
+  level: 'info',
+  ...(process.env.DD_API_KEY && { transport: { target: 'pino-datadog-transport' } }),
+});
+
+pino({
+  ...(process.env.SENTRY_DSN
+    ? { transport: { target: 'pino-sentry-transport' } }
+    : { transport: { target: 'pino-opentelemetry-transport' } }),
 });
 
 // TODO support ref

@@ -7,6 +7,8 @@ import type { KnexConfig } from './types.ts';
 import { createKnexClientVisitor } from './visitors/clientCall.ts';
 
 // https://knexjs.org
+// https://github.com/knex/knex/blob/3.3.0/lib/migrations/migrate/migrator-configuration-merger.js
+// https://github.com/knex/knex/blob/3.3.0/lib/migrations/seed/seeder-configuration-merger.js
 
 const title = 'Knex';
 
@@ -22,12 +24,12 @@ const processKnexConfig = (config: KnexConfig, dir: string): Input[] => {
     const packages = clientToPackages(config.client);
     inputs.push(...packages.map(pkg => toDependency(pkg, { production: true, optional: true })));
   }
-  for (const fileConfig of [config.migrations, config.seeds]) {
-    if (!fileConfig?.directory) continue;
-    const dirs = Array.isArray(fileConfig.directory) ? fileConfig.directory : [fileConfig.directory];
-    const extensions = fileConfig.loadExtensions ?? defaultLoadExtensions;
-    for (const directory of dirs) {
-      for (const extension of extensions) inputs.push(toEntry(`${directory}/*${extension}`, { dir }));
+  for (const { directory, loadExtensions = defaultLoadExtensions } of [
+    { directory: './migrations', ...config.migrations },
+    { directory: './seeds', ...config.seeds },
+  ]) {
+    for (const id of [directory].flat()) {
+      for (const extension of loadExtensions) inputs.push(toEntry(`${id}/*${extension}`, { dir }));
     }
   }
   return inputs;

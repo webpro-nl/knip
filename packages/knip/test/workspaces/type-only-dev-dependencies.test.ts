@@ -13,8 +13,8 @@ test('Type-only workspace dependencies are not flagged in default mode', async (
 
   assert.deepEqual(counters, {
     ...baseCounters,
-    processed: 4,
-    total: 4,
+    processed: 5,
+    total: 5,
   });
 });
 
@@ -24,18 +24,19 @@ test('Type-only workspace dependencies are not flagged in production mode', asyn
 
   assert.deepEqual(counters, {
     ...baseCounters,
-    processed: 4,
-    total: 4,
+    processed: 5,
+    total: 5,
   });
 });
 
-test('Type-only workspace devDependencies should not be considered unlisted in strict mode', async () => {
+test('Require type-only dependencies in the importing workspace in strict mode', async () => {
   const options = await createOptions({ cwd, isStrict: true });
   const { issues, counters } = await main(options);
 
   assert(!issues.unlisted['packages/app/index.ts']?.['@fixtures/workspaces-type-only-dev-dependencies__types']);
   assert(!issues.unlisted['packages/app/index.ts']?.['@fixtures/workspaces-type-only-dev-dependencies__prod-types']);
   assert(issues.unlisted['packages/app/index.ts']['@fixtures/workspaces-type-only-dev-dependencies__runtime']);
+  assert(issues.unlisted['packages/app/index.ts'].yaml);
 
   assert(
     !issues.dependencies['packages/app/package.json']?.['@fixtures/workspaces-type-only-dev-dependencies__prod-types']
@@ -43,8 +44,8 @@ test('Type-only workspace devDependencies should not be considered unlisted in s
 
   assert.deepEqual(counters, {
     ...baseCounters,
-    unlisted: 1,
-    processed: 4,
-    total: 4,
+    unlisted: 2,
+    processed: 5,
+    total: 5,
   });
 });

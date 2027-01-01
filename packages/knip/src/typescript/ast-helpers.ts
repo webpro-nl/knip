@@ -1,8 +1,8 @@
 import type { CallExpression, Node, ParseResult, Program } from 'oxc-parser';
 import { Visitor } from 'oxc-parser';
 import stripJsonComments from 'strip-json-comments';
-import { extname, isInternal } from '../util/path.ts';
-import { _parseFile, getStringValue } from './ast-nodes.ts';
+import { extname, isInternal, join } from '../util/path.ts';
+import { _parseFile, getPathFromDirnameArgs, getStringValue } from './ast-nodes.ts';
 
 export const getPropertyKey = (prop: any): string | undefined =>
   prop?.key?.type === 'Identifier' ? prop.key.name : getStringValue(prop?.key);
@@ -38,12 +38,22 @@ export const getImportMap = (program: Program) => {
   return importMap;
 };
 
-const addStringValue = (values: Set<string>, node: any) => {
-  const value = getStringValue(node);
+const getDirnamePath = (node: any, dir: string) => {
+  if (node?.type !== 'CallExpression') return;
+  const { callee } = node;
+  const name = callee.type === 'MemberExpression' ? callee.property.name : callee.name;
+  if (name !== 'resolve' && name !== 'join') return;
+  const path = getPathFromDirnameArgs(node.arguments);
+  if (path !== undefined) return join(dir, path);
+};
+
+const addStringValue = (values: Set<string>, node: any, dir?: string) => {
+  const value = getStringValue(node) ?? (dir && getDirnamePath(node, dir));
   if (value != null) values.add(value);
 };
 
-export const getPropertyValues = (node: any, propertyName: string) => {
+/** With `dir`, the directory of the file, `path.resolve(__dirname, 'src/a.ts')` is a value too, as an absolute path */
+export const getPropertyValues = (node: any, propertyName: string, dir?: string) => {
   const values = new Set<string>();
   if (node?.type !== 'ObjectExpression') return values;
   for (const prop of node.properties ?? []) {
@@ -51,24 +61,24 @@ export const getPropertyValues = (node: any, propertyName: string) => {
     if (getPropertyKey(prop) !== propertyName) continue;
     const init = prop.value;
     if (init?.type === 'ArrayExpression') {
-      for (const el of init.elements ?? []) addStringValue(values, el);
+      for (const el of init.elements ?? []) addStringValue(values, el, dir);
     } else if (init?.type === 'ObjectExpression') {
       for (const p of init.properties ?? []) {
-        if (p.type === 'Property') addStringValue(values, p.value);
+        if (p.type === 'Property') addStringValue(values, p.value, dir);
       }
     } else {
-      addStringValue(values, init);
+      addStringValue(values, init, dir);
     }
   }
   return values;
 };
 
 /** Collect all values of a named property from any ObjectExpression in the program */
-export const collectPropertyValues = (program: Program, propertyName: string): Set<string> => {
+export const collectPropertyValues = (program: Program, propertyName: string, dir?: string): Set<string> => {
   const values = new Set<string>();
   const visitor = new Visitor({
     ObjectExpression(node) {
-      for (const v of getPropertyValues(node, propertyName)) values.add(v);
+      for (const v of getPropertyValues(node, propertyName, dir)) values.add(v);
     },
   });
   visitor.visit(program);
@@ -191,7 +201,7 @@ export const getStringValues = (node: any): Set<string> => {
   return values;
 };
 
-export type StaticShape = true | { [name: string]: StaticShape };
+export type StaticShape = true | [StaticShape] | { [name: string]: StaticShape };
 
 const NOT_STATIC = Symbol('not static');
 
@@ -209,6 +219,17 @@ const getStaticProperty = (object: any, name: string) => {
 
 const getStaticValue = (expression: any, shape: StaticShape): any => {
   const node = unwrapExpression(expression);
+  if (Array.isArray(shape)) {
+    const branches = node?.type === 'ConditionalExpression' ? [node.consequent, node.alternate] : [node];
+    const values = [];
+    for (const branch of branches) {
+      if (branch?.type === 'Identifier' && branch.name === 'undefined') continue;
+      const value = getStaticValue(branch, shape[0]);
+      if (value === NOT_STATIC) return NOT_STATIC;
+      values.push(value);
+    }
+    return values.flat();
+  }
   if (node?.type === 'ArrayExpression') {
     const values = [];
     for (const element of node.elements) {
@@ -240,7 +261,13 @@ const isRequireCall = (node: any, module: string) =>
   node.callee.name === 'require' &&
   getStringValue(node.arguments[0]) === module;
 
-const isImportedAs = (program: Program, module: string, name: string, localName: string) => {
+/** The value of a literal expression, holding only the properties in `shape`; `undefined` if any part isn't static */
+export const getStaticShapeValue = (expression: any, shape: StaticShape) => {
+  const value = getStaticValue(expression, shape);
+  if (value !== NOT_STATIC) return value;
+};
+
+export const isImportedAs = (program: Program, module: string, name: string, localName: string) => {
   for (const node of program.body) {
     if (node.type === 'ImportDeclaration') {
       if (node.source.value !== module || node.importKind === 'type') continue;
@@ -268,11 +295,12 @@ const isModuleExports = (node: any) =>
   node.property.name === 'exports';
 
 /**
- * The config a file exports, read from literals: an object or array, directly or passed to the tool's `helper`.
+ * The config a file exports, read from literals: an object or array, directly or passed to the tool's `helper`, if any.
  * Holds only the properties in `shape`; a `true` property is a string, a boolean or an array of those.
+ * A `[shape]` property is always an array; for a conditional, it holds the values of both branches.
  * Returns `undefined` for any other config, so the caller loads the file instead.
  */
-export const getStaticConfig = (program: Program, shape: StaticShape, helper: { module: string; name: string }) => {
+export const getStaticConfig = (program: Program, shape: StaticShape, helper?: { module: string; name: string }) => {
   let node: any;
   for (const statement of program.body) {
     if (statement.type === 'ExportDefaultDeclaration') node = statement.declaration;
@@ -289,7 +317,8 @@ export const getStaticConfig = (program: Program, shape: StaticShape, helper: { 
   node = unwrapExpression(node);
   if (node?.type === 'CallExpression') {
     const { callee } = node;
-    if (callee.type !== 'Identifier' || !isImportedAs(program, helper.module, helper.name, callee.name)) return;
+    if (!helper || callee.type !== 'Identifier' || !isImportedAs(program, helper.module, helper.name, callee.name))
+      return;
     node = unwrapExpression(node.arguments[0]);
   }
   if (node?.type !== 'ObjectExpression' && node?.type !== 'ArrayExpression') return;

@@ -2,7 +2,7 @@ import { existsSync, readdirSync, realpathSync, statSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import stripJsonComments from 'strip-json-comments';
 import { LoaderError } from './errors.ts';
-import { extname, join, toPosix } from './path.ts';
+import { extname, join, resolveCwd, toPosix } from './path.ts';
 
 export const isDirectory = (cwdOrPath: string, name?: string) => {
   try {
@@ -89,6 +89,14 @@ export const parseJSONC = async (filePath: string, contents: string) => {
 export const parseYAML = async (contents: string) => {
   const { parse: parseYAMLContents } = await import('yaml');
   return parseYAMLContents(contents, { logLevel: 'error' });
+};
+
+export const tryRealCwd = (dir: string) => {
+  try {
+    return resolveCwd(realpathSync(dir));
+  } catch {
+    return dir;
+  }
 };
 
 export const tryRealpath = (filePath: string) => {

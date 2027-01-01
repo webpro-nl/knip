@@ -1,0 +1,18 @@
+{
+  "name": "@fixtures/package-entry-points-browser",
+  "version": "1.0.0",
+  "type": "module",
+  "main": "./src/index.js",
+  "browser": {
+    "./src/platform/node.js": "./src/platform/browser.js",
+    "./src/encode": "./src/encode.browser",
+    "stream": "stream-browserify",
+    "buffer": "buffer",
+    "node-fetch": false
+  },
+  "dependencies": {
+    "buffer": "*",
+    "node-fetch": "*",
+    "stream-browserify": "*"
+  }
+}

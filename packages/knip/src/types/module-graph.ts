@@ -22,7 +22,10 @@ export type IdToNsToFileMap = Map<Identifier, Map<NamespaceOrAlias, Set<FilePath
 export type ImportMaps = {
   /** Usage references cq. property-access patterns on imports ("default", "named", "NS.member", "alias.sub", "enum.member", etc.); NOT mere import usage */
   refs: References | undefined;
-  /** Identifiers fully consumed via `Object.{keys,values,entries,getOwnPropertyNames}(id)` — provably uses all members. */
+  /**
+   * Identifiers fully consumed via `Object.{keys,values,entries,getOwnPropertyNames}(id)` — provably uses all members.
+   * `id.__opaque` is an identifier passed to any other call: uses all members of an enum, says nothing about other exports.
+   */
   enumerated: References | undefined;
   /** Identifiers imported from this file */
   import: IdToFileMap | undefined;

@@ -3,5 +3,11 @@ preload = ["./runtime.ts"]
 [serve.static]
 plugins = ["bun-plugin-tailwind", "./plugins/svg.ts"]
 
+[install.security]
+scanner = "@socketsecurity/bun-security-scanner"
+
 [test]
 preload = "./preload.ts"
+
+[lint]
+plugins = ["eslint-plugin-better-tailwindcss", "perfectionist", "@shadcn/lint", "react", { name = "local", specifier = "./lint/rules.ts" }]

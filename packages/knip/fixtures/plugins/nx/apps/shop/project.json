@@ -41,7 +41,22 @@
     "build-webpack": {
       "executor": "@nrwl/angular:webpack-browser",
       "options": {
-        "main": "apps/shop/src/app-webpack.ts"
+        "main": "apps/shop/src/app-webpack.ts",
+        "customWebpackConfig": {
+          "path": "apps/shop/webpack.config.js"
+        }
+      }
+    },
+    "build-custom": {
+      "executor": "@angular-builders/custom-webpack:browser",
+      "options": {
+        "main": "apps/shop/src/app-custom.ts"
+      }
+    },
+    "build-plus": {
+      "executor": "ngx-build-plus:browser",
+      "options": {
+        "main": "apps/shop/src/app-plus.ts"
       }
     }
   }

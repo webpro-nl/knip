@@ -3,15 +3,16 @@ import type { SubpathReferences } from '../graph/SubpathReferences.ts';
 import { invalidateCache } from '../graph-explorer/cache.ts';
 import type { CollectorIssues, IssueCollector } from '../IssueCollector.ts';
 import type { ProjectPrincipal } from '../ProjectPrincipal.ts';
-import type { ConfigurationFiles } from '../session/configuration.ts';
+import { type ConfigurationFiles, SessionConfigurationChangedError } from '../session/configuration.ts';
 import { getFileTopology, hasSameTopology, isIncrementalFile } from '../session/incremental.ts';
 import type { ModuleGraph } from '../types/module-graph.ts';
 import type { ApplyResult } from '../types/suppressions.ts';
 import type { MainOptions } from './create-options.ts';
 import { debugLog } from './debug.ts';
+import { isFile } from './fs.ts';
 import { resetGlobs } from './glob.ts';
 import { updateImportMap } from './module-graph.ts';
-import { toAbsolute, toRelative } from './path.ts';
+import { isInNodeModules, toAbsolute, toRelative } from './path.ts';
 import { clearModuleResolutionCaches } from '../typescript/resolve-module-names.ts';
 import { clearResolverCache } from './resolve.ts';
 
@@ -67,6 +68,7 @@ export const getSessionHandler = (
   const added = new Set<string>();
   const deleted = new Set<string>();
   const modified = new Set<string>();
+  let rebuildPath: string | undefined;
   if (configurationFiles) principal.collectConfigurationImports(configurationFiles);
 
   const processFileChanges = async (changes: WatchChange[]) => {
@@ -87,6 +89,12 @@ export const getSessionHandler = (
 
       const workspace = chief.findWorkspaceByFilePath(filePath);
       if (!workspace) continue;
+      if (change.type === 'added' && !isFile(filePath)) continue;
+
+      const isKnown = principal.projectPaths.has(filePath) || principal.resolvedFiles.has(filePath);
+      const isNew = !isKnown && !isInNodeModules(filePath) && principal.hasAcceptedExtension(filePath);
+      if ((change.type === 'added' && isNew) || (change.type === 'deleted' && isKnown)) rebuildPath = relativePath;
+      if (rebuildPath) throw new SessionConfigurationChangedError(rebuildPath);
       hasRelevantChanges = true;
 
       switch (change.type) {
@@ -159,10 +167,10 @@ export const getSessionHandler = (
         subpathReferences.add(specifier, filePath, importedFilePath)
       );
 
-      const cachedUnusedFiles = collector.purge();
+      collector.purge();
 
-      for (const filePath of added) cachedUnusedFiles.add(filePath);
-      for (const filePath of deleted) cachedUnusedFiles.delete(filePath);
+      for (const filePath of added) unreferencedFiles.add(filePath);
+      for (const filePath of deleted) unreferencedFiles.delete(filePath);
 
       if (added.size > 0 || deleted.size > 0) {
         graph.clear();
@@ -181,7 +189,7 @@ export const getSessionHandler = (
             graph.delete(filePath);
             analyzedFiles.delete(filePath);
             const workspace = chief.findWorkspaceByFilePath(filePath);
-            if (workspace && principal.projectPaths.has(filePath)) cachedUnusedFiles.add(filePath);
+            if (workspace && principal.projectPaths.has(filePath)) unreferencedFiles.add(filePath);
           }
         }
 
@@ -195,14 +203,7 @@ export const getSessionHandler = (
         }
 
         for (const filePath of modified) {
-          if (!cachedUnusedFiles.has(filePath)) {
-            const workspace = chief.findWorkspaceByFilePath(filePath);
-            if (workspace) {
-              if (principal.projectPaths.has(filePath) || graph.has(filePath)) {
-                await analyzeSourceFile(filePath);
-              }
-            }
-          }
+          if (filePaths.has(filePath)) await analyzeSourceFile(filePath);
         }
 
         for (const filePath of filePaths) {
@@ -211,9 +212,7 @@ export const getSessionHandler = (
         }
       }
 
-      const unusedFiles = [...cachedUnusedFiles].filter(filePath => !analyzedFiles.has(filePath));
-      unreferencedFiles.clear();
-      for (const filePath of unusedFiles) unreferencedFiles.add(filePath);
+      for (const filePath of unreferencedFiles) if (analyzedFiles.has(filePath)) unreferencedFiles.delete(filePath);
     }
 
     for (const issue of collector.getRetainedIssues()) collector.addIssue(issue);

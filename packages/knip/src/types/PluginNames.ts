@@ -43,6 +43,7 @@ export type PluginName =
   | 'env-cmd'
   | 'esbuild'
   | 'eslint'
+  | 'eslint-doc-generator'
   | 'evalite'
   | 'eve'
   | 'execa'
@@ -98,6 +99,7 @@ export type PluginName =
   | 'next'
   | 'next-intl'
   | 'next-mdx'
+  | 'ng-packagr'
   | 'nitro'
   | 'node'
   | 'node-modules-inspector'
@@ -110,6 +112,7 @@ export type PluginName =
   | 'oclif'
   | 'openapi-ts'
   | 'openclaw'
+  | 'opennext'
   | 'orval'
   | 'osls'
   | 'oxc-node'
@@ -159,10 +162,12 @@ export type PluginName =
   | 'serverless-framework'
   | 'simple-git-hooks'
   | 'size-limit'
+  | 'slidev'
   | 'solidjs-vite-plugin'
   | 'sst'
   | 'starlight'
   | 'start-server-and-test'
+  | 'steiger'
   | 'stencil'
   | 'storybook'
   | 'stryker'
@@ -222,6 +227,7 @@ export type PluginName =
   | 'wireit'
   | 'wrangler'
   | 'wxt'
+  | 'x18n'
   | 'xo'
   | 'yarn'
   | 'yorkie'
@@ -271,6 +277,7 @@ export const pluginNames = [
   'env-cmd',
   'esbuild',
   'eslint',
+  'eslint-doc-generator',
   'evalite',
   'eve',
   'execa',
@@ -326,6 +333,7 @@ export const pluginNames = [
   'next',
   'next-intl',
   'next-mdx',
+  'ng-packagr',
   'nitro',
   'node',
   'node-modules-inspector',
@@ -338,6 +346,7 @@ export const pluginNames = [
   'oclif',
   'openapi-ts',
   'openclaw',
+  'opennext',
   'orval',
   'osls',
   'oxc-node',
@@ -387,10 +396,12 @@ export const pluginNames = [
   'serverless-framework',
   'simple-git-hooks',
   'size-limit',
+  'slidev',
   'solidjs-vite-plugin',
   'sst',
   'starlight',
   'start-server-and-test',
+  'steiger',
   'stencil',
   'storybook',
   'stryker',
@@ -450,6 +461,7 @@ export const pluginNames = [
   'wireit',
   'wrangler',
   'wxt',
+  'x18n',
   'xo',
   'yarn',
   'yorkie',

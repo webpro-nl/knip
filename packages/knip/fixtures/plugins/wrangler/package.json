@@ -2,7 +2,11 @@
   "name": "@plugins/wrangler",
   "scripts": {
     "dev": "wrangler dev",
-    "dev:workers": "wrangler dev -c ./app/wrangler.jsonc -c ./api/wrangler.jsonc"
+    "dev:workers": "wrangler dev -c ./app/wrangler.jsonc -c ./api/wrangler.jsonc",
+    "dev:cron": "wrangler dev cron/worker.ts",
+    "deploy:edge": "wrangler deploy --minify edge/worker.ts",
+    "deploy:site": "wrangler deploy ./site",
+    "types": "wrangler types env.d.ts"
   },
   "dependencies": {
     "wrangler": "^3.37.0"

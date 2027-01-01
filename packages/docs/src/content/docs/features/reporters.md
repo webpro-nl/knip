@@ -38,7 +38,7 @@ example to keep the default report in the terminal while writing a JSON report
 for other tools:
 
 ```sh
-knip --reporter symbols --reporter json --output-file json=knip.json
+knip --reporter symbols --reporter json --output-file json=knip-report.json
 ```
 
 Reporters without an `--output-file` keep writing to `stdout`. Files are written
@@ -97,17 +97,18 @@ $ knip --cycles --reporter cycles
 
 Circular dependencies (1)
 
-src/i18n/index.ts:1:28
-└── import ./middleware → src/i18n/middleware.ts:3:15
-    └── re-export ../core/i18n/handler → src/core/i18n/handler.ts:5:10
-        └── import ../../i18n → src/i18n/index.ts:1:28 ↩
+src/core/i18n/handler.ts:5:10
+└── import ../../i18n → src/i18n/index.ts:1:28
+    └── import ./middleware → src/i18n/middleware.ts:3:15
+        └── re-export ../core/i18n/handler → src/core/i18n/handler.ts:5:10 ↩
 ```
 
-Knip reports representative cycle paths found while walking the module graph.
-This is not an exhaustive list of every possible simple cycle in a cyclic
+Knip reports the shortest cycle path through each import that is part of a
+cycle. This is not an exhaustive list of every possible simple cycle in a cyclic
 subgraph, because that can produce a noisy and very large report. If the same
 file participates in multiple distinct reported paths, each path is shown
-separately.
+separately. A path starts at the file that sorts first by file path, skipping
+ignored files.
 
 Use [`cycles.allow`][12] to accept known cycle paths.
 

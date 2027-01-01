@@ -1,14 +1,19 @@
 import { type Command, forEachChild, parse, type Script, type Statement, type SyntaxNode } from 'unbash';
 import type { FromArgs, GetInputsFromScriptsOptions, ScriptArg } from '../types/config.ts';
 import { debugLogObject } from '../util/debug.ts';
+import { isDirectory, isFile } from '../util/fs.ts';
 import { type Input, isBinary } from '../util/input.ts';
 import { extractBinary } from '../util/modules.ts';
-import { relative, resolveCwd, toAbsolute } from '../util/path.ts';
+import { dirname, relative, resolveCwd, toAbsolute } from '../util/path.ts';
 import { truncate } from '../util/string.ts';
 import { getCommandWords, isScriptExpansion } from '../util/scripts.ts';
 import { getDependenciesFromCommand } from './command.ts';
 import { toForwardedScript } from './plugins.ts';
 import { isPackageManager } from './resolvers/index.ts';
+
+// The scripts and dependencies of a package that isn't a workspace, or of a directory that isn't there, are unknown
+const isUnknownPackage = (dir: string, { getManifest }: GetInputsFromScriptsOptions) =>
+  getManifest(dir) === getManifest(dirname(dir)) && (isFile(dir, 'package.json') || !isDirectory(dir));
 
 const getLiteralDir = (node: Command) => {
   const [word, more] = getCommandWords(node);
@@ -71,8 +76,13 @@ export const getDependenciesFromScript = (script: string, options: GetInputsFrom
     if (definedFunctions.size && node.name && definedFunctions.has(extractBinary(node.name.value))) return [];
 
     const inputs = getDependenciesFromCommand(node, { ...options, fromArgs }, fromWords);
+    const isRunner = node.name !== undefined && isPackageManager(extractBinary(node.name.value));
+    if (isRunner) {
+      for (const input of inputs) {
+        if (isBinary(input) && isUnknownPackage(input.dir ?? options.cwd, options)) input.optional = true;
+      }
+    }
     if (options.cwd !== scriptCwd) {
-      const isRunner = node.name !== undefined && isPackageManager(extractBinary(node.name.value));
       for (const input of inputs) {
         if (isRunner || !isBinary(input)) input.dir ??= options.cwd;
         else if (input.dir === options.cwd) input.dir = scriptCwd;
@@ -94,7 +104,7 @@ export const getDependenciesFromScript = (script: string, options: GetInputsFrom
   };
 
   try {
-    const parsed = parse(script);
+    const parsed = parse(script.replace(/\r\n/g, '\n'));
     if (!parsed.commands) return [];
     return processScript(parsed);
   } catch (error) {

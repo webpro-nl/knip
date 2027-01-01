@@ -49,6 +49,37 @@ test('Read a property that follows a spread', () => {
   );
 });
 
+test('Read both branches of a conditional where the shape is a list', () => {
+  const readReporter = (value: string) =>
+    getStaticConfig(
+      _parseFile('playwright.config.ts', `export default { reporter: ${value} };`).program,
+      { reporter: [{}] },
+      { module: '@playwright/test', name: 'defineConfig' }
+    );
+
+  assert.deepEqual(readReporter(`'html'`), { reporter: ['html'] });
+  assert.deepEqual(readReporter(`[['html', { open: 'never' }]]`), { reporter: [['html', {}]] });
+  assert.deepEqual(readReporter(`(isCI ? 'github' : 'html') as string`), { reporter: ['github', 'html'] });
+  assert.deepEqual(readReporter(`isCI ? [['list', { printSteps: true }], ['./ci.ts']] : 'html'`), {
+    reporter: [['list', {}], ['./ci.ts'], 'html'],
+  });
+  assert.deepEqual(readReporter(`isCI ? 'github' : undefined`), { reporter: ['github'] });
+
+  const notStatic = [
+    'reporter',
+    `isCI ? reporter : 'html'`,
+    `isCI ? 'github' : isLocal ? 'list' : 'html'`,
+    `isCI ? [['github'], [custom, {}]] : 'html'`,
+    `isCI ? reporter : undefined`,
+    `isCI ? [['github'], [custom, {}]] : [['html'], [custom, {}]]`,
+    `[['html'], [custom, {}]]`,
+    `[isCI ? ['github'] : ['list']]`,
+    `[...(isCI ? [['github']] : []), ['html']]`,
+    `isCI && 'github'`,
+  ];
+  for (const value of notStatic) assert.equal(readReporter(value), undefined, value);
+});
+
 test('Do not read a config that is not literal', () => {
   const notStatic = [
     '',
@@ -86,4 +117,11 @@ test('Do not read a config that is not literal', () => {
     `export default 'preset';`,
   ];
   for (const sourceText of notStatic) assert.equal(read(sourceText), undefined, sourceText);
+});
+
+test('Read a config without a helper, and load a config passed to any function', () => {
+  const readPlain = (sourceText: string) =>
+    getStaticConfig(_parseFile('.dependency-cruiser.js', sourceText).program, { extends: true });
+  assert.deepEqual(readPlain("module.exports = { extends: './base' };"), { extends: './base' });
+  assert.equal(readPlain("module.exports = create({ extends: './base' });"), undefined);
 });

@@ -1,3 +1,5 @@
 {
-  "entry": ["entry-1.ts"]
+  "entry": ["entry-1.ts"],
+  "inject": ["./shims/global.ts"],
+  "onSuccess": "node scripts/add-directives.ts"
 }

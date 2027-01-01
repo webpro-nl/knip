@@ -1,0 +1,22 @@
+packages:
+  - 'packages/*'
+
+catalog:
+  unused: prune
+  mode: strict
+  defaultSaveTarget: default
+  entries:
+    react: ^18.0.0
+    lodash: ^4.17.21
+    scheduler: ^0.23.0
+
+catalogs:
+  frontend:
+    vue: ^3.0.0
+    jquery: ^3.0.0
+
+overrides:
+  unused: warn
+  rules:
+    react-dom>scheduler: 'catalog:'
+    csstype: 'catalog:'

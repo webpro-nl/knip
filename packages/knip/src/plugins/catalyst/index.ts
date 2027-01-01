@@ -1,7 +1,7 @@
 import type { Plugin, RegisterVisitors } from '../../types/config.ts';
 import { createCustomElementVisitor } from '../_custom-elements/custom-element-visitor.ts';
 
-// https://catalyst.rocks
+// https://github.github.io/catalyst/
 
 const title = 'Catalyst';
 

@@ -32,6 +32,7 @@ export const CORE_CLIENT_API = [
   'BrowserOnly',
   'ComponentCreator',
   'constants',
+  'ErrorBoundary',
   'ExecutionEnvironment',
   'Head',
   'Interpolate',
@@ -82,18 +83,23 @@ const resolveSidebarPath = (config: PresetOptions | PluginOptions): string | und
   return typeof path === 'string' ? path : undefined;
 };
 
-const resolveArrayConfig = ([name, config]: [string, unknown], type: ModuleType, { cwd, manifest }: Options) => {
+const resolveArrayConfig = (
+  [name, config]: [string, unknown],
+  type: ModuleType,
+  { configFileDir, manifest }: Options,
+  siteDir: string
+) => {
   if (typeof name !== 'string') return [];
 
   const sidebarPath = type !== 'theme' ? resolveSidebarPath(config as PresetOptions | PluginOptions) : undefined;
-  const sidebar = sidebarPath ? [toEntryPath(sidebarPath, { production: true, dir: cwd })] : [];
+  const sidebar = sidebarPath ? [toEntryPath(sidebarPath, { production: true, dir: siteDir })] : [];
 
-  if (isLocalPath(name)) return [toEntryPath(toAbsolute(name, cwd), { production: true }), ...sidebar];
+  if (isLocalPath(name)) return [toEntryPath(toAbsolute(name, configFileDir), { production: true }), ...sidebar];
 
   return [toDependency(resolveModuleName(name, type, manifest), { production: type !== 'plugin' }), ...sidebar];
 };
 
-export const resolveConfigItems = async (items: ConfigItem[], type: ModuleType, options: Options) => {
+export const resolveConfigItems = async (items: ConfigItem[], type: ModuleType, options: Options, siteDir: string) => {
   const inputs = new Set<Input>();
 
   for (let item of items) {
@@ -102,10 +108,10 @@ export const resolveConfigItems = async (items: ConfigItem[], type: ModuleType, 
     if (!item) continue;
 
     if (typeof item === 'string') {
-      if (isLocalPath(item)) inputs.add(toEntryPath(toAbsolute(item, options.cwd), { production: true }));
+      if (isLocalPath(item)) inputs.add(toEntryPath(toAbsolute(item, options.configFileDir), { production: true }));
       else inputs.add(toDependency(resolveModuleName(item, type, options.manifest), { production: type !== 'plugin' }));
     } else if (Array.isArray(item)) {
-      for (const input of resolveArrayConfig(item, type, options)) inputs.add(input);
+      for (const input of resolveArrayConfig(item, type, options, siteDir)) inputs.add(input);
     } else if (typeof item.configureWebpack === 'function') {
       const utils = { getStyleLoaders: () => [], getJSLoader: () => null };
       const config = item.configureWebpack({}, false, utils);

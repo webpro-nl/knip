@@ -1,10 +1,16 @@
-import type { Plugin, Resolve, ResolveConfig } from '../../types/config.ts';
+import MDX from '../../compilers/mdx.ts';
+import type { Args } from '../../types/args.ts';
+import type { Plugin, PluginCommand, PluginOptions, RegisterCompilers, ResolveConfig } from '../../types/config.ts';
+import { arrayify } from '../../util/array.ts';
 import { type Input, toAlias, toConfig, toEntryPath, toDependency, toIgnore, toEntry } from '../../util/input.ts';
 import { join, toAbsolute } from '../../util/path.ts';
 import { CORE_CLIENT_API, resolveConfigItems } from './helpers.ts';
 import type { DocusaurusConfig } from './types.ts';
 
 // https://docusaurus.io/docs/configuration
+// https://docusaurus.io/docs/markdown-features
+// https://github.com/facebook/docusaurus/blob/v3.10.2/packages/docusaurus/src/commands/cli.ts
+// https://github.com/facebook/docusaurus/blob/v3.10.2/packages/docusaurus/src/server/config.ts
 
 const title = 'Docusaurus';
 
@@ -13,14 +19,40 @@ const enablers = ['@docusaurus/core'];
 const config = ['docusaurus.config.{js,cjs,mjs,ts,cts,mts}'];
 
 const production = [
-  'src/pages/**/*.{js,ts,jsx,tsx}',
+  'src/pages/**/*.{js,ts,jsx,tsx,md,mdx}',
   'src/theme/**/*.{js,ts,jsx,tsx}',
-  '{blog,docs}/**/*.mdx',
-  'versioned_docs/**/*.{mdx,jsx,tsx}',
+  '{blog,docs}/**/*.{md,mdx}',
+  'versioned_docs/**/*.{md,mdx,jsx,tsx}',
 ];
 
-// https://docusaurus.io/docs/babel
-const resolve: Resolve = () => [toConfig('babel', 'babel.config')];
+const registerCompilers: RegisterCompilers = ({ registerEntryCompiler }) =>
+  registerEntryCompiler({ extension: '.md', compiler: MDX.compiler });
+
+// Position of `[siteDir]` among each command's positionals
+const siteDirPositionals = new Map<string, number>([
+  ['build', 0],
+  ['deploy', 0],
+  ['serve', 0],
+  ['start', 0],
+  ['swizzle', 2],
+  ['write-translations', 0],
+]);
+
+const toSite = ({ args, cwd }: PluginCommand) => {
+  const position = siteDirPositionals.get(args._[0]);
+  if (position === undefined) return;
+  const dir = toAbsolute(args._[position + 1] ?? '.', cwd);
+  return { dir, config: arrayify(args.config).at(-1) };
+};
+
+const getSiteDir = ({ configArgs = [], cwd, configFileDir, configFileName, configFilePath }: PluginOptions) => {
+  for (const command of configArgs) {
+    const site = toSite(command);
+    if (site?.config && toAbsolute(site.config, site.dir) === configFilePath) return site.dir;
+  }
+  // Without `--config`, the config file is in the site directory
+  return configFileName.startsWith('docusaurus.config.') ? configFileDir : cwd;
+};
 
 const resolveStaticAssets = (items: DocusaurusConfig['scripts'] | DocusaurusConfig['stylesheets'], cwd: string) => {
   const entries: Input[] = [];
@@ -33,18 +65,23 @@ const resolveStaticAssets = (items: DocusaurusConfig['scripts'] | DocusaurusConf
 };
 
 const resolveConfig: ResolveConfig<DocusaurusConfig> = async (config, options) => {
-  const themes = await resolveConfigItems(config.themes ?? [], 'theme', options);
-  const plugins = await resolveConfigItems(config.plugins ?? [], 'plugin', options);
-  const presets = await resolveConfigItems(config.presets ?? [], 'preset', options);
+  const siteDir = getSiteDir(options);
+  const themes = await resolveConfigItems(config.themes ?? [], 'theme', options, siteDir);
+  const plugins = await resolveConfigItems(config.plugins ?? [], 'plugin', options, siteDir);
+  const presets = await resolveConfigItems(config.presets ?? [], 'preset', options, siteDir);
 
-  const scripts = resolveStaticAssets(config.scripts ?? [], options.cwd);
-  const stylesheets = resolveStaticAssets(config.stylesheets ?? [], options.cwd);
+  const scripts = resolveStaticAssets(config.scripts ?? [], siteDir);
+  const stylesheets = resolveStaticAssets(config.stylesheets ?? [], siteDir);
   const clientModules = (config.clientModules ?? []).map(id =>
-    toEntryPath(toAbsolute(id, options.configFileDir), { production: true })
+    toEntryPath(toAbsolute(id, siteDir), { production: true })
   );
 
   return [
-    toAlias('@site/*', './*'),
+    toAlias('@site/*', './*', { dir: siteDir }),
+    // https://github.com/facebook/docusaurus/blob/v3.10.2/packages/docusaurus/src/webpack/base.ts
+    toAlias('/*', './*', { dir: siteDir }),
+    // https://docusaurus.io/docs/babel
+    toConfig('babel', 'babel.config', { dir: siteDir }),
     toDependency('@docusaurus/module-type-aliases', { optional: true }),
     // Ignore aliases for components of any theme https://docusaurus.io/docs/advanced/client#theme-aliases
     toIgnore('(@theme|@theme-init|@theme-original)/*', 'dependencies'),
@@ -54,7 +91,7 @@ const resolveConfig: ResolveConfig<DocusaurusConfig> = async (config, options) =
     toIgnore('@generated/.*', 'dependencies'),
     // https://docusaurus.io/blog/releases/3.8
     ...(config.future?.experimental_faster ? [toDependency('@docusaurus/faster')] : []),
-    ...production.map(id => toEntry(id, { production: true })),
+    ...production.map(id => toEntry(id, { production: true, dir: siteDir })),
     ...themes,
     ...plugins,
     ...presets,
@@ -64,13 +101,23 @@ const resolveConfig: ResolveConfig<DocusaurusConfig> = async (config, options) =
   ];
 };
 
+const args: Args = {
+  string: ['config'],
+  passToConfig: true,
+  resolveInputs: (parsed, { cwd }) => {
+    const site = toSite({ args: parsed, cwd });
+    return site ? [toConfig('docusaurus', site.config ?? 'docusaurus.config', { dir: site.dir })] : [];
+  },
+};
+
 const plugin: Plugin = {
   title,
   enablers,
   config,
   production,
-  resolve,
+  registerCompilers,
   resolveConfig,
+  args,
 };
 
 export default plugin;

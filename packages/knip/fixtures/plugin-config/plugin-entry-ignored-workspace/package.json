@@ -5,6 +5,7 @@
   ],
   "devDependencies": {
     "@playwright/test": "*",
-    "mocha": "*"
+    "mocha": "*",
+    "nx": "*"
   }
 }

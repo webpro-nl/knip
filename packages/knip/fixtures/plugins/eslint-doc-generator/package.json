@@ -1,0 +1,10 @@
+{
+  "name": "@plugins/eslint-doc-generator",
+  "scripts": {
+    "lint:docs": "eslint-doc-generator --check"
+  },
+  "devDependencies": {
+    "eslint-doc-generator": "*",
+    "prettier": "*"
+  }
+}

@@ -1,9 +1,16 @@
 {
   "name": "@plugins/jest-options",
-  "scripts": {},
+  "scripts": {
+    "test": "jest --env=jsdom --reporters=default --reporters=jest-junit --setupFiles dotenv/config --setupFilesAfterEnv '<rootDir>/config/setup.js' --testResultsProcessor jest-sonar-reporter",
+    "test:config": "jest --rootDir config --testResultsProcessor ./results-processor.js"
+  },
   "devDependencies": {
+    "dotenv": "*",
     "jest": "*",
+    "jest-environment-jsdom": "*",
     "jest-jasmine2": "*",
+    "jest-junit": "*",
+    "jest-sonar-reporter": "*",
     "prettier-2": "npm:prettier@2"
   }
 }

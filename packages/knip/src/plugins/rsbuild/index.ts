@@ -1,4 +1,3 @@
-import type { Configuration } from 'webpack';
 import type { Args } from '../../types/args.ts';
 import type { Plugin, ResolveConfig } from '../../types/config.ts';
 import { arrayify } from '../../util/array.ts';
@@ -6,7 +5,8 @@ import { type Input, toConfig, toModule, toEntry } from '../../util/input.ts';
 import { toAbsolute } from '../../util/path.ts';
 import { resolveConfig as resolveRspackConfig } from '../rspack/index.ts';
 import { getSwcPluginSpecifiers } from '../webpack/index.ts';
-import type { AliasChain, RsbuildConfig, RsbuildConfigOrFn } from './types.ts';
+import { getRspackConfigHelpers } from './helpers.ts';
+import type { AliasChain, RsbuildConfig, RsbuildConfigOrFn, RspackBaseConfig } from './types.ts';
 
 // https://rsbuild.rs/config/
 // https://github.com/web-infra-dev/rsbuild/blob/v2.3.10/packages/core/src/cli/commands.ts
@@ -87,13 +87,15 @@ export const resolveConfig: ResolveConfig<RsbuildConfigOrFn> = async (configOrFn
 
     for (const rspack of [localConfig.tools.rspack].flat()) {
       for (const isProduction of typeof rspack === 'function' ? passes : [options.isProduction]) {
-        const baseConfig = {
+        const baseConfig: RspackBaseConfig = {
           mode: mode ?? (isProduction ? 'production' : 'development'),
           entry: {},
+          output: {},
+          optimization: {},
           resolve: { alias: {} },
           module: { rules: [] },
           plugins: [],
-        } satisfies Configuration;
+        };
         const utils = {
           env: process.env.NODE_ENV ?? '',
           isDev: baseConfig.mode === 'development',
@@ -101,6 +103,7 @@ export const resolveConfig: ResolveConfig<RsbuildConfigOrFn> = async (configOrFn
           target,
           isServer: target === 'node',
           isWebWorker: target === 'web-worker',
+          ...getRspackConfigHelpers(baseConfig),
         };
         const resolvedConfig = typeof rspack === 'function' ? await rspack(baseConfig, utils) : rspack;
         const resolvedInputs = await resolveRspackConfig(resolvedConfig ?? baseConfig, {

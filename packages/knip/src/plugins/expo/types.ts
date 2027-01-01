@@ -3,6 +3,12 @@
 
 type ConfigPlugin = (config: unknown) => unknown;
 
+export type FontOptions = {
+  fonts?: string[];
+  ios?: { fonts?: string[] };
+  android?: { fonts?: (string | { path?: string; fontDefinitions: { path?: string }[] })[] };
+};
+
 type BaseConfig = {
   platforms?: ('ios' | 'android' | 'web')[];
   notification?: Record<string, unknown>;

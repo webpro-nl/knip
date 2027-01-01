@@ -11,5 +11,5 @@
     "*.{js,mjs,cjs}": ["@parcel/optimizer-terser"],
     "*.css": ["@parcel/optimizer-cssnano"]
   },
-  "reporters": ["@parcel/reporter-cli", "@parcel/reporter-bundle-analyzer"]
+  "reporters": ["...", "@parcel/reporter-cli", "@parcel/reporter-bundle-analyzer"]
 }

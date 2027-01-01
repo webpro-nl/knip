@@ -13,8 +13,8 @@ test('Find dependencies with the rslib plugin', async () => {
 
   assert.deepEqual(counters, {
     ...baseCounters,
-    processed: 7,
-    total: 7,
+    processed: 8,
+    total: 8,
   });
 });
 

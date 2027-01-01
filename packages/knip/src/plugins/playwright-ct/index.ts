@@ -1,6 +1,6 @@
 import type { Plugin, ResolveConfig } from '../../types/config.ts';
 import { type Input, toEntry } from '../../util/input.ts';
-import { entry as playwrightEntry, resolveConfig as playwrightResolveConfig } from '../playwright/index.ts';
+import { entry as playwrightEntry, resolveConfig as playwrightResolveConfig, setup } from '../playwright/index.ts';
 import type { PlaywrightTestConfig } from '../playwright/types.ts';
 
 // https://playwright.dev/docs/test-components
@@ -26,6 +26,7 @@ const plugin: Plugin = {
   enablers,
   config,
   entry,
+  setup,
   resolveConfig,
 };
 

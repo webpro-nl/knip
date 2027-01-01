@@ -47,20 +47,13 @@ test('Find dependencies and literal outputs with the graphql-codegen plugin', as
   });
 });
 
-test('Find dependencies from a graphql-codegen script config', async () => {
+test('Find configs and dependencies from graphql-codegen binaries', async () => {
   const options = await createOptions({ cwd: scriptConfigCwd });
-  const { issues, counters } = await main(options);
-
-  assert(!issues.files['src/codegen.ts']);
-  assert(!issues.files['src/codegen-helpers.ts']);
-  assert(!issues.files['scripts/format.js']);
-  assert(!issues.dependencies['package.json']?.['@graphql-codegen/typescript']);
-  assert(!issues.dependencies['package.json']?.['@graphql-codegen/typescript-operations']);
-  assert(!issues.dependencies['package.json']?.['@graphql-codegen/typescript-graphql-request']);
+  const { counters } = await main(options);
 
   assert.deepEqual(counters, {
     ...baseCounters,
-    processed: 3,
-    total: 3,
+    processed: 9,
+    total: 9,
   });
 });

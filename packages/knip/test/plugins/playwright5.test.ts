@@ -12,11 +12,13 @@ test('Find webServer commands in their cwd with the Playwright plugin', async ()
   const { issues, counters } = await main(options);
 
   assert.deepEqual(Object.keys(issues.files), ['service/specs/skip.js']);
+  assert(issues.unlisted['playwright.config.ts']?.['monocart-reporter']);
 
   assert.deepEqual(counters, {
     ...baseCounters,
     files: 1,
-    processed: 4,
-    total: 4,
+    unlisted: 1,
+    processed: 5,
+    total: 5,
   });
 });

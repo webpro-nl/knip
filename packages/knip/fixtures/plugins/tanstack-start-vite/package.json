@@ -1,0 +1,7 @@
+{
+  "name": "@plugins/tanstack-start-vite",
+  "dependencies": {
+    "@tanstack/react-router": "*",
+    "@tanstack/react-start": "*"
+  }
+}

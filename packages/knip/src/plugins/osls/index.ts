@@ -7,10 +7,13 @@ const title = 'osls';
 
 const enablers = ['osls'];
 
+const args = { config: true };
+
 const plugin: Plugin = {
   title,
   enablers,
   config,
+  args,
   resolveConfig,
 };
 

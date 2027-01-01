@@ -11,6 +11,8 @@ export default defineConfig({
     },
     {
       entry: { utils: 'src/utils.ts' },
+      onSuccess: 'node scripts/copy-styles.ts',
+      publint: true,
     },
   ],
   run: {
@@ -19,6 +21,7 @@ export default defineConfig({
         command: 'node scripts/build-sprite.ts',
       },
       fonts: 'node scripts/subset-fonts.ts',
+      typecheck: 'astro check',
       ...sharedTasks,
     },
   },

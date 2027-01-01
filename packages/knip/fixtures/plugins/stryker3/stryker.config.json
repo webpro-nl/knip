@@ -1,0 +1,6 @@
+{
+  "testRunner": "command",
+  "ignorers": ["console"],
+  "reporters": ["agent"],
+  "appendPlugins": ["./stryker/ignore-console.js", "stryker-agent-reporter"]
+}
