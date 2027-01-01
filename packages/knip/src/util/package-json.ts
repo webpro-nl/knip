@@ -40,8 +40,9 @@ export const getEntriesFromExports = (obj: unknown, values: string[] = []): stri
   return values;
 };
 
-const declarationExtensionMap = new Map([
+export const declarationExtensionMap = new Map([
   ['.js', '.d.ts'],
+  ['.jsx', '.d.ts'],
   ['.mjs', '.d.mts'],
   ['.cjs', '.d.cts'],
 ]);

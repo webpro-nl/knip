@@ -105,3 +105,17 @@ test('handles modified non-project files gracefully', async () => {
     cleanup([cssFilePath]);
   }
 });
+
+test('reports a declaration file once its JavaScript file is no longer imported', async t => {
+  const cwd = await copyFixture('fixtures/types/dts-sibling');
+  t.after(() => rm(cwd, { recursive: true, force: true }));
+  const session = await createSession(await createOptions({ cwd, isSession: true, isUseTscFiles: false }));
+  const unused = () => Object.keys(session.getIssues().issues.files).sort();
+  assert.deepEqual(unused(), ['lib/owl.d.ts', 'lib/owl.js']);
+  await writeFile(
+    join(cwd, 'src/index.ts'),
+    "import '../lib/dog.mjs';\nimport '../lib/emu.js';\nimport '../lib/fox.cjs';\nimport '../lib/gnu.jsx';\n"
+  );
+  await session.handleFileChanges([{ type: 'modified', filePath: 'src/index.ts' }]);
+  assert.deepEqual(unused(), ['lib/cat.d.ts', 'lib/cat.js', 'lib/owl.d.ts', 'lib/owl.js']);
+});
