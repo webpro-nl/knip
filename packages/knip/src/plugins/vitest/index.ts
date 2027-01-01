@@ -331,14 +331,15 @@ export const resolveConfig: ResolveConfig<ViteConfigOrFn | VitestWorkspaceConfig
   return Array.from(inputs);
 };
 
-const getRoots = ({ configArgs = [], getManifest, manifest }: PluginOptions) => {
+const getRoots = ({ configArgs = [], cwd: packageDir, getManifest, manifest }: PluginOptions) => {
   const roots: { dir: string; configFilePath: string | undefined }[] = [];
   for (const { args, cwd } of configArgs) {
     if (!args.root) continue;
-    const dir = toAbsolute(args.root, cwd);
+    const dir = join(toAbsolute(args.root, cwd), '.');
     if (getManifest(dir) !== manifest) continue;
     const configFilePath = args.config ? toAbsolute(args.config, dir) : findConfigFile(dir);
-    if (!configFilePath || isSameOrAncestor(dir, configFilePath)) roots.push({ dir, configFilePath });
+    if (!configFilePath || (dir !== packageDir && isSameOrAncestor(dir, configFilePath)))
+      roots.push({ dir, configFilePath });
   }
   return roots;
 };
