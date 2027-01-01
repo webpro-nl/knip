@@ -3,6 +3,7 @@ import type { InternalReporterOptions, IssueRecords, Issues, Report } from '../t
 import { createOwnershipEngine } from '../util/codeowners.ts';
 import { isFile } from '../util/fs.ts';
 import { relative, resolve } from '../util/path.ts';
+import { getConfigurationHintRows } from './util/configuration-hints.ts';
 import { convert, flattenIssues } from './util/util.ts';
 
 type ExtraReporterOptions = {
@@ -45,13 +46,22 @@ export type JSONReportEntry = {
   unresolved?: Array<JSONReportItem>;
 };
 
+export type JSONConfigurationHint = {
+  type: string;
+  identifier: string;
+  message: string;
+  filePath?: string;
+};
+
 export type JSONReport = {
   issues: Array<JSONReportEntry>;
+  configurationHints?: Array<JSONConfigurationHint>;
   /** Issues held back by the suppressions file: known debt, not part of the report */
   suppressed: Array<JSONReportEntry>;
 };
 
-export default async ({ report, issues, suppressedIssues, options, cwd, write }: InternalReporterOptions) => {
+export default async (reporterOptions: InternalReporterOptions) => {
+  const { report, issues, suppressedIssues, options, cwd, write } = reporterOptions;
   let opts: ExtraReporterOptions = {};
   try {
     opts = options ? JSON.parse(options) : opts;
@@ -109,9 +119,19 @@ export default async ({ report, issues, suppressedIssues, options, cwd, write }:
     return Object.values(json);
   };
 
+  const hintRows = getConfigurationHintRows(reporterOptions);
+
   const jsonReport: JSONReport = {
     issues: toEntries(issues),
     suppressed: suppressedIssues ? toEntries(suppressedIssues) : [],
+    ...(hintRows.length > 0 && {
+      configurationHints: hintRows.map(row => ({
+        type: row.type,
+        identifier: `${row.identifier}`,
+        message: row.message,
+        ...(row.filePath && { filePath: row.filePath }),
+      })),
+    }),
   };
   write(JSON.stringify(jsonReport));
 };

@@ -1,9 +1,11 @@
 import type { Entries } from '../types/entries.ts';
 import type { InternalReporterOptions, Issue } from '../types/issues.ts';
 import { relative } from '../util/path.ts';
+import { getConfigurationHintRows } from './util/configuration-hints.ts';
 import { flattenIssues, getIssueTypeTitle } from './util/util.ts';
 
-export default ({ report, issues, cwd, write }: InternalReporterOptions) => {
+export default (options: InternalReporterOptions) => {
+  const { report, issues, cwd, write } = options;
   const lines: string[] = ['# Knip report\n'];
 
   const getFilePath = (issue: Issue) => {
@@ -37,6 +39,15 @@ export default ({ report, issues, cwd, write }: InternalReporterOptions) => {
         lines.push('');
       }
     }
+  }
+
+  const hintRows = getConfigurationHintRows(options);
+  if (hintRows.length > 0) {
+    lines.push(`## Configuration hints (${hintRows.length})\n`);
+    for (const row of hintRows) {
+      lines.push(`- ${row.identifier}: ${row.message}`);
+    }
+    lines.push('');
   }
 
   write(lines.join('\n'));

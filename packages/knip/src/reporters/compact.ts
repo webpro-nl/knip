@@ -1,5 +1,6 @@
 import type { Entries } from '../types/entries.ts';
 import type { InternalReporterOptions, Issue } from '../types/issues.ts';
+import { getConfigurationHintLines, getConfigurationHintRows } from './util/configuration-hints.ts';
 import { flattenIssues, getColoredTitle, getIssueLine, getIssueTypeTitle } from './util/util.ts';
 
 const getIssueRecordLines = (issues: Issue[], cwd: string) => {
@@ -7,7 +8,8 @@ const getIssueRecordLines = (issues: Issue[], cwd: string) => {
   return sortedByFilePath.map(issue => getIssueLine(issue, cwd));
 };
 
-export default ({ report, issues, isShowProgress, cwd, write }: InternalReporterOptions) => {
+export default (options: InternalReporterOptions) => {
+  const { report, issues, isShowProgress, cwd, write } = options;
   const lines: string[] = [];
   let totalIssues = 0;
 
@@ -33,7 +35,12 @@ export default ({ report, issues, isShowProgress, cwd, write }: InternalReporter
     }
   }
 
-  if (totalIssues === 0 && isShowProgress) {
+  const hintRows = getConfigurationHintRows(options);
+
+  if (hintRows.length > 0) {
+    lines.push(getColoredTitle('Configuration hints', hintRows.length));
+    lines.push(...getConfigurationHintLines(hintRows));
+  } else if (totalIssues === 0 && isShowProgress) {
     lines.push('✂️  Excellent, Knip found no issues.');
   }
 

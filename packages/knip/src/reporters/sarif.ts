@@ -3,11 +3,21 @@ import type { Entries } from '../types/entries.ts';
 import type { InternalReporterOptions, Issue, IssueSeverity, IssueType, Report } from '../types/issues.ts';
 import { toPosix, toRelative } from '../util/path.ts';
 import { version } from '../version.ts';
+import { getConfigurationHintRows } from './util/configuration-hints.ts';
 import { flattenIssues, getIssueDescription } from './util/util.ts';
 
 const schema = 'https://docs.oasis-open.org/sarif/sarif/v2.1.0/errata01/os/schemas/sarif-schema-2.1.0.json';
 
 type Level = 'error' | 'warning' | 'note';
+
+type SarifRule = {
+  id: string;
+  name: string;
+  shortDescription: { text: string };
+  helpUri: string;
+  defaultConfiguration: { level: Level };
+  properties: { 'problem.severity': ProblemSeverity };
+};
 type ProblemSeverity = 'error' | 'warning' | 'recommendation';
 
 const getLevel = (severity?: IssueSeverity): Level =>
@@ -45,7 +55,8 @@ const sortByLocation = (a: Issue, b: Issue) =>
   (a.col ?? 0) - (b.col ?? 0) ||
   a.symbol.localeCompare(b.symbol);
 
-export default ({ report, issues, cwd, write }: InternalReporterOptions) => {
+export default (options: InternalReporterOptions) => {
+  const { report, issues, cwd, write } = options;
   const groups: { type: IssueType; issues: Issue[] }[] = [];
 
   for (const [type, isReportType] of Object.entries(report) as Entries<Report>) {
@@ -54,7 +65,7 @@ export default ({ report, issues, cwd, write }: InternalReporterOptions) => {
     if (issuesForType.length > 0) groups.push({ type, issues: issuesForType });
   }
 
-  const rules = groups.map(({ type, issues }) => {
+  const rules: SarifRule[] = groups.map(({ type, issues }) => {
     const severity = issues[0].severity;
     const title = ISSUE_TYPE_TITLE[type];
     return {
@@ -76,6 +87,30 @@ export default ({ report, issues, cwd, write }: InternalReporterOptions) => {
       locations: [getLocation(issue, cwd)],
     }))
   );
+
+  const hintRows = getConfigurationHintRows(options);
+
+  if (hintRows.length > 0) {
+    const hintRuleId = 'knip/configuration-hints';
+    rules.push({
+      id: hintRuleId,
+      name: 'configuration-hints',
+      shortDescription: { text: 'Configuration hints' },
+      helpUri: 'https://knip.dev/reference/configuration',
+      defaultConfiguration: { level: 'note' },
+      properties: { 'problem.severity': 'recommendation' },
+    });
+    const ruleIndex = rules.length - 1;
+    for (const row of hintRows) {
+      results.push({
+        ruleId: hintRuleId,
+        ruleIndex,
+        level: 'note',
+        message: { text: `${row.identifier}: ${row.message}` },
+        locations: [{ physicalLocation: { artifactLocation: { uri: getUri(row.filePath || cwd, cwd) } } }],
+      });
+    }
+  }
 
   const output = JSON.stringify({
     $schema: schema,
