@@ -1,7 +1,7 @@
 import type { Args } from '../../types/args.ts';
 import type { Plugin, PluginOptions, ResolveConfig } from '../../types/config.ts';
 import { type Input, toConfig, toEntryPath } from '../../util/input.ts';
-import { extname, isAbsolute, join } from '../../util/path.ts';
+import { extname, isAbsolute, isSameOrAncestor, toAbsolute, toPosix } from '../../util/path.ts';
 import type { PM2Application, PM2Config } from './types.ts';
 
 // https://pm2.keymetrics.io/docs/usage/application-declaration/
@@ -19,14 +19,15 @@ const isScriptFile = (value: string) => value.includes('/') || extname(value) !=
 
 const addApplicationInputs = (application: PM2Application, inputs: Input[], options: PluginOptions) => {
   const { cwd } = options;
-  const dir = application.cwd && !isAbsolute(application.cwd) ? join(cwd, application.cwd) : cwd;
+  const appDir = toPosix(application.cwd ?? '');
+  const dir = isAbsolute(appDir) && !isSameOrAncestor(cwd, appDir) ? cwd : toAbsolute(appDir, cwd);
   const { script } = application;
   if (script && isScriptFile(script)) inputs.push(toEntryPath(script, { dir }));
 
   const interpreter = application.exec_interpreter || application.interpreter || 'node';
   const args = [application.node_args || application.interpreter_args || []].flat();
   const command = [interpreter, ...args].join(' ');
-  for (const input of options.getInputsFromScripts(command, { optionalBinaries: true }))
+  for (const input of options.getInputsFromScripts(command, { optionalBinaries: true, cwd: dir }))
     inputs.push({ ...input, dir: input.dir ?? dir });
 };
 

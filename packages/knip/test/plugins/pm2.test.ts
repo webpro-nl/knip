@@ -54,7 +54,7 @@ test('Find entry files with the pm2 plugin from config and script files in scrip
   assert.deepEqual(counters, {
     ...baseCounters,
     files: 1,
-    processed: 11,
-    total: 11,
+    processed: 14,
+    total: 14,
   });
 });
