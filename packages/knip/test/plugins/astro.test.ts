@@ -26,8 +26,8 @@ test('Find dependencies with the Astro plugin', async () => {
     ...baseCounters,
     exports: 1,
     files: 5,
-    processed: 34,
-    total: 34,
+    processed: 36,
+    total: 36,
   });
 });
 

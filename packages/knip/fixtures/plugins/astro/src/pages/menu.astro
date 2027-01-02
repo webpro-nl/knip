@@ -1,0 +1,15 @@
+---
+const first = <T>(items: T[]) => items[0];
+---
+
+<button id="menu">{first(['Menu'])}</button>
+
+<script>
+  import { toggleMenu } from '../components/toggle-menu.ts';
+
+  document.querySelector('#menu').addEventListener('click', toggleMenu);
+</script>
+
+<script type="application/ld+json">
+  { "@context": "https://schema.org", "@type": "WebSite" }
+</script>

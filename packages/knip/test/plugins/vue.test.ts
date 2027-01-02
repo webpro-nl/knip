@@ -69,3 +69,15 @@ test('Find vue.config.cjs (vue)', async () => {
     total: 2,
   });
 });
+
+test('Find dynamic imports and namespace members in .vue SFCs with JSX', async () => {
+  const cwd = resolve('fixtures/plugins/vue-jsx');
+  const options = await createOptions({ cwd });
+  const { counters } = await main(options);
+
+  assert.deepEqual(counters, {
+    ...baseCounters,
+    processed: 8,
+    total: 8,
+  });
+});

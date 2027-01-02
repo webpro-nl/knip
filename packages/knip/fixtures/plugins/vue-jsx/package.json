@@ -1,0 +1,6 @@
+{
+  "name": "@plugins/vue-jsx",
+  "dependencies": {
+    "vue": "*"
+  }
+}
