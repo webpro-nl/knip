@@ -1,5 +1,5 @@
 import type { Argument, CallExpression, Expression, NewExpression, VariableDeclarator } from 'oxc-parser';
-import { DEFAULT_EXTENSIONS, IMPORT_FLAGS, OPAQUE, SYMBOL_TYPE } from '../../constants.ts';
+import { DEFAULT_EXTENSIONS, IMPORT_FLAGS, IS_DTS, OPAQUE, SYMBOL_TYPE } from '../../constants.ts';
 import { addValue } from '../../util/module-graph.ts';
 import { isStartsLikePackageName } from '../../util/modules.ts';
 import { extname, isInNodeModules } from '../../util/path.ts';
@@ -71,12 +71,14 @@ export function trackCustomElementRegistry(node: VariableDeclarator, s: WalkStat
 
 /**
  * Adds the JS/TS file that `join(__dirname, 'worker.js')` points at as an entry file.
+ * Not a declaration file: it is never run or loaded, so a path to one refers to data.
  * Kept out of `handleCallExpression`: `s.addImport` is a closure per file, and a call to it that only a few files
  * reach binds the optimized code of its caller to one of them.
  */
 function addModuleDirPath(node: CallExpression, s: WalkState): boolean {
   const path = getModuleDirPath(node, s);
-  if (path === undefined || !DEFAULT_EXTENSIONS.has(extname(path)) || isInNodeModules(path)) return false;
+  if (path === undefined || !DEFAULT_EXTENSIONS.has(extname(path)) || IS_DTS.test(path) || isInNodeModules(path))
+    return false;
   s.addImport(`./${path}`, undefined, undefined, undefined, node.start, IMPORT_FLAGS.ENTRY | IMPORT_FLAGS.OPTIONAL);
   return true;
 }

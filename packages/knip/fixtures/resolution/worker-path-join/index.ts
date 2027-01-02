@@ -42,6 +42,8 @@ fork(path.join(path.resolve(), 'scripts/cwd.js'));
 path.resolve(__dirname, '/workers/absolute.js');
 path.resolve(__dirname, './node_modules/react/jsx-runtime.js');
 
+fs.readFileSync(path.join(__dirname, 'types/readme.d.ts'), 'utf8');
+
 const workersDir = path.join(__dirname, 'workers');
 new Worker(path.join(workersDir, 'const-directory.js'));
 
