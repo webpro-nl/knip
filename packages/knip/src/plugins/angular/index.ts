@@ -1,5 +1,6 @@
 import type { Plugin, RegisterVisitors, ResolveConfig } from '../../types/config.ts';
 import { type Input, toConfig, toDependency, toEntry } from '../../util/input.ts';
+import { join } from '../../util/path.ts';
 import { createComponentStyleUrlsVisitor } from '../_component-style-urls/component-style-urls-visitor.ts';
 import * as karma from '../karma/helpers.ts';
 import { getBuilderEntries } from './helpers.ts';
@@ -36,6 +37,9 @@ const resolveConfig: ResolveConfig<AngularCLIWorkspaceConfiguration> = async (co
           inputs.add(toDependency('happy-dom', { optional: true }));
           inputs.add(toDependency('jsdom', { optional: true }));
         }
+        for (const { runnerConfig } of [opts ?? {}, ...Object.values(target.configurations ?? {})]) {
+          for (const input of getRunnerConfigs(runner, runnerConfig, project.root)) inputs.add(input);
+        }
       }
       if (target.builder && isAngularBuilderRefWithName({ builderRef: target.builder, name: 'karma' }) && opts) {
         const karmaBuilderOptions = opts as KarmaTarget;
@@ -69,6 +73,15 @@ const resolveConfig: ResolveConfig<AngularCLIWorkspaceConfiguration> = async (co
   }
 
   return Array.from(inputs);
+};
+
+// https://github.com/angular/angular-cli/blob/v22.3.2/packages/angular/build/src/builders/unit-test/runners/vitest/executor.ts
+const getRunnerConfigs = (runner: string, runnerConfig: unknown, projectRoot: string): Input[] => {
+  const plugin = runner === 'karma' ? 'karma' : 'vitest';
+  if (typeof runnerConfig === 'string' && runnerConfig) return [toConfig(plugin, runnerConfig)];
+  if (runnerConfig !== true && runnerConfig !== '') return [];
+  if (plugin === 'karma') return [toConfig(plugin, join(projectRoot, 'karma.conf.js'))];
+  return [projectRoot, ''].map(dir => toConfig(plugin, join(dir, 'vitest-base.config')));
 };
 
 const isAngularBuilderRefWithName = ({ builderRef, name }: { builderRef: string; name: string }) => {
