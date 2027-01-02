@@ -11,7 +11,7 @@ test('Find components, custom CSS and route middleware with the starlight plugin
   const { issues, counters } = await main(options);
 
   assert.deepEqual(Object.keys(issues.files), ['styles/unused.css']);
-  assert(issues.dependencies['package.json']['tailwindcss']);
+  assert.deepEqual(Object.keys(issues.dependencies['package.json']), ['tailwindcss']);
 
   assert.deepEqual(counters, {
     ...baseCounters,
