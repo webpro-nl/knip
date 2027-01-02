@@ -5,7 +5,7 @@ import { arrayify } from '../../util/array.ts';
 import { type Input, toDependency, toEntry } from '../../util/input.ts';
 import { join } from '../../util/path.ts';
 import { hasDependency } from '../../util/plugin.ts';
-import { getInputs, isFlatConfig, resolveFormatters } from './helpers.ts';
+import { getInputs, isFlatConfig, resolveFormatters, resolvePluginSpecifier, toParser } from './helpers.ts';
 import { getInputsFromFlatConfigAST, isFlatConfigExport } from './resolveFromAST.ts';
 import type { ESLintConfigDeprecated } from './types.ts';
 
@@ -78,6 +78,9 @@ const args = {
     if (parsed['inspect-config']) inputs.push(toDependency('@eslint/config-inspector', { optional: true }));
     if (parsed['format']) for (const input of resolveFormatters(parsed['format'], manifest)) inputs.push(input);
     for (const dir of arrayify(parsed.rulesdir)) inputs.push(toEntry(join(dir, '*.js')));
+    const plugins = arrayify(parsed.plugin).flatMap(value => value.match(/[^,\s]+/g) ?? []);
+    for (const id of plugins) inputs.push(toDependency(resolvePluginSpecifier(id)));
+    for (const id of arrayify(parsed.parser)) inputs.push(toParser(id));
     return inputs;
   },
 };
