@@ -121,6 +121,7 @@ export type PluginName =
   | 'oxfmt'
   | 'oxlint'
   | 'panda-css'
+  | 'paraglide'
   | 'parcel'
   | 'payload'
   | 'pino'
@@ -357,6 +358,7 @@ export const pluginNames = [
   'oxfmt',
   'oxlint',
   'panda-css',
+  'paraglide',
   'parcel',
   'payload',
   'pino',
