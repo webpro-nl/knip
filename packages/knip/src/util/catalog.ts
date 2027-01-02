@@ -89,7 +89,7 @@ export const parseCatalog = (container: CatalogContainer) => {
   return entries;
 };
 
-const OVERRIDE_DELIMITER = /[^ |@]>/;
+const OVERRIDE_DELIMITER = /[^ |@]>/g;
 const DEPENDENCY_TYPE_SELECTOR = /:(?:optional|peer|prod)$/;
 
 const toCatalogReference = (packageName: string, version: unknown): CatalogReference | undefined => {
@@ -114,7 +114,8 @@ export const getOverrideCatalogReferences = (overrides: Record<string, string> |
   if (!overrides) return catalogReferences;
 
   for (const [selector, version] of Object.entries(getGroupedMap(overrides, 'rules') ?? overrides)) {
-    const delimiterIndex = selector.search(OVERRIDE_DELIMITER);
+    let delimiterIndex = -1;
+    for (const match of selector.matchAll(OVERRIDE_DELIMITER)) delimiterIndex = match.index;
     const target = (delimiterIndex === -1 ? selector : selector.slice(delimiterIndex + 2)).trim();
     const packageName = getPackageNameFromModuleSpecifier(target.replace(DEPENDENCY_TYPE_SELECTOR, ''));
     if (!packageName) continue;
