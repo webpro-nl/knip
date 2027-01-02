@@ -25,6 +25,7 @@ export type PluginName =
   | 'cloudflare'
   | 'commitizen'
   | 'commitlint'
+  | 'content-collections'
   | 'convex'
   | 'create-typescript-app'
   | 'cspell'
@@ -261,6 +262,7 @@ export const pluginNames = [
   'cloudflare',
   'commitizen',
   'commitlint',
+  'content-collections',
   'convex',
   'create-typescript-app',
   'cspell',
