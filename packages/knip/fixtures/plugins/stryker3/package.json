@@ -3,9 +3,11 @@
   "type": "module",
   "scripts": {
     "mutate": "stryker run",
-    "mutate:ci": "stryker run config/stryker.ci.config.json"
+    "mutate:ci": "stryker run config/stryker.ci.config.json",
+    "mutate:bun": "stryker run config/stryker.bun.config.json"
   },
   "devDependencies": {
+    "@hughescr/stryker-bun-runner": "*",
     "@stryker-mutator/core": "*",
     "stryker-agent-reporter": "*"
   }
