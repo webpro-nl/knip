@@ -79,3 +79,15 @@ test('Should track dependency and script catalog references outside the selected
   assert.deepEqual(issues.catalog, {});
   assert.equal(counters.catalog, 0);
 });
+
+test('Should track dependency and script catalog references in ignored workspaces', async () => {
+  const cwd = resolve('fixtures/dependencies/catalog-workspace-selection');
+  const options = await createOptions({ cwd });
+  const { counters } = await main(options);
+
+  assert.deepEqual(counters, {
+    ...baseCounters,
+    processed: 1,
+    total: 1,
+  });
+});

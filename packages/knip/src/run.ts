@@ -51,10 +51,9 @@ export const run = async (options: MainOptions) => {
   const scriptParserContext = createScriptParserContext(chief);
   const { rootManifest, getManifest } = scriptParserContext;
 
-  for (const name of chief.availableWorkspaceNames) {
-    const workspace = chief.workspacePackages.get(name);
-    if (!workspace) continue;
-    counselor.addWorkspace(workspace);
+  const availableWorkspaceNames = new Set(chief.availableWorkspaceNames);
+  for (const [name, workspace] of chief.workspacePackages) {
+    counselor.addWorkspace(workspace, availableWorkspaceNames.has(name));
     if (includedWorkspaceNames.has(name)) continue;
 
     const manifest = createManifest(workspace.manifest);

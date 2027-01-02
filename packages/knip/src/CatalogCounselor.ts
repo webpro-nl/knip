@@ -49,12 +49,15 @@ export class CatalogCounselor {
     this.addReferencedCatalogEntry(`${catalogName}:${packageName}`);
   }
 
-  public addWorkspace({
-    name: workspace,
-    manifest,
-    manifestPath: filePath,
-    manifestStr,
-  }: Pick<WorkspacePackage, 'name' | 'manifest' | 'manifestPath' | 'manifestStr'>) {
+  public addWorkspace(
+    {
+      name: workspace,
+      manifest,
+      manifestPath: filePath,
+      manifestStr,
+    }: Pick<WorkspacePackage, 'name' | 'manifest' | 'manifestPath' | 'manifestStr'>,
+    isReportReferences: boolean
+  ) {
     const catalogReferences = extractCatalogReferences(manifest);
     if (workspace === ROOT_WORKSPACE_NAME) {
       for (const reference of getOverrideCatalogReferences(manifest.pnpm?.overrides)) catalogReferences.push(reference);
@@ -65,7 +68,7 @@ export class CatalogCounselor {
     for (const { catalogName, packageName, selector } of catalogReferences) {
       const catalogEntryName = `${catalogName}:${packageName}`;
       this.addReferencedCatalogEntry(catalogEntryName);
-      if (!this.entries.has(catalogEntryName)) {
+      if (isReportReferences && !this.entries.has(catalogEntryName)) {
         const pos = peeker.getCatalogReferenceLocation(selector ?? packageName, catalogName);
         this.referenceIssues.push({
           type: 'catalogReferences',

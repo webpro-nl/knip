@@ -1,0 +1,11 @@
+{
+  "name": "@fixtures/catalog-workspace-selection__demo",
+  "private": true,
+  "scripts": {
+    "hello": "pnpm dlx cowsay@catalog: hello"
+  },
+  "dependencies": {
+    "ms": "catalog:",
+    "undefined-in-catalog": "catalog:"
+  }
+}
