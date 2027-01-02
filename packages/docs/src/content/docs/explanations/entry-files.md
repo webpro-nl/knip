@@ -88,6 +88,8 @@ Putting it together, Knip discovers entry files from:
 - `new URL('./file.js', import.meta.url)`
 - Paths joined to the module directory: `path.join(__dirname, 'worker.js')`,
   `path.resolve(import.meta.dirname, 'cli.ts')`
+- `navigator.serviceWorker.register('/sw.js')` with the file in the public
+  directory of a Next.js project, or a Vite project with a config file
 - `module.register('./loader.js')` loader registration
 - Scripts the [script parser][4] extracts: `package.json` scripts, CI workflow
   `run` commands, and source-code calls (tagged `$` templates,

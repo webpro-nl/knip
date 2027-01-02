@@ -271,8 +271,8 @@ Knip visits all nodes of the generated AST to find:
 - Accessed properties on namespace imports and re-exports to track individual
   export usage
 - Entry files from `require.resolve`, `import.meta.resolve`,
-  `new URL(specifier, import.meta.url)`, `path.join(__dirname, …)`, and
-  `module.register()`
+  `new URL(specifier, import.meta.url)`, `path.join(__dirname, …)`,
+  `module.register()` and `navigator.serviceWorker.register()`
 - Scripts passed to the [script parser][13]: tagged `$` templates (`bun`,
   `execa`, `zx`) and `node:child_process`, `execa` and `nano-spawn` calls
 
