@@ -9,7 +9,7 @@ interface FixerOptions {
 
 const importAttributesMatcher = /^(?:\s*with|[^\S\r\n\u2028\u2029]*assert)\s*\{[^}]*\}/;
 
-const MODULE_MARKER = /^[ \t]*(import|export)\b/m;
+const MODULE_MARKER = /^\uFEFF?[ \t]*(import|export)\b/m;
 
 export const keepModuleMarker = (source: string, text: string) =>
   MODULE_MARKER.test(source) && !MODULE_MARKER.test(text) ? `${text.trimEnd()}\n\nexport {};\n` : text;
@@ -64,7 +64,7 @@ export const removeExport = ({ text, start, end, flags }: FixerOptions) => {
   if (flags & FIX_FLAGS.EMPTY_DECLARATION && closingBracketOffset !== -1) {
     const openingBracketIndex = getOpeningBracketIndex(beforeStart);
     if (closingBracketOffset !== -1 && openingBracketIndex !== -1) {
-      const beforeBracket = beforeStart.substring(0, openingBracketIndex).trim();
+      const beforeBracket = beforeStart.substring(0, openingBracketIndex).trimEnd();
       const exportLength = beforeBracket.endsWith('export') ? 6 : beforeBracket.endsWith('export type') ? 11 : 0;
       const exportKeywordOffset = beforeBracket.length - exportLength;
       if (exportLength) {
