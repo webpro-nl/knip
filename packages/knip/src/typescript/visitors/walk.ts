@@ -125,6 +125,10 @@ export interface WalkState extends WalkContext {
     kind: 'callee' | 'argument';
   }>;
   pendingMemberCallRefs: Array<{ objectName: string; propertyName: string; exportName: string; seen: Set<string> }>;
+  pendingRefsInType: Array<{ node: any; exportName: string; signatureOnly: boolean }>;
+  /** The name of every `TSTypeReference` and `TSTypeQuery` in the file. `_collectRefsInType` records no other
+   * names, so `pendingRefsInType` is only walked when one of them is an export of the file. */
+  typeRefNames: Set<string>;
   /** Maps a local binding to the export name(s) it surfaces as, so a registered class is credited
    * even when exported under an alias (`export { X as Y }`, `export { X as default }`, `export default X`). */
   localToExports: Map<string, Set<string>>;
@@ -302,6 +306,10 @@ const _collectRefsInType = (
       _collectRefsInType(val, exportName, signatureOnly, seen, childInBody, thisType);
     }
   }
+};
+
+const _deferRefsInType = (node: any, exportName: string, signatureOnly: boolean) => {
+  state.pendingRefsInType.push({ node, exportName, signatureOnly });
 };
 
 const _collectRefsInDirectMemberResult = (fn: any, exportName: string, seen: Set<string>): boolean => {
@@ -730,6 +738,7 @@ const coreVisitorObject: VisitorObject = {
   TSTypeReference(node) {
     if (node.typeName.type === 'Identifier') {
       const name = node.typeName.name;
+      if (!state.skipExports) state.typeRefNames.add(name);
       if (!isShadowed(name, node.typeName.start)) {
         const _import = state.localImportMap.get(name);
         if (_import) {
@@ -742,6 +751,7 @@ const coreVisitorObject: VisitorObject = {
   TSTypeQuery(node) {
     if (node.exprName.type === 'Identifier') {
       const name = node.exprName.name;
+      if (!state.skipExports) state.typeRefNames.add(name);
       if (!isShadowed(name, node.exprName.start)) {
         const _import = state.localImportMap.get(name);
         if (_import) {
@@ -1038,6 +1048,8 @@ function walkAST(program: Program, sourceText: string, filePath: string, hasModu
     localInterfaces: new Map(),
     pendingCallRefs: [],
     pendingMemberCallRefs: [],
+    pendingRefsInType: [],
+    typeRefNames: new Set(),
     localToExports: new Map(),
     customElementRegistries: new Set(),
     classNameStack: [],
@@ -1047,7 +1059,7 @@ function walkAST(program: Program, sourceText: string, filePath: string, hasModu
     addExport: _addExport,
     getFix: _getFix,
     getTypeFix: _getTypeFix,
-    collectRefsInType: _collectRefsInType,
+    collectRefsInType: _deferRefsInType,
     addRefInExport: _addRefInExport,
     isInNamespace: _isInNamespace,
   };
@@ -1075,6 +1087,14 @@ function walkAST(program: Program, sourceText: string, filePath: string, hasModu
     group.push({ symbol, pos, line, col });
   }
   for (const group of state.aliasedExports.values()) group.sort((a, b) => (a.pos ?? 0) - (b.pos ?? 0));
+
+  for (const id of state.exports.keys()) {
+    if (state.typeRefNames.has(id)) {
+      for (const { node, exportName, signatureOnly } of state.pendingRefsInType)
+        _collectRefsInType(node, exportName, signatureOnly);
+      break;
+    }
+  }
 
   while (state.pendingCallRefs.length > 0 || state.pendingMemberCallRefs.length > 0) {
     while (state.pendingCallRefs.length > 0) {

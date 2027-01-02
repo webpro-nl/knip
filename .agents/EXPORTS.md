@@ -133,6 +133,21 @@ exported declaration. Its full call shape is
 - Destructured exports such as `export const { a } = factory()`: walk the
   initializer with `signatureOnly = false`.
 
+### Skipping the walk
+
+The export handlers queue their seeds in `pendingRefsInType`. `walkAST` walks
+them after the main walk, and only when `typeRefNames` contains an export of the
+file. The main walk adds every `TSTypeReference` and `TSTypeQuery` identifier to
+that set, and `_collectRefsInType` records names from those two node types only:
+a `this` type resolves to the `TSTypeReference` of the helper's parameter, and
+deferred calls walk declarations of the same file. `Export.referencedIn` is read
+only for exports of the file, so the walk cannot change a result in a file
+without such a name. A new case that records a name from another node type must
+add it to `typeRefNames` too. The `extends` identifiers of an interface are
+recorded by the export handler itself and do not depend on the set.
+`fixtures/types/type-visibility/src` has one file per place such a name can come
+from.
+
 ### `signatureOnly`
 
 With `signatureOnly = true`, the walker stops at `BlockStatement` and
