@@ -2,7 +2,7 @@ export type CommitLintConfig = {
   extends?: string | string[];
   plugins?: string[];
   formatter?: string;
-  parserPreset?: string | ParserPreset | Promise<ParserPreset>;
+  parserPreset?: string | ParserPreset | Promise<ParserPreset | null> | null;
 };
 
 type ParserPreset = {
