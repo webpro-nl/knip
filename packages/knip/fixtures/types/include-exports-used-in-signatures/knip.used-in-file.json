@@ -1,0 +1,7 @@
+{
+  "includeExportsUsedInSignatures": true,
+  "ignoreExportsUsedInFile": {
+    "interface": true,
+    "type": true
+  }
+}

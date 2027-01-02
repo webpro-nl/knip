@@ -303,6 +303,27 @@ export interface RawConfiguration extends RawPluginsConfiguration {
    */
   includeEntryExports?: boolean | undefined;
   /**
+   * By default, Knip does not report exports referenced in the signature of a used
+   * export, since TypeScript may need them when emitting declaration files. Enable
+   * this in workspaces that do not emit declaration files to report them.
+   *
+   * @default false
+   *
+   * @example
+   * ```json title="knip.json"
+   * {
+   *   "includeExportsUsedInSignatures": true
+   * }
+   * ```
+   *
+   * @remarks
+   * At root level, this applies to private workspaces (`"private": true` in `package.json`);
+   * set it within a workspace configuration to override for any workspace. Files imported from
+   * a workspace where this option is disabled keep the default, and the option is disabled when
+   * combining `--strict` with `--workspace`.
+   */
+  includeExportsUsedInSignatures?: boolean | undefined;
+  /**
    * Report unused subpaths of the `exports` field in `package.json`. Enable this for
    * workspaces that are only consumed within the repository: their `exports` targets
    * are entry files only when the subpath is imported somewhere.
@@ -469,6 +490,7 @@ export type WorkspaceProjectConfig = Pick<
   | 'ignoreExportsUsedInFile'
   | 'ignoreIssues'
   | 'includeEntryExports'
+  | 'includeExportsUsedInSignatures'
   | 'includeSubpathExports'
 > &
   RawPluginsConfiguration;

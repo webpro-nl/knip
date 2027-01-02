@@ -1,0 +1,10 @@
+{
+  "workspaces": {
+    "packages/app": {
+      "includeExportsUsedInSignatures": true
+    },
+    "packages/core": {
+      "includeExportsUsedInSignatures": true
+    }
+  }
+}

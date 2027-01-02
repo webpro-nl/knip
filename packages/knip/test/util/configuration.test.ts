@@ -63,6 +63,9 @@ test('Validate all plugin shorthand forms and retain unknown plugin options', ()
 });
 
 test('Preserve explicitly undefined options and omit absent options', () => {
+  assert.deepEqual(parseConfiguration({ includeExportsUsedInSignatures: true }), {
+    includeExportsUsedInSignatures: true,
+  });
   assert.deepEqual(parseConfiguration({}), {});
   assert.deepEqual(parseConfiguration({ entry: undefined, vite: { config: undefined } }), {
     entry: undefined,
@@ -87,6 +90,7 @@ test('Reject invalid configuration shapes and unknown options', () => {
     { paths: { '@app': 'src' } },
     { paths: new Date() },
     { includeEntryExports: 'yes' },
+    { includeExportsUsedInSignatures: 'yes' },
     { rules: { exports: 'warning' } },
     { rules: { exports: undefined } },
     { rules: { unknown: 'off' } },

@@ -1,0 +1,8 @@
+{
+  "includeExportsUsedInSignatures": true,
+  "workspaces": {
+    "packages/app": {
+      "includeExportsUsedInSignatures": false
+    }
+  }
+}

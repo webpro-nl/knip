@@ -61,6 +61,7 @@ const defaultConfig: Configuration = {
   ignoreWorkspaces: [],
   ignoreExportsUsedInFile: false,
   isIncludeEntryExports: false,
+  isIncludeExportsUsedInSignatures: false,
   isIncludeSubpathExports: false,
   compilers: new Map(),
   rootPluginConfigs: {},
@@ -164,6 +165,8 @@ export class ConfigurationChief {
     const ignoreIssues = rawConfig.ignoreIssues ?? {};
     const ignoreWorkspaces = rawConfig.ignoreWorkspaces ?? defaultConfig.ignoreWorkspaces;
     const isIncludeEntryExports = rawConfig.includeEntryExports ?? this.isIncludeEntryExports;
+    const isIncludeExportsUsedInSignatures =
+      rawConfig.includeExportsUsedInSignatures ?? defaultConfig.isIncludeExportsUsedInSignatures;
     const isIncludeSubpathExports = rawConfig.includeSubpathExports ?? this.isIncludeSubpathExports;
 
     const rootPluginConfigs: Partial<PluginsConfiguration> = {};
@@ -187,6 +190,7 @@ export class ConfigurationChief {
       ignoreIssues,
       ignoreWorkspaces,
       isIncludeEntryExports,
+      isIncludeExportsUsedInSignatures,
       isIncludeSubpathExports,
       compilers: normalizeCompilers(rawConfig),
       rootPluginConfigs,
@@ -483,6 +487,12 @@ export class ConfigurationChief {
     const ignoreGlobalBinaries = workspaceConfig.ignoreGlobalBinaries ?? this.config.ignoreGlobalBinaries;
     const ignoreExportsUsedInFile = workspaceConfig.ignoreExportsUsedInFile ?? this.config.ignoreExportsUsedInFile;
     const isIncludeEntryExports = workspaceConfig.includeEntryExports ?? this.config.isIncludeEntryExports;
+    const isIncludeExportsUsedInSignatures =
+      !(this.isStrict && this.selectedWorkspaces) &&
+      (workspaceConfig.includeExportsUsedInSignatures ??
+        (this.config.isIncludeExportsUsedInSignatures &&
+          (this.availableWorkspaceNames.length === 1 ||
+            Boolean(this.getManifestForWorkspace(workspaceName)?.private))));
     const isIncludeSubpathExports =
       !(this.isStrict && this.selectedWorkspaces) &&
       (workspaceConfig.includeSubpathExports ?? this.config.isIncludeSubpathExports);
@@ -508,6 +518,7 @@ export class ConfigurationChief {
       ignoreGlobalBinaries,
       ignoreExportsUsedInFile,
       isIncludeEntryExports,
+      isIncludeExportsUsedInSignatures,
       isIncludeSubpathExports,
       ...plugins,
     };

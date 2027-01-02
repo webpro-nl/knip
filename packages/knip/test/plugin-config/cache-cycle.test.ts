@@ -19,6 +19,7 @@ const createConfig = () => ({
   ignoreGlobalBinaries: true,
   ignoreExportsUsedInFile: false,
   isIncludeEntryExports: false,
+  isIncludeExportsUsedInSignatures: false,
   isIncludeSubpathExports: false,
   vitest: true,
 });

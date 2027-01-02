@@ -75,6 +75,14 @@ test('trace names the export of an entry file that refers to an export without i
   assert.equal(actual, 'fruit.ts:Fruit\n└── fruit.ts:referencedIn[pickFruit] ✓');
 });
 
+test('trace reports signature exports as unused with includeExportsUsedInSignatures', () => {
+  const cwd = resolve('fixtures/types/include-exports-used-in-signatures');
+  const actual = exec('knip --config knip.root.json --trace-export ClientOptions --trace-file packages/app/values.ts', {
+    cwd,
+  }).stdout;
+  assert.equal(actual, 'packages/app/values.ts:ClientOptions\n└── (no imports found) ✗');
+});
+
 test('trace names the registration that keeps a custom element without imports', () => {
   const cwd = resolve('fixtures/language/custom-elements');
   const actual = exec('knip --trace-file dts-chain-element.ts', { cwd }).stdout;

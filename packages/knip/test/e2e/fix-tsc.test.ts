@@ -48,6 +48,22 @@ for (const name of fixtures) {
   });
 }
 
+test('tsc clean before and after knip --fix: e2e-app-include-exports-used-in-signatures', async () => {
+  const cwd = await copyFixture('fixtures/e2e-app-include-exports-used-in-signatures');
+
+  const baseline = tsc(cwd);
+  assert.equal(baseline.status, 0, `baseline tsc failed:\n${baseline.stdout}${baseline.stderr}`);
+
+  const fix = exec('knip --fix --no-progress', { cwd });
+  assert.match(fix.stdout, /\(removed\)/, `knip --fix removed nothing:\n${fix.stdout}\n${fix.stderr}`);
+
+  const handler = await readFile(join(cwd, 'handler.ts'), 'utf8');
+  assert.doesNotMatch(handler, /\bexport\s+interface\s+HandlerResult\b/);
+
+  const after = tsc(cwd);
+  assert.equal(after.status, 0, `post-fix tsc failed:\n${after.stdout}${after.stderr}`);
+});
+
 // FP-direction lib fixtures (knip must NOT strip names tsc still needs).
 // The post-fix tsc emit on pkg/ or on the consumer catches violations as a
 // declaration-emit error. TypeScript 7 prints `typeof fn` for an imported

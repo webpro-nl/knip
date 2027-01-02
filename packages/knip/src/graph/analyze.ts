@@ -5,6 +5,7 @@ import type { ConsoleStreamer } from '../ConsoleStreamer.ts';
 import type { DependencyDeputy } from '../DependencyDeputy.ts';
 import { createGraphExplorer } from '../graph-explorer/explorer.ts';
 import {
+  deleteImportedFromOutside,
   getIgnoredCycleImportFlags,
   getIssueType,
   getRuntimeImport,
@@ -81,6 +82,27 @@ export const analyze = async ({
   const explorer = createGraphExplorer(graph, entryPaths, options.isSession);
   const usedContainingExports = new Map<Export, string>();
 
+  let signatureExportFiles = new Set<string>();
+
+  const getSignatureExportFiles = () => {
+    const files = new Set<string>();
+    let hasEnabled = false;
+    for (const workspace of chief.workspacesByDir.values()) {
+      if (workspace.config.isIncludeExportsUsedInSignatures) {
+        hasEnabled = true;
+        break;
+      }
+    }
+    if (!hasEnabled) return files;
+
+    for (const filePath of graph.keys()) {
+      const workspace = chief.findWorkspaceByFilePath(filePath);
+      if (workspace?.config.isIncludeExportsUsedInSignatures) files.add(filePath);
+    }
+    deleteImportedFromOutside(graph, files);
+    return files;
+  };
+
   const isReferencedInUsedExport = (
     exportedItem: Export,
     filePath: string,
@@ -96,10 +118,8 @@ export const analyze = async ({
     for (const containingExport of exportedItem.referencedIn) {
       const inExport = file.exports.get(containingExport);
       if (!inExport) continue;
-      if (
-        (inExport.type === 'type' || inExport.type === 'interface' || inExport.type === 'enum') &&
-        !shouldCountRefs(ignoreExportsUsedInFile, inExport.type)
-      ) {
+      const isType = inExport.type === 'type' || inExport.type === 'interface' || inExport.type === 'enum';
+      if (isType ? !shouldCountRefs(ignoreExportsUsedInFile, inExport.type) : signatureExportFiles.has(filePath)) {
         continue;
       }
       let isUsed = inExport.hasRefsInFile || inExport.isRegistered;
@@ -192,6 +212,8 @@ export const analyze = async ({
   const analyzeGraph = timerify(async () => {
     if (options.isReportValues || options.isReportTypes) {
       streamer.cast('Connecting the dots');
+
+      signatureExportFiles = getSignatureExportFiles();
 
       for (const [filePath, file] of graph) {
         const exportItems = file.exports;

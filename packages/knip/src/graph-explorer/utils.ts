@@ -1,5 +1,5 @@
 import { IMPORT_FLAGS, IMPORT_STAR, LOADER_DEFAULT, OPAQUE, SIDE_EFFECTS } from '../constants.ts';
-import type { FileNode, Import, ImportMaps, ModuleGraph } from '../types/module-graph.ts';
+import type { FileNode, IdToFileMap, Import, ImportMaps, ModuleGraph } from '../types/module-graph.ts';
 import { getCachedExportedIdentifiers, setCachedExportedIdentifiers } from './cache.ts';
 import {
   forEachAliasReExport,
@@ -95,6 +95,40 @@ export const getRuntimeSuccessors = (node: FileNode, ignoredFlags = IGNORED_CYCL
     }
   }
   return successors;
+};
+
+export const deleteImportedFromOutside = (graph: ModuleGraph, files: Set<string>) => {
+  const imports = new Map<string, string[]>();
+  const pending: string[] = [];
+  const visit = (filePath: string, map: IdToFileMap | undefined) => {
+    if (!map) return;
+    for (const importers of map.values()) {
+      for (const importer of importers) {
+        if (files.has(importer)) {
+          const imported = imports.get(importer);
+          if (imported) imported.push(filePath);
+          else imports.set(importer, [filePath]);
+        } else if (files.delete(filePath)) {
+          pending.push(filePath);
+        }
+      }
+    }
+  };
+  for (const filePath of files) {
+    const importedBy = graph.get(filePath)?.importedBy;
+    if (!importedBy) continue;
+    visit(filePath, importedBy.import);
+    visit(filePath, importedBy.importNs);
+    visit(filePath, importedBy.reExport);
+    visit(filePath, importedBy.reExportNs);
+    if (importedBy.importAs) for (const aliases of importedBy.importAs.values()) visit(filePath, aliases);
+    if (importedBy.reExportAs) for (const aliases of importedBy.reExportAs.values()) visit(filePath, aliases);
+  }
+  for (const filePath of pending) {
+    const imported = imports.get(filePath);
+    if (!imported) continue;
+    for (const importedFilePath of imported) if (files.delete(importedFilePath)) pending.push(importedFilePath);
+  }
 };
 
 const getImportKind = (importMaps: ImportMaps, identifier: string | undefined, modifiers: number) => {

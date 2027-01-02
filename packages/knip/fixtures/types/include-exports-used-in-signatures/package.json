@@ -1,0 +1,5 @@
+{
+  "name": "@fixtures/types-include-exports-used-in-signatures",
+  "private": true,
+  "workspaces": ["packages/*"]
+}

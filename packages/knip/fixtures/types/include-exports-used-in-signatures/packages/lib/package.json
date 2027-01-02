@@ -1,0 +1,6 @@
+{
+  "name": "@fixtures/ise-lib",
+  "dependencies": {
+    "@fixtures/ise-core": "workspace:*"
+  }
+}

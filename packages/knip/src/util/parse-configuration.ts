@@ -61,6 +61,7 @@ const workspaceFields = {
   ignoreExportsUsedInFile: checkIgnoreExports,
   ignoreIssues: checkRecord(checkIssueTypes),
   includeEntryExports: checkBoolean,
+  includeExportsUsedInSignatures: checkBoolean,
   includeSubpathExports: checkBoolean,
 } satisfies Fields<Omit<WorkspaceProjectConfig, PluginName>>;
 const checkWorkspace: Check<WorkspaceProjectConfig> = (value, path, errors): value is WorkspaceProjectConfig =>

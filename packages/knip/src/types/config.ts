@@ -90,6 +90,7 @@ export interface Configuration {
   ignoreUnresolved: IgnorePatterns;
   ignoreWorkspaces: string[];
   isIncludeEntryExports: boolean;
+  isIncludeExportsUsedInSignatures: boolean;
   isIncludeSubpathExports: boolean;
   compilers: RawCompilers;
   rootPluginConfigs: Partial<PluginsConfiguration>;
@@ -112,6 +113,7 @@ interface BaseWorkspaceConfiguration {
   ignoreGlobalBinaries: boolean;
   ignoreExportsUsedInFile: IgnoreExportsUsedInFile;
   isIncludeEntryExports: boolean;
+  isIncludeExportsUsedInSignatures: boolean;
   isIncludeSubpathExports: boolean;
 }
 

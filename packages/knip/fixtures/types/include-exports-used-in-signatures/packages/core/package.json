@@ -1,0 +1,8 @@
+{
+  "name": "@fixtures/ise-core",
+  "private": true,
+  "bin": "./cli.ts",
+  "exports": {
+    ".": "./index.ts"
+  }
+}

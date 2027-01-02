@@ -100,6 +100,9 @@
     "includeEntryExports": {
       "$ref": "#/definitions/includeEntryExports"
     },
+    "includeExportsUsedInSignatures": {
+      "$ref": "#/definitions/includeExportsUsedInSignatures"
+    },
     "includeSubpathExports": {
       "$ref": "#/definitions/includeSubpathExports"
     },
@@ -243,6 +246,10 @@
     },
     "includeEntryExports": {
       "title": "Include entry files when reporting unused exports",
+      "type": "boolean"
+    },
+    "includeExportsUsedInSignatures": {
+      "title": "Report exports used only in signatures of used exports",
       "type": "boolean"
     },
     "includeSubpathExports": {
@@ -404,6 +411,9 @@
         },
         "includeEntryExports": {
           "$ref": "#/definitions/includeEntryExports"
+        },
+        "includeExportsUsedInSignatures": {
+          "$ref": "#/definitions/includeExportsUsedInSignatures"
         },
         "includeSubpathExports": {
           "$ref": "#/definitions/includeSubpathExports"

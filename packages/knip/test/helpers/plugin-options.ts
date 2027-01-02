@@ -13,6 +13,7 @@ export const createWorkspaceConfig = (): WorkspaceConfiguration => ({
   ignoreGlobalBinaries: true,
   ignoreExportsUsedInFile: false,
   isIncludeEntryExports: false,
+  isIncludeExportsUsedInSignatures: false,
   isIncludeSubpathExports: false,
 });
 
