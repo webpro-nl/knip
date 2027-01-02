@@ -1,0 +1,6 @@
+{
+  "name": "@plugins/puppeteer",
+  "dependencies": {
+    "puppeteer": "*"
+  }
+}
