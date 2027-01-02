@@ -1,0 +1,13 @@
+{
+  "name": "@fixtures/optional-dependencies-strict",
+  "types": "./types.d.ts",
+  "optionalDependencies": {
+    "fsevents": "*",
+    "sharp": "*",
+    "unused-optional": "*",
+    "yaml": "*"
+  },
+  "devDependencies": {
+    "prettier": "*"
+  }
+}

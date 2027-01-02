@@ -23,6 +23,7 @@ type WorkspaceManifest = WorkspaceIgnores & {
   peerDependencies: DependencySet;
   optionalPeerDependencies: DependencySet;
   requiredPeerDependencies: DependencyArray;
+  optionalDependencies: DependencySet;
   uninstalledOptionalDependencies: DependencySet;
   allDependencies: DependencySet;
   typeReferences?: DependencySet;
