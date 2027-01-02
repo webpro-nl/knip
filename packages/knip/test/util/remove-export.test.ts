@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { FIX_FLAGS } from '../../src/constants.ts';
-import { removeExport } from '../../src/util/remove-export.ts';
+import { keepModuleMarker, removeExport } from '../../src/util/remove-export.ts';
 
 const getOpts = (text: string, value: string, flags = FIX_FLAGS.OBJECT_BINDING | FIX_FLAGS.EMPTY_DECLARATION) => {
   const start = text.indexOf(value);
@@ -257,4 +257,11 @@ test('Keep a specifier named `type` when the specifier after it is removed', () 
     const text = "export { type, AB } from 'specifier';";
     assert.deepEqual(removeExport(getOpts(text, 'AB')), "export { type,  } from 'specifier';");
   }
+});
+
+test('Keep the module marker in a file that starts with a byte order mark', () => {
+  assert.equal(
+    keepModuleMarker('\uFEFFexport const AB = 1;\n', '\uFEFFconst AB = 1;\n'),
+    '\uFEFFconst AB = 1;\n\nexport {};\n'
+  );
 });
