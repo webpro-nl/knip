@@ -9,7 +9,10 @@ const cwd = resolve('fixtures/plugins/commitlint');
 
 test('Find dependencies with the Commitizen plugin', async () => {
   const options = await createOptions({ cwd });
-  const { issues, counters } = await main(options);
+  const { issues, counters, hasConfigLoadErrors } = await main(options);
+
+  assert.equal(hasConfigLoadErrors, false);
+  assert.deepEqual(issues.files, {});
 
   assert(issues.unlisted['.commitlintrc.json']['@commitlint/config-conventional']);
   assert(issues.unlisted['.commitlintrc.json']['commitlint-plugin-tense']);
@@ -37,7 +40,7 @@ test('Find dependencies with the Commitizen plugin', async () => {
   assert.deepEqual(counters, {
     ...baseCounters,
     unlisted: 18,
-    processed: 7,
-    total: 7,
+    processed: 10,
+    total: 10,
   });
 });

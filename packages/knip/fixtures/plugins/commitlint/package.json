@@ -7,7 +7,9 @@
     "commit-msg:ci": "commitlint -g config/commitlint.ci.cjs --edit",
     "commit-msg:global": "commitlint --config config/commitlint.global.cjs --extends $(npm root -g)/@commitlint/config-conventional --from origin/main",
     "commit-msg:report": "commitlint --edit --format ./scripts/formatter.js",
-    "commit-msg:preset": "commitlint -p conventional-changelog-angular -e"
+    "commit-msg:preset": "commitlint -p conventional-changelog-angular -e",
+    "commit-msg:null-preset": "commitlint -g config/commitlint.null-preset.cjs -e",
+    "commit-msg:local-preset": "commitlint -g config/commitlint.local-preset.cjs -e"
   },
   "devDependencies": {
     "@commitlint/cli": "*",

@@ -49,8 +49,8 @@ const resolveConfig: ResolveConfig<CommitLintConfig> = async config => {
   const parserPreset = await config.parserPreset;
   const modules = config.formatter ? [config.formatter] : [];
   if (typeof parserPreset === 'string') modules.push(parserPreset);
+  else if (parserPreset && typeof parserPreset === 'object' && parserPreset.path) modules.push(parserPreset.path);
   for (const id of modules) inputs.push(isInternal(id) ? toModule(id) : toDependency(id));
-  if (typeof parserPreset === 'object' && parserPreset.path) inputs.push(toDependency(parserPreset.path));
   return inputs;
 };
 
