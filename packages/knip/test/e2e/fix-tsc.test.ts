@@ -19,6 +19,7 @@ const fixtures = [
   'entry/package-entry-bare',
   're-exports/aliased-ns',
   're-exports/destructure-spread',
+  're-exports/imported-in-signature',
   're-exports/recursive',
   're-exports/spread',
   'resolution/tsc-files-mode',

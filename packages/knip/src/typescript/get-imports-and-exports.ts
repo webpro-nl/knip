@@ -459,6 +459,7 @@ const getImportsAndExports = (
       item.isReExport = true;
       item.isBindingReExport = true;
     }
+    if (item.isBindingReExport && localImportMap.has(item.binding)) item.isInternalReExport = true;
     item.referencedIn = referencedInExport.get(id);
     if (localRefs && shouldCountRefs(ignoreExportsUsedInFile, item.type) && localRefs.has(id)) {
       item.hasRefsInFile = true;

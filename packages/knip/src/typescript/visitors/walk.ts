@@ -967,23 +967,18 @@ const localRefsVisitorObject: VisitorObject = {
       if (left.right.type === 'Identifier') parts.unshift(left.right.name);
       left = left.left;
     }
-    if (left.type === 'Identifier') {
-      const rootName = left.name;
-      if (!state.localImportMap.has(rootName) && !isShadowed(rootName, left.start) && parts.length > 0) {
-        state.localRefs!.add(rootName);
-      }
+    if (left.type === 'Identifier' && parts.length > 0) {
+      _addLocalRef(left.name, left.start);
     }
   },
   TSTypeReference(node) {
     if (node.typeName?.type === 'Identifier') {
-      const name = node.typeName.name;
-      if (!state.localImportMap.has(name)) _addLocalRef(name, node.typeName.start);
+      _addLocalRef(node.typeName.name, node.typeName.start);
     }
   },
   TSTypeQuery(node) {
     if (node.exprName?.type === 'Identifier') {
-      const name = node.exprName.name;
-      if (!state.localImportMap.has(name)) _addLocalRef(name, node.exprName.start);
+      _addLocalRef(node.exprName.name, node.exprName.start);
     }
   },
 };

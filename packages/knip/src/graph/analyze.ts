@@ -86,9 +86,11 @@ export const analyze = async ({
     filePath: string,
     includeEntryExports: boolean,
     ignoreExportsUsedInFile: IgnoreExportsUsedInFile,
+    isEntryExposed: boolean,
     visited?: Set<string>
   ) => {
     if (!exportedItem.referencedIn) return false;
+    if (!visited && exportedItem.isInternalReExport && !isEntryExposed) return false;
     const file = graph.get(filePath);
     if (!file) return false;
     for (const containingExport of exportedItem.referencedIn) {
@@ -115,7 +117,16 @@ export const analyze = async ({
         const v = visited ?? new Set();
         if (!v.has(containingExport)) {
           v.add(containingExport);
-          if (isReferencedInUsedExport(inExport, filePath, includeEntryExports, ignoreExportsUsedInFile, v)) {
+          if (
+            isReferencedInUsedExport(
+              inExport,
+              filePath,
+              includeEntryExports,
+              ignoreExportsUsedInFile,
+              isEntryExposed,
+              v
+            )
+          ) {
             if (options.isTrace)
               usedContainingExports.set(exportedItem, usedContainingExports.get(inExport) ?? containingExport);
             return true;
@@ -209,15 +220,25 @@ export const analyze = async ({
             const isInternalProd = options.isProduction && exportedItem.jsDocTags.has(INTERNAL_TAG);
             const isIgnored = shouldIgnoreTags(exportedItem.jsDocTags) || isInternalProd;
 
+            let reExportingEntryFile: string | undefined;
+
             if (importsForExport) {
-              const [isReferenced, reExportingEntryFile, reExportedIds] = explorer.isReferenced(filePath, identifier, {
+              let isReferenced: boolean;
+              let reExportedIds: Set<string> | undefined;
+              [isReferenced, reExportingEntryFile, reExportedIds] = explorer.isReferenced(filePath, identifier, {
                 traverseEntries: isIncludeEntryExports,
               });
 
               if (isIgnored) {
                 if (
                   isReferenced ||
-                  isReferencedInUsedExport(exportedItem, filePath, isIncludeEntryExports, ignoreExportsUsedInFile)
+                  isReferencedInUsedExport(
+                    exportedItem,
+                    filePath,
+                    isIncludeEntryExports,
+                    ignoreExportsUsedInFile,
+                    isEntry || Boolean(reExportingEntryFile)
+                  )
                 ) {
                   const memberIssues = isReferenced
                     ? getMemberIssues(exportedItem, filePath, identifier, workspace, importsForExport)
@@ -297,7 +318,13 @@ export const analyze = async ({
               declarationSources?.some(
                 source => explorer.isReferenced(source, identifier, { traverseEntries: true })[0]
               ) ||
-              isReferencedInUsedExport(exportedItem, filePath, isIncludeEntryExports, ignoreExportsUsedInFile) ||
+              isReferencedInUsedExport(
+                exportedItem,
+                filePath,
+                isIncludeEntryExports,
+                ignoreExportsUsedInFile,
+                isEntry || Boolean(reExportingEntryFile)
+              ) ||
               (hasStrictlyNsRefs &&
                 ((!options.includedIssueTypes.nsTypes && isType) || !(options.includedIssueTypes.nsExports || isType)))
             ) {

@@ -71,6 +71,7 @@ export interface Export extends Position {
   readonly fixes: Fixes;
   isReExport: boolean;
   isBindingReExport: boolean;
+  isInternalReExport?: boolean;
 }
 
 export interface ExportMember extends Position {

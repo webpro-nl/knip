@@ -30,6 +30,7 @@ export const getFileTopology = (file: FileNode) => {
       referencedIn: item.referencedIn,
       isReExport: item.isReExport,
       isBindingReExport: item.isBindingReExport,
+      isInternalReExport: item.isInternalReExport,
       members,
     });
   }

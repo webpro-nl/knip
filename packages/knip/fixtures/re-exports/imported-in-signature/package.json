@@ -1,0 +1,8 @@
+{
+  "name": "@fixtures/re-exports-imported-in-signature",
+  "main": "index.ts",
+  "bin": "consumer.ts",
+  "dependencies": {
+    "external-types": "*"
+  }
+}
