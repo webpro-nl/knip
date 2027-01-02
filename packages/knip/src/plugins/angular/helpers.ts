@@ -47,6 +47,7 @@ const entriesByOption = (opts: Record<string, unknown>): EntriesByOption =>
     ['ssrEntry', toPaths(isObject(opts.ssr) ? opts.ssr.entry : undefined)],
     ['providersFile', toPaths(opts.providersFile)],
     ['setupFiles', toPaths(opts.setupFiles)],
+    ['proxyConfig', toPaths(opts.proxyConfig)],
     ['webpackConfig', toPaths([opts.customWebpackConfig, opts.extraWebpackConfig], getWebpackConfigPath)],
   ]);
 
