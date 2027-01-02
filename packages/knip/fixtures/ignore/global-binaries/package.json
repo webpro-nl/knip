@@ -2,7 +2,7 @@
   "name": "@fixtures/global-binaries",
   "scripts": {
     "build": "git status && docker build . && aws && node -v && npx on-demand-cli",
-    "system": "awk && ditto && dscl && explorer.exe && fc-list && hdiutil && iconutil && lipo && mkfifo && plutil && sips && spctl && system_profiler && wmic && wsl.exe && wslpath && xclip && custom-build-cli"
+    "system": "awk && ditto && dscl && explorer.exe && fc-list && ffmpeg && footprint && hdiutil && iconutil && lipo && mkfifo && plutil && sips && spctl && system_profiler && wmic && wsl.exe && wslpath && xclip && custom-build-cli"
   },
   "devDependencies": {
     "cloud-cli": "*"
