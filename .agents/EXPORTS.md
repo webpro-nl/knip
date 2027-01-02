@@ -150,9 +150,9 @@ from.
 
 ### `signatureOnly`
 
-With `signatureOnly = true`, the walker stops at `BlockStatement` and
-`FunctionBody`. Parameters, return types, type parameters, annotations,
-references, and queries remain visible.
+With `signatureOnly = true`, the walker stops at `BlockStatement`. Parameters,
+return types, type parameters, annotations, references, and queries remain
+visible.
 
 With `signatureOnly = false`, the walker enters bodies because an inferred
 return may depend on their syntax. Type aliases and interface bodies also use
@@ -199,8 +199,7 @@ appear in the outer inferred return.
 
 ### Body-local annotations
 
-`inBody` becomes `true` below a `BlockStatement` or `FunctionBody`. In that
-context:
+`inBody` becomes `true` below a `BlockStatement`. In that context:
 
 - `TSAsExpression`, `TSTypeAssertion`, and `TSSatisfiesExpression` walk only
   their runtime `expression`.

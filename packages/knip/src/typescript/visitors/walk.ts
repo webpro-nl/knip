@@ -272,7 +272,6 @@ const _collectRefsInType = (
       }
       break;
     }
-    case 'FunctionBody':
     case 'BlockStatement':
       if (signatureOnly) return;
       break;
@@ -294,7 +293,7 @@ const _collectRefsInType = (
 
   const keys = visitorKeys[type];
   if (!keys) return;
-  const childInBody = inBody || type === 'FunctionBody' || type === 'BlockStatement';
+  const childInBody = inBody || type === 'BlockStatement';
   for (const key of keys) {
     const val = node[key];
     if (!val) continue;
