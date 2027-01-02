@@ -6,7 +6,7 @@ export default defineConfig({
   testDir: './tests',
   testMatch: '*.e2e.ts',
   globalSetup: './global-setup.ts',
-  globalTeardown: './global-teardown.ts',
+  globalTeardown: './global-teardown',
   webServer: { command: 'node server.ts', cwd: 'tests' },
   expect: { toHaveScreenshot: { stylePath: './screenshot.css' } },
   projects: [

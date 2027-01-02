@@ -17,6 +17,7 @@ type InputType =
 export interface Input {
   type: InputType;
   specifier: string;
+  preferLocalPath?: string;
   production?: boolean;
   optional?: boolean;
   isTypeOnly?: boolean;
@@ -111,7 +112,7 @@ export const toDependency = (specifier: string, options: Options = {}): Input =>
 
 export const isDependency = (input: Input) => input.type === 'dependency';
 
-export const toModule = (specifier: string, options: Options = {}): Input => ({
+export const toModule = (specifier: string, options: Options & { preferLocalPath?: string } = {}): Input => ({
   type: 'deferResolve',
   specifier,
   ...options,

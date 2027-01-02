@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import picomatch from 'picomatch';
 import { isDynamicPattern } from 'globster';
 import { _getInputsFromScripts } from './binaries/index.ts';
@@ -425,6 +426,8 @@ export class WorkspaceWorker {
       const addInput = (input: Input, containingFilePath = input.containingFilePath) => {
         if (isConfig(input)) {
           storeConfigFilePath(input.pluginName, { ...input, containingFilePath });
+        } else if (input.preferLocalPath && existsSync(input.preferLocalPath)) {
+          inputs.push({ ...input, type: 'deferResolveEntry', specifier: input.preferLocalPath, containingFilePath });
         } else {
           inputs.push(Object.assign(input, { containingFilePath }));
         }
