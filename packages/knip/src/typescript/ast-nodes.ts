@@ -24,9 +24,11 @@ const defaultParseOptions = {
 };
 
 const parseFile = (filePath: string, sourceText: string) => {
-  const ext = extname(filePath);
-  const parseFileName = DEFAULT_EXTENSIONS.has(ext) ? filePath : `${filePath}.ts`;
-  return parseSync(parseFileName, sourceText, defaultParseOptions);
+  if (DEFAULT_EXTENSIONS.has(extname(filePath))) return parseSync(filePath, sourceText, defaultParseOptions);
+  const result = parseSync(`${filePath}.ts`, sourceText, defaultParseOptions);
+  if (result.program.body.length > 0) return result;
+  const jsxResult = parseSync(`${filePath}.tsx`, sourceText, defaultParseOptions);
+  return jsxResult.program.body.length > 0 ? jsxResult : result;
 };
 
 export const _parseFile = timerify(parseFile);
