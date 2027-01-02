@@ -1,0 +1,9 @@
+{
+  "ci": {
+    "collect": {
+      "puppeteerScript": "./scripts/login.cjs",
+      "startServerCommand": "http-server dist --port 4173",
+      "url": ["http://localhost:4173/"]
+    }
+  }
+}

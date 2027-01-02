@@ -73,6 +73,7 @@ import { default as kyselyCodegen } from './kysely-codegen/index.ts';
 import { default as ladle } from './ladle/index.ts';
 import { default as laravelVitePlugin } from './laravel-vite-plugin/index.ts';
 import { default as lefthook } from './lefthook/index.ts';
+import { default as lighthouseCi } from './lighthouse-ci/index.ts';
 import { default as lingui } from './lingui/index.ts';
 import { default as lintStaged } from './lint-staged/index.ts';
 import { default as linthtml } from './linthtml/index.ts';
@@ -309,6 +310,7 @@ export const Plugins = {
   ladle,
   'laravel-vite-plugin': laravelVitePlugin,
   lefthook,
+  'lighthouse-ci': lighthouseCi,
   lingui,
   'lint-staged': lintStaged,
   linthtml,
