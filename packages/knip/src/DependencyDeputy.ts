@@ -167,6 +167,7 @@ export class DependencyDeputy {
       peerDependencies: new Set(peerDependencies),
       optionalPeerDependencies,
       requiredPeerDependencies,
+      optionalDependencies: new Set(optionalDependencies),
       uninstalledOptionalDependencies,
       allDependencies: new Set(allDependencies),
       engines: manifest.engines ?? {},
@@ -266,7 +267,7 @@ export class DependencyDeputy {
     const isDevOrTypeOnly = isDevOnly || (isTypeOnly && !isPublishedType);
     const isCaughtOptionalPeer = isCaught && optionalPeerDependencies.has(packageName);
     const closestWorkspaceName = workspaceNames.find(name =>
-      this.isInDependencies(name, packageName, isDevOrTypeOnly, isCaughtOptionalPeer)
+      this.isInDependencies(name, packageName, isDevOrTypeOnly, isCaughtOptionalPeer, !isPublishedType)
     );
 
     // Prevent false positives by also marking the `@types/packageName` dependency as referenced
@@ -350,12 +351,14 @@ export class DependencyDeputy {
     workspaceName: string,
     packageName: string,
     isDevOnly?: boolean,
-    isCaughtOptionalPeer?: boolean
+    isCaughtOptionalPeer?: boolean,
+    isOptionalAllowed?: boolean
   ) {
     const manifest = this._manifests.get(workspaceName);
     if (!manifest) return false;
     if (this.isStrict && !isDevOnly) {
       if (isCaughtOptionalPeer && manifest.optionalPeerDependencies.has(packageName)) return true;
+      if (isOptionalAllowed && manifest.optionalDependencies.has(packageName)) return true;
       return this.getProductionDependencies(workspaceName).includes(packageName);
     }
     return manifest.allDependencies.has(packageName);
