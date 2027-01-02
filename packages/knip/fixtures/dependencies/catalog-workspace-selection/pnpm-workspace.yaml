@@ -1,6 +1,9 @@
 packages:
   - 'packages/*'
+  - 'examples/*'
 
 catalog:
+  cowsay: 1.6.0
+  ms: 2.1.3
   picocolors: 1.1.1
   sherif: 1.10.0
