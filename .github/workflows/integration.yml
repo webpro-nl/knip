@@ -121,7 +121,8 @@ jobs:
             commands: |
               pnpm install
               pnpm add -D -w $PKG_URL
-              bash $SNAP astro -- pnpm knip --fix
+              bash $SNAP astro -- pnpm exec knip --fix
+              pnpm exec knip --production
 
           - name: create-typescript-app
             repo: JoshuaKGoldberg/create-typescript-app

@@ -1,0 +1,3 @@
+Unused exported types (2)
+packages/sanity/src/core/changeIndicators/tracker.tsx: ChangeIndicatorTrackerContextValue
+packages/sanity/src/core/config/types.ts: AuthConfig
