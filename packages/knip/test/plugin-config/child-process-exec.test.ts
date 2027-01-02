@@ -67,6 +67,11 @@ test('Reference binaries and entry files in node:child_process calls', async () 
   assert(!('scripts/exec-path-hook.js' in issues.files));
   assert(!('scripts/exec-path.js' in issues.files));
 
+  // paths resolve from the working directory if not found next to the file that starts the process
+  assert(!issues.unresolved['tools/launch.js']);
+  assert(!('scripts/launch-hook.js' in issues.files));
+  assert(!('scripts/launched.js' in issues.files));
+
   // execPath of another object is not the node executable
   assert(!issues.unresolved['index.ts']['other-hook']);
 
@@ -83,8 +88,8 @@ test('Reference binaries and entry files in node:child_process calls', async () 
     ...baseCounters,
     binaries: 23,
     unresolved: 1,
-    processed: 11,
-    total: 11,
+    processed: 14,
+    total: 14,
   });
 });
 
@@ -99,7 +104,7 @@ test('Reference binaries and entry files in node:child_process calls (production
     ...baseCounters,
     binaries: 23,
     unresolved: 1,
-    processed: 11,
-    total: 11,
+    processed: 14,
+    total: 14,
   });
 });

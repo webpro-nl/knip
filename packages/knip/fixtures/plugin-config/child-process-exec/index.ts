@@ -2,6 +2,7 @@ import cp, { exec, execFile, execFileSync, execSync, fork, spawn, spawnSync } fr
 import * as childProcess from 'node:child_process';
 import { execSync as runSync } from 'node:child_process';
 import path from 'node:path';
+import './tools/launch.js';
 
 // exec/execSync: the first argument is a shell command string
 exec('mango --ripe');
