@@ -1,12 +1,9 @@
-import {
-  fencedCodeBlockMatcher,
-  importMatcher,
-  importsWithinFrontmatter,
-  inlineCodeMatcher,
-} from '../../compilers/compilers.ts';
+import { fencedCodeBlockMatcher, importsWithinFrontmatter, inlineCodeMatcher } from '../../compilers/compilers.ts';
 
 // Fields in frontmatter that could contain imports
 const frontmatterImportFields = ['layout'];
+
+const mdxImportMatcher = /(?<![.\w$#])import\s*\(\s*['"][^'"]+['"][^)]*\)|^import\b(?!\s*[.(])[^'"]+['"][^'"]+['"]/gm;
 
 const compiler = (text: string) => {
   const frontmatterImports = importsWithinFrontmatter(text, frontmatterImportFields);
@@ -15,8 +12,8 @@ const compiler = (text: string) => {
   const imports: string[] = [];
   const source = text.replace(fencedCodeBlockMatcher, '').replace(inlineCodeMatcher, '');
   let match: RegExpExecArray | null;
-  importMatcher.lastIndex = 0;
-  while ((match = importMatcher.exec(source))) imports.push(match[0]);
+  mdxImportMatcher.lastIndex = 0;
+  while ((match = mdxImportMatcher.exec(source))) imports.push(match[0]);
   if (frontmatterImports) imports.push(frontmatterImports);
   return imports.join('\n');
 };
