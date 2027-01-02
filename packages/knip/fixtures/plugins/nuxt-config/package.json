@@ -9,7 +9,13 @@
     "a-module": "*",
     "a-nuxt-theme": "*",
     "animate.css": "*",
-    "@fontsource/roboto": "*"
+    "@fontsource/roboto": "*",
+    "a-production-module": "*",
+    "a-development-module": "*",
+    "a-staging-module": "*",
+    "a-test-module": "*",
+    "a-devtools-module": "*",
+    "an-e2e-module": "*"
   },
   "devDependencies": {
     "vue-tsc": "*"
