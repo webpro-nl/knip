@@ -25,6 +25,24 @@ declaration tool, and consumers may infer the type into their own public
 declarations. Absence from the selected config is not proof that
 `tsc --declaration` or another declaration tool can remove the export safely.
 
+`includeExportsUsedInSignatures: true` lifts this protection for workspaces that do not
+emit declaration files. A workspace's own setting wins; otherwise root-level
+`includeExportsUsedInSignatures: true` applies to private workspaces (`private: true`
+in `package.json`, or the sole workspace in a single-package repo). It is
+disabled when combining `--strict` with `--workspace`, because dependent
+workspaces are excluded from the graph. In `analyze.ts`,
+`getSignatureExportFiles` collects files of workspaces with
+`isIncludeExportsUsedInSignatures` and runs `deleteImportedFromOutside` so files
+imported (directly or indirectly) from a workspace where the option is `false`
+keep the guard.
+
+An unused re-export specifier of a project-file import (`isInternalReExport`,
+set in `get-imports-and-exports.ts` when `item.isBindingReExport` and
+`localImportMap.has(item.binding)`) skips `isReferencedInUsedExport` outside
+entry boundaries (`!isEntry && !reExportingEntryFile`), because removing the
+re-export leaves the local import intact for the containing signature. External
+package imports and entry boundaries keep the guard.
+
 A suppressed issue is not fixed, so a suppressed re-export stays in its file.
 With `--fix`, `keepSuppressedReExports` sets `isFixable` to `false` on every
 reported export that such a re-export names, directly, by alias or through other
@@ -97,15 +115,15 @@ genuine absence; it must not hide incomplete assembly.
 ## `ignoreExportsUsedInFile`
 
 This option defaults to `false`. By default, a same-file reference does not keep
-an export alive. Setting the option to `true` is a code-organization preference
-that lets selected local references count.
+an export alive. Setting the option to `true` or an object of symbol kinds is a
+code-organization preference that lets selected local references count.
 
-`localRefsVisitorObject` collects names in `localRefs` when the option is
-enabled. After the walk, matching exports receive `hasRefsInFile = true`.
-`shouldCountRefs` selects the eligible symbol types. Computed access such as
-`obj[EXPORTED_KEY]` is included. A reference to an imported binding resolves
-through `localToExports` to the name it is exported as, after the walk, since
-`export { x }` may follow the reference. Run every
+`localRefsVisitorObject` collects names in `localRefs` when
+`ignoreExportsUsedInFile` is enabled. After the walk, matching exports receive
+`hasRefsInFile = true`. `shouldCountRefs` selects the eligible symbol types.
+Computed access such as `obj[EXPORTED_KEY]` is included. A reference to an
+imported binding resolves through `localToExports` to the name it is exported
+as, after the walk, since `export { x }` may follow the reference. Run every
 `fixtures/ignore-exports-used-in-file/re-export-*` fixture when changing this; a
 fix for one direction can break the other.
 
@@ -322,6 +340,8 @@ Keep coverage:
 
 Removal coverage:
 
+- `e2e-app-include-exports-used-in-signatures`: a nominal return type with
+  `includeExportsUsedInSignatures: true`
 - `e2e-lib-as-cast-in-body`: body-local `as T`, type assertion, and
   `satisfies T`
 - `e2e-lib-call-arg-in-body`: body-local call argument such as

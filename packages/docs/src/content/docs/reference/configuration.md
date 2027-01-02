@@ -506,6 +506,34 @@ This will also enable reporting unused members of exported enums and namespaces.
 Set this option at root level to enable this globally, or within workspace
 configurations individually.
 
+### `includeExportsUsedInSignatures`
+
+By default, Knip does not report an export that a used function, class or
+variable refers to in its signature (see [types used by other exports][13]),
+since TypeScript may need to name it in declaration files (`.d.ts`). When no
+declaration files are emitted from a workspace, enable this option to report
+those exports too:
+
+```json title="knip.json"
+{
+  "includeExportsUsedInSignatures": true
+}
+```
+
+Files imported, directly or indirectly, from a workspace where this option is
+disabled keep the default, since that importer may infer their types into its
+own declarations. Dependent workspaces must be part of the analysis to find
+those importers. In [strict mode][14] combined with `--workspace` they are not,
+so this option is disabled in that case.
+
+Do not enable this option for a workspace whose build or consumers generate
+declaration files: removing a signature export there can break declaration emit
+(such as `TS4023`).
+
+At root level in a monorepo, this option applies to private workspaces
+(`"private": true` in `package.json`). Set it within a workspace configuration
+to enable or disable it for any workspace individually.
+
 ### `includeSubpathExports`
 
 By default, the targets of the `exports` field in `package.json` are entry files
@@ -529,12 +557,12 @@ The `imports` field (subpath imports) is always reported this way, since subpath
 imports are internal to the package by design.
 
 Dependent workspaces must be part of the analysis to find the references. In
-[strict mode][13] combined with `--workspace` they are not, so `exports` are
+[strict mode][14] combined with `--workspace` they are not, so `exports` are
 treated as public in that case.
 
 Set this option at root level to enable this globally, or within workspace
 configurations individually. A workspace that is private altogether typically
-also sets [`includeEntryExports`][14].
+also sets [`includeEntryExports`][15].
 
 ## Compilers
 
@@ -551,7 +579,7 @@ files (`.js` or `.ts`), not in JSON configuration files.
 
 Override built-in compilers or add custom compilers for additional file types.
 
-Also see [Compilers][15].
+Also see [Compilers][16].
 
 [1]: ../reference/dynamic-configuration.mdx
 [2]: ../overview/configuration.md
@@ -565,6 +593,7 @@ Also see [Compilers][15].
 [10]: ../guides/configuring-project-files.md
 [11]: ../features/production-mode.md
 [12]: ../guides/handling-issues.mdx#unused-dependencies
-[13]: ../features/production-mode.md#strict-mode
-[14]: #includeentryexports
-[15]: ../features/compilers.md
+[13]: ../guides/handling-issues.mdx#types-used-by-other-exports
+[14]: ../features/production-mode.md#strict-mode
+[15]: #includeentryexports
+[16]: ../features/compilers.md
