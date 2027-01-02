@@ -48,10 +48,23 @@ test('Keep types referenced in exported value signatures alive (declaration emit
   // A non-exported function's annotated return still determines the exported return
   assert(!issues.types['src/lib.ts']?.['AnnotatedHelperResult']);
 
+  // Each of these files has one reference to an export, in a different place
+  assert(!issues.exports['src/typeof-param.ts']?.['defaultFormatter']);
+  assert(issues.exports['src/typeof-param.ts']['unusedFormatter']);
+  assert(!issues.types['src/helper-return.ts']?.['DownloadFile']);
+  assert(issues.types['src/helper-return.ts']['UnusedDownloadOptions']);
+  assert(!issues.types['src/member-call.ts']?.['UploadFile']);
+  assert(issues.types['src/member-call.ts']['UnusedUploadOptions']);
+  assert(!issues.types['src/member-result.ts']?.['Receipt']);
+  assert(issues.types['src/member-result.ts']['UnusedReceiptOptions']);
+  assert(!issues.types['src/this-type.ts']?.['TreeNode']);
+  assert(issues.types['src/this-type.ts']['UnusedTreeOptions']);
+
   assert.deepEqual(counters, {
     ...baseCounters,
-    types: 9,
-    processed: 2,
-    total: 2,
+    exports: 1,
+    types: 13,
+    processed: 7,
+    total: 7,
   });
 });

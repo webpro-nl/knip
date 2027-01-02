@@ -14,6 +14,11 @@ import {
   readAnnotatedHelper,
   readPrivateParam,
 } from './lib.ts';
+import { setFormatter } from './typeof-param.ts';
+import { listDownloads } from './helper-return.ts';
+import { listUploads } from './member-call.ts';
+import { getReceipt } from './member-result.ts';
+import { getParent } from './this-type.ts';
 
 connect({ host: '', port: 0 });
 fetchData();
@@ -39,3 +44,9 @@ void x;
 configure({ timeout: 100 });
 readAnnotatedHelper();
 readPrivateParam();
+
+setFormatter(() => {});
+listDownloads();
+listUploads();
+getReceipt();
+getParent();

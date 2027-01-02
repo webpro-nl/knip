@@ -25,8 +25,8 @@ test('Find unused exports respecting an ignoreExportsUsedInFile object', async (
     exports: 2,
     nsExports: 0,
     nsTypes: 0,
-    processed: 2,
-    total: 2,
+    processed: 3,
+    total: 3,
     types: 1,
   });
 });
