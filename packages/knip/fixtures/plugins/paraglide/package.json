@@ -1,0 +1,8 @@
+{
+  "name": "@plugins/paraglide",
+  "devDependencies": {
+    "@inlang/paraglide-js": "*",
+    "@inlang/plugin-message-format": "*",
+    "@inlang/plugin-m-function-matcher": "*"
+  }
+}

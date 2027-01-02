@@ -923,6 +923,10 @@
           "title": "panda-css plugin configuration (https://knip.dev/reference/plugins/panda-css)",
           "$ref": "#/definitions/plugin"
         },
+        "paraglide": {
+          "title": "paraglide plugin configuration (https://knip.dev/reference/plugins/paraglide)",
+          "$ref": "#/definitions/plugin"
+        },
         "payload": {
           "title": "payload plugin configuration (https://knip.dev/reference/plugins/payload)",
           "$ref": "#/definitions/plugin"

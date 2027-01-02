@@ -120,6 +120,7 @@ import { default as oxcNode } from './oxc-node/index.ts';
 import { default as oxfmt } from './oxfmt/index.ts';
 import { default as oxlint } from './oxlint/index.ts';
 import { default as pandaCss } from './panda-css/index.ts';
+import { default as paraglide } from './paraglide/index.ts';
 import { default as parcel } from './parcel/index.ts';
 import { default as payload } from './payload/index.ts';
 import { default as pino } from './pino/index.ts';
@@ -356,6 +357,7 @@ export const Plugins = {
   oxfmt,
   oxlint,
   'panda-css': pandaCss,
+  paraglide,
   parcel,
   payload,
   pino,

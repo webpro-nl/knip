@@ -1,0 +1,12 @@
+{
+  "baseLocale": "en",
+  "locales": ["en", "de"],
+  "modules": [
+    "./node_modules/@inlang/plugin-message-format/dist/index.js",
+    "./local-plugin.js",
+    "https://cdn.jsdelivr.net/npm/@inlang/plugin-m-function-matcher@2.3.0/dist/index.js"
+  ],
+  "plugin.inlang.messageFormat": {
+    "pathPattern": "./messages/{locale}.json"
+  }
+}
