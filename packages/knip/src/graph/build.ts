@@ -21,7 +21,7 @@ import { debugLog, debugLogArray } from '../util/debug.ts';
 import { existsSync } from 'node:fs';
 import picomatch from 'picomatch';
 import { isDynamicPattern } from 'globster';
-import { tryRealpath } from '../util/fs.ts';
+import { isFile, tryRealpath } from '../util/fs.ts';
 import { createManifest } from '../util/package-json.ts';
 import {
   _glob,
@@ -692,7 +692,7 @@ export const build = timerify(async function build({
             continue;
           }
           input.containingFilePath ??= filePath;
-          input.dir ??= dir;
+          input.dir ??= !isFile(dir, input.specifier) && isFile(workspace.dir, input.specifier) ? workspace.dir : dir;
           if (options.isProduction) input.production = true;
           if (input.type === 'entry' && isDynamicPattern(input.specifier)) {
             for (const entryPath of _syncGlob({ patterns: input.specifier, cwd: input.dir, gitignore: true })) {
