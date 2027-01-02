@@ -1,0 +1,8 @@
+prompts: ['Repeat: {{text}}']
+providers: ['file://../providers/echo.js']
+tests:
+  - vars:
+      text: not-a-reference.js
+    assert:
+      - type: javascript
+        value: file://check.ts
