@@ -1,5 +1,8 @@
 {
   "name": "@plugins/syncpack",
+  "scripts": {
+    "lint:deps": "syncpack lint --config config/syncpack.config.ts"
+  },
   "devDependencies": {
     "syncpack": "*"
   }
