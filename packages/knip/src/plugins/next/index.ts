@@ -34,7 +34,7 @@ const defaultPageExtensions = ['{js,jsx,ts,tsx}'];
 const productionEntryFilePatterns = [
   'app/{,[(]*[)]/}{manifest,robots}.{js,ts}',
   'app/**/sitemap.{js,ts}',
-  'app/**/{icon,apple-icon,opengraph-image,twitter-image}.{js,jsx,ts,tsx}',
+  'app/**/{icon,apple-icon,opengraph-image,twitter-image}{,[0-9]}.{js,jsx,ts,tsx}',
 ];
 
 const rootOrSrc = '{,src/}';
