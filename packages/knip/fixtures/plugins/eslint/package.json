@@ -7,14 +7,20 @@
     "eslint": "8.57.0",
     "@babel/plugin-transform-runtime": "*",
     "@nrwl/eslint-plugin-nx": "*",
+    "@stylistic/eslint-plugin": "*",
     "@typescript-eslint/eslint-plugin": "*",
     "@typescript-eslint/parser": "*",
+    "babel-eslint": "*",
     "eslint-config-prettier": "*",
     "eslint-formatter-compact": "*",
+    "eslint-plugin-jquery": "*",
+    "eslint-plugin-markdown": "*",
     "eslint-plugin-prettier": "*"
   },
   "scripts": {
     "lint": "eslint --format compact .",
-    "lint:junit": "eslint --format junit ."
+    "lint:junit": "eslint --format junit .",
+    "lint:md": "eslint --plugin markdown --ext js,md .",
+    "lint:style": "eslint --parser=babel-eslint --plugin='@stylistic, jquery' ."
   }
 }
