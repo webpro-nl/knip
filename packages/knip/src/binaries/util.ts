@@ -117,7 +117,14 @@ export const expandScript = (
   if (expandedScripts.has(name)) return;
   expandedScripts.add(name);
   const cwd = options.manifestDir ?? options.cwd;
-  return options.fromArgs([source, ...forwardedArgs], { cwd, manifestDir: undefined, ...opts, expandedScripts });
+  const dir = opts.manifestDir ?? opts.cwd ?? options.manifestDir ?? options.cwd;
+  return options.fromArgs([source, ...forwardedArgs], {
+    cwd,
+    manifestDir: undefined,
+    ...opts,
+    expandedScripts,
+    activeScript: { name, dir },
+  });
 };
 
 export const parseNodeArgs = (args: string[]) =>

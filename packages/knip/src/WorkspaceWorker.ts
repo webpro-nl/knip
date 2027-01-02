@@ -344,8 +344,8 @@ export class WorkspaceWorker {
     const [productionScripts, developmentScripts] = getFilteredScripts(manifest.scripts ?? {});
     const configArgsByPlugin: Partial<Record<PluginName, PluginCommand[]>> = {};
     const manifestScriptOptions = { ...baseOptions, configArgsByPlugin };
-    const inputsFromManifest = _getInputsFromScripts(Object.values(developmentScripts), manifestScriptOptions);
-    const productionInputsFromManifest = _getInputsFromScripts(Object.values(productionScripts), manifestScriptOptions);
+    const inputsFromManifest = _getInputsFromScripts(developmentScripts, manifestScriptOptions);
+    const productionInputsFromManifest = _getInputsFromScripts(productionScripts, manifestScriptOptions);
     for (const input of productionInputsFromManifest) input.production = true;
 
     const configArgsKeys: Record<string, string> = {};

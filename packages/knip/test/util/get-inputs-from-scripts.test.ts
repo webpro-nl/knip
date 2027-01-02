@@ -32,6 +32,7 @@ type T = (
     cwd?: string;
     containingFilePath?: string;
     manifestDir?: string;
+    activeScript?: { name: string; dir: string };
     manifest?: Manifest;
     getManifest?: (dir: string) => Manifest | undefined;
   }
@@ -430,6 +431,30 @@ test('getInputsFromScripts (bun)', () => {
   t('bun --cwd packages/lib test', [toBinary('bun'), toEntry('**/*{.,_}{test,spec}.{js,jsx,ts,tsx,mjs,cjs,mts,cts}', { dir: join(cwd, 'packages/lib') })]);
   t('bun add zod', [toBinary('bun')]);
   t('bun check', [toBinary('bun')]);
+  t('bun check -p tsconfig.test.json', [toBinary('bun'), toConfig('typescript', 'tsconfig.test.json', { dir: cwd })]);
+  t('bun check -p packages/server', [toBinary('bun'), toConfig('typescript', 'packages/server/tsconfig.json', { dir: cwd })]);
+  t('bun check -p .', [toBinary('bun'), toConfig('typescript', 'tsconfig.json', { dir: cwd })]);
+  t('bun check --project tsconfig.test.json --noEmit', [toBinary('bun'), toConfig('typescript', 'tsconfig.test.json', { dir: cwd })]);
+  t('bun check --project=tsconfig.test.json', [toBinary('bun'), toConfig('typescript', 'tsconfig.test.json', { dir: cwd })]);
+  t('bun --cwd packages/app check -p tsconfig.test.json', [toBinary('bun'), toConfig('typescript', 'tsconfig.test.json', { dir: join(cwd, 'packages/app') })]);
+  t('bun check --cwd packages/app -p tsconfig.test.json', [toBinary('bun'), toConfig('typescript', 'tsconfig.test.json', { dir: join(cwd, 'packages/app') })]);
+  t('bun check --cwd packages/app -p tests', [toBinary('bun'), toConfig('typescript', 'tests/tsconfig.json', { dir: join(cwd, 'packages/app') })]);
+  t('bun check -p tsconfig.test.json --project=test/tsconfig.json', [toBinary('bun'), toConfig('typescript', 'test/tsconfig.json', { dir: cwd })]);
+  t('bun check --no-script -p tsconfig.test.json', [toBinary('bun'), toConfig('typescript', 'tsconfig.test.json', { dir: cwd })], withCheck);
+  t('bun check --no-script --cwd packages/app -p tests', [toBinary('bun'), toConfig('typescript', 'tests/tsconfig.json', { dir: join(cwd, 'packages/app') })], withCheck);
+  t('bun --no-script check -p tsconfig.test.json', [toBinary('bun'), toConfig('typescript', 'tsconfig.test.json', { dir: cwd })], withCheck);
+  t('bun check -p tsconfig.test.json', [toBinary('bun'), toConfig('typescript', 'tsconfig.test.json', { dir: cwd })], {
+    ...withCheck,
+    activeScript: { name: 'check', dir: cwd },
+  });
+  t('bun check -p tsconfig.test.json', [toBinary('bun'), toBinary('node')], {
+    ...withCheck,
+    activeScript: { name: 'lint', dir: cwd },
+  });
+  t('bun check --cwd packages/app -p tsconfig.test.json', [toBinary('bun'), toBinary('node'), toEntryPath('./script.js', opt)], {
+    cwd,
+    manifest: createManifest({ scripts: { check: 'node ./script.js' } }),
+  });
   t('bun dedupe', [toBinary('bun')]);
   t('bun fmt', [toBinary('bun')]);
   t('bun fmt --check .', [toBinary('bun')]);

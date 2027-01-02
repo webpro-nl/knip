@@ -1,0 +1,9 @@
+{
+  "name": "@plugins/bun12",
+  "scripts": {
+    "check": "bun check --no-script -p tsconfig.check.json"
+  },
+  "devDependencies": {
+    "bun-types": "*"
+  }
+}

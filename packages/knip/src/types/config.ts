@@ -17,6 +17,7 @@ export interface GetInputsFromScriptsOptions extends BaseOptions {
   optionalBinaries?: boolean;
   containingFilePath: string;
   expandedScripts?: Set<string>;
+  activeScript?: { name: string; dir: string };
   manifestDir?: string;
   configArgsByPlugin?: Partial<Record<PluginName, PluginCommand[]>>;
   isUnknownCwd?: boolean;
@@ -25,7 +26,7 @@ export interface GetInputsFromScriptsOptions extends BaseOptions {
 export type PluginCommand = { cwd: string; args: ParsedArgs };
 
 export type GetInputsFromScripts<T = GetInputsFromScriptsOptions> = (
-  npmScripts: string | string[] | Set<string>,
+  npmScripts: string | string[] | Set<string> | Record<string, string>,
   options: T
 ) => Input[];
 
