@@ -12,10 +12,13 @@ import { _syncGlob } from '../../util/glob.ts';
 import { toAlias, toIgnore, toEntry } from '../../util/input.ts';
 import { config as viteConfig } from '../vite/index.ts';
 
+// https://svelte.dev/docs/kit/project-structure
+// https://github.com/sveltejs/kit/blob/%40sveltejs/kit%403.7.1/packages/kit/src/core/env.js#L25-L29
 const production = [
   'src/routes/**/+{page,server,page.server,error,layout,layout.server}{,@*}.{js,ts,svelte}',
   'src/hooks{,.server,.client}.{js,ts}',
-  'src/params/*.{js,ts}',
+  'src/params{,/*}.{js,ts}',
+  'src/env{,/index}.{js,ts}',
   'src/service-worker.{js,ts}',
   'src/service-worker/index.{js,ts}',
   'src/instrumentation.server.{js,ts}',
