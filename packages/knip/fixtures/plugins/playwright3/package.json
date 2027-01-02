@@ -6,6 +6,9 @@
   },
   "devDependencies": {
     "@playwright/test": "*",
-    "@tailwindcss/cli": "*"
+    "@redhat-cloud-services/playwright-test-auth": "*",
+    "@tailwindcss/cli": "*",
+    "playwright": "*",
+    "playwright-checkpoint": "*"
   }
 }

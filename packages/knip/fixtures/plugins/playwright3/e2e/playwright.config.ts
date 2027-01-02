@@ -3,8 +3,12 @@ import { defineConfig } from '@playwright/test';
 
 export default defineConfig({
   testDir: './tests',
-  globalSetup: './support/global-setup.ts',
-  globalTeardown: './support/global-teardown.ts',
+  globalSetup: ['playwright/setup', '@redhat-cloud-services/playwright-test-auth/global-setup'],
+  globalTeardown: [
+    resolve(import.meta.dirname, 'support/global-teardown.ts'),
+    '@hooks/teardown.js',
+    'playwright-checkpoint/teardown',
+  ],
   expect: { toHaveScreenshot: { stylePath: './support/screenshot.css' } },
   projects: [
     {

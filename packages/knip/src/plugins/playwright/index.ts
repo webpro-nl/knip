@@ -53,9 +53,15 @@ const builtinReporters = [
 export const resolveConfig = (localConfig: PlaywrightTestConfig, options: PluginOptions) => {
   const { configFileDir } = options;
 
+  const toGlobalHook = (id: string) => {
+    if (isAbsolute(id)) return toEntryPath(id);
+    const path = join(configFileDir, id);
+    return id.startsWith('.') ? toEntryPath(path) : toModule(id, { preferLocalPath: path });
+  };
+
   const inputs: Input[] = [];
-  for (const id of arrayify(localConfig.globalSetup)) inputs.push(toEntryPath(toAbsolute(id, configFileDir)));
-  for (const id of arrayify(localConfig.globalTeardown)) inputs.push(toEntryPath(toAbsolute(id, configFileDir)));
+  for (const id of arrayify(localConfig.globalSetup)) inputs.push(toGlobalHook(id));
+  for (const id of arrayify(localConfig.globalTeardown)) inputs.push(toGlobalHook(id));
 
   const servers = [localConfig.webServer];
   for (const project of localConfig.projects ?? []) servers.push(project.webServer);
