@@ -1,5 +1,0 @@
-{
-  "testRunner": "bun",
-  "checkers": ["typescript"],
-  "plugins": ["@stryker-mutator/*", "@hughescr/stryker-bun-runner"]
-}
