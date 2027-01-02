@@ -24,6 +24,7 @@ import { default as checkly } from './checkly/index.ts';
 import { default as cloudflare } from './cloudflare/index.ts';
 import { default as commitizen } from './commitizen/index.ts';
 import { default as commitlint } from './commitlint/index.ts';
+import { default as contentCollections } from './content-collections/index.ts';
 import { default as convex } from './convex/index.ts';
 import { default as createTypescriptApp } from './create-typescript-app/index.ts';
 import { default as cspell } from './cspell/index.ts';
@@ -260,6 +261,7 @@ export const Plugins = {
   cloudflare,
   commitizen,
   commitlint,
+  'content-collections': contentCollections,
   convex,
   'create-typescript-app': createTypescriptApp,
   cspell,

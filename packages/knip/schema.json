@@ -539,6 +539,10 @@
           "title": "commitlint plugin configuration (https://knip.dev/reference/plugins/commitlint)",
           "$ref": "#/definitions/plugin"
         },
+        "content-collections": {
+          "title": "content-collections plugin configuration (https://knip.dev/reference/plugins/content-collections)",
+          "$ref": "#/definitions/plugin"
+        },
         "convex": {
           "title": "convex plugin configuration (https://knip.dev/reference/plugins/convex)",
           "$ref": "#/definitions/plugin"

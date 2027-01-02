@@ -1,0 +1,7 @@
+{
+  "name": "@plugins/content-collections",
+  "devDependencies": {
+    "@content-collections/core": "*",
+    "zod": "*"
+  }
+}
